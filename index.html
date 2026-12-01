@@ -250,7 +250,7 @@ const SHOPS={
 const STALLS=[{key:'weapon',x:540,y:700,col:'#c0392b'},{key:'armor',x:1000,y:600,col:'#2e86c1'},{key:'charm',x:1460,y:700,col:'#8e44ad'},{key:'general',x:1450,y:1060,col:'#d4ac0d'}];
 const HOUSES=[[250,330,300,220,'#8a3b2f'],[1750,330,300,220,'#2f5f8a'],[260,1150,280,200,'#6b4a8a'],[1740,1150,280,200,'#8a6a2f']];
 const SOL={field:[{c:1,x:700,y:1100,r:75}],village:[...HOUSES.map(([x,y,w,h])=>({x1:x-w/2,x2:x+w/2,y1:y-h*.55,y2:y})),...STALLS.map(s=>({x1:s.x-125,x2:s.x+125,y1:s.y-60,y2:s.y})),{c:1,x:1000,y:860,r:85},{x1:400,x2:640,y1:890,y2:1030}]};
-let cPlays=0,bdOwn=false,bdWear=false,angMat=0,wingOwn=false,wingOn=false,flyH=0,evtTab='fox',usedCodes=[];let cur='field',stash=null,fade=0,treeShake=0,waves=[],groundC={},actKey='',punchCd=0,curShop='weapon';
+let maxGold=0,maxLv=1,cPlays=0,bdOwn=false,bdWear=false,angMat=0,wingOwn=false,wingOn=false,flyH=0,evtTab='fox',usedCodes=[];let cur='field',stash=null,fade=0,treeShake=0,waves=[],groundC={},actKey='',punchCd=0,curShop='weapon';
 let npcs=[],respawns=[],coins=[],floats=[],pendingLoot=null,npcCool=0,lastNpc=null,lead=2;
 MAPD.casino={w:2000,h:1500};
 const CASM=[{key:'cLoto',x:650,y:620,em:'🎱',name:'Đoán Số Loto',c:'#2f6fb3'},{key:'cStock',x:1000,y:620,em:'📈',name:'Chứng Khoán',c:'#2f8f5a'},{key:'cSlot',x:1350,y:620,em:'🎰',name:'Máy Quay 777',c:'#b83a4a'}];
@@ -300,7 +300,7 @@ function spawnObito(){if(vnpcs.length)return;vnpcs.push(mkEnemy(3,1720,760,-1,1)
 spawnObito();
 function phSprite(x,y,h){ctx.save();ctx.fillStyle='#3b3f4f';ctx.beginPath();ctx.moveTo(x-h*.22,y);ctx.lineTo(x-h*.14,y-h*.62);ctx.lineTo(x+h*.14,y-h*.62);ctx.lineTo(x+h*.22,y);ctx.fill();ctx.fillStyle='#5a5f73';ctx.beginPath();ctx.arc(x,y-h*.72,h*.12,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=`bold ${h*.2}px system-ui`;ctx.textAlign='center';ctx.fillText('?',x,y-h*.3);ctx.restore()}
 function startBattle(n){lastNpc=n;pendingLoot=null;joyV={x:0,y:0};joyEnd();startGame(lead,n.type)}
-function refreshHud(){setPad();const lv=1+Object.values(pts).reduce((a,b)=>a+b,0);{const an=$('avName');an.textContent=playerName||names[lead];if(isAdmin()){const b=document.createElement('span');b.style.color='#ff4d4d';b.textContent=' 👑Admin';an.appendChild(b)}else if(bdOwn&&bdWear){const b=document.createElement('span');b.style.color='#6fe58a';b.textContent=' 🏅Bạc Thủ';an.appendChild(b)}}$('avLv').textContent='Lv '+lv;$('avGold').textContent='💰 '+gold;const im=$('avImg');if(im.dataset.t!==''+lead){im.src=sprites[lead].src;im.dataset.t=lead}}
+function refreshHud(){setPad();const lv=1+Object.values(pts).reduce((a,b)=>a+b,0);{const an=$('avName');an.textContent=playerName||names[lead];if(isAdmin()){const b=document.createElement('span');b.style.color='#ff4d4d';b.textContent=' Admin';an.appendChild(b)}else if(bdOwn&&bdWear){const b=document.createElement('span');b.style.color='#6fe58a';b.textContent=' 🏅Bạc Thủ';an.appendChild(b)}}$('avLv').textContent='Lv '+lv;$('avGold').textContent='💰 '+gold;const im=$('avImg');if(im.dataset.t!==''+lead){im.src=sprites[lead].src;im.dataset.t=lead}}
 function changeMap(n,from){
  if(n==='village'){if(from==='casino'){cur='village';W.x=110;W.y=760;W.dir='right'}else{stash=npcs;npcs=[];cur='village';W.x=1000;W.y=1370;W.dir='up'}}else if(n==='casino'){cur='casino';W.x=1880;W.y=750;W.dir='left'}else if(n==='dojo'){cur='dojo';W.x=1000;W.y=1340;W.dir='up';fillDojo()}else if(n==='shrine'){if(from==='dojo'){cur='shrine';W.x=1000;W.y=210;W.dir='down'}else{stash=npcs;npcs=[];cur='shrine';W.x=110;W.y=750;W.dir='right'}}else if(n==='ice'){if(cur==='field'){stash=npcs;npcs=[]}cur='ice';if(from==='cave'){W.x=1000;W.y=1360;W.dir='up'}else{W.x=1000;W.y=260;W.dir='down'}}else if(n==='cave'){cur='cave';W.x=1000;W.y=270;W.dir='down';fillCave()}else{npcs=stash||npcs;cur='field';if(from==='ice'){W.x=1200;W.y=1650;W.dir='up'}else if(from==='shrine'){W.x=2250;W.y=1000;W.dir='left'}else{W.x=1200;W.y=275;W.dir='down'}}
  fade=40;coins=[];floats=[];waves=[];actKey='';F=null;drops=[];smashes=[];$('actBtn').style.display='none';
@@ -514,7 +514,7 @@ function renderProfile(){
  const lv=1+Object.values(pts).reduce((a,b)=>a+b,0),sw=swordItem(),own=Object.keys(kho).filter(k=>kho[k]>0).map(k=>names[k]).join(', ')||'—',nf=Object.values(fish||{}).reduce((a,b)=>a+(b||0),0),R=(l,v)=>`<div class="row"><div style="flex:1;color:#c4c9dc">${l}</div><b style="color:#ffe6a8">${v}</b></div>`;
  $('train').innerHTML=`<h2 style="color:#f7e2b0;margin:0">👤 HỒ SƠ NHÂN VẬT</h2><div style="display:flex;align-items:center;gap:14px;width:min(560px,94%)"><div style="width:92px;height:92px;border-radius:50%;overflow:hidden;border:3px solid #f5dfaa;background:#26305a;flex:none"><img src="${sprites[lead].src}" style="width:100%;height:100%;object-fit:cover;object-position:50% 3%"></div><div style="flex:1"><div style="color:#c4c9dc;font-size:12px">Tên nhân vật • ${renameCost()?'Đổi tên: 6000 💰 xu':'Đổi tên lần đầu: MIỄN PHÍ'}</div><div style="display:flex;gap:6px"><input id="pnIn" maxlength="16" value="${(playerName||'').replace(/"/g,'&quot;')}" placeholder="Đặt tên..." style="flex:1;min-width:0;padding:8px;border-radius:8px;border:1px solid #8b7958;background:#10172f;color:#fff;font-size:15px"><button onclick="saveName()">${renameCost()?'Đổi (6000💰)':'Lưu (free)'}</button></div><div style="color:#c4c9dc;font-size:12px;margin-top:4px">Đang dùng tướng: ${names[lead]}</div></div></div>`
  +R('Cấp',lv)+R('💰 Vàng',gold)+R('⭐ Điểm tu luyện chưa dùng',points)+R('Chỉ số tu luyện',`⚔${pts.atk} ✨${pts.skill} 🛡${pts.def} ❤${pts.hp} 🔥${pts.rage} ⚡${pts.spd}`)+R('🦸 Tướng sở hữu',own)+R('🦊 Linh thú',pets.fox?'Cáo 9 Đuôi'+(ride?' (đang cưỡi)':''):'—')+R('🗡 Kiếm đang cầm',sw?sw.n:'Tay không')+R('🎒 Số món đồ',bag.length)+R('🐟 Số cá',nf)+R('🎰 Lượt chơi casino',cPlays)+R('🏅 Huy hiệu',bdOwn?'Bạc Thủ <button onclick="toggleBadge()">'+(bdWear?'Tháo':'Đeo')+'</button>':'Chưa có ('+cPlays+'/50 lượt)')+accRows(R)
- +'<button style="margin-top:8px" onclick="closePanel()">Đóng</button>'}
+ +'<button style="margin-top:8px" onclick="renderLB()">🏆 Bảng xếp hạng</button><button style="margin-top:8px" onclick="closePanel()">Đóng</button>'}
 function openBag(){if(state!=='world')return;renderBag();openPanel('train')}
 function renderBag(){
  const rows=bag.map((it,i)=>`<div class="row"><div style="flex:1"><b style="color:${TIERS[it.t].c}">${it.n}</b> <small style="color:#c1c9df">+${it.v}% ${STAT[it.s]}</small></div>${it.s==='atk'?`<button onclick="equip(${i})" style="${it.eq?'border-color:#ffd966;color:#ffd966':''}">${it.eq?'✔ Đang cầm':'Cầm'}</button>`:''}<button onclick="sell(${i})">Bán 💰${SELLP[it.t]}</button></div>`).reverse().join('');
@@ -582,14 +582,50 @@ function showAuth(legacy){
  };
  draw();
 }
-function accRows(R){let h=R('👤 Tài khoản',curUser||'—');if(isAdmin())h+=R('🏅 Huy hiệu','<span style="color:#ff4d4d">👑 Admin</span>')+'<button style="margin-top:8px;border-color:#ff6b6b" onclick="renderAdmin()">🛠 Bảng Admin</button>';return h+'<button style="margin-top:8px" onclick="logout()">🚪 Đăng xuất</button>'}
+function accRows(R){let h=R('👤 Tài khoản',curUser||'—');if(isAdmin())h+=R('🏅 Huy hiệu','<span style="color:#ff4d4d">Admin</span>')+'<button style="margin-top:8px;border-color:#ff6b6b" onclick="renderAdmin()">🛠 Bảng Admin</button><button style="margin-top:8px;border-color:#ff6b6b" onclick="renderOnline()">👁 Ai đang trong map</button>';return h+'<button style="margin-top:8px" onclick="logout()">🚪 Đăng xuất</button>'}
 function renderAdmin(){if(!isAdmin())return;const db=accRead(),now=Date.now(),me=curUser.toLowerCase();
  const rows=Object.keys(db).map(k=>{const a=db[k],dd=Math.floor((now-(a.last||0))/864e5);return `<div class="row"><div style="flex:1"><b style="color:#ffe6a8">${a.u}</b> <small style="color:#c1c9df">chơi lần cuối ${dd} ngày trước (còn ${Math.max(0,30-dd)} ngày)</small></div>${k===me?'':`<button onclick="admDel('${k}')">Xoá</button>`}</div>`}).join('');
- $('train').innerHTML=`<h2 style="color:#ff8a8a;margin:0">🛠 BẢNG ADMIN</h2><div style="color:#ffd966;font-weight:700">💰 ${gold} • ⭐ ${points} • 🎡 ${spins}</div><div class="crow"><button onclick="adm('gold')">+100.000 💰</button><button onclick="adm('pt')">+1000 ⭐</button><button onclick="adm('spin')">+500 🎡</button></div><div class="crow"><button onclick="adm('sword')">+Kiếm Satan</button><button onclick="adm('wing')">+Cánh Thiên Thần</button></div><div style="color:#f7e2b0;font-weight:700;margin-top:6px">Tài khoản trên thiết bị này</div>${rows}<div class="crow"><button onclick="renderProfile()">Quay lại</button><button onclick="closePanel()">Đóng</button></div>`}
+ $('train').innerHTML=`<h2 style="color:#ff8a8a;margin:0">🛠 BẢNG ADMIN</h2><div style="color:#ffd966;font-weight:700">💰 ${gold} • ⭐ ${points} • 🎡 ${spins}</div><div class="crow"><button onclick="adm('gold')">+100.000 💰</button><button onclick="adm('pt')">+1000 ⭐</button><button onclick="adm('spin')">+500 🎡</button></div><div class="crow"><button onclick="adm('sword')">+Kiếm Satan</button><button onclick="adm('wing')">+Cánh Thiên Thần</button></div><div class="crow"><button onclick="renderOnline()">👁 Ai đang trong map</button></div><div style="color:#f7e2b0;font-weight:700;margin-top:6px">Tài khoản trên thiết bị này</div>${rows}<div class="crow"><button onclick="renderProfile()">Quay lại</button><button onclick="closePanel()">Đóng</button></div>`}
 function adm(t){if(!isAdmin())return;if(t==='gold')gold+=100000;else if(t==='pt')points+=1000;else if(t==='spin')spins+=500;else if(t==='sword')bag.push({n:'Kiếm Của Satan',s:'atk',t:4,v:40});else if(t==='wing')wingOwn=true;save();refreshHud();renderAdmin();toast('✔ Admin: đã thêm')}
-function admDel(k){if(!isAdmin()||k===curUser.toLowerCase())return;if(!confirm('Xoá tài khoản '+k+'?'))return;const db=accRead();delete db[k];accWrite(db);try{localStorage.removeItem('thdd_u_'+k)}catch(e){}renderAdmin()}
-function save(){if(!curUser)return;try{localStorage.setItem(SAVEKEY,JSON.stringify({kho,gold,bag,pts,points,fish,playerName,spins,renames,pets,ride,cPlays,bdOwn,bdWear,angMat,wingOwn,wingOn,usedCodes,rawSwords,forgePts,forgeSt}))}catch(e){}touchAcc()}
-function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVEKEY));if(d){kho=d.kho||kho;gold=d.gold||0;bag=d.bag||[];pts=Object.assign(pts,d.pts||{});points=d.points||0;for(const k in CAP){if((pts[k]||0)>CAP[k]){points+=pts[k]-CAP[k];pts[k]=CAP[k]}}fish=d.fish||{};playerName=d.playerName||'';spins=d.spins||0;renames=d.renames||0;pets=d.pets||{};ride=!!(d.ride&&pets.fox);cPlays=d.cPlays||0;bdOwn=!!d.bdOwn;bdWear=!!d.bdWear;usedCodes=Array.isArray(d.usedCodes)?d.usedCodes:[];rawSwords=d.rawSwords|0;forgePts=d.forgePts|0;forgeSt=d.forgeSt&&typeof d.forgeSt.hit==='number'?d.forgeSt:null;angMat=d.angMat||0;wingOwn=!!d.wingOwn;wingOn=!!(d.wingOn&&d.wingOwn)&&!ride;for(const q in kho)kho[q]=Math.min(1,kho[q]||0)}}catch(e){}}
+function admDel(k){if(!isAdmin()||k===curUser.toLowerCase())return;if(!confirm('Xoá tài khoản '+k+'?'))return;const db=accRead();delete db[k];accWrite(db);{const lb=lbRead();delete lb[k];lbWrite(lb)}try{localStorage.removeItem('thdd_u_'+k)}catch(e){}renderAdmin()}
+
+const LB_KEY='thdd_lb',RED=['Kiếm Của Satan','Hỏa Long Kiếm','Bạch Thiên Long Kiếm'],ALLRED=RED.concat('Cánh Thiên Thần');
+const lbRead=()=>{try{const d=JSON.parse(localStorage.getItem(LB_KEY));return d&&typeof d==='object'?d:{}}catch(e){return{}}};
+const lbWrite=d=>{try{localStorage.setItem(LB_KEY,JSON.stringify(d))}catch(e){}};
+const lbEsc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function redSet(){const st=new Set();bag.forEach(i=>{if(RED.includes(i.n))st.add(i.n)});if(wingOwn)st.add('Cánh Thiên Thần');return[...st]}
+function lbStats(){const lv=1+Object.values(pts).reduce((a,b)=>a+b,0);maxGold=Math.max(maxGold,gold|0);maxLv=Math.max(maxLv,lv);return{g:maxGold,c:cPlays|0,l:maxLv,r:redSet()}}
+function lbUpdate(){if(!curUser)return;try{const s=lbStats();s.n=playerName||curUser;s.t=Date.now();const db=lbRead();db[curUser.toLowerCase()]=s;lbWrite(db)}catch(e){}}
+function lbPeer(n,o){const k=n.toLowerCase();if(k==='lys')return;const acc=accRead();if(acc[k])return;const db=lbRead();for(const x in db){if(x.slice(0,2)!=='p:'&&String(db[x].n||'').toLowerCase()===k)return}
+ const cl=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v||0)));
+ db['p:'+k]={n,g:cl(o.g,1e9),c:cl(o.c,1e7),l:cl(o.l,9999)||1,r:[...new Set(Array.isArray(o.r)?o.r.filter(x=>ALLRED.includes(x)):[])],t:Date.now()};lbWrite(db)}
+let lbTab='g';
+function renderLB(t){if(t)lbTab=t;lbUpdate();const db=lbRead(),me=curUser?curUser.toLowerCase():'';
+ const a=Object.keys(db).filter(k=>k!=='lys'&&String(db[k].n||'').toLowerCase()!=='lys').map(k=>Object.assign({k},db[k]));
+ const F={g:x=>x.g|0,c:x=>x.c|0,l:x=>x.l|0,r:x=>(x.r||[]).length};const f=F[lbTab];
+ a.sort((x,y)=>f(y)-f(x)||(y.g|0)-(x.g|0)||(String(x.n)>String(y.n)?1:-1));
+ const TB=[['g','💰 Vàng'],['c','🎰 Casino'],['l','⭐ Level'],['r','💎 Sưu tập']];
+ const val=x=>lbTab==='g'?'💰 '+(x.g|0).toLocaleString('en-US'):lbTab==='c'?'🎰 '+(x.c|0)+' lượt':lbTab==='l'?'⭐ Lv '+(x.l|0):'💎 '+(x.r||[]).length+'/'+ALLRED.length;
+ const TT={g:'Vàng kỉ lục (nhiều nhất từng có)',c:'Số lần chơi casino',l:'Level cao nhất',r:'Bộ sưu tập vật phẩm đỏ (mỗi loại tính 1)'};
+ const medal=i=>i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1);
+ const rows=a.slice(0,30).map((x,i)=>`<div class="row" style="${x.k===me?'border-color:#ffd966;background:#2a2f55':''}"><div style="width:38px;font-weight:800;color:#ffd966">${medal(i)}</div><div style="flex:1;min-width:0"><b>${lbEsc(x.n||x.k)}</b>${x.k===me?' <small style="color:#ffd966">(bạn)</small>':''}${lbTab==='r'&&(x.r||[]).length?'<div style="font-size:11px;color:#ff9a8a">'+x.r.map(lbEsc).join(' • ')+'</div>':''}</div><b style="color:#ffe6a8">${val(x)}</b></div>`).join('');
+ const mi=a.findIndex(x=>x.k===me);
+ $('train').innerHTML=`<h2 style="color:#f7e2b0;margin:0">🏆 BẢNG XẾP HẠNG</h2><div style="color:#c4c9dc;font-size:12px">${TT[lbTab]}</div><div class="crow">${TB.map(b=>`<button onclick="renderLB('${b[0]}')" style="${b[0]===lbTab?'border-color:#ffd966;color:#ffd966':''}">${b[1]}</button>`).join('')}</div>${rows||'<div style="color:#c4c9dc">Chưa có dữ liệu</div>'}${mi>=30?'<div style="color:#ffd966">Hạng của bạn: #'+(mi+1)+'</div>':''}<div style="color:#8f97b8;font-size:11px;width:min(560px,94%);text-align:center">Gồm mọi tài khoản trên thiết bị này và người chơi đã gặp online.</div><div class="crow"><button onclick="renderProfile()">Quay lại</button><button onclick="closePanel()">Đóng</button></div>`}
+const MAPN={field:'🌿 Đồng Cỏ',village:'🏘 Làng Hoa Sen',casino:'🎰 Casino',dojo:'🥋 Khu Tập Luyện',shrine:'✨ Đền Thiên Thần',ice:'❄ Băng Giá',cave:'🕳 Hang Lucifer',arena:'🏟 Đấu Trường'};
+let onlT=0;
+function onlHtml(){const L=[{n:(playerName||names[lead])+' (bạn)',map:cur,lead,hp:Math.round(P.hp),mhp:P.maxHp,dead:P.dead>0,me:1}];
+ for(const id in NET.peers){const p=NET.peers[id];L.push({n:p.n,map:p.map,lead:p.lead,hp:Math.round(p.hp||0),mhp:p.maxhp||0,dead:p.dead,ad:p.ad,hd:p.hd||p.vanish})}
+ const G={};L.forEach(x=>{(G[x.map]=G[x.map]||[]).push(x)});
+ const ks=Object.keys(G).sort((a,b)=>(a===cur?-1:0)-(b===cur?-1:0)||(MAPN[a]||a).localeCompare(MAPN[b]||b));
+ let h=`<div style="color:#ffd966;font-weight:700">👥 Đang online: ${L.length} người</div>`;
+ ks.forEach(m=>{h+=`<div style="color:#f7e2b0;font-weight:700;margin-top:6px;width:min(560px,94%)">${MAPN[m]||lbEsc(m)} (${G[m].length})${m===cur?' • map của bạn':''}</div>`;
+  G[m].forEach(x=>{h+=`<div class="row"><div style="flex:1;min-width:0"><b>${lbEsc(x.n)}</b>${x.ad?' <small style="color:#ff6b6b">Admin</small>':''}${x.hd?' <small style="color:#9fe7ff">(ẩn thân)</small>':''}<div style="font-size:11px;color:#c4c9dc">${names[x.lead]||'?'}</div></div><span style="color:${x.dead?'#ff6b6b':'#8dff9d'}">${x.dead?'💀 Đã gục':'❤ '+x.hp+(x.mhp?'/'+x.mhp:'')}</span></div>`})});
+ if(L.length===1)h+='<div style="color:#8f97b8;font-size:12px;width:min(560px,94%);text-align:center;margin-top:6px">Chưa thấy ai khác. Người chơi phải cùng kết nối online (/online ws://...) hoặc mở tab khác trên cùng máy.</div>';
+ return h}
+function renderOnline(){if(!isAdmin())return;$('train').innerHTML=`<h2 style="color:#ff8a8a;margin:0">👁 AI ĐANG TRONG MAP</h2><div id="onlList" style="display:flex;flex-direction:column;align-items:center;gap:6px;width:100%">${onlHtml()}</div><div class="crow"><button onclick="renderAdmin()">Quay lại</button><button onclick="closePanel()">Đóng</button></div>`;
+ clearInterval(onlT);onlT=setInterval(()=>{const e=$('onlList');if(!e||$('train').style.display==='none'||!isAdmin()){clearInterval(onlT);onlT=0;return}e.innerHTML=onlHtml()},1000)}
+function save(){if(!curUser)return;lbUpdate();try{localStorage.setItem(SAVEKEY,JSON.stringify({kho,gold,bag,pts,points,fish,playerName,spins,renames,pets,ride,cPlays,bdOwn,bdWear,angMat,wingOwn,wingOn,usedCodes,rawSwords,forgePts,forgeSt,maxGold,maxLv}))}catch(e){}touchAcc()}
+function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVEKEY));if(d){kho=d.kho||kho;gold=d.gold||0;bag=d.bag||[];pts=Object.assign(pts,d.pts||{});points=d.points||0;for(const k in CAP){if((pts[k]||0)>CAP[k]){points+=pts[k]-CAP[k];pts[k]=CAP[k]}}fish=d.fish||{};playerName=d.playerName||'';spins=d.spins||0;renames=d.renames||0;pets=d.pets||{};ride=!!(d.ride&&pets.fox);cPlays=d.cPlays||0;maxGold=d.maxGold|0;maxLv=(d.maxLv|0)||1;bdOwn=!!d.bdOwn;bdWear=!!d.bdWear;usedCodes=Array.isArray(d.usedCodes)?d.usedCodes:[];rawSwords=d.rawSwords|0;forgePts=d.forgePts|0;forgeSt=d.forgeSt&&typeof d.forgeSt.hit==='number'?d.forgeSt:null;angMat=d.angMat||0;wingOwn=!!d.wingOwn;wingOn=!!(d.wingOn&&d.wingOwn)&&!ride;for(const q in kho)kho[q]=Math.min(1,kho[q]||0)}}catch(e){}}
 function bonus(k){return Math.min(k==='def'?60:300,bag.filter(i=>i.s===k).reduce((a,i)=>a+i.v,0))/100}
 function rollLoot(){const got=[];TIERS.forEach((t,ti)=>{if(Math.random()<t.p){const k=['atk','def','rage'][Math.floor(Math.random()*3)];got.push({n:ITEMS[k][ti],s:k,t:ti,v:t.v[0]+Math.floor(Math.random()*(t.v[1]-t.v[0]+1))})}});return{got,g:50+Math.floor(Math.random()*100)}}
 function endBattle(b){
@@ -1129,6 +1165,7 @@ function aoeHit(a){
   if(a.kind==='swirl'&&a.own==='e')for(let k=0;k<24;k++)coins.push({x:a.x,y:a.y-50,vx:(Math.random()-.5)*12,vy:(Math.random()-.5)*12,g:0,life:26,c:'#1a0a2a',r:4})}
 function combatUpdate(dt){chatB.t=Math.max(0,chatB.t-dt);NET.ck-=dt;{const now=performance.now(),wa=W.atk>0;NET.wa=wa;
   for(const id in NET.peers){const p=NET.peers[id];if(now-p.seen>4000){delete NET.peers[id];continue}const k=Math.min(1,.3*dt);p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;if(p.mv)p.an+=dt}}
+if((NET.lbk=(NET.lbk===undefined?600:NET.lbk)+dt)>=600){NET.lbk=0;if(curUser&&!isAdmin()){const q=lbStats();netSend({t:'lb',g:q.g,c:q.c,l:q.l,r:q.r})}}
 if((NET.tk+=dt)>4){NET.tk=0;netSend({t:'pos',as:AR.slot,st:P.stun>0,x:Math.round(W.x),y:Math.round(W.y),map:cur,lead,dir:W.dir,mv:W.moving,atk:W.atk,mount:!!ride,hp:Math.round(P.hp),mhp:P.maxHp,dead:P.dead>0,vanish:!!P.vanish||P.hide>0,gl:!!(P.glow||P.dash),hd:P.hide>0,hl:P.heal>0,bd:!!(bdOwn&&bdWear),ad:isAdmin(),wg:!!wingOn,fs:hlkOn()?(tlkOn()?2:1):0});for(const id in NET.out){netSend({t:'hit',to:id,d:NET.out[id],map:cur})}NET.out={}}
 
   for(let i=0;i<3;i++)P.cd[i]=Math.max(0,P.cd[i]-dt);
@@ -1222,7 +1259,7 @@ function drawPlayerFront(T){
   const w=112,bx=x-w/2,by=y-182-rideOff(),r=Math.max(0,P.hp/P.maxHp);
   ctx.fillStyle='#000b';ctx.fillRect(bx-2,by-2,w+4,15);ctx.fillStyle=r>.3?'#43d17b':'#e34d66';ctx.fillRect(bx,by,w*r,11);
   ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#fff';const tx=Math.ceil(P.hp)+'';ctx.strokeText(tx,x,by+10);ctx.fillText(tx,x,by+10);
-  ctx.fillStyle='#bfe9ff';ctx.strokeText(names[lead],x,by-5);ctx.fillText(names[lead],x,by-5);let bo=0;if(isAdmin()){ctx.fillStyle='#ff4d4d';ctx.strokeText('👑 Admin',x,by-21);ctx.fillText('👑 Admin',x,by-21);bo=16}else if(bdOwn&&bdWear){ctx.fillStyle='#6fe58a';ctx.strokeText('🏅 Bạc Thủ',x,by-21);ctx.fillText('🏅 Bạc Thủ',x,by-21);bo=16}if(chatB.t>0)bubble(x,by-22-bo,chatB.txt)}
+  ctx.fillStyle='#bfe9ff';ctx.strokeText(names[lead],x,by-5);ctx.fillText(names[lead],x,by-5);let bo=0;if(isAdmin()){ctx.fillStyle='#ff4d4d';ctx.strokeText('Admin',x,by-21);ctx.fillText('Admin',x,by-21);bo=16}else if(bdOwn&&bdWear){ctx.fillStyle='#6fe58a';ctx.strokeText('🏅 Bạc Thủ',x,by-21);ctx.fillText('🏅 Bạc Thủ',x,by-21);bo=16}if(chatB.t>0)bubble(x,by-22-bo,chatB.txt)}
 function drawSlash(s){
   const p=s.t/s.dur,al=Math.max(0,1-p*p),a=s.a;ctx.save();ctx.globalAlpha=al;ctx.lineCap='round';ctx.lineJoin='round';
   if(s.kind==='tlong'){drawTlongSlash(s,p,a);ctx.restore();return}
@@ -1463,6 +1500,7 @@ function netRecv(o){if(!o||o.id===NET.id||typeof o!=='object')return;const n=Str
   if(o.t==='pos'){let p=NET.peers[o.id];if(!p)p=NET.peers[o.id]={peer:true,pid:o.id,hide:0,aggro:false,flash:0,t:0,type:0,x:+o.x||0,y:+o.y||0,an:0};
     p.tx=+o.x||0;p.ty=+o.y||0;if(p.map!==o.map||Math.hypot(p.tx-p.x,p.ty-p.y)>400){p.x=p.tx;p.y=p.ty}
     Object.assign(p,{as:(o.as===0||o.as===1)?o.as:-1,st:!!o.st,map:o.map,n,lead:o.lead|0,dir:o.dir||'down',mv:!!o.mv,atk:+o.atk||0,mount:!!o.mount,hp:+o.hp||0,maxhp:+o.mhp||1000,dead:!!o.dead,vanish:!!o.vanish,gl:!!o.gl,hd:!!o.hd,hl:!!o.hl,bd:!!o.bd,ad:!!o.ad&&n.toLowerCase()==='lys',wg:!!o.wg,fs:+o.fs|0,seen:performance.now()});p.hide=p.vanish?1:0}
+  else if(o.t==='lb')lbPeer(n,o);
   else if(o.t==='cast')peerCast(o);
   else if(o.t==='fx')fxRecv(o);
   else if(o.t==='sk')gfxRecv(o);
@@ -1496,7 +1534,7 @@ function drawPeer(n,T,z){const x=n.x,y=n.y,fy=n.fs?17:n.wg?58+Math.sin(T*.04+n.x
   const w=112,bx=x-w/2,by=y-182-off,r=Math.max(0,Math.min(1,n.hp/(n.maxhp||1)));
   ctx.fillStyle='#000b';ctx.fillRect(bx-2,by-2,w+4,15);ctx.fillStyle=r>.3?'#43d17b':'#e34d66';ctx.fillRect(bx,by,w*r,11);
   ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#fff';const tx=Math.ceil(n.hp)+'';ctx.strokeText(tx,x,by+10);ctx.fillText(tx,x,by+10);
-  ctx.fillStyle='#ffb0a0';const nm='⚔ '+n.n;ctx.strokeText(nm,x,by-5);ctx.fillText(nm,x,by-5);if(n.ad){ctx.fillStyle='#ff4d4d';ctx.strokeText('👑 Admin',x,by-21);ctx.fillText('👑 Admin',x,by-21)}else if(n.bd){ctx.fillStyle='#6fe58a';ctx.strokeText('🏅 Bạc Thủ',x,by-21);ctx.fillText('🏅 Bạc Thủ',x,by-21)}
+  ctx.fillStyle='#ffb0a0';const nm='⚔ '+n.n;ctx.strokeText(nm,x,by-5);ctx.fillText(nm,x,by-5);if(n.ad){ctx.fillStyle='#ff4d4d';ctx.strokeText('Admin',x,by-21);ctx.fillText('Admin',x,by-21)}else if(n.bd){ctx.fillStyle='#6fe58a';ctx.strokeText('🏅 Bạc Thủ',x,by-21);ctx.fillText('🏅 Bạc Thủ',x,by-21)}
   if(n.say&&performance.now()-n.st<6000)bubble(x,by-22-((n.bd||n.ad)?16:0),n.say)}
 function peerItems(items,T){const now=performance.now();for(const id in NET.peers){const p=NET.peers[id];if(now-p.seen>4000){delete NET.peers[id];continue}if(p.map!==cur)continue;
   items.push({y:p.y,d:()=>{const z=.168*VH/146;person(p.x,p.y,'#2e86c1','#2c1810',T,p.fx||1,true,1);ctx.font=`bold ${12/z}px system-ui`;ctx.textAlign='center';ctx.lineWidth=3/z;ctx.strokeStyle='#000';ctx.fillStyle='#9fe7ff';ctx.strokeText(p.n,p.x,p.y-112);ctx.fillText(p.n,p.x,p.y-112);if(p.say&&now-p.st<6000)bubble(p.x,p.y-128,p.say)}})}}
