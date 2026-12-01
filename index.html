@@ -167,12 +167,6 @@ const names=['Tiên Tử','Đạo Sĩ','Tiên Nhân','Obito','Tín Đồ Lucifer
 function fighter(type,x,face,isPlayer){return {type,x,home:x,y:365,face,hp:1000,maxHp:1000,rage:0,maxRage:700,anim:0,act:'idle',actTime:0,guard:0,flash:0,isPlayer,dead:false,alpha:1,phased:false}}
 
 const HERO=new Image();HERO.src='hero.png';
-/* vẽ nhân vật: hòa trộn 2 frame liền kề + nảy nhẹ theo bước chân cho mượt (sprite chỉ có 4 frame mỗi hướng) */
-function drawHero(row,an,mv,x,y){const g=ctx;g.imageSmoothingEnabled=false;let c=0,c2=0,a=0,bob=0,sq=1;
- if(mv){const f=(an||0)/6;c=Math.floor(f)%4;c2=(c+1)%4;a=f-Math.floor(f);const ph=Math.abs(Math.sin((an||0)*Math.PI/12));bob=ph*5;sq=1+ph*.025}
- const h=146*sq,yy=y-bob-(h-146);g.drawImage(HERO,c*100,row*112,100,112,x,yy,130,h);
- if(a>.02){g.globalAlpha=a;g.drawImage(HERO,c2*100,row*112,100,112,x,yy,130,h);g.globalAlpha=1}
- g.imageSmoothingEnabled=true}
 let kho={2:1},selMode='battle',inWorld=true,W={x:450,y:330,dir:'down',anim:0,moving:false},pickups=[],spawnT=90,joyV={x:0,y:0},trees=Array.from({length:22},(_,i)=>({x:(i*173+40)%880+10,y:200+(i*89)%250,s:.7+(i%4)*.18}));
 const $=id=>document.getElementById(id);
 const IC={
@@ -306,7 +300,7 @@ function spawnObito(){if(vnpcs.length)return;vnpcs.push(mkEnemy(3,1720,760,-1,1)
 spawnObito();
 function phSprite(x,y,h){ctx.save();ctx.fillStyle='#3b3f4f';ctx.beginPath();ctx.moveTo(x-h*.22,y);ctx.lineTo(x-h*.14,y-h*.62);ctx.lineTo(x+h*.14,y-h*.62);ctx.lineTo(x+h*.22,y);ctx.fill();ctx.fillStyle='#5a5f73';ctx.beginPath();ctx.arc(x,y-h*.72,h*.12,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=`bold ${h*.2}px system-ui`;ctx.textAlign='center';ctx.fillText('?',x,y-h*.3);ctx.restore()}
 function startBattle(n){lastNpc=n;pendingLoot=null;joyV={x:0,y:0};joyEnd();startGame(lead,n.type)}
-function refreshHud(){setPad();const lv=1+Object.values(pts).reduce((a,b)=>a+b,0);{const an=$('avName');an.textContent=playerName||names[lead];if(bdOwn&&bdWear){const b=document.createElement('span');b.style.color='#6fe58a';b.textContent=' 🏅Bạc Thủ';an.appendChild(b)}}$('avLv').textContent='Lv '+lv;$('avGold').textContent='💰 '+gold;const im=$('avImg');if(im.dataset.t!==''+lead){im.src=sprites[lead].src;im.dataset.t=lead}}
+function refreshHud(){setPad();const lv=1+Object.values(pts).reduce((a,b)=>a+b,0);{const an=$('avName');an.textContent=playerName||names[lead];if(isAdmin()){const b=document.createElement('span');b.style.color='#ff4d4d';b.textContent=' 👑Admin';an.appendChild(b)}else if(bdOwn&&bdWear){const b=document.createElement('span');b.style.color='#6fe58a';b.textContent=' 🏅Bạc Thủ';an.appendChild(b)}}$('avLv').textContent='Lv '+lv;$('avGold').textContent='💰 '+gold;const im=$('avImg');if(im.dataset.t!==''+lead){im.src=sprites[lead].src;im.dataset.t=lead}}
 function changeMap(n,from){
  if(n==='village'){if(from==='casino'){cur='village';W.x=110;W.y=760;W.dir='right'}else{stash=npcs;npcs=[];cur='village';W.x=1000;W.y=1370;W.dir='up'}}else if(n==='casino'){cur='casino';W.x=1880;W.y=750;W.dir='left'}else if(n==='dojo'){cur='dojo';W.x=1000;W.y=1340;W.dir='up';fillDojo()}else if(n==='shrine'){if(from==='dojo'){cur='shrine';W.x=1000;W.y=210;W.dir='down'}else{stash=npcs;npcs=[];cur='shrine';W.x=110;W.y=750;W.dir='right'}}else if(n==='ice'){if(cur==='field'){stash=npcs;npcs=[]}cur='ice';if(from==='cave'){W.x=1000;W.y=1360;W.dir='up'}else{W.x=1000;W.y=260;W.dir='down'}}else if(n==='cave'){cur='cave';W.x=1000;W.y=270;W.dir='down';fillCave()}else{npcs=stash||npcs;cur='field';if(from==='ice'){W.x=1200;W.y=1650;W.dir='up'}else if(from==='shrine'){W.x=2250;W.y=1000;W.dir='left'}else{W.x=1200;W.y=275;W.dir='down'}}
  fade=40;coins=[];floats=[];waves=[];actKey='';F=null;drops=[];smashes=[];$('actBtn').style.display='none';
@@ -397,7 +391,7 @@ function drawWorld(){
  const items=[...curNpcs(true).map(n=>({y:n.y,d:()=>{n.peer?drawPeer(n,T,z):drawEnemy(n,z)}})),
  {y:W.y+(flyH>20?600:0),d:()=>{if(!P.vanish){ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(W.x,W.y,30,9,0,0,7);ctx.fill()}ctx.globalAlpha=P.vanish?0:P.hide>0?.35:(P.dead>0?.4:1);if(ride&&!P.vanish)drawFoxMount(W.x,W.y,T);ctx.save();if(ride)ctx.translate(0,-RIDE_H);ctx.translate(0,-flyH);if(hlkOn()&&!P.vanish)drawRideSword(W.x,W.y,W.dir,T,W.moving,tlkOn());if(wingOn&&W.moving){ctx.translate(W.x,W.y-80);ctx.rotate(W.dir==='left'?-.1:W.dir==='right'?.1:0);ctx.translate(-W.x,-(W.y-80))}if(wingOn&&W.dir!=='up')drawWings(W.x,W.y,W.dir,T,W.moving);
   if(false){const im=sprites[lead],h=150,w=im.naturalWidth/im.naturalHeight*h,bob=W.moving?Math.abs(Math.sin(W.anim*.25))*5:0,fl=((W.dir==='left'||W.dir==='right')?(lastL=W.dir==='left'):lastL)===(lead===4)?-1:1;ctx.save();ctx.translate(W.x+(W.atk>0?({left:-14,right:14}[W.dir]||0):0),W.y-bob);ctx.scale(fl,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
-  else if(HERO.naturalHeight){const row={down:0,up:1,left:2,right:3}[W.dir],lx=W.atk>0?({left:-14,right:14}[W.dir]||0):0;drawHero(row,W.anim,W.moving,W.x-65+lx,W.y-146)}if(wingOn&&W.dir==='up')drawWings(W.x,W.y,W.dir,T,W.moving);ctx.restore();ctx.globalAlpha=1}}];
+  else if(HERO.naturalHeight){const row={down:0,up:1,left:2,right:3}[W.dir],col=W.moving?Math.floor(W.anim/6)%4:0,lx=W.atk>0?({left:-14,right:14}[W.dir]||0):0;ctx.imageSmoothingEnabled=false;ctx.drawImage(HERO,col*100,row*112,100,112,W.x-65+lx,W.y-146,130,146);ctx.imageSmoothingEnabled=true}if(wingOn&&W.dir==='up')drawWings(W.x,W.y,W.dir,T,W.moving);ctx.restore();ctx.globalAlpha=1}}];
  if(cur==='field'){items.push({y:TREE.y,d:()=>{drawAncient(TREE.x,TREE.y,T);ctx.font=`bold ${15/z}px system-ui`;ctx.textAlign='center';ctx.lineWidth=3/z;ctx.strokeStyle='#000';ctx.fillStyle='#ffe6a8';ctx.strokeText('🌳 Cổ Thụ',TREE.x,TREE.y+60);ctx.fillText('🌳 Cổ Thụ',TREE.x,TREE.y+60)}});
   items.push({y:170,d:()=>{ctx.fillStyle='#5a3a1a';ctx.fillRect(1090,60,16,110);ctx.fillRect(1294,60,16,110);ctx.fillRect(1070,50,260,22);ctx.font='bold 22px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#ffe6a8';ctx.strokeText('🏘 LÀNG',1200,118);ctx.fillText('🏘 LÀNG',1200,118)}})}
  else if(cur==='village'){HOUSES.forEach(h=>items.push({y:h[1],d:()=>drawHouse(...h)}));STALLS.forEach(s=>items.push({y:s.y,d:()=>drawStall(s,T)}));items.push({y:860,d:()=>drawFountain(1000,860,T)});items.push({y:760,d:()=>{ctx.fillStyle='#5a3a1a';ctx.fillRect(90,690,14,80);ctx.fillRect(60,668,160,34);ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#ffe6a8';ctx.strokeText('🎰 Casino ◀',140,693);ctx.fillText('🎰 Casino ◀',140,693)}});
@@ -512,13 +506,14 @@ function renameCost(){return renames>=1?6000:0}
 function saveName(){const v=($('pnIn').value||'').trim().slice(0,16);
   if(!v){toast('Hãy nhập tên mới');return}
   if(v===playerName){toast('Tên mới trùng tên hiện tại');return}
+  if(nameTaken(v)){toast('Tên này đã có người dùng!');return}
   const cost=renameCost();if(gold<cost){toast('Không đủ xu! Cần '+cost+' 💰');return}
   gold-=cost;renames++;playerName=v;save();refreshHud();renderProfile();
   toast(cost?'Đã đổi tên (-'+cost+' xu)':'Đã đặt tên (miễn phí lần đầu)')}
 function renderProfile(){
  const lv=1+Object.values(pts).reduce((a,b)=>a+b,0),sw=swordItem(),own=Object.keys(kho).filter(k=>kho[k]>0).map(k=>names[k]).join(', ')||'—',nf=Object.values(fish||{}).reduce((a,b)=>a+(b||0),0),R=(l,v)=>`<div class="row"><div style="flex:1;color:#c4c9dc">${l}</div><b style="color:#ffe6a8">${v}</b></div>`;
  $('train').innerHTML=`<h2 style="color:#f7e2b0;margin:0">👤 HỒ SƠ NHÂN VẬT</h2><div style="display:flex;align-items:center;gap:14px;width:min(560px,94%)"><div style="width:92px;height:92px;border-radius:50%;overflow:hidden;border:3px solid #f5dfaa;background:#26305a;flex:none"><img src="${sprites[lead].src}" style="width:100%;height:100%;object-fit:cover;object-position:50% 3%"></div><div style="flex:1"><div style="color:#c4c9dc;font-size:12px">Tên nhân vật • ${renameCost()?'Đổi tên: 6000 💰 xu':'Đổi tên lần đầu: MIỄN PHÍ'}</div><div style="display:flex;gap:6px"><input id="pnIn" maxlength="16" value="${(playerName||'').replace(/"/g,'&quot;')}" placeholder="Đặt tên..." style="flex:1;min-width:0;padding:8px;border-radius:8px;border:1px solid #8b7958;background:#10172f;color:#fff;font-size:15px"><button onclick="saveName()">${renameCost()?'Đổi (6000💰)':'Lưu (free)'}</button></div><div style="color:#c4c9dc;font-size:12px;margin-top:4px">Đang dùng tướng: ${names[lead]}</div></div></div>`
- +R('Cấp',lv)+R('💰 Vàng',gold)+R('⭐ Điểm tu luyện chưa dùng',points)+R('Chỉ số tu luyện',`⚔${pts.atk} ✨${pts.skill} 🛡${pts.def} ❤${pts.hp} 🔥${pts.rage} ⚡${pts.spd}`)+R('🦸 Tướng sở hữu',own)+R('🦊 Linh thú',pets.fox?'Cáo 9 Đuôi'+(ride?' (đang cưỡi)':''):'—')+R('🗡 Kiếm đang cầm',sw?sw.n:'Tay không')+R('🎒 Số món đồ',bag.length)+R('🐟 Số cá',nf)+R('🎰 Lượt chơi casino',cPlays)+R('🏅 Huy hiệu',bdOwn?'Bạc Thủ <button onclick="toggleBadge()">'+(bdWear?'Tháo':'Đeo')+'</button>':'Chưa có ('+cPlays+'/50 lượt)')
+ +R('Cấp',lv)+R('💰 Vàng',gold)+R('⭐ Điểm tu luyện chưa dùng',points)+R('Chỉ số tu luyện',`⚔${pts.atk} ✨${pts.skill} 🛡${pts.def} ❤${pts.hp} 🔥${pts.rage} ⚡${pts.spd}`)+R('🦸 Tướng sở hữu',own)+R('🦊 Linh thú',pets.fox?'Cáo 9 Đuôi'+(ride?' (đang cưỡi)':''):'—')+R('🗡 Kiếm đang cầm',sw?sw.n:'Tay không')+R('🎒 Số món đồ',bag.length)+R('🐟 Số cá',nf)+R('🎰 Lượt chơi casino',cPlays)+R('🏅 Huy hiệu',bdOwn?'Bạc Thủ <button onclick="toggleBadge()">'+(bdWear?'Tháo':'Đeo')+'</button>':'Chưa có ('+cPlays+'/50 lượt)')+accRows(R)
  +'<button style="margin-top:8px" onclick="closePanel()">Đóng</button>'}
 function openBag(){if(state!=='world')return;renderBag();openPanel('train')}
 function renderBag(){
@@ -527,8 +522,74 @@ function renderBag(){
 const TIERS=[{k:'Bình thường',p:.7,c:'#d6dbe6',v:[2,4]},{k:'Hiếm',p:.4,c:'#5bb8ff',v:[5,8]},{k:'Huyền thoại',p:.1,c:'#c77dff',v:[9,14]},{k:'Legendary',p:.05,c:'#ffb02e',v:[15,25]},{k:'Satan',p:0,c:'#ff2a2a',v:[40,40]},{k:'Thần Khí',p:0,c:'#ff7a1a',v:[60,60]}];
 const ITEMS={atk:['Thiết Kiếm','Thanh Phong Kiếm','Tử Điện Kiếm','Thiên Long Kiếm'],def:['Giáp Vải','Giáp Hộ Thân','Huyền Quy Giáp','Kim Thiền Giáp'],rage:['Hộ Phù','Ngọc Bội','Linh Châu','Nộ Long Phù']};
 const STAT={atk:'sát thương',def:'giảm sát thương nhận',rage:'giảm hồi chiêu'};
-function save(){try{localStorage.setItem('thdd',JSON.stringify({kho,gold,bag,pts,points,fish,playerName,spins,renames,pets,ride,cPlays,bdOwn,bdWear,angMat,wingOwn,wingOn,usedCodes,rawSwords,forgePts,forgeSt}))}catch(e){}}
-function loadSave(){try{const d=JSON.parse(localStorage.getItem('thdd'));if(d){kho=d.kho||kho;gold=d.gold||0;bag=d.bag||[];pts=Object.assign(pts,d.pts||{});points=d.points||0;for(const k in CAP){if((pts[k]||0)>CAP[k]){points+=pts[k]-CAP[k];pts[k]=CAP[k]}}fish=d.fish||{};playerName=d.playerName||'';spins=d.spins||0;renames=d.renames||0;pets=d.pets||{};ride=!!(d.ride&&pets.fox);cPlays=d.cPlays||0;bdOwn=!!d.bdOwn;bdWear=!!d.bdWear;usedCodes=Array.isArray(d.usedCodes)?d.usedCodes:[];rawSwords=d.rawSwords|0;forgePts=d.forgePts|0;forgeSt=d.forgeSt&&typeof d.forgeSt.hit==='number'?d.forgeSt:null;angMat=d.angMat||0;wingOwn=!!d.wingOwn;wingOn=!!(d.wingOn&&d.wingOwn)&&!ride;for(const q in kho)kho[q]=Math.min(1,kho[q]||0)}}catch(e){}}
+/* ============ TÀI KHOẢN (đăng kí / đăng nhập) ============ */
+let SAVEKEY='thdd',curUser=null;
+const ACC_KEY='thdd_acc',SESS_KEY='thdd_sess',ACC_TTL=30*864e5,ADMIN_KEY='1yuyo9tz1q';
+const accRead=()=>{try{const d=JSON.parse(localStorage.getItem(ACC_KEY));return d&&typeof d==='object'?d:{}}catch(e){return{}}};
+const accWrite=d=>{try{localStorage.setItem(ACC_KEY,JSON.stringify(d))}catch(e){}};
+const pwHash=(u,p)=>gcHash('thdd|'+u.toLowerCase()+'|'+p);
+const isAdmin=()=>!!curUser&&curUser.toLowerCase()==='lys';
+function accPurge(){const db=accRead(),now=Date.now();let ch=false;for(const k in db){if(now-(db[k].last||0)>ACC_TTL){try{localStorage.removeItem('thdd_u_'+k)}catch(e){}delete db[k];ch=true}}if(ch)accWrite(db);try{const s=localStorage.getItem(SESS_KEY);if(s&&!db[s])localStorage.removeItem(SESS_KEY)}catch(e){}}
+function touchAcc(){if(!curUser)return;const db=accRead(),a=db[curUser.toLowerCase()];if(!a)return;const now=Date.now(),nm=playerName||curUser;if(a.n===nm&&now-(a.last||0)<60000)return;a.n=nm;a.last=now;accWrite(db)}
+function nameTaken(v,reg){const l=v.toLowerCase(),me=curUser?curUser.toLowerCase():'';if(!reg&&l==='lys'&&me!=='lys')return true;const db=accRead();for(const k in db){if(k===me)continue;if(k===l||String(db[k].n||'').toLowerCase()===l)return true}try{for(const id in NET.peers){if(String(NET.peers[id].n||'').toLowerCase()===l)return true}}catch(e){}return false}
+function logout(){save();try{localStorage.removeItem(SESS_KEY)}catch(e){}location.reload()}
+function accBoot(){accPurge();let s=null;try{s=localStorage.getItem(SESS_KEY)}catch(e){}const db=accRead();if(s&&db[s]){curUser=db[s].u;SAVEKEY='thdd_u_'+s;db[s].last=Date.now();accWrite(db);return true}let legacy=false;try{legacy=!!localStorage.getItem('thdd')}catch(e){}showAuth(legacy);return false}
+function showAuth(legacy){
+ const o=document.createElement('div');o.id='authBox';
+ o.style.cssText='position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#0b1025,#1a2040);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif';
+ document.body.appendChild(o);
+ let mode=legacy?'reg':'login',msg='',okm=false;
+ const IN='width:100%;padding:11px;border-radius:10px;border:1px solid #8b7958;background:#10172f;color:#fff;font-size:16px;margin-top:8px;box-sizing:border-box';
+ const tab=(m,t)=>`<button data-m="${m}" style="flex:1;${mode===m?'border-color:#ffd966;color:#ffd966':''}">${t}</button>`;
+ const draw=()=>{
+  o.innerHTML=`<div style="width:min(380px,100%);border:1px solid #8c754b;border-radius:18px;background:#111a35;padding:18px;box-shadow:0 12px 40px #000a">
+  <h2 style="margin:0 0 4px;color:#f7e2b0;text-align:center;font-size:22px">✦ TIÊN HIỆP ĐỐI ĐẦU ✦</h2>
+  <div style="text-align:center;color:#c4c9dc;font-size:12px;margin-bottom:12px;line-height:1.5">${legacy?'Bạn đã chơi từ trước — hãy đăng kí để lưu toàn bộ tiến trình vào tài khoản.':'Đăng kí hoặc đăng nhập để chơi'}</div>
+  <div style="display:flex;gap:8px">${legacy?tab('reg','Đăng kí'):tab('login','Đăng nhập')+tab('reg','Đăng kí')}</div>
+  <input id="au" maxlength="16" placeholder="Tên tài khoản (cũng là tên nhân vật)" autocomplete="username" autocapitalize="off" style="${IN}">
+  <input id="ap" type="password" placeholder="Mật khẩu" autocomplete="${mode==='reg'?'new-password':'current-password'}" style="${IN}">
+  ${mode==='reg'?`<input id="ap2" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password" style="${IN}">`:''}
+  <input id="ak" placeholder="Khoá Admin" autocomplete="off" style="${IN};display:none">
+  <div id="am" style="min-height:20px;margin-top:8px;font-size:13px;text-align:center;color:${okm?'#6fe58a':'#ff9a8a'}">${msg}</div>
+  <button id="ago" style="width:100%;margin-top:6px">${mode==='reg'?'Đăng kí & chơi':'Đăng nhập'}</button>
+  <div style="color:#8e97b5;font-size:11px;text-align:center;margin-top:10px;line-height:1.5">⚠ Tài khoản không chơi quá 30 ngày sẽ bị xoá.<br>Dữ liệu lưu trên thiết bị này.</div></div>`;
+  o.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;msg='';draw()});
+  const au=o.querySelector('#au'),ak=o.querySelector('#ak');
+  au.oninput=()=>{ak.style.display=(mode==='reg'&&au.value.trim().toLowerCase()==='lys')?'block':'none'};
+  o.querySelector('#ago').onclick=go;o.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});
+ };
+ const err=m=>{msg=m;okm=false;const e=o.querySelector('#am');if(e){e.textContent=m;e.style.color='#ff9a8a'}};
+ const go=()=>{
+  const u=o.querySelector('#au').value.trim(),p=o.querySelector('#ap').value,k=u.toLowerCase(),db=accRead();
+  if(mode==='reg'){
+   if(!/^[\p{L}\p{N}_.-]{3,16}$/u.test(u))return err('Tên 3–16 ký tự, chỉ gồm chữ, số, _ . -');
+   if(p.length<4)return err('Mật khẩu tối thiểu 4 ký tự');
+   if(p!==o.querySelector('#ap2').value)return err('Mật khẩu nhập lại không khớp');
+   if(k==='lys'&&gcHash('lys-admin|'+o.querySelector('#ak').value.trim())!==ADMIN_KEY)return err('Tên Lys dành riêng cho Admin — cần Khoá Admin đúng');
+   if(nameTaken(u,true))return err('Tên này đã có người dùng, hãy chọn tên khác');
+   let d={playerName:u};
+   if(legacy){try{const old=JSON.parse(localStorage.getItem('thdd'));if(old&&typeof old==='object'){d=old;const pn=String(d.playerName||'');if(!pn||(pn.toLowerCase()==='lys'&&k!=='lys')||nameTaken(pn,true))d.playerName=u}}catch(e){}}
+   db[k]={u,h:pwHash(u,p),created:Date.now(),last:Date.now(),n:d.playerName};accWrite(db);
+   try{localStorage.setItem('thdd_u_'+k,JSON.stringify(d));if(legacy)localStorage.removeItem('thdd');localStorage.setItem(SESS_KEY,k)}catch(e){return err('Không lưu được dữ liệu trên thiết bị')}
+   location.reload();
+  }else{
+   const a=db[k];
+   if(!u||!p)return err('Hãy nhập tên tài khoản và mật khẩu');
+   if(!a)return err('Tài khoản không tồn tại (có thể đã bị xoá do quá 30 ngày không chơi)');
+   if(a.h!==pwHash(a.u,p))return err('Sai mật khẩu');
+   a.last=Date.now();accWrite(db);try{localStorage.setItem(SESS_KEY,k)}catch(e){}location.reload();
+  }
+ };
+ draw();
+}
+function accRows(R){let h=R('👤 Tài khoản',curUser||'—');if(isAdmin())h+=R('🏅 Huy hiệu','<span style="color:#ff4d4d">👑 Admin</span>')+'<button style="margin-top:8px;border-color:#ff6b6b" onclick="renderAdmin()">🛠 Bảng Admin</button>';return h+'<button style="margin-top:8px" onclick="logout()">🚪 Đăng xuất</button>'}
+function renderAdmin(){if(!isAdmin())return;const db=accRead(),now=Date.now(),me=curUser.toLowerCase();
+ const rows=Object.keys(db).map(k=>{const a=db[k],dd=Math.floor((now-(a.last||0))/864e5);return `<div class="row"><div style="flex:1"><b style="color:#ffe6a8">${a.u}</b> <small style="color:#c1c9df">chơi lần cuối ${dd} ngày trước (còn ${Math.max(0,30-dd)} ngày)</small></div>${k===me?'':`<button onclick="admDel('${k}')">Xoá</button>`}</div>`}).join('');
+ $('train').innerHTML=`<h2 style="color:#ff8a8a;margin:0">🛠 BẢNG ADMIN</h2><div style="color:#ffd966;font-weight:700">💰 ${gold} • ⭐ ${points} • 🎡 ${spins}</div><div class="crow"><button onclick="adm('gold')">+100.000 💰</button><button onclick="adm('pt')">+1000 ⭐</button><button onclick="adm('spin')">+500 🎡</button></div><div class="crow"><button onclick="adm('sword')">+Kiếm Satan</button><button onclick="adm('wing')">+Cánh Thiên Thần</button></div><div style="color:#f7e2b0;font-weight:700;margin-top:6px">Tài khoản trên thiết bị này</div>${rows}<div class="crow"><button onclick="renderProfile()">Quay lại</button><button onclick="closePanel()">Đóng</button></div>`}
+function adm(t){if(!isAdmin())return;if(t==='gold')gold+=100000;else if(t==='pt')points+=1000;else if(t==='spin')spins+=500;else if(t==='sword')bag.push({n:'Kiếm Của Satan',s:'atk',t:4,v:40});else if(t==='wing')wingOwn=true;save();refreshHud();renderAdmin();toast('✔ Admin: đã thêm')}
+function admDel(k){if(!isAdmin()||k===curUser.toLowerCase())return;if(!confirm('Xoá tài khoản '+k+'?'))return;const db=accRead();delete db[k];accWrite(db);try{localStorage.removeItem('thdd_u_'+k)}catch(e){}renderAdmin()}
+function save(){if(!curUser)return;try{localStorage.setItem(SAVEKEY,JSON.stringify({kho,gold,bag,pts,points,fish,playerName,spins,renames,pets,ride,cPlays,bdOwn,bdWear,angMat,wingOwn,wingOn,usedCodes,rawSwords,forgePts,forgeSt}))}catch(e){}touchAcc()}
+function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVEKEY));if(d){kho=d.kho||kho;gold=d.gold||0;bag=d.bag||[];pts=Object.assign(pts,d.pts||{});points=d.points||0;for(const k in CAP){if((pts[k]||0)>CAP[k]){points+=pts[k]-CAP[k];pts[k]=CAP[k]}}fish=d.fish||{};playerName=d.playerName||'';spins=d.spins||0;renames=d.renames||0;pets=d.pets||{};ride=!!(d.ride&&pets.fox);cPlays=d.cPlays||0;bdOwn=!!d.bdOwn;bdWear=!!d.bdWear;usedCodes=Array.isArray(d.usedCodes)?d.usedCodes:[];rawSwords=d.rawSwords|0;forgePts=d.forgePts|0;forgeSt=d.forgeSt&&typeof d.forgeSt.hit==='number'?d.forgeSt:null;angMat=d.angMat||0;wingOwn=!!d.wingOwn;wingOn=!!(d.wingOn&&d.wingOwn)&&!ride;for(const q in kho)kho[q]=Math.min(1,kho[q]||0)}}catch(e){}}
 function bonus(k){return Math.min(k==='def'?60:300,bag.filter(i=>i.s===k).reduce((a,i)=>a+i.v,0))/100}
 function rollLoot(){const got=[];TIERS.forEach((t,ti)=>{if(Math.random()<t.p){const k=['atk','def','rage'][Math.floor(Math.random()*3)];got.push({n:ITEMS[k][ti],s:k,t:ti,v:t.v[0]+Math.floor(Math.random()*(t.v[1]-t.v[0]+1))})}});return{got,g:50+Math.floor(Math.random()*100)}}
 function endBattle(b){
@@ -1068,7 +1129,7 @@ function aoeHit(a){
   if(a.kind==='swirl'&&a.own==='e')for(let k=0;k<24;k++)coins.push({x:a.x,y:a.y-50,vx:(Math.random()-.5)*12,vy:(Math.random()-.5)*12,g:0,life:26,c:'#1a0a2a',r:4})}
 function combatUpdate(dt){chatB.t=Math.max(0,chatB.t-dt);NET.ck-=dt;{const now=performance.now(),wa=W.atk>0;NET.wa=wa;
   for(const id in NET.peers){const p=NET.peers[id];if(now-p.seen>4000){delete NET.peers[id];continue}const k=Math.min(1,.3*dt);p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;if(p.mv)p.an+=dt}}
-if((NET.tk+=dt)>4){NET.tk=0;netSend({t:'pos',as:AR.slot,st:P.stun>0,x:Math.round(W.x),y:Math.round(W.y),map:cur,lead,dir:W.dir,mv:W.moving,atk:W.atk,mount:!!ride,hp:Math.round(P.hp),mhp:P.maxHp,dead:P.dead>0,vanish:!!P.vanish||P.hide>0,gl:!!(P.glow||P.dash),hd:P.hide>0,hl:P.heal>0,bd:!!(bdOwn&&bdWear),wg:!!wingOn,fs:hlkOn()?(tlkOn()?2:1):0});for(const id in NET.out){netSend({t:'hit',to:id,d:NET.out[id],map:cur})}NET.out={}}
+if((NET.tk+=dt)>4){NET.tk=0;netSend({t:'pos',as:AR.slot,st:P.stun>0,x:Math.round(W.x),y:Math.round(W.y),map:cur,lead,dir:W.dir,mv:W.moving,atk:W.atk,mount:!!ride,hp:Math.round(P.hp),mhp:P.maxHp,dead:P.dead>0,vanish:!!P.vanish||P.hide>0,gl:!!(P.glow||P.dash),hd:P.hide>0,hl:P.heal>0,bd:!!(bdOwn&&bdWear),ad:isAdmin(),wg:!!wingOn,fs:hlkOn()?(tlkOn()?2:1):0});for(const id in NET.out){netSend({t:'hit',to:id,d:NET.out[id],map:cur})}NET.out={}}
 
   for(let i=0;i<3;i++)P.cd[i]=Math.max(0,P.cd[i]-dt);
   P.acd=Math.max(0,P.acd-dt);P.stun=Math.max(0,P.stun-dt);P.inv=Math.max(0,P.inv-dt);P.flash=Math.max(0,P.flash-dt);
@@ -1161,7 +1222,7 @@ function drawPlayerFront(T){
   const w=112,bx=x-w/2,by=y-182-rideOff(),r=Math.max(0,P.hp/P.maxHp);
   ctx.fillStyle='#000b';ctx.fillRect(bx-2,by-2,w+4,15);ctx.fillStyle=r>.3?'#43d17b':'#e34d66';ctx.fillRect(bx,by,w*r,11);
   ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#fff';const tx=Math.ceil(P.hp)+'';ctx.strokeText(tx,x,by+10);ctx.fillText(tx,x,by+10);
-  ctx.fillStyle='#bfe9ff';ctx.strokeText(names[lead],x,by-5);ctx.fillText(names[lead],x,by-5);let bo=0;if(bdOwn&&bdWear){ctx.fillStyle='#6fe58a';ctx.strokeText('🏅 Bạc Thủ',x,by-21);ctx.fillText('🏅 Bạc Thủ',x,by-21);bo=16}if(chatB.t>0)bubble(x,by-22-bo,chatB.txt)}
+  ctx.fillStyle='#bfe9ff';ctx.strokeText(names[lead],x,by-5);ctx.fillText(names[lead],x,by-5);let bo=0;if(isAdmin()){ctx.fillStyle='#ff4d4d';ctx.strokeText('👑 Admin',x,by-21);ctx.fillText('👑 Admin',x,by-21);bo=16}else if(bdOwn&&bdWear){ctx.fillStyle='#6fe58a';ctx.strokeText('🏅 Bạc Thủ',x,by-21);ctx.fillText('🏅 Bạc Thủ',x,by-21);bo=16}if(chatB.t>0)bubble(x,by-22-bo,chatB.txt)}
 function drawSlash(s){
   const p=s.t/s.dur,al=Math.max(0,1-p*p),a=s.a;ctx.save();ctx.globalAlpha=al;ctx.lineCap='round';ctx.lineJoin='round';
   if(s.kind==='tlong'){drawTlongSlash(s,p,a);ctx.restore();return}
@@ -1349,7 +1410,7 @@ function evtTabs(){return `<div class="crow"><button class="cb${evtTab==='wing'?
 function setTab(t){if(spinning)return;evtTab=t;renderEvent()}
 function renderWing(){const n=angMat,ok=n>=120&&!wingOwn;$('train').innerHTML=evtTabs()+`<h2 style="color:#f7e2b0;margin:0">ĐỔI CÁNH THIÊN THẦN</h2><div style="width:130px">${wingIcon(130)}</div><div style="color:#bfe9ff;font-weight:800;font-size:18px">✨ Vật chất thiên thần: ${n}/120</div><div style="width:min(340px,90%);height:14px;background:#10172f;border-radius:8px;overflow:hidden"><div style="width:${Math.min(100,n/1.2)}%;height:100%;background:linear-gradient(90deg,#ff9f43,#ffe14d,#4cd964,#35d0ff,#b266ff)"></div></div><div style="color:#c4c9dc;font-size:13px;text-align:center;width:min(380px,92%)">Nhặt vật chất ở Đền Thiên Thần (map bên phải Đồng Cỏ). Đủ 120 để đổi Cánh Thiên Thần: bay lượn, vượt chướng ngại.</div>${wingOwn?'<div style="color:#6fe58a;font-weight:800">✅ Đã sở hữu — đeo ở 🐾 Linh thú</div>':`<button onclick="buyWing()" ${ok?'':'disabled'}>Đổi cánh (120 ✨)</button>`}<button onclick="closePanel()">Đóng</button>`}
 function buyWing(){if(angMat<120||wingOwn)return;angMat-=120;wingOwn=true;save();renderWing();toast('Nhận Cánh Thiên Thần! Mở 🐾 Linh thú để đeo')}
-const GCODES={'rlwab5vn8a':200000,'2249i3bau3c':'hlk','1j51flpjman':'tlk'};
+const GCODES={'1970qabqcvc':'th','rlwab5vn8a':200000,'2249i3bau3c':'hlk','1j51flpjman':'tlk'};
 const gcHash=t=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)};
 let gcMsg='',gcOk=false;
 function renderCode(){$('train').innerHTML=evtTabs()+`<h2 style="color:#f7e2b0;margin:0">🎟 NHẬP GIFTCODE</h2><div style="font-size:54px">🎁</div><div style="color:#ffd966;font-weight:700">💰 ${gold} xu</div><input id="gcIn" maxlength="24" placeholder="Nhập mã code..." autocomplete="off" autocapitalize="off" style="width:min(300px,86%);padding:10px;border-radius:10px;border:1px solid #8b7958;background:#10172f;color:#fff;font-size:16px;text-align:center"><div class="cres" style="color:${gcOk?'#6fe58a':'#ff9a8a'}">${gcMsg}</div><div class="crow"><button onclick="redeemCode()">Nhận quà</button><button onclick="closePanel()">Đóng</button></div>`}
@@ -1357,7 +1418,7 @@ function redeemCode(){const v=($('gcIn').value||'').trim().toLowerCase();if(!v){
   const k=gcHash(v),g=GCODES[k];
   if(!g){gcMsg='❌ Mã không hợp lệ';gcOk=false}
   else if(usedCodes.includes(k)){gcMsg='⚠️ Mã này bạn đã dùng rồi';gcOk=false}
-  else if(g==='tlk'){usedCodes.push(k);bag.push({n:'Bạch Thiên Long Kiếm',s:'atk',t:5,v:60});save();refreshHud();gcMsg='🐉 Nhận được Bạch Thiên Long Kiếm!';gcOk=true}else if(g==='hlk'){usedCodes.push(k);bag.push({n:'Hỏa Long Kiếm',s:'atk',t:5,v:60});save();refreshHud();gcMsg='🐉 Nhận được Hỏa Long Kiếm!';gcOk=true}else{usedCodes.push(k);gold+=g;save();refreshHud();gcMsg='🎉 Nhận được '+g.toLocaleString('vi-VN')+' xu!';gcOk=true}
+  else if(g==='th'){usedCodes.push(k);points+=500;spins+=200;bag.push({n:'Kiếm Của Satan',s:'atk',t:4,v:40});const hadW=wingOwn;wingOwn=true;save();refreshHud();gcMsg='🎉 +500 ⭐ điểm tu luyện, +200 🎡 lượt quay, Kiếm Của Satan'+(hadW?'':', Cánh Thiên Thần')+'!';gcOk=true}else if(g==='tlk'){usedCodes.push(k);bag.push({n:'Bạch Thiên Long Kiếm',s:'atk',t:5,v:60});save();refreshHud();gcMsg='🐉 Nhận được Bạch Thiên Long Kiếm!';gcOk=true}else if(g==='hlk'){usedCodes.push(k);bag.push({n:'Hỏa Long Kiếm',s:'atk',t:5,v:60});save();refreshHud();gcMsg='🐉 Nhận được Hỏa Long Kiếm!';gcOk=true}else{usedCodes.push(k);gold+=g;save();refreshHud();gcMsg='🎉 Nhận được '+g.toLocaleString('vi-VN')+' xu!';gcOk=true}
   renderCode()}
 function renderEvent(){if(evtTab==='code')return renderCode();if(evtTab==='wing')return renderWing();
   const grad=WHEEL.map((s,i)=>`${s.c} ${i*60}deg ${(i+1)*60}deg`).join(','),labs=WHEEL.map((s,i)=>`<div class="whl" style="transform:rotate(${i*60+30}deg)"><span>${s.e}<br>${s.l}</span></div>`).join('');
@@ -1401,7 +1462,7 @@ function netSend(o){o.id=NET.id;o.n=playerName||names[lead];try{NET.ch&&NET.ch.p
 function netRecv(o){if(!o||o.id===NET.id||typeof o!=='object')return;const n=String(o.n||'?').slice(0,16);
   if(o.t==='pos'){let p=NET.peers[o.id];if(!p)p=NET.peers[o.id]={peer:true,pid:o.id,hide:0,aggro:false,flash:0,t:0,type:0,x:+o.x||0,y:+o.y||0,an:0};
     p.tx=+o.x||0;p.ty=+o.y||0;if(p.map!==o.map||Math.hypot(p.tx-p.x,p.ty-p.y)>400){p.x=p.tx;p.y=p.ty}
-    Object.assign(p,{as:(o.as===0||o.as===1)?o.as:-1,st:!!o.st,map:o.map,n,lead:o.lead|0,dir:o.dir||'down',mv:!!o.mv,atk:+o.atk||0,mount:!!o.mount,hp:+o.hp||0,maxhp:+o.mhp||1000,dead:!!o.dead,vanish:!!o.vanish,gl:!!o.gl,hd:!!o.hd,hl:!!o.hl,bd:!!o.bd,wg:!!o.wg,fs:+o.fs|0,seen:performance.now()});p.hide=p.vanish?1:0}
+    Object.assign(p,{as:(o.as===0||o.as===1)?o.as:-1,st:!!o.st,map:o.map,n,lead:o.lead|0,dir:o.dir||'down',mv:!!o.mv,atk:+o.atk||0,mount:!!o.mount,hp:+o.hp||0,maxhp:+o.mhp||1000,dead:!!o.dead,vanish:!!o.vanish,gl:!!o.gl,hd:!!o.hd,hl:!!o.hl,bd:!!o.bd,ad:!!o.ad&&n.toLowerCase()==='lys',wg:!!o.wg,fs:+o.fs|0,seen:performance.now()});p.hide=p.vanish?1:0}
   else if(o.t==='cast')peerCast(o);
   else if(o.t==='fx')fxRecv(o);
   else if(o.t==='sk')gfxRecv(o);
@@ -1430,13 +1491,13 @@ function drawPeer(n,T,z){const x=n.x,y=n.y,fy=n.fs?17:n.wg?58+Math.sin(T*.04+n.x
   ctx.save();ctx.globalAlpha=n.vanish?.2:n.dead?.4:1;if(n.flash>0){ctx.filter='brightness(2)';n.flash--}
   if(n.mount){const sv=[W.dir,W.moving,W.anim,FOXF];W.dir=n.dir;W.moving=n.mv;W.anim=n.an;drawFoxMount(x,y,T);W.dir=sv[0];W.moving=sv[1];W.anim=sv[2];FOXF=sv[3]}
   ctx.save();if(n.mount)ctx.translate(0,-RIDE_H);ctx.translate(0,-fy);if(n.fs)drawRideSword(x,y,n.dir,T,n.mv,n.fs===2);if(n.wg&&n.dir!=='up')drawWings(x,y,n.dir,T,n.mv);
-  if(HERO.naturalHeight){const row={down:0,up:1,left:2,right:3}[n.dir]||0,lx=n.atk>0?({left:-14,right:14}[n.dir]||0):0;drawHero(row,n.an,n.mv,x-65+lx,y-146)}if(n.wg&&n.dir==='up')drawWings(x,y,n.dir,T,n.mv);
+  if(HERO.naturalHeight){const row={down:0,up:1,left:2,right:3}[n.dir]||0,col=n.mv?Math.floor(n.an/6)%4:0,lx=n.atk>0?({left:-14,right:14}[n.dir]||0):0;ctx.imageSmoothingEnabled=false;ctx.drawImage(HERO,col*100,row*112,100,112,x-65+lx,y-146,130,146);ctx.imageSmoothingEnabled=true}if(n.wg&&n.dir==='up')drawWings(x,y,n.dir,T,n.mv);
   ctx.restore();ctx.restore();
   const w=112,bx=x-w/2,by=y-182-off,r=Math.max(0,Math.min(1,n.hp/(n.maxhp||1)));
   ctx.fillStyle='#000b';ctx.fillRect(bx-2,by-2,w+4,15);ctx.fillStyle=r>.3?'#43d17b':'#e34d66';ctx.fillRect(bx,by,w*r,11);
   ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#fff';const tx=Math.ceil(n.hp)+'';ctx.strokeText(tx,x,by+10);ctx.fillText(tx,x,by+10);
-  ctx.fillStyle='#ffb0a0';const nm='⚔ '+n.n;ctx.strokeText(nm,x,by-5);ctx.fillText(nm,x,by-5);if(n.bd){ctx.fillStyle='#6fe58a';ctx.strokeText('🏅 Bạc Thủ',x,by-21);ctx.fillText('🏅 Bạc Thủ',x,by-21)}
-  if(n.say&&performance.now()-n.st<6000)bubble(x,by-22-(n.bd?16:0),n.say)}
+  ctx.fillStyle='#ffb0a0';const nm='⚔ '+n.n;ctx.strokeText(nm,x,by-5);ctx.fillText(nm,x,by-5);if(n.ad){ctx.fillStyle='#ff4d4d';ctx.strokeText('👑 Admin',x,by-21);ctx.fillText('👑 Admin',x,by-21)}else if(n.bd){ctx.fillStyle='#6fe58a';ctx.strokeText('🏅 Bạc Thủ',x,by-21);ctx.fillText('🏅 Bạc Thủ',x,by-21)}
+  if(n.say&&performance.now()-n.st<6000)bubble(x,by-22-((n.bd||n.ad)?16:0),n.say)}
 function peerItems(items,T){const now=performance.now();for(const id in NET.peers){const p=NET.peers[id];if(now-p.seen>4000){delete NET.peers[id];continue}if(p.map!==cur)continue;
   items.push({y:p.y,d:()=>{const z=.168*VH/146;person(p.x,p.y,'#2e86c1','#2c1810',T,p.fx||1,true,1);ctx.font=`bold ${12/z}px system-ui`;ctx.textAlign='center';ctx.lineWidth=3/z;ctx.strokeStyle='#000';ctx.fillStyle='#9fe7ff';ctx.strokeText(p.n,p.x,p.y-112);ctx.fillText(p.n,p.x,p.y-112);if(p.say&&now-p.st<6000)bubble(p.x,p.y-128,p.say)}})}}
 function initChat(){const i=$('chatIn');i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')sendChat();else if(e.key==='Escape')toggleChat(false)});
@@ -2080,6 +2141,6 @@ function netSkillScan(){
 /* ảnh nhân vật lấy cố định từ repo GitHub: obito.png, itachi.png, thankiem.png */
 probeVid=function(){};
 
-let speed=1;function loop(t){let dt=Math.min(2,(t-last)/16.67||1);last=t;update(dt*speed);padUpdate();draw();requestAnimationFrame(loop)}initIcons();initOA();initPad();initChat();loadSave();P.hp=P.maxHp=1000+pts.hp*50;lifeInit();toWorld();fit();requestAnimationFrame(loop);
+let speed=1;function loop(t){let dt=Math.min(2,(t-last)/16.67||1);last=t;update(dt*speed);padUpdate();draw();requestAnimationFrame(loop)}initIcons();initOA();initPad();initChat();if(accBoot()){loadSave();P.hp=P.maxHp=1000+pts.hp*50;lifeInit();toWorld();fit();requestAnimationFrame(loop)}
 document.getElementById('ultimate').addEventListener('click',()=>{if(player&&enemy)useUltimate(player)});
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
