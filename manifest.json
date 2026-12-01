@@ -1,0 +1,33 @@
+{
+  "id": "/Lys/",
+  "name": "Tiên Hiệp Đối Đầu",
+  "short_name": "Tiên Hiệp",
+  "description": "Game tiên hiệp đối đầu, chơi chung online với bạn bè.",
+  "start_url": "./?ws=wss://lys-server.onrender.com",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1e4628",
+  "theme_color": "#1e4628",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
