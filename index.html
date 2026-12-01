@@ -167,6 +167,12 @@ const names=['Tiên Tử','Đạo Sĩ','Tiên Nhân','Obito','Tín Đồ Lucifer
 function fighter(type,x,face,isPlayer){return {type,x,home:x,y:365,face,hp:1000,maxHp:1000,rage:0,maxRage:700,anim:0,act:'idle',actTime:0,guard:0,flash:0,isPlayer,dead:false,alpha:1,phased:false}}
 
 const HERO=new Image();HERO.src='hero.png';
+/* vẽ nhân vật: hòa trộn 2 frame liền kề + nảy nhẹ theo bước chân cho mượt (sprite chỉ có 4 frame mỗi hướng) */
+function drawHero(row,an,mv,x,y){const g=ctx;g.imageSmoothingEnabled=false;let c=0,c2=0,a=0,bob=0,sq=1;
+ if(mv){const f=(an||0)/6;c=Math.floor(f)%4;c2=(c+1)%4;a=f-Math.floor(f);const ph=Math.abs(Math.sin((an||0)*Math.PI/12));bob=ph*5;sq=1+ph*.025}
+ const h=146*sq,yy=y-bob-(h-146);g.drawImage(HERO,c*100,row*112,100,112,x,yy,130,h);
+ if(a>.02){g.globalAlpha=a;g.drawImage(HERO,c2*100,row*112,100,112,x,yy,130,h);g.globalAlpha=1}
+ g.imageSmoothingEnabled=true}
 let kho={2:1},selMode='battle',inWorld=true,W={x:450,y:330,dir:'down',anim:0,moving:false},pickups=[],spawnT=90,joyV={x:0,y:0},trees=Array.from({length:22},(_,i)=>({x:(i*173+40)%880+10,y:200+(i*89)%250,s:.7+(i%4)*.18}));
 const $=id=>document.getElementById(id);
 const IC={
@@ -391,7 +397,7 @@ function drawWorld(){
  const items=[...curNpcs(true).map(n=>({y:n.y,d:()=>{n.peer?drawPeer(n,T,z):drawEnemy(n,z)}})),
  {y:W.y+(flyH>20?600:0),d:()=>{if(!P.vanish){ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(W.x,W.y,30,9,0,0,7);ctx.fill()}ctx.globalAlpha=P.vanish?0:P.hide>0?.35:(P.dead>0?.4:1);if(ride&&!P.vanish)drawFoxMount(W.x,W.y,T);ctx.save();if(ride)ctx.translate(0,-RIDE_H);ctx.translate(0,-flyH);if(hlkOn()&&!P.vanish)drawRideSword(W.x,W.y,W.dir,T,W.moving,tlkOn());if(wingOn&&W.moving){ctx.translate(W.x,W.y-80);ctx.rotate(W.dir==='left'?-.1:W.dir==='right'?.1:0);ctx.translate(-W.x,-(W.y-80))}if(wingOn&&W.dir!=='up')drawWings(W.x,W.y,W.dir,T,W.moving);
   if(false){const im=sprites[lead],h=150,w=im.naturalWidth/im.naturalHeight*h,bob=W.moving?Math.abs(Math.sin(W.anim*.25))*5:0,fl=((W.dir==='left'||W.dir==='right')?(lastL=W.dir==='left'):lastL)===(lead===4)?-1:1;ctx.save();ctx.translate(W.x+(W.atk>0?({left:-14,right:14}[W.dir]||0):0),W.y-bob);ctx.scale(fl,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
-  else if(HERO.naturalHeight){const row={down:0,up:1,left:2,right:3}[W.dir],col=W.moving?Math.floor(W.anim/6)%4:0,lx=W.atk>0?({left:-14,right:14}[W.dir]||0):0;ctx.imageSmoothingEnabled=false;ctx.drawImage(HERO,col*100,row*112,100,112,W.x-65+lx,W.y-146,130,146);ctx.imageSmoothingEnabled=true}if(wingOn&&W.dir==='up')drawWings(W.x,W.y,W.dir,T,W.moving);ctx.restore();ctx.globalAlpha=1}}];
+  else if(HERO.naturalHeight){const row={down:0,up:1,left:2,right:3}[W.dir],lx=W.atk>0?({left:-14,right:14}[W.dir]||0):0;drawHero(row,W.anim,W.moving,W.x-65+lx,W.y-146)}if(wingOn&&W.dir==='up')drawWings(W.x,W.y,W.dir,T,W.moving);ctx.restore();ctx.globalAlpha=1}}];
  if(cur==='field'){items.push({y:TREE.y,d:()=>{drawAncient(TREE.x,TREE.y,T);ctx.font=`bold ${15/z}px system-ui`;ctx.textAlign='center';ctx.lineWidth=3/z;ctx.strokeStyle='#000';ctx.fillStyle='#ffe6a8';ctx.strokeText('🌳 Cổ Thụ',TREE.x,TREE.y+60);ctx.fillText('🌳 Cổ Thụ',TREE.x,TREE.y+60)}});
   items.push({y:170,d:()=>{ctx.fillStyle='#5a3a1a';ctx.fillRect(1090,60,16,110);ctx.fillRect(1294,60,16,110);ctx.fillRect(1070,50,260,22);ctx.font='bold 22px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#ffe6a8';ctx.strokeText('🏘 LÀNG',1200,118);ctx.fillText('🏘 LÀNG',1200,118)}})}
  else if(cur==='village'){HOUSES.forEach(h=>items.push({y:h[1],d:()=>drawHouse(...h)}));STALLS.forEach(s=>items.push({y:s.y,d:()=>drawStall(s,T)}));items.push({y:860,d:()=>drawFountain(1000,860,T)});items.push({y:760,d:()=>{ctx.fillStyle='#5a3a1a';ctx.fillRect(90,690,14,80);ctx.fillRect(60,668,160,34);ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#ffe6a8';ctx.strokeText('🎰 Casino ◀',140,693);ctx.fillText('🎰 Casino ◀',140,693)}});
@@ -1424,7 +1430,7 @@ function drawPeer(n,T,z){const x=n.x,y=n.y,fy=n.fs?17:n.wg?58+Math.sin(T*.04+n.x
   ctx.save();ctx.globalAlpha=n.vanish?.2:n.dead?.4:1;if(n.flash>0){ctx.filter='brightness(2)';n.flash--}
   if(n.mount){const sv=[W.dir,W.moving,W.anim,FOXF];W.dir=n.dir;W.moving=n.mv;W.anim=n.an;drawFoxMount(x,y,T);W.dir=sv[0];W.moving=sv[1];W.anim=sv[2];FOXF=sv[3]}
   ctx.save();if(n.mount)ctx.translate(0,-RIDE_H);ctx.translate(0,-fy);if(n.fs)drawRideSword(x,y,n.dir,T,n.mv,n.fs===2);if(n.wg&&n.dir!=='up')drawWings(x,y,n.dir,T,n.mv);
-  if(HERO.naturalHeight){const row={down:0,up:1,left:2,right:3}[n.dir]||0,col=n.mv?Math.floor(n.an/6)%4:0,lx=n.atk>0?({left:-14,right:14}[n.dir]||0):0;ctx.imageSmoothingEnabled=false;ctx.drawImage(HERO,col*100,row*112,100,112,x-65+lx,y-146,130,146);ctx.imageSmoothingEnabled=true}if(n.wg&&n.dir==='up')drawWings(x,y,n.dir,T,n.mv);
+  if(HERO.naturalHeight){const row={down:0,up:1,left:2,right:3}[n.dir]||0,lx=n.atk>0?({left:-14,right:14}[n.dir]||0):0;drawHero(row,n.an,n.mv,x-65+lx,y-146)}if(n.wg&&n.dir==='up')drawWings(x,y,n.dir,T,n.mv);
   ctx.restore();ctx.restore();
   const w=112,bx=x-w/2,by=y-182-off,r=Math.max(0,Math.min(1,n.hp/(n.maxhp||1)));
   ctx.fillStyle='#000b';ctx.fillRect(bx-2,by-2,w+4,15);ctx.fillStyle=r>.3?'#43d17b':'#e34d66';ctx.fillRect(bx,by,w*r,11);
