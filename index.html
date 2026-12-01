@@ -198,9 +198,9 @@ function applyAsset(k,blob){const u=URL.createObjectURL(blob);
 async function initOA(){
  $('pick3').style.visibility='hidden';$('pick4').style.visibility='hidden';
  const a=null,b=null,c=null,d=null; /* chỉ lấy ảnh từ GitHub, không lấy từ máy */
- if(d)applyAsset('tk',d);else tryLoad(sprites[4],['ThanKiem.png','Thankiem.png','thankiem.png','THANKIEM.png','Than Kiem.png'],'tk',onTKImg);
- if(a)applyAsset('img',a);else tryLoad(sprites[3],['obito.png','Obito.png','OBITO.png'],'img',onObitoImg);
- if(b)applyAsset('eye',b);else tryLoad(EYE,['itachi.png','Itachi.png','ITACHI.png'],'eye');
+ if(d)applyAsset('tk',d);else tryLoad(sprites[4],['thankiem.png'],'tk',onTKImg);
+ if(a)applyAsset('img',a);else tryLoad(sprites[3],['obito.png'],'img',onObitoImg);
+ if(b)applyAsset('eye',b);else tryLoad(EYE,['itachi.png'],'eye');
  if(c)applyAsset('vid',c);else probeVid(['SkillObito.mp4','Skill Obito.mp4','skillobito.mp4','Skill_Obito.mp4','skill obito.mp4']);
  setTimeout(checkOA,1500)}
 $('obitoFile').addEventListener('change',e=>{
@@ -1893,29 +1893,8 @@ function fgDraw(cv){const g=cv.getContext('2d');g.clearRect(0,0,320,200);
  if(FG.flash>0){g.fillStyle=`rgba(255,230,150,${FG.flash*.35})`;g.fillRect(0,0,320,200)}
  g.restore()}
 
-/* ================= TỰ ĐỘNG TÌM ẢNH NHÂN VẬT (không phân biệt hoa/thường/khoảng cách) ================= */
-const AF_KEYS={img:['obito'],eye:['itachi'],tk:['than','kiem'],vid:['skill','obito']};
-const AF_FOLDERS=['','images/','image/','img/','assets/','asset/','anh/'];
-const AF_IMG=['png','jpg','jpeg','webp','PNG','JPG','JPEG','WEBP'],AF_VID=['mp4','webm','mov','MP4','WEBM','MOV'];
-const afNorm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
-function afNames(words){const cap=w=>w[0].toUpperCase()+w.slice(1),o=new Set(),seps=words.length>1?['',' ','_','-']:[''];
- for(const sp of seps){o.add(words.join(sp));o.add(words.join(sp).toUpperCase());o.add(words.map(cap).join(sp));const j=words.join(sp);o.add(cap(j))}
- return[...o]}
-async function afList(folder,key,exts){ /* nếu chạy trên server có liệt kê thư mục thì quét luôn mọi tên file */
- try{const r=await fetch(folder||'./',{cache:'no-store'});if(!r.ok)return[];const t=await r.text(),out=[];
-  for(const m of t.matchAll(/href="([^"?#]+)"/gi)){let h=decodeURIComponent(m[1]);const f=h.split('/').pop(),dot=f.lastIndexOf('.');if(dot<1)continue;
-   if(afNorm(f.slice(0,dot))===afNorm(key)&&exts.includes(f.slice(dot+1)))out.push(folder+encodeURI(f))}
-  return out}catch(e){return[]}}
-function afTest(u,vid){return new Promise(res=>{if(vid){const v=document.createElement('video');v.preload='metadata';v.muted=true;v.onloadedmetadata=()=>res(u);v.onerror=()=>res(null);v.src=u}
- else{const i=new Image();i.onload=()=>res(u);i.onerror=()=>res(null);i.src=u}})}
-async function afResolve(flag){const words=AF_KEYS[flag],vid=flag==='vid',exts=vid?AF_VID:AF_IMG,key=words.join('');
- const urls=[];for(const f of AF_FOLDERS.slice(0,3)){for(const u of await afList(f,key,exts))urls.push(u)}
- for(const f of AF_FOLDERS)for(const n of afNames(words))for(const e of exts)urls.push(f+encodeURI(n)+'.'+e);
- for(let i=0;i<urls.length;i+=24){const r=await Promise.all(urls.slice(i,i+24).map(u=>afTest(u,vid)));const hit=r.find(Boolean);if(hit)return hit}
- return null}
-{const _tl=tryLoad,_pv=probeVid;
- tryLoad=function(img,list,flag,done){afResolve(flag).then(u=>{if(!u){_tl(img,list,flag,done);return}img.onload=()=>{OA[flag]=true;if(done)done();checkOA()};img.src=u})};
- probeVid=function(list){/* không cần video skill */}}
+/* ảnh nhân vật lấy cố định từ repo GitHub: obito.png, itachi.png, thankiem.png */
+probeVid=function(){};
 
 let speed=1;function loop(t){let dt=Math.min(2,(t-last)/16.67||1);last=t;update(dt*speed);padUpdate();draw();requestAnimationFrame(loop)}initIcons();initOA();initPad();initChat();loadSave();P.hp=P.maxHp=1000+pts.hp*50;lifeInit();toWorld();fit();requestAnimationFrame(loop);
 document.getElementById('ultimate').addEventListener('click',()=>{if(player&&enemy)useUltimate(player)});
