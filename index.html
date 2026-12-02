@@ -342,7 +342,7 @@ function doAction(){if(state!=='world')return;if(actKey==='fish')startFish();els
 function punch(){if(punchCd>0)return;punchCd=24;W.atk=12;W.dir=TREE.x<W.x-80?'left':TREE.x>W.x+80?'right':'up';waves.push({x:W.x,y:W.y-70,tx:TREE.x,ty:TREE.y-70})}
 function updateWorld(dt){const JV=(P.stun>0||P.dash||P.rdash||P.rain||P.hdr||P.hspin||P.tdr||P.dead>0)?{x:0,y:0}:joyV;
  updateFish(dt);const l=Math.hypot(JV.x,JV.y);W.moving=l>.15;
- if(W.moving){const sp=Math.min(isAdmin()?70:1e9,7*dt*(1+(isAdmin()?pts.spd*.02:Math.min(.4,pts.spd*.02)))*(P.hide>0?1.3:1)*(ride?1.45:1)*(wingOn?1.25:1)),nx=W.x+JV.x*sp,ny=W.y+JV.y*sp;const FR=wingOn?freeFly:free;if(FR(nx,W.y))W.x=nx;if(FR(W.x,ny))W.y=ny;W.anim+=dt;
+ if(W.moving){const sp=7*dt*(1+Math.min(.4,pts.spd*.02))*(P.hide>0?1.3:1)*(ride?1.45:1)*(wingOn?1.25:1),nx=W.x+JV.x*sp,ny=W.y+JV.y*sp;const FR=wingOn?freeFly:free;if(FR(nx,W.y))W.x=nx;if(FR(W.x,ny))W.y=ny;W.anim+=dt;
   W.dir=Math.abs(JV.x)>Math.abs(JV.y)?(JV.x<0?'left':'right'):(JV.y<0?'up':'down')}else W.anim=0;
  W.atk=Math.max(0,(W.atk||0)-dt);punchCd=Math.max(0,punchCd-dt);treeShake=Math.max(0,treeShake-dt);fade=Math.max(0,fade-dt);
  if(cur==='field'&&W.y<235){changeMap('village');return}
@@ -427,7 +427,7 @@ function drawWorld(){
  if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade/40})`;ctx.fillRect(0,0,VW,VH)}
 }
 let spins=0,renames=0,pets={},ride=false;let gold=0,bag=[],pts={atk:0,def:0,hp:0,rage:0,spd:0,skill:0},points=0,bonusTurn=false;
-const CAP={atk:700,skill:1500,def:100,rage:20,spd:20,hp:1980};const capOf=k=>(typeof isAdmin==='function'&&isAdmin())?Infinity:CAP[k];const STATS=[['atk','⚔ Đánh thường','+1 sát thương mỗi đòn thường'],['skill','✨ Skill','+1 sát thương mỗi chiêu'],['def','🛡 Thủ','-2% sát thương nhận'],['hp','❤ Máu','+50 máu tối đa (người thường tối đa 100.000 máu)'],['rage','⏱ Hồi chiêu','-2% thời gian hồi chiêu'],['spd','⚡ Tốc','+2% tốc độ chạy']];
+const CAP={atk:700,skill:1500,def:100,rage:20,spd:20,hp:1980};const capOf=k=>(k==='hp'&&typeof isAdmin==='function'&&isAdmin())?Infinity:CAP[k];const STATS=[['atk','⚔ Đánh thường','+1 sát thương mỗi đòn thường'],['skill','✨ Skill','+1 sát thương mỗi chiêu'],['def','🛡 Thủ','-2% sát thương nhận'],['hp','❤ Máu','+50 máu tối đa'],['rage','⏱ Hồi chiêu','-2% thời gian hồi chiêu'],['spd','⚡ Tốc','+2% tốc độ chạy']];
 function openPanel(id){state='select';joyV={x:0,y:0};joyEnd();$(id).style.display='flex'}
 function closePanel(){try{casStop()}catch(e){}evtOpen=false;$('shop').style.display='none';$('train').style.display='none';state='world';refreshHud()}
 function openTrain(){if(state!=='world')return;renderTrain();openPanel('train')}
@@ -440,7 +440,7 @@ function renderTrain(){
  const custom=AMTS.includes(trainAmt)?'':trainAmt;
  $('train').innerHTML=`<h2 style="color:#f7e2b0;margin:0">💪 TU LUYỆN</h2><div style="color:#ffd966;font-weight:700">Điểm còn lại: ${points}</div>`
  +`<div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><div style="font-size:13px;color:#c1c9df;text-align:center">Số điểm cộng mỗi lần bấm</div><div class="crow">${chips}</div><div style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;color:#c1c9df">Hoặc nhập số: <input type="number" inputmode="numeric" min="1" value="${custom}" placeholder="vd: 37" style="width:96px;padding:7px 8px;border-radius:8px;border:1px solid #8b7958;background:#0f1530;color:#fff;font-size:15px" onchange="setAmtIn(this)"></div></div>`
- +STATS.map(([k,n,d])=>{const q=trainN(k);return `<div class="row"><div style="flex:1"><b>${n}</b> <span style="color:#ffd966">Lv ${pts[k]}${Number.isFinite(capOf(k))?' / '+capOf(k):''}</span><br><small style="color:#c1c9df">${d}</small></div><button ${q?'':'disabled'} onclick="spend('${k}')">+${q}</button></div>`}).join('')+'<button style="margin-top:8px" onclick="closePanel()">Đóng</button>'}
+ +STATS.map(([k,n,d])=>{const q=trainN(k);return `<div class="row"><div style="flex:1"><b>${n}</b> <span style="color:#ffd966">Lv ${pts[k]}${k!=='hp'&&Number.isFinite(capOf(k))?' / '+capOf(k):''}</span><br><small style="color:#c1c9df">${d}</small></div><button ${q?'':'disabled'} onclick="spend('${k}')">+${q}</button></div>`}).join('')+'<button style="margin-top:8px" onclick="closePanel()">Đóng</button>'}
 function spend(k){const q=trainN(k);if(q<=0)return;points-=q;pts[k]+=q;save();renderTrain();refreshHud()}
 function renderShop(){const S=SHOPS[curShop];$('shop').innerHTML=`<h2 style="color:#f7e2b0;margin:0">${S.em} ${S.name}</h2><div style="color:#ffd966;font-weight:700">💰 ${gold} vàng</div>`+S.list.map((it,i)=>{const gen=it.g!==undefined;return `<div class="row"><div style="flex:1"><b style="color:${gen?'#f6dfad':TIERS[it.t].c}">${it.n}</b>${gen?((kho[it.g]||0)?` (đã có)`:''):` <small style="color:#c1c9df">+${it.v}% ${STAT[it.s]}</small>`}</div><span style="color:#ffd966">💰${it.p}</span><button ${gold>=it.p&&!(gen&&kho[it.g])?'':'disabled'} onclick="buy(${i})">Mua</button></div>`}).join('')+'<button style="margin-top:8px" onclick="closePanel()">Đóng</button>'}
 function buy(i){const it=SHOPS[curShop].list[i];if(gold<it.p||(it.g!==undefined&&kho[it.g]))return;gold-=it.p;refreshHud();if(it.g!==undefined)kho[it.g]=1;else bag.push({n:it.n,s:it.s,t:it.t,v:it.v});save();renderShop()}
@@ -643,7 +643,7 @@ function renderOnline(){if(!isAdmin())return;$('train').innerHTML=`<h2 style="co
  clearInterval(onlT);onlT=setInterval(()=>{const e=$('onlList');if(!e||$('train').style.display==='none'||!isAdmin()){clearInterval(onlT);onlT=0;return}e.innerHTML=onlHtml()},1000)}
 function save(){if(!curUser)return;lbUpdate();try{localStorage.setItem(SAVEKEY,JSON.stringify({kho,gold,bag,pts,points,fish,playerName,spins,renames,pets,ride,cPlays,bdOwn,bdWear,angMat,wingOwn,wingOn,usedCodes,rawSwords,forgePts,forgeSt,maxGold,maxLv}))}catch(e){}touchAcc()}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVEKEY));if(d){kho=d.kho||kho;gold=d.gold||0;bag=d.bag||[];pts=Object.assign(pts,d.pts||{});points=d.points||0;for(const k in CAP){const c=capOf(k);if(Number.isFinite(c)&&(pts[k]||0)>c){points+=pts[k]-c;pts[k]=c}}fish=d.fish||{};playerName=d.playerName||'';spins=d.spins||0;renames=d.renames||0;pets=d.pets||{};ride=!!(d.ride&&pets.fox);cPlays=d.cPlays||0;maxGold=d.maxGold|0;maxLv=(d.maxLv|0)||1;bdOwn=!!d.bdOwn;bdWear=!!d.bdWear;usedCodes=Array.isArray(d.usedCodes)?d.usedCodes:[];rawSwords=d.rawSwords|0;forgePts=d.forgePts|0;forgeSt=d.forgeSt&&typeof d.forgeSt.hit==='number'?d.forgeSt:null;angMat=d.angMat||0;wingOwn=!!d.wingOwn;wingOn=!!(d.wingOn&&d.wingOwn)&&!ride;for(const q in kho)kho[q]=Math.min(1,kho[q]||0)}}catch(e){}}
-function bonus(k){return Math.min(isAdmin()?1e9:(k==='def'?60:300),bag.filter(i=>i.s===k).reduce((a,i)=>a+i.v,0))/100}
+function bonus(k){return Math.min(k==='def'?60:300,bag.filter(i=>i.s===k).reduce((a,i)=>a+i.v,0))/100}
 function rollLoot(){const got=[];TIERS.forEach((t,ti)=>{if(Math.random()<t.p){const k=['atk','def','rage'][Math.floor(Math.random()*3)];got.push({n:ITEMS[k][ti],s:k,t:ti,v:t.v[0]+Math.floor(Math.random()*(t.v[1]-t.v[0]+1))})}});return{got,g:50+Math.floor(Math.random()*100)}}
 function endBattle(b){
  const r=$('result'),L=$('loot');
@@ -674,7 +674,7 @@ function backToSelect(){toWorld();document.getElementById('again').style.display
 function burst(x,y,color,kind='spark',count=22){for(let i=0;i<count;i++){let a=Math.PI*2*i/count;fx.push({x,y,vx:Math.cos(a)*(2+Math.random()*4),vy:Math.sin(a)*(2+Math.random()*4),life:35,max:35,color,kind,size:3+Math.random()*6})}}
 function hitTarget(b,dmg,from){
  if(b.phased){pops.push({x:b.x,y:210,txt:'NÉ!',c:'#bfe9ff',life:55,max:55});document.getElementById('status').textContent='🌀 '+names[b.type]+' né được đòn!';return}
- dmg=Math.round(dmg*(b.isPlayer?1-Math.min(isAdmin()?1:.75,bonus('def')+pts.def*.02):1+bonus('atk')));
+ dmg=Math.round(dmg*(b.isPlayer?1-Math.min(.75,bonus('def')+pts.def*.02):1+bonus('atk')));
  if(b.guard>0)dmg=Math.max(0,dmg-45);
  if(dmg<=0)return;
  b.hp=Math.max(0,b.hp-dmg);b.rage=Math.min(700,b.rage+Math.round(dmg*2*(b.isPlayer?1+bonus('rage')+pts.rage*.05:1)));b.flash=12;shake=8;
@@ -1034,7 +1034,7 @@ const HEROES={
  3:{sk:[{n:'Hỏa Cầu',e:'🔥',cd:360,aim:'dir',range:560},{n:'Ẩn Thân',e:'🌫️',cd:600,aim:null},{n:'Kamui',e:'👁',cd:1200,aim:null}]}};
 const SW_KEY={'Thiết Kiếm':'iron','Thanh Phong Kiếm':'wind','Tử Điện Kiếm':'volt','Thiên Long Kiếm':'dragon','Kiếm Của Satan':'satan','Kiếm Vàng':'gold','Hỏa Long Kiếm':'hlong','Bạch Thiên Long Kiếm':'tlong'};
 const SW_STAT={iron:{r:150,d:18,c:.95},wind:{r:165,d:22,c:.95},volt:{r:175,d:28,c:.95},dragon:{r:195,d:36,c:.9},satan:{r:235,d:55,c:.55},gold:{r:205,d:44,c:.95},hlong:{r:215,d:50,c:.95},tlong:{r:235,d:58,c:.95}};
-const cdMul=()=>1-Math.min(isAdmin()?.98:.5,bonus('rage')*.6+pts.rage*.02);
+const cdMul=()=>1-Math.min(.5,bonus('rage')*.6+pts.rage*.02);
 function swordItem(){return bag.find(i=>i.eq&&i.s==='atk')||null}
 function hlkOn(){const w=swordItem();return !!(w&&(w.n==='Hỏa Long Kiếm'||w.n==='Bạch Thiên Long Kiếm'))}
 function tlkOn(){const w=swordItem();return !!(w&&w.n==='Bạch Thiên Long Kiếm')}
@@ -1079,7 +1079,7 @@ function hurtEnemy(n,d){
   floats.push({x:n.x+(Math.random()-.5)*30,y:n.y-150,txt:'-'+d,c:'#fff3b0',life:40});
   if(n.hp<=0)killEnemy(n)}
 function hurtPlayer(d){
-  if(P.dead>0||P.hide>0||P.inv>0)return;d=Math.round(d*(1-Math.min(isAdmin()?1:.75,bonus('def')+pts.def*.02)));P.hp-=d;P.flash=8;shake=5;F=null;
+  if(P.dead>0||P.hide>0||P.inv>0)return;d=Math.round(d*(1-Math.min(.75,bonus('def')+pts.def*.02)));P.hp-=d;P.flash=8;shake=5;F=null;
   floats.push({x:W.x+(Math.random()-.5)*30,y:W.y-175,txt:'-'+d,c:'#ff6a5a',life:40});
   if(P.hp<=0)playerDie()}
 function playerDie(){if(NET.lastHit&&performance.now()-NET.lT<6000){const m='💀 bị '+NET.lastHit+' hạ gục!';addChat(playerName||names[lead],m,true);netSend({t:'chat',m});NET.lastHit=null}
