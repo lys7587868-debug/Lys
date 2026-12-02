@@ -429,7 +429,7 @@ function drawWorld(){
  if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade/40})`;ctx.fillRect(0,0,VW,VH)}
 }
 let spins=0,renames=0,pets={},ride=false;let gold=0,bag=[],pts={atk:0,def:0,hp:0,rage:0,spd:0,skill:0},points=0,bonusTurn=false;
-const CAP={atk:700,skill:1500,def:100,rage:20,spd:20,hp:1980};const capOf=k=>(k==='hp'&&typeof isAdmin==='function'&&isAdmin())?Infinity:CAP[k];const STATS=[['atk','⚔ Đánh thường','+1 sát thương mỗi đòn thường'],['skill','✨ Skill','+1 sát thương mỗi chiêu'],['def','🛡 Thủ','-2% sát thương nhận'],['hp','❤ Máu','+50 máu tối đa'],['rage','⏱ Hồi chiêu','-2% thời gian hồi chiêu'],['spd','⚡ Tốc','+2% tốc độ chạy']];
+const CAP={atk:300,skill:2500,def:100,rage:20,spd:20,hp:1980};const capOf=k=>(k==='hp'&&typeof isAdmin==='function'&&isAdmin())?Infinity:CAP[k];const STATS=[['atk','⚔ Đánh thường','+1 sát thương mỗi đòn thường'],['skill','✨ Skill','+1 sát thương mỗi chiêu'],['def','🛡 Thủ','-2% sát thương nhận'],['hp','❤ Máu','+50 máu tối đa'],['rage','⏱ Hồi chiêu','-2% thời gian hồi chiêu'],['spd','⚡ Tốc','+2% tốc độ chạy']];
 function openPanel(id){state='select';joyV={x:0,y:0};joyEnd();$(id).style.display='flex'}
 function closePanel(){try{casStop()}catch(e){}evtOpen=false;$('shop').style.display='none';$('train').style.display='none';state='world';refreshHud()}
 function openTrain(){if(state!=='world')return;renderTrain();openPanel('train')}
@@ -2605,24 +2605,24 @@ function swordGo(n){
 const EZ={p:[],t:[],c:[],rs:0};
 const EZN={phi:'🗡 Phi Kiếm!',ring:'🌀 Vạn Kiếm Trận!',swarm:'⚔ Vạn Kiếm Quy Tông!',four:'⚔ Tứ Kiếm!',fire:'🔥 Hỏa Luân Trảm!',circle:'✨ Ma Pháp Trận Liên Kiếm!',dash:'💨 Phi Thân Giáp!'};
 const EZ_HV=46;
-function mkErza(){return{ezb:true,type:5,x:1000,y:560,hx:1000,hy:560,sp:-1,vil:0,t:0,hp:50000,maxHp:50000,cd:0,scd:0,stun:0,hide:0,aggro:true,flash:0,face:1,wind:0,rush:0,sd:1,dead:false,st:'idle',stT:150,sc:null,ph:1,last:''}}
-const ezDmg=(b,n)=>Math.round(b*(1+.18*(n.ph-1)));
+function mkErza(){return{ezb:true,type:5,x:1000,y:560,hx:1000,hy:560,sp:-1,vil:0,t:0,hp:150000,maxHp:150000,cd:0,scd:0,stun:0,hide:0,aggro:true,flash:0,face:1,wind:0,rush:0,sd:1,dead:false,st:'idle',stT:90,sc:null,ph:1,last:''}}
+const ezDmg=(b,n)=>Math.round(b*4*(1+.3*(n.ph-1)));
 const ezC=n=>({x:n.x,y:n.y-EZ_HV-90});
-function ezPick(n){const L=['phi','ring','swarm','four','fire','circle'];if(n.ph>=2)L.push('dash');if(n.ph>=3)L.push('swarm','fire');
+function ezPick(n){const L=['phi','ring','swarm','four','fire','circle','dash'];if(n.ph>=2)L.push('dash','swarm','four');if(n.ph>=3)L.push('swarm','fire','circle','phi');
  let k;do{k=L[Math.floor(Math.random()*L.length)]}while(k===n.last&&L.length>1);
  n.last=k;n.st='cast';n.sc={k,t:0,f:0,tx:0,ty:0,h:0,n:0};
  floats.push({x:n.x,y:n.y-340,txt:EZN[k],c:'#ffd9ff',life:70})}
-function ezEnd(n,gap){n.st='idle';n.sc=null;n.stT=Math.max(24,gap-(n.ph-1)*20)}
+function ezEnd(n,gap){n.st='idle';n.sc=null;n.stT=Math.max(6,gap*.4-(n.ph-1)*10);if(n.ph>=2&&Math.random()<.45)n.stT=0}
 function ezFire(p,a,sp){p.s='fly';p.vx=Math.cos(a)*sp;p.vy=Math.sin(a)*sp;p.t=0;p.life=p.lf}
 function ezHover(n,col,i,ox,oy,fire,sp,hm,dmg,r,life){EZ.p.push({k:'sw',s:'hover',col,own:n,i,ox,oy,pt:0,fire,sp,hm,dmg,r,lf:life,x:n.x+ox,y:n.y+oy,ang:0,vx:0,vy:0,t:0,life:0,tr:[]})}
 function ezShot(c){const rr=c.R*.55,sx=c.x+(Math.random()-.5)*rr*1.2,sy=c.y-115+(Math.random()-.5)*rr*1.2;
  const a=Math.atan2(W.y-65-sy,W.x-sx)+(Math.random()-.5)*.12;
  if(EZ.p.length<160)EZ.p.push({k:'sw',s:'fly',col:'a',x:sx,y:sy,vx:Math.cos(a)*22,vy:Math.sin(a)*22,ang:a,t:0,life:42,dmg:ezDmg(34,c.boss),r:26,hm:0,tr:[]});arzBurst(sx,sy,2)}
 function ezCast(n,dt){const s=n.sc;s.t+=dt;const o=ezC(n),aim=Math.atan2(W.y-65-o.y,W.x-o.x);
- if(s.k==='phi'){if(s.t>=28&&!s.f){s.f=1;const cnt=n.ph===1?1:n.ph===2?3:5;for(let i=0;i<cnt;i++){const a=aim+(i-(cnt-1)/2)*.2;EZ.p.push({k:'sw',s:'fly',col:'v',kind:'throw',x:o.x,y:o.y,vx:Math.cos(a)*17,vy:Math.sin(a)*17,ang:a,t:0,life:55,dmg:ezDmg(85,n),r:42,hm:0,tr:[]})}shake=Math.max(shake,4)}
+ if(s.k==='phi'){if(s.t>=28&&!s.f){s.f=1;const cnt=n.ph===1?3:n.ph===2?5:7;for(let i=0;i<cnt;i++){const a=aim+(i-(cnt-1)/2)*.2;EZ.p.push({k:'sw',s:'fly',col:'v',kind:'throw',x:o.x,y:o.y,vx:Math.cos(a)*17,vy:Math.sin(a)*17,ang:a,t:0,life:55,dmg:ezDmg(85,n),r:42,hm:0,tr:[]})}shake=Math.max(shake,4)}
   if(s.t>=50)ezEnd(n,60)}
  else if(s.k==='ring'){if(!s.f){s.f=1;EZ.t.push({x:W.x,y:W.y,R:200,t:0,delay:45,vis:false,tk:0,dmg:ezDmg(20,n)})}if(s.t>=26)ezEnd(n,64)}
- else if(s.k==='swarm'){if(!s.f){s.f=1;for(let i=0;i<9;i++){const ph=Math.PI*(1.08+.84*i/8);ezHover(n,'v',i,Math.cos(ph)*110,-EZ_HV-130+Math.sin(ph)*60,36+i*9,24,.06,ezDmg(42,n),30,60)}}if(s.t>=135)ezEnd(n,70)}
+ else if(s.k==='swarm'){if(!s.f){s.f=1;for(let i=0;i<9;i++){const ph=Math.PI*(1.08+.84*i/8);ezHover(n,'v',i,Math.cos(ph)*110,-EZ_HV-130+Math.sin(ph)*60,36+i*9,24,.06,ezDmg(42,n),30,60)}}if(s.t>=135-(n.ph>1?30:0))ezEnd(n,70)}
  else if(s.k==='four'){if(!s.f){s.f=1;for(let i=0;i<4;i++)ezHover(n,'a',i,(i-1.5)*62,-EZ_HV-200,40+i*10,25,.035,ezDmg(64,n),28,70)}if(s.t>=100)ezEnd(n,70)}
  else if(s.k==='fire'){const R=[300,360,420];const at=[24,40,56];
   while(s.n<3&&s.t>=at[s.n]){arzFx(n.x,n.y,R[s.n],0);if(P.dead<=0&&Math.hypot(n.x-W.x,(n.y-W.y)*1.35)<R[s.n]+30)hurtPlayer(ezDmg(70,n));shake=Math.max(shake,8);for(let k=0;k<20;k++){const an=Math.random()*6.283;coins.push({x:n.x+Math.cos(an)*R[s.n]*.85,y:n.y-40+Math.sin(an)*R[s.n]*.6,vx:Math.cos(an)*2,vy:-1-Math.random()*2.5,g:0,life:24,c:k%2?'#ff7a1a':'#ffd34a',r:3+Math.random()*3})}s.n++}
@@ -2633,10 +2633,10 @@ function ezCast(n,dt){const s=n.sc;s.t+=dt;const o=ezC(n),aim=Math.atan2(W.y-65-
   if(s.t>=64)ezEnd(n,70)}}
 function ezUpdate(n,dt){n.flash=Math.max(0,n.flash-dt);
  const r=n.hp/n.maxHp;n.ph=r<.25?3:r<.55?2:1;
- if(P.dead>0){n.hp=Math.min(n.maxHp,n.hp+n.maxHp/700*dt);n.st='idle';n.sc=null;n.stT=120;return}
+ if(P.dead>0){n.hp=Math.min(n.maxHp,n.hp+n.maxHp/900*dt);n.st='idle';n.sc=null;n.stT=120;return}
  const dx=W.x-n.x,dy=W.y-n.y,d=Math.hypot(dx,dy)||1;if(n.st!=='cast'||n.sc.k!=='dash')n.face=dx>0?1:-1;
  if(n.st==='cast'){ezCast(n,dt);return}
- const pref=n.ph===3?270:340,sp=3.4*dt*(1+.2*(n.ph-1));
+ const pref=n.ph===3?270:340,sp=4.4*dt*(1+.25*(n.ph-1));
  if(d>pref+30)moveE(n,dx/d*sp,dy/d*sp);else if(d<pref-70)moveE(n,-dx/d*sp,-dy/d*sp);else{moveE(n,-dy/d*sp*.7*n.sd,dx/d*sp*.7*n.sd);if(Math.random()<.008)n.sd*=-1}
  n.stT-=dt;if(n.stT<=0)ezPick(n)}
 {const _eu=enemyUpdate;enemyUpdate=function(n,dt){if(n.ezb){ezUpdate(n,dt);return}_eu(n,dt)}}
