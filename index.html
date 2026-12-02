@@ -1243,10 +1243,10 @@ if((NET.tk+=dt)>6){NET.tk=0;netSend({t:'pos',as:AR.slot,st:P.stun>0,x:Math.round
 function drawEnemy(n,z){if(n.dummy){drawDummy(n,z);return}
   const bob=Math.sin(n.t*.06)*3,im=sprites[n.type];
   ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(n.x,n.y,34,11,0,0,7);ctx.fill();
-  ctx.save();ctx.globalAlpha=n.hide>0?.25:1;if(n.flash>0)ctx.filter='brightness(2.4)';
+  ctx.save();ctx.globalAlpha=n.hide>0?.25:1;
   ctx.translate(n.x,n.y+bob);if(n.type===4?n.face<0:n.face>0)ctx.scale(-1,1);
   if(im.naturalHeight){const h=135,w=im.naturalWidth/im.naturalHeight*h;ctx.drawImage(im,-w/2,-h,w,h)}else phSprite(0,0,135);
-  ctx.restore();ctx.filter='none';
+  ctx.restore();{const _fl=n.flash;if(_fl>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,255,255,'+(Math.min(8,_fl)*.045)+')';ctx.beginPath();ctx.ellipse(n.x,n.y-70+bob,42,74,0,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}}
   if(n.wind>0){ctx.font='bold 40px system-ui';ctx.textAlign='center';ctx.fillStyle='#ff4a3a';ctx.fillText('❗',n.x,n.y-150)}
   if(n.stun>0){ctx.font='28px system-ui';ctx.textAlign='center';ctx.fillText('💫',n.x,n.y-150+Math.sin(n.t*.3)*4)}
   if(n.hide<=0&&(n.hp<n.maxHp||n.aggro)){const w=92,bx=n.x-w/2,by=n.y-158;ctx.fillStyle='#000a';ctx.fillRect(bx-2,by-2,w+4,12);ctx.fillStyle='#e34d66';ctx.fillRect(bx,by,w*Math.max(0,n.hp/n.maxHp),8)}
@@ -1532,7 +1532,7 @@ function sendChat(){const i=$('chatIn'),v=i.value.trim().slice(0,120);i.value=''
 function connectNet(u){if(!u){addChat('Hệ thống','Dùng: /online ws://địa-chỉ:8080',false);return}
   try{if(NET.ws)NET.ws.close();const w=new WebSocket(u);NET.ws=w;w.onopen=()=>addChat('Hệ thống','🌐 Đã kết nối online',false);w.onmessage=e=>{try{netRecv(JSON.parse(e.data))}catch(x){}};w.onclose=()=>addChat('Hệ thống','Mất kết nối online',false)}catch(x){addChat('Hệ thống','Địa chỉ không hợp lệ',false)}}
 function toggleChat(f){const c=$('chat'),o=f===undefined?!c.classList.contains('open'):f;c.classList.toggle('open',o);if(o)$('chatIn').focus();else $('chatIn').blur()}
-function peerHit(n,d){if(cur==='casino')return;if(cur==='arena'&&!(AR.phase==='fight'&&AR.me&&n.pid===AR.oppId))return;NET.out[n.pid]=(NET.out[n.pid]||0)+d;n.hp=Math.max(0,(n.hp||0)-d);n.flash=8;floats.push({x:n.x+(Math.random()-.5)*30,y:n.y-190,txt:'-'+d,c:'#ffd0a0',life:40})}
+function peerHit(n,d){if(cur==='casino')return;if(cur==='arena'&&!(AR.phase==='fight'&&AR.me&&n.pid===AR.oppId))return;NET.out[n.pid]=(NET.out[n.pid]||0)+d;n.hp=Math.max(0,(n.hp||0)-d);n.flash=8;if(floats.length<40)floats.push({x:n.x+(Math.random()-.5)*30,y:n.y-190,txt:'-'+d,c:'#ffd0a0',life:40})}
 const HCOL=['#ff9ad5','#ffe27a','#ffd54a','#ff7a2e','#ff2a3a'];
 function peerCast(o){if(o.map!==cur)return;const sk=o.i>=0&&HEROES[o.l]&&HEROES[o.l].sk[o.i];if(sk)floats.push({x:o.x,y:o.y-215,txt:(sk.e||'')+sk.n,c:HCOL[o.l]||'#fff',life:60})}
 const FXK=['bolts','aoes','slashes','vfx','rsl','rtrails','tlg','tfx'];
@@ -1547,10 +1547,11 @@ function drawPeer(n,T,z){const x=n.x,y=n.y,fy=n.fs?17:n.wg?58+Math.sin(T*.04+n.x
   if(n.hl){ctx.save();const g=ctx.createLinearGradient(0,y-200,0,y);g.addColorStop(0,'rgba(150,255,180,0)');g.addColorStop(1,'rgba(150,255,180,.75)');ctx.fillStyle=g;ctx.fillRect(x-42,y-200,84,200);ctx.restore()}
   if(n.gl){const g=ctx.createRadialGradient(x,y-70,4,x,y-70,90);g.addColorStop(0,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-70,90,0,7);ctx.fill()}
   if(n.hd)spiral(x,y-60,45,T*.2,3,'#b78cff',3,.7);
-  ctx.save();ctx.globalAlpha=n.vanish?.2:n.dead?.4:1;if(n.flash>0){ctx.filter='brightness(2)';n.flash--}
+  ctx.save();ctx.globalAlpha=n.vanish?.2:n.dead?.4:1;let _fl=0;if(n.flash>0){_fl=n.flash;n.flash--}
   if(n.mount){const sv=[W.dir,W.moving,W.anim,FOXF];W.dir=n.dir;W.moving=n.mv;W.anim=n.an;drawFoxMount(x,y,T);W.dir=sv[0];W.moving=sv[1];W.anim=sv[2];FOXF=sv[3]}
   ctx.save();if(n.mount)ctx.translate(0,-RIDE_H);ctx.translate(0,-fy);if(n.fs)drawRideSword(x,y,n.dir,T,n.mv,n.fs===2);if(n.wg&&n.dir!=='up')drawWings(x,y,n.dir,T,n.mv);
   if(HERO.naturalHeight){const row={down:0,up:1,left:2,right:3}[n.dir]||0,col=n.mv?Math.floor(n.an/6)%4:0,lx=n.atk>0?({left:-14,right:14}[n.dir]||0):0;ctx.imageSmoothingEnabled=false;ctx.drawImage(HERO,col*100,row*112,100,112,x-65+lx,y-146,130,146);ctx.imageSmoothingEnabled=true}if(n.wg&&n.dir==='up')drawWings(x,y,n.dir,T,n.mv);
+  if(_fl>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,255,255,'+(Math.min(8,_fl)*.045)+')';ctx.beginPath();ctx.ellipse(x,y-75,36,76,0,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
   ctx.restore();ctx.restore();
   const w=112,bx=x-w/2,by=y-182-off,r=Math.max(0,Math.min(1,n.hp/(n.maxhp||1)));
   ctx.fillStyle='#000b';ctx.fillRect(bx-2,by-2,w+4,15);ctx.fillStyle=r>.3?'#43d17b':'#e34d66';ctx.fillRect(bx,by,w*r,11);
@@ -2372,4 +2373,6 @@ function sellGrp(i){const it=bag[i];if(!it)return;const k=[it.n,it.s,it.t,it.v].
 var LITE=false;
 {const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');if(d&&d.set)Object.defineProperty(CanvasRenderingContext2D.prototype,'shadowBlur',{configurable:true,get:d.get,set(v){d.set.call(this,LITE?0:v)}})}
 (function(){let last=performance.now(),acc=0,n=0,low=false,hi=0;function f(t){const dt=t-last;last=t;acc+=dt;n++;if(acc>1500){const fps=n*1000/acc;acc=0;n=0;if(fps<40){low=true;hi=0}else if(low&&fps>56&&++hi>=2)low=false;let pe=false;const now=performance.now();for(const id in NET.peers){const p=NET.peers[id];if(p.map===cur&&now-p.seen<4000){pe=true;break}}LITE=pe||low}requestAnimationFrame(f)}requestAnimationFrame(f)})();
+
+{const _cuC=combatUpdate;combatUpdate=function(dt){_cuC(dt);const cc=LITE?220:450;if(coins.length>cc)coins.splice(0,coins.length-cc);if(floats.length>45)floats.splice(0,floats.length-45);if(bolts.length>160)bolts.splice(0,bolts.length-160);if(vfx.length>160)vfx.splice(0,vfx.length-160);if(slashes.length>40)slashes.splice(0,slashes.length-40);if(aoes.length>60)aoes.splice(0,aoes.length-60)}}
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
