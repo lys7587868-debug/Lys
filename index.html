@@ -262,7 +262,7 @@ joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',jo
 const MAPD={field:{w:2400,h:1800},village:{w:2000,h:1500},ice:{w:2000,h:1500},cave:{w:2000,h:1500}},TREE={x:700,y:1100};
 const SPOTS=[[1700,1250],[1900,800],[500,650],[1500,1550],[1000,1300]];
 const SHOPS={
- weapon:{em:'⚔',name:'Tiệm Vũ Khí',list:[{n:'Thiết Kiếm',s:'atk',v:3,t:0,p:100},{n:'Thanh Phong Kiếm',s:'atk',v:7,t:1,p:400},{n:'Tử Điện Kiếm',s:'atk',v:12,t:2,p:1200},{n:'Thiên Long Kiếm',s:'atk',v:20,t:3,p:4000},{n:'Hỏa Long Kiếm',s:'atk',v:60,t:5,p:9000}]},
+ weapon:{em:'⚔',name:'Tiệm Vũ Khí',list:[{n:'Thiết Kiếm',s:'atk',v:3,t:0,p:100},{n:'Thanh Phong Kiếm',s:'atk',v:7,t:1,p:400},{n:'Tử Điện Kiếm',s:'atk',v:12,t:2,p:1200},{n:'Thiên Long Kiếm',s:'atk',v:20,t:3,p:4000}]},
  armor:{em:'🛡',name:'Tiệm Giáp',list:[{n:'Giáp Vải',s:'def',v:3,t:0,p:100},{n:'Giáp Hộ Thân',s:'def',v:7,t:1,p:400},{n:'Huyền Quy Giáp',s:'def',v:12,t:2,p:1200},{n:'Kim Thiền Giáp',s:'def',v:20,t:3,p:4000}]},
  charm:{em:'🧿',name:'Tiệm Linh Phù',list:[{n:'Hộ Phù',s:'rage',v:3,t:0,p:100},{n:'Ngọc Bội',s:'rage',v:7,t:1,p:400},{n:'Linh Châu',s:'rage',v:12,t:2,p:1200},{n:'Nộ Long Phù',s:'rage',v:20,t:3,p:4000}]},
  general:{em:'🏯',name:'Chợ Tướng',list:[{g:0,n:'Tiên Tử',p:500},{g:1,n:'Đạo Sĩ',p:800},{g:2,n:'Tiên Nhân',p:1500},{g:4,n:'Tín Đồ Lucifer',p:3000},{g:5,n:'Arza',p:5000}]}};
@@ -2898,7 +2898,7 @@ function aiCat(){if(AIC.length)return AIC;
  const add=(id,n,col,em,sub,fn)=>AIC.push({id,n,col,em,sub,fn});
  const eqp=(it,em)=>add('b:'+it.n,it.n,TIERS[it.t].c,em,'+'+it.v+'% '+STAT[it.s],q=>{for(let i=0;i<Math.min(q,99);i++)bag.push({n:it.n,s:it.s,t:it.t,v:it.v})});
  for(const it of SHOPS.weapon.list)eqp(it,'🗡');
- eqp({n:'Kiếm Của Satan',s:'atk',t:4,v:40},'🗡');eqp({n:'Kiếm Vàng',s:'atk',t:3,v:30},'🗡');eqp({n:'Bạch Thiên Long Kiếm',s:'atk',t:5,v:60},'🗡');eqp({n:'Gươm Vạn Kiếp',s:'atk',t:5,v:70},'🗡');eqp({n:'Hỏa Thần Kiếm',s:'atk',t:5,v:70},'🔥');
+ eqp({n:'Kiếm Của Satan',s:'atk',t:4,v:40},'🗡');eqp({n:'Kiếm Vàng',s:'atk',t:3,v:30},'🗡');eqp({n:'Bạch Thiên Long Kiếm',s:'atk',t:5,v:60},'🗡');eqp({n:'Gươm Vạn Kiếp',s:'atk',t:5,v:70},'🗡');eqp({n:'Hỏa Thần Kiếm',s:'atk',t:5,v:70},'🔥');eqp({n:'Hỏa Long Kiếm',s:'atk',t:5,v:60},'🐉');
  for(const it of SHOPS.armor.list)eqp(it,'🛡');for(const it of SHOPS.charm.list)eqp(it,'🧿');
  add('wing','Cánh Thiên Thần','#bfe9ff','🪽','Trang bị bay',q=>{wingOwn=true});
  add('fox','Cáo 9 Đuôi','#ffd9a0','🦊','Thú cưỡi',q=>{pets.fox=1});
