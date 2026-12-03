@@ -3006,9 +3006,9 @@ function ttkRealmLeave(msg){const rm=TT.realm;if(!rm)return;TT.realm=null;
  floats.push({x:W.x,y:W.y-220,txt:'☁ Trở về',c:'#ffffff',life:120});if(msg)toast(msg);refreshHud()}
 function ttkRealmToggle(){
  if(TT.cd4>0)return;
- if(TT.realm){TT.cd4=120;if(TT.realm.host){netSend({t:'ttk',k:'realmEnd',cid:TT.realm.cid});ttkRealmLeave('☁ Đã đóng Thiên Giới — mọi người được đưa về')}else ttkRealmLeave('☁ Bạn đã rời Thiên Giới');return}
+ if(TT.realm){if(TT.realm.host){netSend({t:'ttk',k:'realmEnd',cid:TT.realm.cid});ttkRealmLeave('☁ Đã đóng Thiên Giới — mọi người được đưa về')}else ttkRealmLeave('☁ Bạn đã rời Thiên Giới');return}
  if(!(state==='world'&&!F&&!BF&&!TT.pend&&P.dead<=0&&!P.vanish&&cur!=='arena'&&cur!=='casino'&&cur!=='cloud')){toast('Không thể dùng Thiên Giới ở đây');return}
- TT.cd4=300;TT.pend=true;P.inv=Math.max(P.inv,70);
+ TT.pend=true;P.inv=Math.max(P.inv,70);
  const cid=NET.id+'~'+(Date.now()%1000000),R=360,x=W.x,y=W.y;
  netSend({t:'ttk',k:'realm',cid,map:cur,x:Math.round(x),y:Math.round(y),R});
  ttkRealmFx(x,y,R);floats.push({x:W.x,y:W.y-215,txt:'☁ Thiên Giới!',c:'#ffffff',life:70});
