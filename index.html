@@ -636,9 +636,9 @@ function onlHtml(){const L=[{n:(playerName||names[lead])+' (bạn)',map:cur,lead
  for(const id in NET.peers){const p=NET.peers[id];L.push({n:p.n,map:p.map,lead:p.lead,hp:Math.round(p.hp||0),mhp:p.maxhp||0,dead:p.dead,ad:p.ad,hd:p.hd||p.vanish,pid:id})}
  const G={};L.forEach(x=>{(G[x.map]=G[x.map]||[]).push(x)});
  const ks=Object.keys(G).sort((a,b)=>(a===cur?-1:0)-(b===cur?-1:0)||(MAPN[a]||a).localeCompare(MAPN[b]||b));
- let h=`<div style="color:#ffd966;font-weight:700">👥 Đang online: ${L.length} người</div><div style="color:#c4c9dc;font-size:12px">Bấm vào tên người chơi để tặng đồ 🎁</div>`;
+ let h=`<div style="color:#ffd966;font-weight:700">👥 Đang online: ${L.length} người</div><div style="color:#c4c9dc;font-size:12px">Bấm vào tên người chơi (ở bất kỳ map nào) để 🎁 tặng đồ, 🚀 dịch chuyển tới hoặc 🧲 kéo về chỗ bạn</div>`;
  ks.forEach(m=>{h+=`<div style="color:#f7e2b0;font-weight:700;margin-top:6px;width:min(560px,94%)">${MAPN[m]||lbEsc(m)} (${G[m].length})${m===cur?' • map của bạn':''}</div>`;
-  G[m].forEach(x=>{h+=`<div class="row"${x.pid?` data-p="${lbEsc(x.pid)}" onclick="renderAllItems(this.dataset.p)" style="cursor:pointer;border-color:#ffd96688"`:''}><div style="flex:1;min-width:0"><b>${x.pid?'🎁 ':''}${lbEsc(x.n)}</b>${x.ad?' <small style="color:#ff6b6b">Admin</small>':''}${x.hd?' <small style="color:#9fe7ff">(ẩn thân)</small>':''}<div style="font-size:11px;color:#c4c9dc">${names[x.lead]||'?'}</div></div><span style="color:${x.dead?'#ff6b6b':'#8dff9d'}">${x.dead?'💀 Đã gục':'❤ '+x.hp+(x.mhp?'/'+x.mhp:'')}</span></div>`})});
+  G[m].forEach(x=>{h+=`<div class="row"${x.pid?` data-p="${lbEsc(x.pid)}" onclick="admPlayer(this.dataset.p)" style="cursor:pointer;border-color:#ffd96688"`:''}><div style="flex:1;min-width:0"><b>${x.pid?'🛡 ':''}${lbEsc(x.n)}</b>${x.ad?' <small style="color:#ff6b6b">Admin</small>':''}${x.hd?' <small style="color:#9fe7ff">(ẩn thân)</small>':''}<div style="font-size:11px;color:#c4c9dc">${names[x.lead]||'?'}</div></div><span style="color:${x.dead?'#ff6b6b':'#8dff9d'}">${x.dead?'💀 Đã gục':'❤ '+x.hp+(x.mhp?'/'+x.mhp:'')}</span></div>`})});
  if(L.length===1)h+='<div style="color:#8f97b8;font-size:12px;width:min(560px,94%);text-align:center;margin-top:6px">Chưa thấy ai khác. Người chơi phải cùng kết nối online (/online ws://...) hoặc mở tab khác trên cùng máy.</div>';
  return h}
 function renderOnline(){if(!isAdmin())return;$('train').innerHTML=`<h2 style="color:#ff8a8a;margin:0">👁 AI ĐANG TRONG MAP</h2><div id="onlList" style="display:flex;flex-direction:column;align-items:center;gap:6px;width:100%">${onlHtml()}</div><div class="crow"><button onclick="renderAdmin()">Quay lại</button><button onclick="closePanel()">Đóng</button></div>`;
@@ -3326,4 +3326,38 @@ function htWave(n){const base=n*.39+Math.random()*.2;
  if(U.rel&&U.t2<18){const q=U.t2/18;ctx.strokeStyle='rgba(255,170,50,'+(1-q)+')';ctx.lineWidth=8*(1-q);ctx.beginPath();ctx.ellipse(cx,cy+20,60+260*q,(60+260*q)*.55,0,0,7);ctx.stroke()}
  ctx.restore()}}
 {const _puH=padUpdate;padUpdate=function(){_puH();$('game').classList.toggle('ht',state==='world'&&htkOn())}}
+
+/* ============ ADMIN: DỊCH CHUYỂN TỚI / KÉO NGƯỜI CHƠI Ở BẤT KỲ MAP NÀO ============ */
+const ADM_NOTP=['arena','casino','heaven','cloud'];
+const admOkMap=m=>typeof m==='string'&&!m.startsWith('cloud:')&&!ADM_NOTP.includes(m)&&!!MAPD[m];
+function admBusy(){return !!(TT.realm||TT.pend||(typeof HV!=='undefined'&&HV.on)||(typeof FGA!=='undefined'&&FGA.on)||P.dead>0)}
+function admLand(map,x,y){
+ if(map!==cur)changeMap(map);
+ let px=x+70,py=y;for(const [dx,dy] of [[70,0],[-70,0],[0,70],[0,-70],[110,50],[-110,50],[110,-50],[-110,-50],[0,0]]){if(free(x+dx,y+dy)){px=x+dx;py=y+dy;break}}
+ W.x=px;W.y=py;W.moving=false;fade=30;P.inv=Math.max(P.inv,60)}
+function admPlayer(pid){if(!isAdmin())return;const p=NET.peers[pid];
+ if(!p){toast('Người này không còn online');renderOnline();return}
+ clearInterval(onlT);onlT=0;
+ const ok=admOkMap(p.map),mapName=MAPN[p.map]||(String(p.map).startsWith('cloud:')?'☁ Thiên Giới (riêng)':lbEsc(p.map));
+ $('train').innerHTML=`<h2 style="color:#ff8a8a;margin:0">🛡 ${lbEsc(p.n)}</h2><div style="color:#c4c9dc;font-size:13px;text-align:center">${names[p.lead]||'?'} • ${mapName}<br>${p.dead?'💀 Đã gục':'❤ '+Math.round(p.hp||0)+(p.maxhp?'/'+p.maxhp:'')}</div>`+
+ `<div class="crow"><button data-p="${lbEsc(pid)}" onclick="renderAllItems(this.dataset.p)">🎁 Tặng đồ</button></div>`+
+ `<div class="crow"><button data-p="${lbEsc(pid)}" onclick="admGoto(this.dataset.p)" ${ok?'':'disabled'}>🚀 Dịch chuyển tới</button><button data-p="${lbEsc(pid)}" onclick="admBring(this.dataset.p)" ${admOkMap(cur)?'':'disabled'}>🧲 Kéo về chỗ tôi</button></div>`+
+ (ok?'':'<div style="color:#ff9a8a;font-size:12px;text-align:center;width:min(420px,92%)">Map của họ (Casino / Đấu Trường / Thiên Đường / Thiên Giới) không dịch chuyển tới được.</div>')+
+ `<div class="crow"><button onclick="renderOnline()">Quay lại</button><button onclick="closePanel()">Đóng</button></div>`}
+function admGoto(pid){if(!isAdmin())return;const p=NET.peers[pid];
+ if(!p){toast('Người này không còn online');return}
+ if(!admOkMap(p.map)){toast('Không thể dịch chuyển tới map này');return}
+ if(admBusy()){toast('Hãy thoát Thiên Giới / Thiên Đường trước');return}
+ if(cur==='arena'||cur==='casino'){toast('Hãy rời Đấu Trường / Casino trước');return}
+ const m=p.map,x=+p.x||0,y=+p.y||0,nm=p.n;closePanel();admLand(m,x,y);toast('🚀 Đã dịch chuyển tới '+nm)}
+function admBring(pid){if(!isAdmin())return;const p=NET.peers[pid];
+ if(!p){toast('Người này không còn online');return}
+ if(!admOkMap(cur)){toast('Map này không kéo người vào được');return}
+ netSend({t:'admtp',to:pid,map:cur,x:Math.round(W.x),y:Math.round(W.y)});toast('🧲 Đã kéo '+p.n+' về chỗ bạn')}
+function admPulled(o){
+ if(admBusy()||cur==='arena'||cur==='casino'||!admOkMap(o.map))return;
+ if(typeof TR!=='undefined'&&TR.open)trCancel(null,true);
+ if(state!=='world'){const tp=$('train');if(state==='select'&&tp&&tp.style.display!=='none')closePanel();else return}
+ admLand(o.map,+o.x||0,+o.y||0);toast('🧲 Admin đã kéo bạn tới chỗ họ')}
+{const _nAd=netRecv;netRecv=function(o){if(o&&typeof o==='object'&&o.t==='admtp'){if(o.id===NET.id||o.to!==NET.id)return;const p=NET.peers[o.id];if(!p||!p.ad)return;admPulled(o);return}_nAd(o)}}
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
