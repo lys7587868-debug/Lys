@@ -429,7 +429,7 @@ function drawWorld(){
   if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade/40})`;ctx.fillRect(0,0,VW,VH)}
 }
 let spins=0,renames=0,pets={},ride=false,rideKind='fox';let gold=0,bag=[],pts={atk:0,def:0,hp:0,rage:0,spd:0,skill:0},points=0,bonusTurn=false;
-const CAP={atk:300,skill:1500,def:100,rage:20,spd:20,hp:1980};const capOf=k=>(k==='hp'&&typeof isAdmin==='function'&&isAdmin())?Infinity:CAP[k];const STATS=[['atk','⚔ Đánh thường','+1 sát thương mỗi đòn thường'],['skill','✨ Skill','+sát thương mỗi chiêu (kiếm & tướng)'],['def','🛡 Thủ','-2% sát thương nhận'],['hp','❤ Máu','+50 máu tối đa'],['rage','⏱ Hồi chiêu','-2% thời gian hồi chiêu'],['spd','⚡ Tốc','+2% tốc độ chạy']];
+const CAP={atk:1500,skill:6000,def:100,rage:20,spd:20,hp:1980};const capOf=k=>(k==='hp'&&typeof isAdmin==='function'&&isAdmin())?Infinity:CAP[k];const STATS=[['atk','⚔ Đánh thường','+1 sát thương mỗi đòn thường'],['skill','✨ Skill','+sát thương mỗi chiêu (kiếm & tướng)'],['def','🛡 Thủ','-2% sát thương nhận'],['hp','❤ Máu','+50 máu tối đa'],['rage','⏱ Hồi chiêu','-2% thời gian hồi chiêu'],['spd','⚡ Tốc','+2% tốc độ chạy']];
 function openPanel(id){state='select';joyV={x:0,y:0};joyEnd();$(id).style.display='flex'}
 function closePanel(){try{casStop()}catch(e){}evtOpen=false;$('shop').style.display='none';$('train').style.display='none';state='world';refreshHud()}
 function openTrain(){if(state!=='world')return;renderTrain();openPanel('train')}
