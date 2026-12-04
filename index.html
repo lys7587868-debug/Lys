@@ -3406,7 +3406,7 @@ function akazaGo(n){
  if(cur==='akaza'){if(n==='cave'){akazaGo('cave');return}akzLeave();anpcs=[];AKZ.rs=0;cur='cave'}
  _cmK(n,f)}}
 /* ---------- Boss Akaza: 1.000.000 máu, chưa có chiêu (chỉ đấm thường) ---------- */
-const AKZ_DMG=7000,AKZ_DEF=20,AKZ_RED=Math.min(.75,AKZ_DEF*.02),TG={x:0,y:0};
+const AKZ_DMG=8000,AKZ_DEF=50,AKZ_RED=Math.min(.75,AKZ_DEF*.02),TG={x:0,y:0};
 function akzDef(n){if(n.dp===undefined){n.dp=n.hp;return}const l=n.dp-n.hp;if(l>0)n.hp=n.dp-l*(1-AKZ_RED);n.dp=n.hp}
 function mkAkaza(){return{akz:true,type:5,x:1000,y:700,hx:1000,hy:700,sp:-1,vil:0,t:0,hp:1000000,maxHp:1000000,cd:0,scd:0,stun:0,hide:0,aggro:true,flash:0,face:-1,wind:0,rush:0,sd:1,dead:false,st:'idle',atkT:0,hit:false,cdA:0}}
 const AKZN={q1:'👊 Phá Hoại Sát · Không Thức!',q2:'💥 Phá Hoại Sát · Liên Hoàn!',q3:'❄ Phá Hoại Sát · La Bàn!'};
@@ -3608,6 +3608,9 @@ function akzMates(){let best=null,bd=1e9;for(const id in NET.peers){const p=NET.
 {const _rpA=respawnP;respawnP=function(){if(cur==='akaza'&&AKZ.locked&&akzMates()){P.dead=60;return}if(cur==='akaza')AKZ.locked=false;_rpA()}}
 {const _cuD=combatUpdate;combatUpdate=function(dt){AKZ.lt=Math.max(0,AKZ.lt-dt);
  const sp=cur==='akaza'&&AKZ.locked&&P.dead>0;AKZ.spec=sp?akzMates():null;
- let el=$('akzD');if(sp){if(!el){el=document.createElement('div');el.id='akzD';el.style.cssText='position:absolute;left:0;right:0;top:34%;z-index:20;text-align:center;pointer-events:none;font:bold 34px system-ui;color:#ff8a7a;text-shadow:0 0 8px #000,0 0 3px #000';el.innerHTML='💀 Bạn đã chết<div style="font-size:15px;color:#dff6ff;margin-top:6px">Đang xem đồng đội chiến đấu...</div>';$('game').appendChild(el)}el.style.display=''}else if(el)el.style.display='none';
+ if(!sp)AKZ.dsT=0;else if(!AKZ.dsT)AKZ.dsT=performance.now();const show=sp&&performance.now()-AKZ.dsT<3000;
+ let el=$('akzD');if(show){if(!el){el=document.createElement('div');el.id='akzD';el.style.cssText='position:absolute;left:0;right:0;top:34%;z-index:20;text-align:center;pointer-events:none;font:bold 34px system-ui;color:#ff8a7a;text-shadow:0 0 8px #000,0 0 3px #000';el.innerHTML='💀 Bạn đã chết<div style="font-size:15px;color:#dff6ff;margin-top:6px">Đang xem đồng đội chiến đấu...</div>';$('game').appendChild(el)}el.style.display=''}else if(el)el.style.display='none';
  _cuD(dt)}}
+/* trong Akaza: mở túi/bảng không làm đứng boss & mạng (tránh đội bị báo mất liên lạc) */
+{const _upA=update;update=function(dt){if(state==='select'&&cur==='akaza'&&AKZ.inst){updateWorld(dt);return}_upA(dt)}}
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
