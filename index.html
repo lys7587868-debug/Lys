@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e4628">
@@ -628,7 +629,7 @@ function lbPrune(db,me){const keep=new Set([me]),F={g:x=>x.g|0,c:x=>x.c|0,l:x=>x
 function netTop(){NET.topT=Date.now();netSend({t:'top?'})}
 let lbTab='g';
 function openLB(){if(state!=='world')return;netTop();renderLB();openPanel('train')}
-function renderLB(t){if(t)lbTab=t;lbUpdate();if(Date.now()-(NET.topT||0)>20000)netTop();const db=lbRead(),me=curUser?curUser.toLowerCase():'';
+function renderLB(t){if(t)lbTab=t;lbUpdate();if(Date.now()-(NET.topT||0)>20000)netTop();const db=lbRead(),me=curUser?curUser.toLowerCase():(guestId(0)||'');
  const loc=Object.keys(db).filter(k=>k!=='lys'&&String(db[k].n||'').toLowerCase()!=='lys').map(k=>Object.assign({k},db[k])),a=(NET.top&&Array.isArray(NET.top[lbTab])?NET.top[lbTab]:loc).slice();
  const F={g:x=>x.g|0,c:x=>x.c|0,l:x=>x.l|0,r:x=>(x.r||[]).length};const f=F[lbTab];
  a.sort((x,y)=>f(y)-f(x)||(y.g|0)-(x.g|0)||(String(x.n)>String(y.n)?1:-1));
@@ -638,7 +639,7 @@ function renderLB(t){if(t)lbTab=t;lbUpdate();if(Date.now()-(NET.topT||0)>20000)n
  const medal=i=>i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1);
  const rows=a.slice(0,4).map((x,i)=>`<div class="row" style="${x.k===me?'border-color:#ffd966;background:#2a2f55':''}"><div style="width:38px;font-weight:800;color:#ffd966">${medal(i)}</div><div style="flex:1;min-width:0"><b>${lbEsc(x.n||x.k)}</b>${x.k===me?' <small style="color:#ffd966">(bạn)</small>':''}${lbTab==='r'&&(x.r||[]).length?'<div style="font-size:11px;color:#ff9a8a">'+x.r.map(lbEsc).join(' • ')+'</div>':''}</div><b style="color:#ffe6a8">${val(x)}</b></div>`).join('');
  const mi=a.findIndex(x=>x.k===me);
- $('train').innerHTML=`<h2 style="color:#f7e2b0;margin:0">🏆 BẢNG XẾP HẠNG</h2><div style="color:#c4c9dc;font-size:12px">${TT[lbTab]}</div><div class="crow">${TB.map(b=>`<button onclick="renderLB('${b[0]}')" style="${b[0]===lbTab?'border-color:#ffd966;color:#ffd966':''}">${b[1]}</button>`).join('')}</div>${rows||'<div style="color:#c4c9dc">Chưa có dữ liệu</div>'}${me&&!isAdmin()&&!a.slice(0,4).some(x=>x.k===me)?'<div style="color:#ffd966">Bạn chưa có tên trong top 4'+(a.length>=4?' (cần vượt '+f(a[3]).toLocaleString('en-US')+')':'')+'</div>':''}<div style="color:#8f97b8;font-size:11px;width:min(560px,94%);text-align:center">Mỗi bảng chỉ ghi <b>Top 4</b> của TOÀN BỘ người chơi (kể cả chưa gặp). Ai vượt mặt top 4 sẽ được ghi tên, người bị đẩy xuống sẽ bị xoá khỏi bảng.${NET.top?'':' (Chưa nối được server — đang hiện dữ liệu trên máy này)'}<span id="lbMark"></span></div><div class="crow"><button onclick="closePanel()">Đóng</button></div>`}
+ $('train').innerHTML=`<h2 style="color:#f7e2b0;margin:0">🏆 BẢNG XẾP HẠNG</h2><div style="color:#c4c9dc;font-size:12px">${TT[lbTab]}</div><div class="crow">${TB.map(b=>`<button onclick="renderLB('${b[0]}')" style="${b[0]===lbTab?'border-color:#ffd966;color:#ffd966':''}">${b[1]}</button>`).join('')}</div>${rows||'<div style="color:#c4c9dc">Chưa có dữ liệu</div>'}${me&&!isAdmin()&&!a.slice(0,4).some(x=>x.k===me)?'<div style="color:#ffd966">Bạn chưa có tên trong top 4'+(a.length>=4?' (cần vượt '+f(a[3]).toLocaleString('en-US')+')':'')+'</div>':''}<div style="color:#8f97b8;font-size:11px;width:min(560px,94%);text-align:center">Mỗi bảng chỉ ghi <b>Top 4</b> của TOÀN BỘ người chơi (kể cả chưa gặp). Ai vượt mặt top 4 sẽ được ghi tên, người bị đẩy xuống sẽ bị xoá khỏi bảng.${NET.top?'':' (Chưa nối được server — đang hiện dữ liệu trên máy này)'}<br>${NET.ws&&NET.ws.readyState===1?'🟢 Đã nối server':'🔴 Chưa nối server'} • bản ${BUILD}<span id="lbMark"></span></div><div class="crow"><button onclick="closePanel()">Đóng</button></div>`}
 const MAPN={field:'🌿 Đồng Cỏ',village:'🏘 Làng Hoa Sen',casino:'🎰 Casino',dojo:'🥋 Khu Tập Luyện',shrine:'✨ Đền Thiên Thần',ice:'❄ Băng Giá',cave:'🕳 Hang Lucifer',arena:'🏟 Đấu Trường',sword:'⚔ Thánh Kiếm',akaza:'🌙 Lãnh Địa Akaza',beach:'🏖 Bờ Biển',forge:'🔨 Nhà Rèn',cloud:'☁ Thiên Đường'};
 let onlT=0;
 function onlHtml(){const L=[{n:(playerName||names[lead])+' (bạn)',map:cur,lead,hp:Math.round(P.hp),mhp:P.maxHp,dead:P.dead>0,me:1}];
@@ -1562,7 +1563,8 @@ function connectNet(u){if(!u){addChat('Hệ thống','Dùng: /online ws://địa
   try{if(NET.ws)NET.ws.close();const w=new WebSocket(u);NET.ws=w;w.onopen=()=>{NET.lost=0;addChat('Hệ thống','🌐 Đã kết nối online',false);netStat(true);netRoster()};w.onmessage=e=>{try{netRecv(JSON.parse(e.data))}catch(x){}};w.onclose=()=>{if(!NET.lost){NET.lost=1;addChat('Hệ thống','Mất kết nối online, đang thử lại...',false)}setTimeout(()=>{if(NET.ws===w)connectNet(u)},8000)}}catch(x){addChat('Hệ thống','Địa chỉ không hợp lệ',false)}}
 const DEF_WS='wss://lys-server.onrender.com';
 function netRoster(){NET.rosterT=Date.now();netSend({t:'roster?'})}
-function netStat(force){if(!curUser||!NET.ws||NET.ws.readyState!==1)return;if(!force&&Date.now()-(NET.stT||0)<15000)return;NET.stT=Date.now();const s=lbStats();netSend({t:'stat',k:curUser.toLowerCase(),nm:playerName||curUser,g:s.g,c:s.c,l:s.l,r:s.r,m:cur,ad:isAdmin()?1:0})}
+function guestId(mk){let g='';try{g=localStorage.getItem('lys_gid')||'';if(!g&&mk){g='g_'+Math.random().toString(36).slice(2,9);localStorage.setItem('lys_gid',g)}}catch(e){}return g}
+function netStat(force){if(!NET.ws||NET.ws.readyState!==1)return;const k=curUser?curUser.toLowerCase():guestId(1);if(!k)return;if(!force&&Date.now()-(NET.stT||0)<15000)return;NET.stT=Date.now();const s=lbStats();netSend({t:'stat',k,nm:playerName||curUser||'Khách',g:s.g,c:s.c,l:s.l,r:s.r,m:cur,ad:isAdmin()?1:0,gk:curUser?guestId(0):''})}
 function toggleChat(f){const c=$('chat'),o=f===undefined?!c.classList.contains('open'):f;c.classList.toggle('open',o);if(o)$('chatIn').focus();else $('chatIn').blur()}
 function peerHit(n,d){if(cur==='casino')return;if(cur==='arena'&&!(AR.phase==='fight'&&AR.me&&n.pid===AR.oppId))return;NET.out[n.pid]=(NET.out[n.pid]||0)+d;n.hp=Math.max(0,(n.hp||0)-d);n.flash=8;if(floats.length<40)floats.push({x:n.x+(Math.random()-.5)*30,y:n.y-190,txt:'-'+d,c:'#ffd0a0',life:40})}
 const HCOL=['#ff9ad5','#ffe27a','#ffd54a','#ff7a2e','#ff2a3a','#e8f0ff'];
@@ -3214,6 +3216,11 @@ function festItems(items,T){const m=MAPD[cur];if(!m)return;
  items.push({y:99998,d:()=>{drawBunting(m.w*.08,m.w*.92,m.h*.14,T,1);drawBunting(m.w*.08,m.w*.92,m.h*.6,T,0)}});
  [[.08,.7],[.92,.7],[.1,.93],[.9,.93]].forEach(([a,b],k)=>items.push({y:m.h*b,d:()=>drawBalloons(m.w*a,m.h*b,T,k)}));
  if(cur==='village'){items.push({y:460,d:()=>drawBirthdayBanner(T)});items.push({y:740,d:()=>drawCake(T)})}}
+/* ===== TỰ KIỂM TRA BẢN CẬP NHẬT ===== */
+const BUILD='b1204-1118';
+function showUpd(){if($('updBar'))return;const d=document.createElement('div');d.id='updBar';d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:200;background:#14281a;border:2px solid #6fe58a;color:#bff5c9;padding:10px 16px;border-radius:12px;font-weight:800;text-align:center;box-shadow:0 0 18px #6fe58a88';d.innerHTML='🔄 Có bản cập nhật mới! <button style="margin-left:8px">Cập nhật ngay</button>';d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+Date.now()};document.body.appendChild(d)}
+async function chkUpdate(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)showUpd()}catch(e){}}
+setTimeout(chkUpdate,6000);setInterval(chkUpdate,180000);
 let speed=1;function loop(t){let dt=Math.min(2,(t-last)/16.67||1);last=t;update(dt*speed);padUpdate();draw();requestAnimationFrame(loop)}initIcons();initOA();initPad();initChat();if(accBoot()){loadSave();P.hp=P.maxHp=1000+pts.hp*50;lifeInit();toWorld();fit();requestAnimationFrame(loop)}
 document.getElementById('ultimate').addEventListener('click',()=>{if(player&&enemy)useUltimate(player)});
 
