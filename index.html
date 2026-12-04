@@ -3406,7 +3406,7 @@ function akazaGo(n){
  if(cur==='akaza'){if(n==='cave'){akazaGo('cave');return}akzLeave();anpcs=[];AKZ.rs=0;cur='cave'}
  _cmK(n,f)}}
 /* ---------- Boss Akaza: 1.000.000 máu, chưa có chiêu (chỉ đấm thường) ---------- */
-const AKZ_DMG=26000,AKZ_DEF=70,AKZ_RED=Math.min(.75,AKZ_DEF*.02),TG={x:0,y:0};
+const AKZ_DMG=120000,AKZ_DEF=70,AKZ_RED=Math.min(.75,AKZ_DEF*.02),TG={x:0,y:0};
 function akzDef(n){if(n.dp===undefined){n.dp=n.hp;return}const l=n.dp-n.hp;if(l>0)n.hp=n.dp-l*(1-AKZ_RED);n.dp=n.hp}
 function mkAkaza(){return{akz:true,type:5,x:1000,y:700,hx:1000,hy:700,sp:-1,vil:0,t:0,hp:1000000,maxHp:1000000,cd:0,scd:0,stun:0,hide:0,aggro:true,flash:0,face:-1,wind:0,rush:0,sd:1,dead:false,st:'idle',atkT:0,hit:false,cdA:0}}
 const AKZN={q1:'👊 Phá Hoại Sát · Không Thức!',q2:'💥 Phá Hoại Sát · Liên Hoàn!',q3:'❄ Phá Hoại Sát · La Bàn!'};
