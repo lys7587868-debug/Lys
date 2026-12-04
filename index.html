@@ -406,7 +406,7 @@ function drawFountain(x,y,t){
  ctx.fillStyle='#9aa5ad';ctx.beginPath();ctx.ellipse(x,y,100,40,0,0,7);ctx.fill();ctx.fillStyle='#5ab3e8';ctx.beginPath();ctx.ellipse(x,y-4,82,30,0,0,7);ctx.fill();
  ctx.fillStyle='#b4bec5';ctx.fillRect(x-14,y-90,28,86);ctx.fillStyle='#bfe6ff';for(let i=0;i<8;i++){const a=t*.06+i*.8;ctx.beginPath();ctx.arc(x+Math.cos(a)*26,y-90+Math.abs(Math.sin(a*1.3))*22,5,0,7);ctx.fill()}}
 function drawWorld(){
- const m=MAPD[cur],foc=P.rain&&P.dead<=0?{x:P.rain.px,y:P.rain.py}:BF?{x:(W.x+BF.vx)/2,y:(W.y+BF.vy)/2+30}:{x:W.x,y:W.y},kf=(P.rain||camBack>0||BF||camSm>0)?.08:1;
+ const m=MAPD[cur],foc=AKZ.spec&&P.dead>0?AKZ.spec:P.rain&&P.dead<=0?{x:P.rain.px,y:P.rain.py}:BF?{x:(W.x+BF.vx)/2,y:(W.y+BF.vy)/2+30}:{x:W.x,y:W.y},kf=(P.rain||camBack>0||BF||camSm>0)?.08:1;
  camP.x+=(foc.x-camP.x)*kf;camP.y+=(foc.y-camP.y)*kf;camZk+=((P.rain?1.35:BF?(BF.zoom?.5:.78):1)-camZk)*kf;
  const z=.168*VH/146*camZk,vw=VW/z,vh=VH/z,cx=vw>=m.w?(m.w-vw)/2:Math.max(0,Math.min(m.w-vw,camP.x-vw/2)),cy=vh>=m.h?(m.h-vh)/2:Math.max(0,Math.min(m.h-vh,camP.y-vh/2+30)),T=performance.now()/16;
  camX=cx;camY=cy;camZ=z;ctx.imageSmoothingEnabled=true;ctx.save();ctx.scale(z,z);ctx.fillStyle='#16382f';ctx.fillRect(0,0,vw,vh);ctx.save();ctx.translate(-cx,-cy);
@@ -442,7 +442,12 @@ function renderTrain(){
  const custom=AMTS.includes(trainAmt)?'':trainAmt;
  $('train').innerHTML=`<h2 style="color:#f7e2b0;margin:0">💪 TU LUYỆN</h2><div style="color:#ffd966;font-weight:700">Điểm còn lại: ${points}</div>`
  +`<div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><div style="font-size:13px;color:#c1c9df;text-align:center">Số điểm cộng mỗi lần bấm</div><div class="crow">${chips}</div><div style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;color:#c1c9df">Hoặc nhập số: <input type="number" inputmode="numeric" min="1" value="${custom}" placeholder="vd: 37" style="width:96px;padding:7px 8px;border-radius:8px;border:1px solid #8b7958;background:#0f1530;color:#fff;font-size:15px" onchange="setAmtIn(this)"></div></div>`
- +STATS.map(([k,n,d])=>{const q=trainN(k);return `<div class="row"><div style="flex:1"><b>${n}</b> <span style="color:#ffd966">Lv ${pts[k]}${k!=='hp'&&Number.isFinite(capOf(k))?' / '+capOf(k):''}</span><br><small style="color:#c1c9df">${d}</small></div><button ${q?'':'disabled'} onclick="spend('${k}')">+${q}</button></div>`}).join('')+'<button style="margin-top:8px" onclick="closePanel()">Đóng</button>'}
+ +STATS.map(([k,n,d])=>{const q=trainN(k);return `<div class="row"><div style="flex:1"><b>${n}</b> <span style="color:#ffd966">Lv ${pts[k]}${k!=='hp'&&Number.isFinite(capOf(k))?' / '+capOf(k):''}</span><br><small style="color:#c1c9df">${d}</small></div><button ${q?'':'disabled'} onclick="spend('${k}')">+${q}</button></div>`}).join('')+`<button style="margin-top:8px;border-color:#ff8a7a;color:${rstArm?'#fff':'#ff8a7a'};${rstArm?'background:#a33;':''}" onclick="resetStats()">${rstArm?'⚠ Bấm lần nữa để xác nhận reset':'🔄 Reset chỉ số (hoàn lại toàn bộ điểm)'}</button>`+'<button style="margin-top:8px" onclick="closePanel()">Đóng</button>'}
+let rstArm=false,rstT=0;
+function resetStats(){
+ if(cur==='akaza'&&typeof AKZ!=='undefined'&&AKZ.locked){toast('Không thể reset khi đang đánh boss');return}
+ if(!rstArm){rstArm=true;clearTimeout(rstT);rstT=setTimeout(()=>{rstArm=false;if(state==='select')renderTrain()},4000);renderTrain();return}
+ clearTimeout(rstT);rstArm=false;let back=0;for(const k in pts){back+=pts[k]||0;pts[k]=0}points+=back;P.maxHp=1000;if(P.hp>P.maxHp)P.hp=P.maxHp;save();renderTrain();refreshHud();toast('🔄 Đã reset chỉ số, hoàn lại '+back+' điểm')}
 function spend(k){const q=trainN(k);if(q<=0)return;points-=q;pts[k]+=q;save();renderTrain();refreshHud()}
 function renderShop(){const S=SHOPS[curShop];$('shop').innerHTML=`<h2 style="color:#f7e2b0;margin:0">${S.em} ${S.name}</h2><div style="color:#ffd966;font-weight:700">💰 ${gold} vàng</div>`+S.list.map((it,i)=>{const gen=it.g!==undefined;return `<div class="row"><div style="flex:1"><b style="color:${gen?'#f6dfad':TIERS[it.t].c}">${it.n}</b>${gen?((kho[it.g]||0)?` (đã có)`:''):` <small style="color:#c1c9df">+${it.v}% ${STAT[it.s]}</small>`}</div><span style="color:#ffd966">💰${it.p}</span><button ${gold>=it.p&&!(gen&&kho[it.g])?'':'disabled'} onclick="buy(${i})">Mua</button></div>`}).join('')+'<button style="margin-top:8px" onclick="closePanel()">Đóng</button>'}
 function buy(i){const it=SHOPS[curShop].list[i];if(gold<it.p||(it.g!==undefined&&kho[it.g]))return;gold-=it.p;refreshHud();if(it.g!==undefined)kho[it.g]=1;else bag.push({n:it.n,s:it.s,t:it.t,v:it.v});save();renderShop()}
@@ -3392,7 +3397,7 @@ function akzLantern(x,y,T){ctx.save();ctx.fillStyle='#0005';ctx.beginPath();ctx.
 function akazaGo(n){
  P.hspin=null;if(P.hdr)hlkFinish(true);if(typeof tlkAbort==='function')tlkAbort();if(typeof ttkAbort==='function')ttkAbort();
  AZ.sp=null;for(const g of AZ.g)if(g.own)g.done=true;AZ.c=AZ.c.filter(c=>!c.own);
- if(n==='akaza'){if(!AKZ.inst){AKZ.role='s';AKZ.inst='S'+NET.id}if(cur==='field'){stash=npcs;npcs=[]}cur='akaza';W.x=1800;W.y=750+(AKZ.role==='s'?0:(Math.random()-.5)*160);W.dir='left';anpcs=[];if(AKZ.role==='c'){AKZ.lastSt=performance.now()}else{anpcs=[mkAkaza()];AKZ.rs=0}}
+ if(n==='akaza'){if(!AKZ.inst){AKZ.role='s';AKZ.inst='S'+NET.id}if(cur==='field'){stash=npcs;npcs=[]}cur='akaza';W.x=1800;W.y=750+(AKZ.role==='s'?0:(Math.random()-.5)*160);W.dir='left';anpcs=[];AKZ.locked=true;if(AKZ.role==='c'){AKZ.lastSt=performance.now()}else{anpcs=[mkAkaza()];AKZ.rs=0}}
  else{akzLeave();cur='cave';W.x=140;W.y=770;W.dir='right';anpcs=[];AKZ.rs=0;AKZ.p=[];AKZ.fx=[];AKZ.cmp=null}
  fade=40;coins=[];floats=[];waves=[];actKey='';F=null;drops=[];smashes=[];$('actBtn').style.display='none';W.moving=false;
  floats.push({x:W.x,y:W.y-220,txt:n==='akaza'?'🌙 Lãnh Địa Akaza':'🕳 Hang Lucifer',c:'#9fe8ff',life:150});refreshHud()}
@@ -3401,7 +3406,8 @@ function akazaGo(n){
  if(cur==='akaza'){if(n==='cave'){akazaGo('cave');return}akzLeave();anpcs=[];AKZ.rs=0;cur='cave'}
  _cmK(n,f)}}
 /* ---------- Boss Akaza: 1.000.000 máu, chưa có chiêu (chỉ đấm thường) ---------- */
-const AKZ_DMG=7000,TG={x:0,y:0};
+const AKZ_DMG=7000,AKZ_DEF=20,AKZ_RED=Math.min(.75,AKZ_DEF*.02),TG={x:0,y:0};
+function akzDef(n){if(n.dp===undefined){n.dp=n.hp;return}const l=n.dp-n.hp;if(l>0)n.hp=n.dp-l*(1-AKZ_RED);n.dp=n.hp}
 function mkAkaza(){return{akz:true,type:5,x:1000,y:700,hx:1000,hy:700,sp:-1,vil:0,t:0,hp:1000000,maxHp:1000000,cd:0,scd:0,stun:0,hide:0,aggro:true,flash:0,face:-1,wind:0,rush:0,sd:1,dead:false,st:'idle',atkT:0,hit:false,cdA:0}}
 const AKZN={q1:'👊 Phá Hoại Sát · Không Thức!',q2:'💥 Phá Hoại Sát · Liên Hoàn!',q3:'❄ Phá Hoại Sát · La Bàn!'};
 function akzShot(x,y,a,sp,life,dmg,r,iso){if(AKZ.p.length>240)return;AKZ.p.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*(iso?.75:1),t:0,life,dmg,r,tr:[]})}
@@ -3435,11 +3441,11 @@ function akzUpdate(n,dt){if(n.ghost||AKZ.role==='c'){akzGhost(n,dt);return}n.fla
  if(n.stT<=0){akzPick(n);return}
  if(d>130)moveE(n,dx/d*4.2*dt,dy/d*4.2*dt);else if(n.cdA<=0){n.st='atk';n.atkT=0;n.hit=false}}
 
-{const _euK=enemyUpdate;enemyUpdate=function(n,dt){if(n.akz){akzUpdate(n,dt);return}_euK(n,dt)}}
-function akzDie(n){if(AKZ.role==='h')akzSend({k:'die',inst:AKZ.inst});n.dead=true;anpcs=anpcs.filter(q=>q!==n);AKZ.rs=1800;AKZ.p=[];AKZ.cmp=null;gold+=20000;points+=100;save();
+{const _euK=enemyUpdate;enemyUpdate=function(n,dt){if(n.akz){if(!n.ghost&&AKZ.role!=='c')akzDef(n);akzUpdate(n,dt);n.dp=n.hp;return}_euK(n,dt)}}
+function akzDie(n){if(AKZ.role==='h')akzSend({k:'die',inst:AKZ.inst});AKZ.locked=false;if(P.dead>0)P.dead=1;n.dead=true;anpcs=anpcs.filter(q=>q!==n);AKZ.rs=1800;AKZ.p=[];AKZ.cmp=null;gold+=20000;points+=100;save();
  for(let i=0;i<120;i++){const a=Math.random()*6.28,v=(3+Math.random()*9)*2;coins.push({x:n.x,y:n.y-120,vx:Math.cos(a)*v,vy:Math.sin(a)*v-14,life:70+Math.random()*50,c:i%3?'#8fe6ff':'#ff9ad0',r:3+Math.random()*4})}
- [{t:'🏆 Đã hạ gục Akaza!',c:'#9fe8ff'},{t:'⭐ +100 điểm tu luyện',c:'#ffe6a8'},{t:'💰 +20000 vàng',c:'#ffd966'}].forEach((l,i)=>floats.push({x:n.x,y:n.y-200-i*34,txt:l.t,c:l.c,life:300}));refreshHud()}
-{const _kA=killEnemy;killEnemy=function(n){if(n&&n.akz){if(n.ghost||AKZ.role==='c'){const d=(n.akzPrev||n.hp)-Math.max(0,n.hp);if(d>0)AKZ.pend+=d;n.hp=1;n.akzPrev=1;return}akzDie(n);return}_kA(n)}}
+ [{t:'🏆 Đã hạ gục Akaza! Cửa đã mở',c:'#9fe8ff'},{t:'⭐ +100 điểm tu luyện',c:'#ffe6a8'},{t:'💰 +20000 vàng',c:'#ffd966'}].forEach((l,i)=>floats.push({x:n.x,y:n.y-200-i*34,txt:l.t,c:l.c,life:300}));refreshHud()}
+{const _kA=killEnemy;killEnemy=function(n){if(n&&n.akz){if(n.ghost||AKZ.role==='c'){const d=(n.akzPrev||n.hp)-n.hp;if(d>0)AKZ.pend+=d;n.hp=Math.max(1,(n.akzPrev||1)-Math.max(0,d)*(1-AKZ_RED));n.akzPrev=n.hp;return}akzDef(n);if(n.hp>0)return;akzDie(n);return}_kA(n)}}
 function drawAkaza(n,z){const T=performance.now()/16,x=n.x,y=n.y,h=230;ctx.save();
  ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(x,y,70,18,0,0,7);ctx.fill();
  if(n.st==='atk'&&n.atkT<22){const p=n.atkT/22;ctx.save();ctx.strokeStyle='rgba(255,70,110,'+(.4+.4*p)+')';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,175*p,175*p*.55,0,0,7);ctx.stroke();ctx.restore()}
@@ -3450,7 +3456,7 @@ function drawAkaza(n,z){const T=performance.now()/16,x=n.x,y=n.y,h=230;ctx.save(
  const bw=300,bx2=x-bw/2,by2=y-h-24,r=Math.max(0,n.hp/n.maxHp);
  ctx.fillStyle='#000b';ctx.fillRect(bx2-3,by2-3,bw+6,22);ctx.fillStyle='#4fd0ff';ctx.fillRect(bx2,by2,bw*r,16);
  ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#fff';const tx=Math.ceil(n.hp).toLocaleString('vi-VN')+' / '+n.maxHp.toLocaleString('vi-VN');ctx.strokeText(tx,x,by2+13);ctx.fillText(tx,x,by2+13);
- ctx.fillStyle='#9fe8ff';ctx.font='bold 16px system-ui';ctx.strokeText('👹 Akaza',x,by2-8);ctx.fillText('👹 Akaza',x,by2-8);
+ ctx.fillStyle='#9fe8ff';ctx.font='bold 16px system-ui';ctx.strokeText('👹 Akaza  🛡'+AKZ_DEF,x,by2-8);ctx.fillText('👹 Akaza  🛡'+AKZ_DEF,x,by2-8);
  ctx.restore()}
 {const _dAk=drawEnemy;drawEnemy=function(n,z){if(n&&n.akz){drawAkaza(n,z);return}_dAk(n,z)}}
 function akzHex(g,x,y,r,rot,seed,gm){if(!gm){g.beginPath();for(let k=0;k<6;k++){const a=rot+k*Math.PI/3,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;k?g.lineTo(px,py):g.moveTo(px,py)}g.closePath();g.stroke();return}
@@ -3499,12 +3505,12 @@ function akzUpdateAll(dt){
 
 {const _cuK=combatUpdate;combatUpdate=function(dt){akzUpdateAll(dt);_cuK(dt);
  if(cur==='cave'&&W.x<60&&Math.abs(W.y-770)<115&&P.dead<=0){if(!AKZ.menu){W.x=130;W.moving=false;akzMenuOpen(AKZ.my?'lobby':'door')}}
- else if(cur==='akaza'&&W.x>1925&&Math.abs(W.y-750)<115&&P.dead<=0)changeMap('cave','akaza')}}
+ else if(cur==='akaza'&&W.x>1925&&Math.abs(W.y-750)<115&&P.dead<=0){if(AKZ.locked){W.x=1880;if(AKZ.lt<=0){AKZ.lt=150;toast('🔒 Phải hạ Akaza mới được ra khỏi đây!')}}else changeMap('cave','akaza')}}}
 
 /* ================= AKAZA: ĐÁNH ĐƠN / ĐÁNH ĐỘI (tối đa 8) =================
    Trưởng đội (role 'h') chạy AI boss + gửi trạng thái; thành viên (role 'c') chỉ vẽ boss "bóng",
    gửi sát thương lên trưởng đội, tự kiểm tra va chạm đạn/đòn đánh trên chính mình. Đánh đơn: role 's'. */
-Object.assign(AKZ,{role:'s',inst:'',my:null,teams:{},pi:{},sb:[],tk:0,bk:0,fk:0,pend:0,menu:null,pj:false,lastSt:0,mk:0});
+Object.assign(AKZ,{locked:false,spec:null,lt:0,role:'s',inst:'',my:null,teams:{},pi:{},sb:[],tk:0,bk:0,fk:0,pend:0,menu:null,pj:false,lastSt:0,mk:0});
 const AKZ_MAX=8,akzMe=()=>String(playerName||names[lead]||'?').slice(0,16);
 const akzSend=o=>{o.t='akz';netSend(o)};
 const _akzShotRaw=akzShot;akzShot=function(x,y,a,sp,life,dmg,r,iso){_akzShotRaw(x,y,a,sp,life,dmg,r,iso);if(AKZ.role==='h')AKZ.sb.push([Math.round(x),Math.round(y),+a.toFixed(3),sp,life,dmg,r,iso?1:0])};
@@ -3514,19 +3520,19 @@ function akzMelee(x,y,r,d){akzMeleeLocal(x,y,r,d);if(AKZ.role==='h')akzSend({k:'
 function akzTarget(n){let best=null,bd=1e9;const c=(x,y)=>{const d=Math.hypot(x-n.x,y-n.y);if(d<bd){bd=d;best={x,y}}};
  if(P.dead<=0)c(W.x,W.y);for(const id in NET.peers){const p=NET.peers[id];if(p.map==='akaza'&&!p.dead)c(p.x,p.y)}return best}
 function akzGhost(n,dt){n.flash=Math.max(0,n.flash-dt);n.punch=Math.max(0,(n.punch||0)-dt);
- const d=(n.akzPrev||n.hp)-n.hp;if(d>0)AKZ.pend+=d;n.akzPrev=n.hp;
+ const d=(n.akzPrev||n.hp)-n.hp;if(d>0){AKZ.pend+=d;n.hp=n.akzPrev-d*(1-AKZ_RED)}n.akzPrev=n.hp;
  if(n.tx!==undefined){const k=Math.min(1,.4*dt);n.x+=(n.tx-n.x)*k;n.y+=(n.ty-n.y)*k}
  if(n.st==='atk')n.atkT+=dt;if(n.st==='cast'&&n.sc)n.sc.t+=dt}
 function akzGhostState(o){if(!(o.hp>0))return;let n=anpcs[0];AKZ.lastSt=performance.now();
  if(!n||n.dead){n=mkAkaza();n.ghost=true;n.x=o.x;n.y=o.y;anpcs=[n]}
- n.tx=o.x;n.ty=o.y;n.maxHp=o.mhp||n.maxHp;n.hp=Math.max(1,o.hp-AKZ.pend);n.akzPrev=n.hp;n.face=o.f<0?-1:1;n.punch=o.pu||0;
+ n.tx=o.x;n.ty=o.y;n.maxHp=o.mhp||n.maxHp;n.hp=Math.max(1,o.hp-AKZ.pend*(1-AKZ_RED));n.akzPrev=n.hp;n.face=o.f<0?-1:1;n.punch=o.pu||0;
  if(o.s==='cast'){if(!n.sc||n.sc.k!==o.ck){n.sc={k:o.ck,t:o.t,f:1,n:0,tx:o.tx,ty:o.ty,a:o.a};if(AKZN[o.ck])floats.push({x:n.x,y:n.y-300,txt:AKZN[o.ck],c:'#9fe8ff',life:75})}else{n.sc.t=o.t;n.sc.tx=o.tx;n.sc.ty=o.ty}}else n.sc=null;
  n.st=o.s;n.atkT=o.at||0}
 function akzBeacon(){const m=AKZ.my;if(!m||!m.isHost)return;for(const id in m.mem)if(id!==NET.id&&!NET.peers[id])delete m.mem[id];
  akzSend({k:'bc',host:NET.id,hn:akzMe(),names:Object.values(m.mem),fight:!!m.fight})}
 function akzEnterFight(host){akzMenuClose();AKZ.role=host===NET.id?'h':'c';AKZ.inst=host;AKZ.pend=0;AKZ.sb=[];changeMap('akaza')}
 function akzLeave(){if(AKZ.role==='h'&&AKZ.my)akzSend({k:'end'});else if(AKZ.role==='c')akzSend({k:'leave'});
- AKZ.role='s';AKZ.inst='';AKZ.my=null;AKZ.sb=[];AKZ.pend=0}
+ AKZ.role='s';AKZ.inst='';AKZ.my=null;AKZ.sb=[];AKZ.pend=0;AKZ.locked=false;AKZ.spec=null}
 function akzKick(msg){const inF=cur==='akaza';AKZ.role='s';AKZ.inst='';AKZ.my=null;akzMenuClose();toast(msg);if(inF)akazaGo('cave')}
 function akzRecv(o){const me=NET.id,m=AKZ.my;
  if(o.k==='bc'){AKZ.teams[o.host]={host:o.host,hn:String(o.hn||'?').slice(0,16),names:(Array.isArray(o.names)?o.names:[]).slice(0,AKZ_MAX).map(x=>String(x).slice(0,16)),fight:!!o.fight,seen:performance.now()};
@@ -3545,7 +3551,7 @@ function akzRecv(o){const me=NET.id,m=AKZ.my;
  else if(o.k==='fx'){if(AKZ.role==='c')_akzFxRaw(+o.x,+o.y,+o.a)}
  else if(o.k==='ml'){if(AKZ.role==='c')akzMeleeLocal(+o.x,+o.y,+o.r,+o.d)}
  else if(o.k==='cmp'){if(AKZ.role==='c')AKZ.cmp={x:+o.x,y:+o.y,t:0,dur:118,pl:0,pw:0}}
- else if(o.k==='dmg'){const n=anpcs[0];if(AKZ.role==='h'&&n&&!n.dead&&n.hp>0){n.hp-=Math.max(0,Math.min(+o.d||0,n.maxHp));n.flash=8;if(n.hp<=0)killEnemy(n)}}
+ else if(o.k==='dmg'){const n=anpcs[0];if(AKZ.role==='h'&&n&&!n.dead&&n.hp>0){n.hp-=Math.max(0,Math.min(+o.d||0,n.maxHp))*(1-AKZ_RED);n.dp=n.hp;n.flash=8;if(n.hp<=0)killEnemy(n)}}
  else if(o.k==='die'){const n=anpcs[0];if(AKZ.role==='c'&&n&&!n.dead){n.hp=0;akzDie(n)}}}
 {const _nA=netRecv;netRecv=function(o){if(o&&typeof o==='object'&&o.id!==NET.id){
   if(o.t==='akz'){akzRecv(o);return}
@@ -3596,4 +3602,12 @@ function akzAct(a,h){
  else if(a==='start'){const m=AKZ.my;if(!m||!m.isHost)return;m.fight=true;akzSend({k:'start'});akzBeacon();akzEnterFight(NET.id)}
  else if(a==='leave'){const m=AKZ.my;if(m&&m.isHost)akzSend({k:'end'});else if(m)akzSend({k:'leave'});AKZ.my=null;akzMenuClose()}
  else if(a==='cancel')akzMenuClose()}
+
+/* ---- Akaza: chết thì xem đồng đội, thắng mới được thả, thua thì hồi sinh như thường ---- */
+function akzMates(){let best=null,bd=1e9;for(const id in NET.peers){const p=NET.peers[id];if(p.map==='akaza'&&!p.dead){const d=Math.hypot(p.x-W.x,p.y-W.y);if(d<bd){bd=d;best={x:p.x,y:p.y-60}}}}return best}
+{const _rpA=respawnP;respawnP=function(){if(cur==='akaza'&&AKZ.locked&&akzMates()){P.dead=60;return}if(cur==='akaza')AKZ.locked=false;_rpA()}}
+{const _cuD=combatUpdate;combatUpdate=function(dt){AKZ.lt=Math.max(0,AKZ.lt-dt);
+ const sp=cur==='akaza'&&AKZ.locked&&P.dead>0;AKZ.spec=sp?akzMates():null;
+ let el=$('akzD');if(sp){if(!el){el=document.createElement('div');el.id='akzD';el.style.cssText='position:absolute;left:0;right:0;top:34%;z-index:20;text-align:center;pointer-events:none;font:bold 34px system-ui;color:#ff8a7a;text-shadow:0 0 8px #000,0 0 3px #000';el.innerHTML='💀 Bạn đã chết<div style="font-size:15px;color:#dff6ff;margin-top:6px">Đang xem đồng đội chiến đấu...</div>';$('game').appendChild(el)}el.style.display=''}else if(el)el.style.display='none';
+ _cuD(dt)}}
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
