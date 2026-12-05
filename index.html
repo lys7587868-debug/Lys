@@ -431,7 +431,7 @@ function drawWorld(){
   if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade/40})`;ctx.fillRect(0,0,VW,VH)}
 }
 let spins=0,renames=0,pets={},ride=false,rideKind='fox';let gold=0,bag=[],pts={atk:0,def:0,hp:0,rage:0,spd:0,skill:0},points=0,bonusTurn=false;
-const CAP={atk:1500,skill:6000,def:100,rage:20,spd:20,hp:1980};const capOf=k=>(k==='hp'&&typeof isAdmin==='function'&&isAdmin())?Infinity:CAP[k];const STATS=[['atk','Đánh thường','+1 sát thương mỗi đòn thường'],['skill','Skill','+sát thương mỗi chiêu (kiếm & tướng)'],['def','Thủ','-2% sát thương nhận'],['hp','Máu','+50 máu tối đa'],['rage','Hồi chiêu','-2% thời gian hồi chiêu'],['spd','Tốc','+2% tốc độ chạy']];
+const CAP={atk:1500,skill:6300,def:180,rage:20,spd:20,hp:1980};const capOf=k=>(k==='hp'&&typeof isAdmin==='function'&&isAdmin())?Infinity:CAP[k];const STATS=[['atk','Đánh thường','+1 sát thương mỗi đòn thường'],['skill','Skill','+sát thương mỗi chiêu (kiếm & tướng)'],['def','Thủ','-2% sát thương nhận'],['hp','Máu','+50 máu tối đa'],['rage','Hồi chiêu','-2% thời gian hồi chiêu'],['spd','Tốc','+2% tốc độ chạy']];
 function openPanel(id){state='select';joyV={x:0,y:0};joyEnd();$(id).style.display='flex'}
 function closePanel(){try{casStop()}catch(e){}evtOpen=false;$('shop').style.display='none';$('train').style.display='none';state='world';refreshHud()}
 function openTrain(){if(state!=='world')return;renderTrain();openPanel('train')}
@@ -4539,4 +4539,24 @@ function vuiIntro(){
   clearInterval(XG.iv);XG.iv=setInterval(()=>{e.x-=5;e.a-=.012;if(e.a<=0||e.x<150){clearInterval(XG.iv);XG.elder=null;XG.busy=false;state='world';toast('🏙 Hãy dạo quanh thị trấn — người Thiên Giới ở quảng trường phía bắc')}},16)})}
 {const _luV=lifeUpdate;lifeUpdate=function(dt){_luV(dt);if(XG.cd>0)XG.cd-=dt;
  if(state==='world'&&!XG.busy&&XG.cd<=0&&cur==='xangu'&&ASC&&ASC.xv&&ASC.hl&&!xvScene.on&&P.dead<=0&&W.x>2400&&Math.abs(W.y-XAC.y)<90)xgStart()}}
+
+/* ================= SỬA HỒ LÔ + KHOÁ Lv 9999 (PHẢI ĐÁNH AKAZA) ================= */
+/* hồ lô: ẩn khi mở bảng/hội thoại (trước đây chỉ cập nhật khi đang ở thế giới nên nút nằm đè lên bảng) */
+setInterval(()=>{try{hlTick()}catch(e){}},100);
+{const _opH=openPanel;openPanel=function(id){_opH(id);try{if(HL.btn)HL.btn.style.display='none'}catch(e){}}}
+/* khoá cấp */
+const LV_LOCK=9999;
+const lvLockOn=()=>!ASC.done&&xtLv()>=LV_LOCK;
+{const _tnL=trainN;trainN=function(k){return Math.min(_tnL(k),Math.max(0,LV_LOCK-xtLv()))}}
+{const _spL=spend;spend=function(k){if(lvLockOn()){toast('⚔ Đã Lv '+LV_LOCK+' — phải đánh Akaza!');return}_spL(k)}}
+{const _luK=lifeUpdate;lifeUpdate=function(dt){_luK(dt);if(lvLockOn()&&points>0)points=0}}
+(function(){let el=null;setInterval(()=>{try{const on=lvLockOn()&&xtLv()===LV_LOCK&&state==='world'&&!!$('game');
+ if(on&&!el){el=document.createElement('div');el.style.cssText='position:absolute;top:128px;left:0;right:0;text-align:center;z-index:6;pointer-events:none;font:800 15px system-ui;color:#ff9a9a;text-shadow:0 2px 6px #000,0 0 10px #ff3a3a';el.textContent='⚠ Phải đánh Akaza để lên Lv 10000';$('game').appendChild(el)}
+ if(el)el.style.display=on?'block':'none'}catch(e){}},200)})();
+/* thắng Akaza khi đang kẹt Lv 9999 -> Lv 10000, Đại Thánh xuất hiện ở làng */
+{const _adK=akzDie;akzDie=function(n){const need=!ASC.done&&xtLv()===LV_LOCK;_adK(n);
+ if(need){pts.hp=(pts.hp||0)+1;points=0;save();refreshHud();
+  floats.push({x:W.x,y:W.y-260,txt:'🌟 LÊN LV 10000!',c:'#fff3b0',life:300});
+  floats.push({x:W.x,y:W.y-294,txt:'Đại Thánh đã xuất hiện ở làng!',c:'#ffd36a',life:300});
+  toast('🌟 Đã hạ Akaza — Lv 10000! Hãy về làng gặp Đại Thánh')}}}
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
