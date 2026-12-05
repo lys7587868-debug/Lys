@@ -3024,7 +3024,7 @@ function ttkRealmLeave(msg){const rm=TT.realm;if(!rm)return;TT.realm=null;
 function ttkRealmToggle(){
  if(TT.cd4>0)return;
  if(TT.realm){if(TT.realm.host){netSend({t:'ttk',k:'realmEnd',cid:TT.realm.cid});ttkRealmLeave('☁ Đã đóng Thiên Giới — mọi người được đưa về')}else ttkRealmLeave('☁ Bạn đã rời Thiên Giới');return}
- if(!(state==='world'&&!F&&!BF&&!TT.pend&&P.dead<=0&&!P.vanish&&cur!=='arena'&&cur!=='casino'&&cur!=='cloud'&&cur!=='newland'&&cur!=='xangu'&&cur!=='xatre'&&cur!=='mangxa'&&cur!=='xavuong')){toast('Không thể dùng Thiên Giới ở đây');return}
+ if(!(state==='world'&&!F&&!BF&&!TT.pend&&P.dead<=0&&!P.vanish&&cur!=='arena'&&cur!=='casino'&&cur!=='cloud'&&cur!=='newland'&&cur!=='xangu'&&cur!=='xatre'&&cur!=='mangxa'&&cur!=='xavuong'&&cur!=='vuitown')){toast('Không thể dùng Thiên Giới ở đây');return}
  TT.pend=true;P.inv=Math.max(P.inv,70);
  const cid=NET.id+'~'+(Date.now()%1000000),R=360,x=W.x,y=W.y;
  netSend({t:'ttk',k:'realm',cid,map:cur,x:Math.round(x),y:Math.round(y),R});
@@ -4373,4 +4373,170 @@ function xaStatueCache(){if(XST)return XST;if(!(HERO.complete&&HERO.naturalHeigh
  const sc=xaStatueCache();if(sc)ctx.drawImage(sc,-98,-46-219);
  ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.fillStyle='#ffe9a8';const nm='Tượng '+(playerName||names[lead]);ctx.strokeText(nm,0,22);ctx.fillText(nm,0,22);
  ctx.restore()}}
+
+/* ================= LỐI ĐI PHÍA ĐÔNG + THỊ TRẤN NIỀM VUI ================= */
+/* Sau khi hạ Xà Vương (ASC.xv) -> mở lối phía đông làng Xà Ngự -> ông lão quay lại hỏi -> dẫn tới Thị Trấn Niềm Vui -> người Thiên Giới đưa về Đồng Cỏ */
+const VUI={w:3200,h:2400,sx:440,sy:1200},VPL={x:1600,y:1200};
+const XG={busy:false,cd:0,elder:null,iv:0};
+MAPD.vuitown={w:VUI.w,h:VUI.h};BFLY.vuitown=[];SOL.vuitown=[];MAPN.vuitown='🏙 Thị Trấn Niềm Vui';
+/* mở khoá thế giới cũ sau khi được Thiên Giới đưa về (ASC.back) */
+Object.defineProperty(ADM,'old',{get(){return !!this._o||!!(ASC&&ASC.back)},set(v){this._o=v},configurable:true});
+
+/* ---- khối nhà & toà nhà của thị trấn ---- */
+const VCOL=[[230,740],[860,1510],[1690,2340],[2460,2970]],VROW=[[300,580],[700,1110],[1290,1700],[1820,2180]];
+const VBLK=[],VB=[];
+(function(){const R=rng(5151);
+ const pal=[['#e3d2ac','#a8452f'],['#d3dde2','#35618a'],['#ecd9b6','#2f7d5a'],['#ebcfcf','#7a3a5a'],['#dbe4c6','#8a6a2a'],['#cfd9ee','#4a4a8a'],['#f1e2c0','#b0482a']];
+ const nm=['Tiệm Trà','Khách Điếm','Tiệm Thuốc','Quán Mì','Võ Đường','Tiệm Vải','Thư Quán','Tiệm Rèn','Tửu Lầu','Chợ Hoa','Quán Chè','Tiệm Bánh','Tiệm Ngọc','Y Quán'];
+ let k=0;
+ VROW.forEach(([y0,y1],ri)=>VCOL.forEach(([x0,x1],ci)=>{
+  if((ci===1||ci===2)&&(ri===1||ri===2))return;            // 4 khối giữa = Quảng Trường
+  VBLK.push([x0,y0+40,x1,y1]);
+  const nx=Math.max(1,Math.round((x1-x0)/250)),bw=(x1-x0)/nx;
+  for(let i=0;i<nx;i++){const p=pal[Math.floor(R()*pal.length)];
+   VB.push({x:x0+bw*i+bw/2,y:y1-20,w:bw-26,h:150+Math.floor(R()*3)*45,c:p[0],rf:p[1],n:nm[k++%nm.length],rear:false});
+   if(y1-y0>=380)VB.push({x:x0+bw*i+bw/2+(R()<.5?-20:20),y:y1-20-215,w:bw-34,h:120+Math.floor(R()*2)*30,c:pal[Math.floor(R()*pal.length)][0],rf:p[1],n:'',rear:true})}
+ }))})();
+VB.sort((a,b)=>a.y-b.y);
+const VPLZ=[740,580,2460,1820];                              // Quảng Trường Thiên Giới
+const VGATE={x:1600,y:800},VANG=[{x:1505,y:880,n:'Thiên Sứ Lam',c:'#7fc8ff'},{x:1695,y:880,n:'Thiên Sứ Bạch',c:'#ffe9a8'}];
+const VNPC=[
+ {x:1180,y:1010,c:'#c25b4a',n:'Cô Hoa',L:['Chào mừng đến Thị Trấn Niềm Vui!','Ở đây ngày nào cũng có hội, ngài cứ thong thả dạo chơi nhé.']},
+ {x:2040,y:1010,c:'#4a7ac2',n:'Chú Thợ Rèn',L:['Nghe nói ngài vừa hạ được Xà Vương? Cả vùng đang bàn tán đấy!','Thị trấn này đông vui là nhờ có những người như ngài.']},
+ {x:1250,y:1420,c:'#5bb06a',n:'Bé Mầm',L:['Anh ơi, anh có phải là tiên nhân không?','Mấy chị Thiên Giới đứng ở cổng phía bắc kia kìa, đẹp lắm!']},
+ {x:1960,y:1420,c:'#c2a04a',n:'Lão Trà',L:['Ngồi nghỉ chút đi, uống chén trà cho khoẻ.','Thị Trấn Niềm Vui không có yêu xà, chỉ có tiếng cười thôi.']},
+ {x:640,y:1235,c:'#9a5bc2',n:'Vệ Binh',L:['Cổng phía tây dẫn về Xà Ngự, nhưng đường đã xa rồi.','Muốn quay về Đồng Cỏ thì hãy nói chuyện với người của Thiên Giới ở quảng trường.']}];
+const VSTR=[[820,640,2380,640,.6,'#4ab0b0'],[2380,640,820,640,.5,'#c24a8a'],[800,300,800,2180,.45,'#8a8a4a'],[2400,2180,2400,300,.55,'#c25b4a'],[300,1760,2900,1760,.5,'#5bb06a'],[2900,1760,300,1760,.4,'#4a7ac2'],[300,1200,780,1200,.5,'#9a5bc2'],[2420,1200,2900,1200,.45,'#d35400']].map(([ax,ay,bx,by,sp,c],i)=>({ax,ay,bx,by,sp,c,ph:i*.37,n:''}));
+function vstrPos(s,T){const t=(Math.sin(T*.0016*s.sp*10+s.ph*9)+1)/2;return{x:s.ax+(s.bx-s.ax)*t,y:s.ay+(s.by-s.ay)*t}}
+
+{const _bpV=blockedPt;blockedPt=function(x,y){
+ if(cur==='xangu'&&ASC&&ASC.xv&&x>2370&&Math.abs(y-XAC.y)<80)return x>2570;        // lối đi phía đông
+ if(cur==='vuitown'){
+  if(x<200||x>3000||y<260||y>2200)return true;
+  for(const b of VBLK)if(x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])return true;
+  if(Math.hypot(x-VPL.x,(y-VPL.y)*2.2)<118)return true;                              // đài phun nước
+  for(const a of VANG)if(Math.hypot(x-a.x,y-a.y)<26)return true;
+  if(Math.abs(x-VGATE.x)>=120&&Math.abs(x-VGATE.x)<=150&&y>VGATE.y-40&&y<VGATE.y+10)return true; // trụ cổng
+  for(const v of VNPC)if(Math.hypot(x-v.x,y-v.y)<22)return true;
+  return false}
+ return _bpV(x,y)}}
+
+/* ---- mặt đất ---- */
+function vTree(g,x,y,r){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x,y+r*.8,r*1.1,r*.4,0,0,7);g.fill();g.fillStyle='#5a3a1a';g.fillRect(x-r*.12,y,r*.24,r*.9);
+ for(const [dx,dy,rr,c] of [[0,-r*.5,r,'#2c7a46'],[-r*.55,-r*.2,r*.7,'#35905a'],[r*.55,-r*.2,r*.7,'#2f8550'],[0,-r*.95,r*.7,'#40a468']]){g.fillStyle=c;g.beginPath();g.arc(x+dx,y+dy,rr,0,7);g.fill()}}
+function mkVuiGround(){const w=VUI.w,h=VUI.h,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),R=rng(6262);
+ const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#2f6a45');bg.addColorStop(1,'#3b7a50');g.fillStyle=bg;g.fillRect(0,0,w,h);
+ for(let i=0;i<5000;i++){const x=R()*w,y=R()*h;g.strokeStyle=R()<.5?'rgba(150,220,130,.35)':'rgba(70,140,80,.4)';g.lineWidth=1.3;g.beginPath();g.moveTo(x,y);g.lineTo(x+(R()-.5)*4,y-4-R()*7);g.stroke()}
+ // phố
+ g.fillStyle='#b7ad94';for(const [x,y,ww,hh] of [[740,200,120,2000],[1510,200,180,2000],[2340,200,120,2000],[200,580,2800,120],[200,1110,2800,180],[200,1700,2800,120]])g.fillRect(x,y,ww,hh);
+ for(let i=0;i<4200;i++){const t=R(),x=200+R()*2800,y=200+R()*2000;g.fillStyle=R()<.5?'rgba(110,95,70,.35)':'rgba(235,222,190,.35)';g.fillRect(x,y,3+R()*6,2+R()*3)}
+ g.strokeStyle='rgba(60,45,25,.45)';g.lineWidth=4;for(const [x,y,ww,hh] of [[740,200,120,2000],[1510,200,180,2000],[2340,200,120,2000],[200,580,2800,120],[200,1110,2800,180],[200,1700,2800,120]])g.strokeRect(x,y,ww,hh);
+ // các khối phố (nền lát)
+ for(const b of VBLK){g.fillStyle='#8f8b78';g.fillRect(b[0],b[1]-40,b[2]-b[0],b[3]-b[1]+40);g.strokeStyle='rgba(50,40,25,.5)';g.lineWidth=3;g.strokeRect(b[0],b[1]-40,b[2]-b[0],b[3]-b[1]+40);
+  for(let i=0;i<5;i++){g.fillStyle='#3f8a52';g.beginPath();g.ellipse(b[0]+30+R()*(b[2]-b[0]-60),b[3]-30,26+R()*20,10,0,0,7);g.fill()}}
+ // Quảng Trường Thiên Giới
+ const [px0,py0,px1,py1]=VPLZ;const pg=g.createLinearGradient(0,py0,0,py1);pg.addColorStop(0,'#d6cdb2');pg.addColorStop(1,'#c2b89a');g.fillStyle=pg;g.fillRect(px0,py0,px1-px0,py1-py0);
+ g.strokeStyle='rgba(90,75,45,.22)';g.lineWidth=2;for(let x=px0;x<=px1;x+=80){g.beginPath();g.moveTo(x,py0);g.lineTo(x,py1);g.stroke()}for(let y=py0;y<=py1;y+=80){g.beginPath();g.moveTo(px0,y);g.lineTo(px1,y);g.stroke()}
+ g.strokeStyle='#6a5632';g.lineWidth=8;g.strokeRect(px0+4,py0+4,px1-px0-8,py1-py0-8);
+ g.save();g.translate(VPL.x,VPL.y);g.scale(1,.8);for(const [r,col] of [[360,'rgba(255,230,160,.35)'],[270,'rgba(150,220,255,.3)'],[180,'rgba(255,200,230,.3)']]){g.fillStyle=col;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.strokeStyle='rgba(90,75,45,.5)';g.lineWidth=4;g.stroke()}
+ g.strokeStyle='rgba(90,75,45,.45)';g.lineWidth=3;for(let a=0;a<16;a++){g.beginPath();g.moveTo(Math.cos(a*.3927)*60,Math.sin(a*.3927)*60);g.lineTo(Math.cos(a*.3927)*355,Math.sin(a*.3927)*355);g.stroke()}g.restore();
+ // thảm đỏ lên Cổng Thiên Giới
+ g.fillStyle='#b8323a';g.fillRect(VGATE.x-45,VGATE.y,90,330);g.strokeStyle='#ffd36a';g.lineWidth=4;g.strokeRect(VGATE.x-45,VGATE.y,90,330);
+ // viền cây
+ g.fillStyle='#0e2a1c';g.fillRect(0,0,w,250);g.fillRect(0,2210,w,190);g.fillRect(0,0,190,h);g.fillRect(3010,0,190,h);
+ const ts=[];for(let i=0;i<260;i++){const t=R();let x,y;if(t<.3){x=R()*w;y=R()*250}else if(t<.55){x=R()*w;y=2210+R()*190}else if(t<.78){x=R()*190;y=R()*h}else{x=3010+R()*190;y=R()*h}ts.push([x,y,34+R()*30])}
+ ts.sort((a,b)=>a[1]-b[1]);for(const [x,y,r] of ts)vTree(g,x,y+r,r);
+ // lối vào phía tây: mở hàng cây
+ g.fillStyle='#b7ad94';g.fillRect(0,1110,210,180);g.strokeStyle='rgba(60,45,25,.45)';g.lineWidth=4;g.strokeRect(0,1110,210,180);
+ return c}
+{const _mgV=mkGround;mkGround=function(n){return n==='vuitown'?mkVuiGround():_mgV(n)}}
+{const _mgE=mkGround;mkGround=function(n){const c=_mgE(n);
+ if(n==='xangu'&&ASC&&ASC.xv){const g=c.getContext('2d');                               // đường mở ra phía đông
+  const gp=g.createLinearGradient(0,XAC.y-110,0,XAC.y+110);gp.addColorStop(0,'rgba(27,67,51,0)');gp.addColorStop(.25,'#1b4333');gp.addColorStop(.75,'#1b4333');gp.addColorStop(1,'rgba(27,67,51,0)');g.fillStyle=gp;g.fillRect(2330,XAC.y-110,270,220);
+  g.fillStyle='#b9a679';g.fillRect(2340,XAC.y-70,260,140);
+  g.fillStyle='rgba(60,45,25,.4)';g.fillRect(2340,XAC.y-70,260,5);g.fillRect(2340,XAC.y+65,260,5);
+  const R=rng(777);for(let i=0;i<120;i++){g.fillStyle=R()<.5?'rgba(140,120,80,.5)':'rgba(220,200,150,.35)';g.fillRect(2340+R()*260,XAC.y-70+R()*140,3+R()*5,2+R()*3)}}
+ return c}}
+{const _rpV=respawnP;respawnP=function(){_rpV();if(cur==='vuitown'){W.x=VUI.sx;W.y=VUI.sy;W.dir='right'}}}
+{const _agV=ascGoto;ascGoto=function(first){if(ASC.w==='vuitown')ascTo('vuitown',{x:VUI.sx,y:VUI.sy},'🏙 Thị Trấn Niềm Vui',first);else _agV(first)}}
+
+/* ---- vẽ ---- */
+function drawVuiB(b,T,vis){const x=b.x,y=b.y,w=b.w,h=b.h;ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(0,10,w*.55,13,0,0,7);ctx.fill();
+ ctx.fillStyle=b.c;ctx.strokeStyle='#3a2a1a';ctx.lineWidth=3;ctx.fillRect(-w/2,-h,w,h);ctx.strokeRect(-w/2,-h,w,h);
+ ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(w/2-14,-h,14,h);
+ const fl=Math.max(2,Math.round(h/62)),fh=h/fl,nw=Math.max(1,Math.floor((w-36)/50)),gap=(w-36)/nw;
+ for(let f=0;f<fl;f++){const fy=-h+f*fh+fh*.25;for(let k=0;k<nw;k++){const wx=-w/2+18+gap*k+gap/2-15;
+  if(f===fl-1&&!b.rear&&k===Math.floor(nw/2)&&nw%2===1){ctx.fillStyle='#4a2f1a';ctx.fillRect(wx-4,-fh*.78,38,fh*.78);ctx.strokeRect(wx-4,-fh*.78,38,fh*.78);continue}
+  const lit=ascH(Math.round(x)+k*7,f+3+Math.round(y))<.72;ctx.fillStyle=lit?'#ffd36a':'#6a8aa8';ctx.fillRect(wx,fy,30,fh*.42);ctx.lineWidth=2;ctx.strokeRect(wx,fy,30,fh*.42);ctx.lineWidth=3}}
+ ctx.fillStyle=b.rf;ctx.strokeStyle='#2a1a10';ctx.beginPath();ctx.moveTo(-w/2-12,-h+2);ctx.lineTo(-w/2+10,-h-34);ctx.lineTo(w/2-10,-h-34);ctx.lineTo(w/2+12,-h+2);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(-w/2+14,-h-30,w-28,6);
+ if(b.n&&!b.rear){ctx.fillStyle='#5a3a1a';ctx.fillRect(-46,-fh*.98,92,18);ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';ctx.fillText(b.n,0,-fh*.98+13)}
+ ctx.restore()}
+function drawAngel(a,T){const b=Math.sin(T*.06+a.x)*5,x=a.x,y=a.y;ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,4,24,8,0,0,7);ctx.fill();
+ const gl=ctx.createRadialGradient(0,-70+b,4,0,-70+b,80);gl.addColorStop(0,'rgba(255,245,200,.55)');gl.addColorStop(1,'rgba(255,245,200,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,-70+b,80,0,7);ctx.fill();
+ for(const s of[-1,1]){ctx.save();ctx.scale(s,1);ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='#9fb6d8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(8,-70+b);ctx.quadraticCurveTo(54,-124+b+Math.sin(T*.15)*6,62,-62+b);ctx.quadraticCurveTo(38,-66+b,8,-54+b);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+ ctx.fillStyle=a.c;ctx.strokeStyle='#3a3a6a';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-12,-64+b);ctx.quadraticCurveTo(-28,-24,-24,0);ctx.lineTo(24,0);ctx.quadraticCurveTo(28,-24,12,-64+b);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#f6dcc0';ctx.beginPath();ctx.arc(0,-76+b,13,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#f3e3a0';ctx.beginPath();ctx.arc(0,-84+b,13,Math.PI,0);ctx.fill();
+ ctx.strokeStyle='#ffe27a';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,-100+b,15,5,0,0,7);ctx.stroke();ctx.fillStyle='#222';ctx.fillRect(-5,-77+b,2.5,3);ctx.fillRect(3,-77+b,2.5,3);
+ ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.lineWidth=3.5;ctx.strokeStyle='#241a5c';ctx.fillStyle='#bff3ff';ctx.strokeText(a.n,0,-118+b);ctx.fillText(a.n,0,-118+b);ctx.restore()}
+function drawVuiGate(T){const x=VGATE.x,y=VGATE.y;ctx.save();ctx.translate(x,y);
+ const gl=ctx.createRadialGradient(0,-120,10,0,-120,190);gl.addColorStop(0,'rgba(255,240,180,'+(.5+.15*Math.sin(T*.05))+')');gl.addColorStop(1,'rgba(255,240,180,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,-120,190,0,7);ctx.fill();
+ ctx.fillStyle='#f4efe0';ctx.strokeStyle='#8a7a4a';ctx.lineWidth=3;for(const s of[-1,1]){ctx.fillRect(s*135-14,-230,28,235);ctx.strokeRect(s*135-14,-230,28,235)}
+ ctx.beginPath();ctx.moveTo(-160,-225);ctx.quadraticCurveTo(0,-300,160,-225);ctx.lineTo(160,-200);ctx.quadraticCurveTo(0,-270,-160,-200);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='rgba(190,235,255,'+(.35+.15*Math.sin(T*.07))+')';ctx.fillRect(-120,-215,240,215);
+ ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillStyle='#7a5a1a';ctx.fillText('CỔNG THIÊN GIỚI',0,-248);ctx.restore()}
+function drawVEld(e,T){if(e.a<=0)return;ctx.save();ctx.globalAlpha=e.a;drawVillager(Object.assign(e,{c:'#7a6a4a',ph:0,say:'',done:false}),T,true);ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.lineWidth=3.5;ctx.strokeStyle='#000';ctx.fillStyle='#ffe9a8';ctx.strokeText('Ông lão',e.x,e.y-118);ctx.fillText('Ông lão',e.x,e.y-118);ctx.restore()}
+{const _liV=lifeItems;lifeItems=function(items,T){_liV(items,T);
+ if(XG.elder&&XG.elder.map===cur)items.push({y:XG.elder.y,d:()=>drawVEld(XG.elder,T)});
+ if(cur==='xangu'&&ASC&&ASC.xv)items.push({y:XAC.y+60,d:()=>akzLabel('Lối ra ▶',2470,XAC.y-60)});
+ if(cur!=='vuitown')return;
+ const vw=VW/camZ,vh=VH/camZ,mx=camX+vw/2,my=camY+vh/2,vis=(x,y,m)=>Math.abs(x-mx)<vw/2+m&&Math.abs(y-my)<vh/2+m+260;
+ for(const b of VB)if(vis(b.x,b.y,b.w))items.push({y:b.y,d:()=>drawVuiB(b,T)});
+ items.push({y:VPL.y,d:()=>{drawFountain(VPL.x,VPL.y,T);akzLabel('⛲ Quảng Trường Niềm Vui',VPL.x,VPL.y+70)}});
+ items.push({y:VGATE.y,d:()=>drawVuiGate(T)});for(const a of VANG)items.push({y:a.y,d:()=>drawAngel(a,T)});
+ items.push({y:1150,d:()=>{ctx.save();ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#4a0e08';ctx.fillStyle='#ffd36a';ctx.strokeText('🏙 THỊ TRẤN NIỀM VUI',680,1150);ctx.fillText('🏙 THỊ TRẤN NIỀM VUI',680,1150);ctx.restore()}});
+ for(const v of VNPC)if(vis(v.x,v.y,80))items.push({y:v.y,d:()=>drawXaVillager(v,T)});
+ VSTR.forEach(s=>{const p=vstrPos(s,T);if(vis(p.x,p.y,80))items.push({y:p.y,d:()=>drawXaVillager({x:p.x,y:p.y,c:s.c,n:''},T)})});
+ [[300,1100],[300,1300],[560,1100],[560,1300],[700,1100],[700,1300],[2500,1100],[2500,1300],[2700,1100],[2700,1300],[2900,1100],[2900,1300],[880,620],[2320,620],[880,1780],[2320,1780]].forEach(([x,y],i)=>{if(vis(x,y,80))items.push({y,d:()=>drawXaLantern(x,y,T,i)})});
+ items.push({y:9999,d:()=>{ctx.save();ctx.globalCompositeOperation='lighter';const cl=['255,200,120','255,150,200','150,230,255','190,255,160'];for(let i=0;i<80;i++){const x=250+ascH(i,11)*2700+Math.sin(T*.012+i)*50,y=300+ascH(i,12)*1850-((T*.35+i*57)%260)+130,a=.3+.35*Math.sin(T*.05+i*1.3);if(!vis(x,y,20))continue;ctx.fillStyle='rgba('+cl[i%4]+','+a+')';ctx.beginPath();ctx.arc(x,y,2.6,0,7);ctx.fill()}ctx.restore()}})}}
+
+/* ---- trò chuyện trong thị trấn ---- */
+{const _caV=calcAction;calcAction=function(){if(cur==='vuitown'&&!F&&!BF&&state==='world'){
+  for(const a of VANG)if(Math.hypot(W.x-a.x,W.y-a.y)<130)return{k:'vuiAng',l:'💬 '+a.n};
+  for(const v of VNPC)if(Math.hypot(W.x-v.x,W.y-v.y)<120)return{k:'vuiTalk',l:'💬 '+v.n}}
+ return _caV()}}
+{const _daV=doAction;doAction=function(){if(state==='world'&&cur==='vuitown'){
+  if(actKey==='vuiAng'){const a=VANG.slice().sort((p,q)=>Math.hypot(W.x-p.x,W.y-p.y)-Math.hypot(W.x-q.x,W.y-q.y))[0];vuiAngel(a);return}
+  if(actKey==='vuiTalk'){const v=VNPC.slice().sort((p,q)=>Math.hypot(W.x-p.x,W.y-p.y)-Math.hypot(W.x-q.x,W.y-q.y))[0];ascSay(v.n,v.L,ascClose);return}}
+ _daV()}}
+ACTM.vuiTalk=['gem','Trò chuyện'];ACTM.vuiAng=['gem','Trò chuyện'];
+function vuiAngel(a){ascSay(a.n,['Chào mừng tiên nhân. Chúng ta là người của Thiên Giới, được phái xuống trấn giữ Thị Trấn Niềm Vui.','Chúng ta đã nghe tin ngài hạ được Xà Vương và cứu Làng Xà Ngự.'],()=>ascChoice(a.n,'Ngài có muốn chúng ta đưa ngài trở về Đồng Cỏ không?',[['🌿 Đưa ta về Đồng Cỏ',()=>{ascClose();vuiHome()}],['Ta muốn ở lại thị trấn thêm chút nữa',()=>ascSay(a.n,['Vâng, khi nào ngài muốn về, cứ đến tìm chúng ta.'],ascClose)]]))}
+
+/* ---- hiệu ứng chuyển cảnh ---- */
+function xgFade(text,mid,after){state='cinema';joyV={x:0,y:0};try{joyEnd()}catch(e){}
+ let el=$('xgF');if(!el){el=document.createElement('div');el.id='xgF';el.style.cssText='position:absolute;inset:0;z-index:50;background:#000;opacity:0;pointer-events:all;display:flex;align-items:center;justify-content:center;font:bold 22px system-ui;color:#ffe9a8;text-align:center;padding:20px;transition:opacity .8s';$('game').appendChild(el)}
+ el.textContent=text;el.style.display='flex';el.style.opacity='0';void el.offsetWidth;el.style.opacity='1';
+ setTimeout(()=>{mid()},900);setTimeout(()=>{el.style.opacity='0'},2000);setTimeout(()=>{el.style.display='none';after&&after()},2900)}
+function vuiHome(){xgFade('Ánh sáng Thiên Giới bao phủ... đưa ngài về Đồng Cỏ.',()=>{ASC.back=1;ASC.w='field';ascStore();changeMap('field');fade=0;cur='field';W.x=1200;W.y=275;W.dir='down';P.inv=Math.max(P.inv,120);
+  if(!npcs||!npcs.length){try{for(let i=0;i<5;i++)spawnNpc(Math.floor(Math.random()*3))}catch(e){}}
+  floats.push({x:W.x,y:W.y-220,txt:'🌿 Đồng Cỏ',c:'#bff3ff',life:200});toast('🌿 Thiên Giới đã đưa bạn về Đồng Cỏ');refreshHud()},()=>{state='world'})}
+
+/* ---- ông lão quay lại ở lối ra phía đông ---- */
+function xgStart(){XG.busy=true;state='cinema';joyV={x:0,y:0};try{joyEnd()}catch(e){}
+ const e=XG.elder={map:'xangu',x:W.x-560,y:W.y+6,a:1};
+ clearInterval(XG.iv);XG.iv=setInterval(()=>{const d=(W.x-90)-e.x;if(d>6){e.x+=Math.min(d,9);return}clearInterval(XG.iv);xgTalk()},16)}
+function xgTalk(){
+ ascSay('Ông lão',['Tiên nhân! Xin ngài khoan hãy đi.','Tiên nhân... không biết ngài muốn đi đâu?','Phía bên kia rặng tre, vẫn còn nhiều ngôi làng đang bị yêu tà đô hộ giống như Xà Ngự ngày trước...','Lão không biết ý ngài thế nào.'],
+ ()=>ascChoice('Ông lão','Ngài có muốn đi cứu các ngôi làng ấy không?',[['⚔ Cứu làng',xgGo],['Để ta ở lại thêm chút',xgStay]]))}
+function xgStay(){ascSay('Ông lão',['Vâng, vâng. Khi nào ngài sẵn lòng, cứ quay lại lối này, lão sẽ chờ.'],()=>{ascClose();W.x=2250;W.dir='left';const e=XG.elder;state='cinema';clearInterval(XG.iv);XG.iv=setInterval(()=>{e.a-=.05;if(e.a<=0){clearInterval(XG.iv);XG.elder=null;XG.busy=false;XG.cd=240;state='world'}},16)})}
+function xgGo(){ascSay('Ông lão',['Tiên nhân quả là người có tấm lòng cao cả!','Vậy xin theo lão, lão sẽ dẫn ngài tới ngôi làng kế tiếp.'],()=>{ascClose();
+ xgFade('Ông lão dẫn đường... đi qua rặng tre phía đông...',()=>{ASC.w='vuitown';ascStore();ascTo('vuitown',{x:VUI.sx,y:VUI.sy},'🏙 Thị Trấn Niềm Vui',true);fade=0;W.dir='right';state='cinema';
+   XG.elder={map:'vuitown',x:VUI.sx-95,y:VUI.sy+6,a:1}},()=>{state='world';vuiIntro()})})}
+function vuiIntro(){
+ ascSay('Ông lão',['Đến nơi rồi, tiên nhân. Đây là Thị Trấn Niềm Vui.','Nơi này rộng lớn như một đô thành, dân chúng an cư lạc nghiệp, không còn bóng yêu tà.','Ở quảng trường có người của Thiên Giới. Khi nào muốn, họ sẽ đưa ngài trở về Đồng Cỏ.','Lão phải quay về Xà Ngự trông nom bà con rồi. Xin tạm biệt, tiên nhân... bảo trọng!'],()=>{ascClose();const e=XG.elder;state='cinema';
+  clearInterval(XG.iv);XG.iv=setInterval(()=>{e.x-=5;e.a-=.012;if(e.a<=0||e.x<150){clearInterval(XG.iv);XG.elder=null;XG.busy=false;state='world';toast('🏙 Hãy dạo quanh thị trấn — người Thiên Giới ở quảng trường phía bắc')}},16)})}
+{const _luV=lifeUpdate;lifeUpdate=function(dt){_luV(dt);if(XG.cd>0)XG.cd-=dt;
+ if(state==='world'&&!XG.busy&&XG.cd<=0&&cur==='xangu'&&ASC&&ASC.xv&&ASC.hl&&!xvScene.on&&P.dead<=0&&W.x>2400&&Math.abs(W.y-XAC.y)<90)xgStart()}}
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
