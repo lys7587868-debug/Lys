@@ -4588,8 +4588,8 @@ setInterval(()=>{try{hlTick()}catch(e){}},100);
 {const _opH=openPanel;openPanel=function(id){_opH(id);try{if(HL.btn)HL.btn.style.display='none'}catch(e){}}}
 /* khoá cấp */
 const LV_LOCK=9999;
-const lvLockOn=()=>!ASC.done&&xtLv()>=LV_LOCK;
-{const _tnL=trainN;trainN=function(k){return Math.min(_tnL(k),Math.max(0,LV_LOCK-xtLv()))}}
+const lvLockOn=()=>!isAdmin()&&!ASC.done&&xtLv()>=LV_LOCK;
+{const _tnL=trainN;trainN=function(k){return isAdmin()?_tnL(k):Math.min(_tnL(k),Math.max(0,LV_LOCK-xtLv()))}}
 {const _spL=spend;spend=function(k){if(lvLockOn()){toast('⚔ Đã Lv '+LV_LOCK+' — phải đánh Akaza!');return}_spL(k)}}
 {const _luK=lifeUpdate;lifeUpdate=function(dt){_luK(dt);if(lvLockOn()&&points>0)points=0}}
 (function(){let el=null;setInterval(()=>{try{const on=lvLockOn()&&xtLv()===LV_LOCK&&state==='world'&&!!$('game');
@@ -4602,4 +4602,27 @@ const lvLockOn=()=>!ASC.done&&xtLv()>=LV_LOCK;
   floats.push({x:W.x,y:W.y-294,txt:'Đại Thánh đã xuất hiện ở làng!',c:'#ffd36a',life:300});
   toast('🌟 Đã hạ Akaza — Lv 10000! Hãy về làng gặp Đại Thánh')}}}
 
+
+/* ================= NHỚ MAP CUỐI: vào lại sẽ ở map đã thoát ================= */
+(function(){
+ const OK=['field','village','beach','casino','dojo','shrine','ice','cave','vuitown','xangu','newland'],NEWW=['xangu','newland','vuitown'];
+ let ready=false;const key=()=>SAVEKEY+':lastmap';
+ function put(){if(!ready||!curUser||P.dead>0||!OK.includes(cur))return;try{localStorage.setItem(key(),JSON.stringify({m:cur,x:Math.round(W.x),y:Math.round(W.y)}))}catch(e){}}
+ function place(d){if(typeof d.x==='number'&&typeof d.y==='number'&&isFinite(d.x)&&isFinite(d.y)&&!blockedPt(d.x,d.y)){W.x=d.x;W.y=d.y}}
+ function restore(){let d=null;try{d=JSON.parse(localStorage.getItem(key()))}catch(e){}
+  if(!d||!OK.includes(d.m))return;const m=d.m;
+  if(NEWW.includes(m)){
+   if(!(ASC.done||isAdmin()))return;
+   if(isAdmin())ADM.old=true;
+   const st=m==='xangu'?XAS:m==='newland'?NLS:{x:VUI.sx,y:VUI.sy},lb=m==='xangu'?'🐍 Làng Xà Ngự':m==='newland'?'🌌 Tinh Vân Cổ Giới':'🏙 Thị Trấn Niềm Vui';
+   ASC.w=m;try{ascStore()}catch(e){}
+   ascTo(m,st,lb,false);place(d);return}
+  if(ASC.done&&!ADM.old){if(!isAdmin())return;ADM.old=true}
+  if(m!==cur)changeMap(m);
+  place(d);
+  if(m==='field'&&(!npcs||!npcs.length)){try{for(let i=0;i<5;i++)spawnNpc(Math.floor(Math.random()*3))}catch(e){}}}
+ if(curUser){try{restore()}catch(e){console.error(e)}}
+ ready=true;
+ setInterval(put,1000);addEventListener('pagehide',put);addEventListener('beforeunload',put);
+})();
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
