@@ -4512,7 +4512,8 @@ function drawVEld(e,T){if(e.a<=0)return;ctx.save();ctx.globalAlpha=e.a;drawVilla
   if(actKey==='vuiTalk'){const v=VNPC.slice().sort((p,q)=>Math.hypot(W.x-p.x,W.y-p.y)-Math.hypot(W.x-q.x,W.y-q.y))[0];ascSay(v.n,v.L,ascClose);return}}
  _daV()}}
 ACTM.vuiTalk=['gem','Trò chuyện'];ACTM.vuiAng=['gem','Trò chuyện'];
-function vuiAngel(a){ascSay(a.n,['Chào mừng tiên nhân. Chúng ta là người của Thiên Giới, được phái xuống trấn giữ Thị Trấn Niềm Vui.','Chúng ta đã nghe tin ngài hạ được Xà Vương và cứu Làng Xà Ngự.'],()=>ascChoice(a.n,'Ngài có muốn chúng ta đưa ngài trở về Đồng Cỏ không?',[['🌿 Đưa ta về Đồng Cỏ',()=>{ascClose();vuiHome()}],['Ta muốn ở lại thị trấn thêm chút nữa',()=>ascSay(a.n,['Vâng, khi nào ngài muốn về, cứ đến tìm chúng ta.'],ascClose)]]))}
+function vuiXa(){xgFade('Ánh sáng Thiên Giới bao phủ... đưa ngài về Làng Xà Ngự.',()=>{ASC.w='xangu';ascStore();ascTo('xangu',{x:2250,y:XAC.y},'🐍 Làng Xà Ngự',true);fade=0;W.dir='left';state='cinema';refreshHud()},()=>{state='world'})}
+function vuiAngel(a){const xa=a.n==='Thiên Sứ Bạch';ascSay(a.n,['Chào mừng tiên nhân. Chúng ta là người của Thiên Giới, được phái xuống trấn giữ Thị Trấn Niềm Vui.','Chúng ta đã nghe tin ngài hạ được Xà Vương và cứu Làng Xà Ngự.'],()=>ascChoice(a.n,xa?'Ngài có muốn chúng ta đưa ngài trở về Làng Xà Ngự không?':'Ngài có muốn chúng ta đưa ngài trở về Đồng Cỏ không?',[xa?['🐍 Đưa ta về Làng Xà Ngự',()=>{ascClose();vuiXa()}]:['🌿 Đưa ta về Đồng Cỏ',()=>{ascClose();vuiHome()}],['Ta muốn ở lại thị trấn thêm chút nữa',()=>ascSay(a.n,['Vâng, khi nào ngài muốn về, cứ đến tìm chúng ta.'],ascClose)]]))}
 
 /* ---- hiệu ứng chuyển cảnh ---- */
 function xgFade(text,mid,after){state='cinema';joyV={x:0,y:0};try{joyEnd()}catch(e){}
