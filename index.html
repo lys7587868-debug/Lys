@@ -4559,4 +4559,15 @@ const lvLockOn=()=>!ASC.done&&xtLv()>=LV_LOCK;
   floats.push({x:W.x,y:W.y-260,txt:'🌟 LÊN LV 10000!',c:'#fff3b0',life:300});
   floats.push({x:W.x,y:W.y-294,txt:'Đại Thánh đã xuất hiện ở làng!',c:'#ffd36a',life:300});
   toast('🌟 Đã hạ Akaza — Lv 10000! Hãy về làng gặp Đại Thánh')}}}
+
+/* ================= THIÊN SỨ Ở ĐỒNG CỎ: ĐI LẠI THỊ TRẤN NIỀM VUI ================= */
+const VFA={x:1470,y:540,n:'Thiên Sứ Lam',c:'#7fc8ff'};
+const vfaOn=()=>cur==='field'&&!!(ASC&&ASC.back);
+{const _bpF=blockedPt;blockedPt=function(x,y){if(vfaOn()&&Math.hypot(x-VFA.x,y-VFA.y)<26)return true;return _bpF(x,y)}}
+{const _liF=lifeItems;lifeItems=function(items,T){_liF(items,T);if(vfaOn())items.push({y:VFA.y,d:()=>drawAngel(VFA,T)})}}
+{const _caF=calcAction;calcAction=function(){if(vfaOn()&&!F&&!BF&&state==='world'&&Math.hypot(W.x-VFA.x,W.y-VFA.y)<130)return{k:'vuiBack',l:'💬 '+VFA.n};return _caF()}}
+{const _daF=doAction;doAction=function(){if(state==='world'&&actKey==='vuiBack'&&vfaOn()){vfaTalk();return}_daF()}}
+ACTM.vuiBack=['gem','Trò chuyện'];
+function vfaTalk(){ascSay(VFA.n,['Chào tiên nhân. Ta là người của Thiên Giới.','Thị Trấn Niềm Vui vẫn đang chờ ngài ở phía bên kia.'],()=>ascChoice(VFA.n,'Ngài có muốn đến Thị Trấn Niềm Vui không?',[['🏙 Đưa ta đến Thị Trấn Niềm Vui',()=>{ascClose();vfaGo()}],['Để ta ở lại Đồng Cỏ',ascClose]]))}
+function vfaGo(){xgFade('Ánh sáng Thiên Giới bao phủ... đưa ngài đến Thị Trấn Niềm Vui.',()=>{ASC.w='vuitown';ascStore();ascTo('vuitown',{x:VUI.sx,y:VUI.sy},'🏙 Thị Trấn Niềm Vui',true);fade=0;W.dir='right';state='cinema'},()=>{state='world'})}
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
