@@ -93,7 +93,7 @@ html,body{height:100%;overflow:hidden;margin:0}header{display:none!important}#ap
 #bS1{right:140px;bottom:30px}#bS2{right:110px;bottom:110px}#bS3{right:32px;bottom:140px}
 .pb .em{font-size:26px;line-height:1}.pb .lb{font-size:9px;font-weight:800;text-shadow:0 1px 2px #000;margin-top:1px;white-space:nowrap}
 .pb .cdv{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(0,0,0,.72) var(--cd,0%),transparent 0);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
-#menuTop{position:absolute;left:212px;top:10px;z-index:8;gap:8px}
+#menuTop{position:absolute;left:300px;top:10px;z-index:8;gap:8px}
 #menuTop .ib{width:42px;height:42px;min-width:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #d9b873;background:radial-gradient(circle at 35% 28%,#52659f,#1b2543 72%);color:#fff;box-shadow:0 3px 0 #080d1b}
 #menuTop .ib svg{width:22px;height:22px}#menuTop .ib span{display:none}
 #menuTop .ib.t1{border-color:#7be0a0}#menuTop .ib.t2{border-color:#ffd966}#menuTop .ib.t3{border-color:#8fc6ff}
@@ -1473,7 +1473,7 @@ function renderPets(){
   <div class="row"><div style="font-size:34px">🦊</div><div style="flex:1"><b style="color:#ffb36b">Cáo 9 Đuôi</b><br><small style="color:#c1c9df">+45% tốc độ chạy • ${own?'Đã sở hữu':'Quay trúng 10% ở 🎁 Sự kiện'}</small></div>${own?`<button onclick="toggleRide()" style="${ride&&rideKind==='fox'?'border-color:#ffd966':''}">${ride&&rideKind==='fox'?'Xuống':'Cưỡi'}</button>`:'<button disabled>🔒</button>'}</div>
   <div class="row"><div style="width:56px">${tireIcon(52)}</div><div style="flex:1"><b style="color:#d9dde8">Lốp Xe</b><br><small style="color:#c1c9df">+45% tốc độ chạy, lốp lăn khi di chuyển • ${pets.tire?'Đã sở hữu':'Nhập giftcode để nhận'}</small></div>${pets.tire?`<button onclick="toggleTire()" style="${ride&&rideKind==='tire'?'border-color:#ffd966':''}">${ride&&rideKind==='tire'?'Xuống':'Cưỡi'}</button>`:'<button disabled>🔒</button>'}</div>
   <div class="row"><div style="width:56px">${dogIcon(52)}</div><div style="flex:1"><b style="color:#ff9ad5">Chó Robot</b><br><small style="color:#c1c9df">Dắt đi bộ hoặc cưỡi: pháo plasma, máy bay, hợp thể robot • ${pets.dog?'Đã sở hữu':'Nhập giftcode để nhận'}</small></div>${pets.dog?`<div style="display:flex;flex-direction:column;gap:6px"><button onclick="toggleDogWalk()" style="${dogWalking()?'border-color:#ffd966':''}">${dogWalking()?'Cất':'Dắt đi'}</button><button onclick="toggleDogRide()" style="${dogRiding()?'border-color:#ffd966':''}">${dogRiding()?'Xuống':'Cưỡi'}</button></div>`:'<button disabled>🔒</button>'}</div>
-  div class="row"><div style="width:56px">${wingIcon(56)}</div><div style="flex:1"><b style="color:#bfe9ff">Cánh Thiên Thần</b><br><small style="color:#c1c9df">Bay lượn, vượt chướng ngại, +25% tốc độ • ${wingOwn?'Đã sở hữu':'Thử vận may hoặc đổi 120 vật chất ở 🎁 Sự kiện'}</small></div>${wingOwn?`<button onclick="toggleWing()" style="${wingOn?'border-color:#ffd966':''}">${wingOn?'Tháo':'Đeo'}</button>`:'<button disabled>🔒</button>'}</div>
+  <div class="row"><div style="width:56px">${wingIcon(56)}</div><div style="flex:1"><b style="color:#bfe9ff">Cánh Thiên Thần</b><br><small style="color:#c1c9df">Bay lượn, vượt chướng ngại, +25% tốc độ • ${wingOwn?'Đã sở hữu':'Thử vận may hoặc đổi 120 vật chất ở 🎁 Sự kiện'}</small></div>${wingOwn?`<button onclick="toggleWing()" style="${wingOn?'border-color:#ffd966':''}">${wingOn?'Tháo':'Đeo'}</button>`:'<button disabled>🔒</button>'}</div>
   <button style="margin-top:8px" onclick="closePanel()">Đóng</button>`}
 function toggleWing(){if(!wingOwn)return;wingOn=!wingOn;if(wingOn)ride=false;save();renderPets();floats.push({x:W.x,y:W.y-220,txt:wingOn?'Đôi cánh bung ra!':'Hạ cánh',c:'#bfe9ff',life:80})}
 function toggleRide(){if(!pets.fox)return;if(ride&&rideKind==='fox')ride=false;else{ride=true;rideKind='fox';wingOn=false}save();renderPets();floats.push({x:W.x,y:W.y-220,txt:ride?'🦊 Cưỡi Cáo 9 Đuôi!':'Xuống thú cưỡi',c:'#ffd9a0',life:80})}
@@ -4099,7 +4099,7 @@ function drawXaStatue(T){const x=XAC.x,y=XAC.y;ctx.save();ctx.translate(x,y);
  const col=['#2f8a62','#38a074','#44b684'];for(let i=0;i<3;i++){const rx=60-i*10,yy=-14-i*24;ctx.fillStyle=col[i];ctx.strokeStyle='#14452f';ctx.beginPath();ctx.ellipse(0,yy,rx,18,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(10,70,45,.5)';for(let k=0;k<7;k++){ctx.beginPath();ctx.arc(-rx*.8+k*rx*.27,yy+4,4,0,Math.PI);ctx.fill()}}
  const sw=Math.sin(T*.04)*3;ctx.fillStyle='#44b684';ctx.strokeStyle='#14452f';ctx.beginPath();ctx.moveTo(-18,-80);ctx.quadraticCurveTo(-22,-130,sw,-165);ctx.lineTo(sw+22,-160);ctx.quadraticCurveTo(10,-120,18,-80);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.beginPath();ctx.moveTo(sw-4,-150);ctx.quadraticCurveTo(sw-34,-176,sw+8,-196);ctx.quadraticCurveTo(sw+52,-176,sw+26,-150);ctx.closePath();ctx.fill();ctx.stroke();
- const ea=.6+.4*Math.sin(T*.1);ctx.fillStyle='rgba(255,50,50,'+ea+')';ctx.shadowColor='#ff3030';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(sw-2,-172,4,0,7);ctx.arc(sw+18,-172,4,0,7);ctx.fill();ctx.shadowBlur=0;
+ const ea=.6+.4*Math.sin(T*.1);ctx.fillStyle='rgba(255,50,50,'+ea+')';ctx.beginPath();ctx.arc(sw-2,-172,4,0,7);ctx.arc(sw+18,-172,4,0,7);ctx.fill();ctx.shadowBlur=0;
  ctx.restore()}
 function drawXaLantern(x,y,T,i){ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,3,12,4,0,0,7);ctx.fill();ctx.strokeStyle='#3a2a18';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-82);ctx.stroke();
  const a=.55+.25*Math.sin(T*.08+i),gl=ctx.createRadialGradient(0,-90,2,0,-90,60);gl.addColorStop(0,'rgba(255,170,70,'+a+')');gl.addColorStop(1,'rgba(255,170,70,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,-90,60,0,7);ctx.fill();
@@ -4360,26 +4360,17 @@ try{if(ASC&&ASC.xv&&!ASC.hl){ASC.hl=1;ascStore()}}catch(e){}
 const XA_PEACE={'Bà Lụa':['Hôm nay trời đẹp quá, đêm qua cuối cùng cũng được ngủ ngon.','Từ ngày Mãng Xà bị hạ, bìa rừng tre yên ắng hẳn.'],'Lão Tiều':['Hôm nay là một ngày đẹp trời! Lão lại vác rìu vào rừng tre được rồi.','Tượng Xà Thần dạo này nhìn cũng hiền hơn hẳn.'],'Cậu Bé Tre':['Anh ơi, hôm nay em được ra chơi ngoài rừng tre rồi!','Cảm ơn anh nha! Cả làng vui lắm!']};
 const XA_HERO={'Bà Lụa':['Ngày đẹp trời thật! Giờ làng Xà Ngự thái bình rồi.','Nhìn tượng ngài giữa làng, bà thấy yên lòng lắm.'],'Lão Tiều':['Tượng Xà Thần đã được thay bằng tượng của ngài đó, nhìn oai chưa!','Con cháu lão sẽ kể chuyện ngài cho đến muôn đời.'],'Cậu Bé Tre':['Anh ơi! Em lớn lên cũng muốn làm anh hùng như anh!','Hôm nay trời đẹp ghê, em ra đứng cạnh tượng anh chụp hình nha!']};
 function xaLines(v){if(ASC.xv&&XA_HERO[v.n])return XA_HERO[v.n];if((ASC.mxk||xtLv()>=MX_LV_CAP)&&XA_PEACE[v.n])return XA_PEACE[v.n];return v.L}
-{const _dsX=drawXaStatue;drawXaStatue=function(T){if(!ASC.xv){_dsX(T);return}
+let XST=null;
+function xaStatueCache(){if(XST)return XST;if(!(HERO.complete&&HERO.naturalHeight))return null;const c=document.createElement('canvas');c.width=195;c.height=219;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(HERO,0,0,100,112,0,0,195,219);const d=g.getImageData(0,0,195,219),a=d.data;for(let i=0;i<a.length;i+=4){const v=Math.min(255,(a[i]*.3+a[i+1]*.59+a[i+2]*.11)*1.05|0);a[i]=a[i+1]=a[i+2]=v}g.putImageData(d,0,0);return XST=c}
+{const _dsX=drawXaStatue;drawXaStatue=function(T){
+ const vw=VW/camZ,vh=VH/camZ,mx=camX+vw/2,my=camY+vh/2;if(Math.abs(XAC.x-mx)>vw/2+260||Math.abs(XAC.y-my)>vh/2+420)return;
+ if(!ASC.xv){_dsX(T);return}
  const x=XAC.x,y=XAC.y;ctx.save();ctx.translate(x,y);
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,10,78,22,0,0,7);ctx.fill();
  ctx.fillStyle='#8a8a78';ctx.strokeStyle='#3a3a2a';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,70,20,0,0,7);ctx.fill();ctx.stroke();
  ctx.fillStyle='#a3a38e';ctx.beginPath();ctx.moveTo(-46,-4);ctx.lineTo(-40,-46);ctx.lineTo(40,-46);ctx.lineTo(46,-4);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle='#c4a24a';ctx.fillRect(-26,-36,52,12);ctx.strokeRect(-26,-36,52,12);
- if(HERO.complete&&HERO.naturalHeight){ctx.save();try{ctx.filter='grayscale(1) contrast(1.1) brightness(1.05)'}catch(e){}ctx.imageSmoothingEnabled=false;ctx.drawImage(HERO,0,0,100,112,-98,-46-219,195,219);ctx.imageSmoothingEnabled=true;ctx.restore()}
+ const sc=xaStatueCache();if(sc)ctx.drawImage(sc,-98,-46-219);
  ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.fillStyle='#ffe9a8';const nm='Tượng '+(playerName||names[lead]);ctx.strokeText(nm,0,22);ctx.fillText(nm,0,22);
  ctx.restore()}}
-
-/* ---- Quyền năng Admin: về Map 1 (Đồng Cỏ) và quay lại thế giới mới ---- */
-function admPower(){if(!isAdmin()||state!=='world')return;state='select';joyV={x:0,y:0};try{joyEnd()}catch(e){}
- const opts=ADM.old?[['✨ Quay lại thế giới mới',()=>{ascClose();admUp()}]]:[['🌿 Về Map 1 (Đồng Cỏ)',()=>{ascClose();admDown()}]];
- opts.push(['Đóng',ascClose]);
- ascChoice('👑 Quyền năng Admin',ADM.old?'Bạn đang ở thế giới cũ. Muốn quay lại hành trình mới?':'Dịch chuyển về Map 1 (Đồng Cỏ) của thế giới cũ?',opts)}
-function admDown(){if(!isAdmin()||!ASC.done)return;ADM.old=true;changeMap('field','adm');P.inv=Math.max(P.inv,120);P.dead=0;P.hp=Math.max(P.hp,1);toast('🌿 Đã về Map 1 — bấm 👑 để quay lại')}
-function admUp(){if(!isAdmin())return;ADM.old=false;ascGoto(false);toast('✨ Đã quay lại thế giới mới')}
-{const _luD=lifeUpdate;lifeUpdate=function(dt){_luD(dt);
- let b=ADM.btn;const show=isAdmin()&&ASC.done&&state==='world';
- if(!show){if(b)b.style.display='none';return}
- if(!b){b=ADM.btn=document.createElement('button');b.id='admBtn';b.textContent='👑';b.style.cssText='position:absolute;right:12px;top:70px;z-index:9;width:46px;height:46px;min-width:0;padding:0;border-radius:50%;border:2px solid #ff4d4d;background:#2a0f14;font-size:22px;touch-action:manipulation';b.onclick=e=>{e.stopPropagation();admPower()};b.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});$('game').appendChild(b)}
- b.style.display='block';b.style.borderColor=ADM.old?'#6fe58a':'#ff4d4d'}}
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
