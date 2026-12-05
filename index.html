@@ -610,7 +610,7 @@ function showAuth(legacy){
 function accRows(R){let h=R('👤 Tài khoản',curUser||'—');if(isAdmin())h+=R('🏅 Huy hiệu','<span style="color:#ff4d4d">Admin</span>')+'<button style="margin-top:8px;border-color:#ff6b6b" onclick="renderAdmin()">🛠 Bảng Admin</button><button style="margin-top:8px;border-color:#ff6b6b" onclick="renderOnline()">👁 Ai đang trong map</button>';return h+'<button style="margin-top:8px" onclick="logout()">🚪 Đăng xuất</button>'}
 function renderAdmin(){if(!isAdmin())return;const db=accRead(),now=Date.now(),me=curUser.toLowerCase();
  const rows=Object.keys(db).map(k=>{const a=db[k],dd=Math.floor((now-(a.last||0))/864e5);return `<div class="row"><div style="flex:1"><b style="color:#ffe6a8">${a.u}</b> <small style="color:#c1c9df">chơi lần cuối ${dd} ngày trước (còn ${Math.max(0,30-dd)} ngày)</small></div>${k===me?'':`<button onclick="admDel('${k}')">Xoá</button>`}</div>`}).join('');
- $('train').innerHTML=`<h2 style="color:#ff8a8a;margin:0">🛠 BẢNG ADMIN</h2><div style="color:#ffd966;font-weight:700">💰 ${gold} • ⭐ ${points} • 🎡 ${spins}</div><div class="crow"><button onclick="adm('gold')">+100.000 💰</button><button onclick="adm('pt')">+1000 ⭐</button><button onclick="adm('spin')">+500 🎡</button></div><div class="crow"><button onclick="renderAllItems()" style="border-color:#ffd966;color:#ffd966">📦 Tất cả vật phẩm</button></div><div class="crow"><button onclick="renderOnline()">👁 Ai đang trong map</button></div><div class="crow"><button onclick="heavenAdmin()">☁ Gọi Cổng Thiên Đường</button></div><div style="color:#c4c9dc;font-size:12px">Cổng hiện ở: ${HG.map?MAPN[HG.map]||HG.map:'chưa xuất hiện'}</div><div style="color:#f7e2b0;font-weight:700;margin-top:6px">Tài khoản trên thiết bị này</div>${rows}<div class="crow"><button onclick="renderProfile()">Quay lại</button><button onclick="closePanel()">Đóng</button></div>`}
+ $('train').innerHTML=`<h2 style="color:#ff8a8a;margin:0">🛠 BẢNG ADMIN</h2><div style="color:#ffd966;font-weight:700">💰 ${gold} • ⭐ ${points} • 🎡 ${spins}</div><div class="crow"><button onclick="adm('gold')">+100.000 💰</button><button onclick="adm('pt')">+1000 ⭐</button><button onclick="adm('spin')">+500 🎡</button></div><div class="crow"><input id="admLv" type="number" min="1" placeholder="Lv" style="width:100px;padding:7px;border-radius:8px;border:1px solid #9c855d;background:#10172e;color:#fff;text-align:center"><button onclick="admLvSelf()" style="border-color:#ffd966;color:#ffd966">⭐ Đặt Level của tôi</button></div><div class="crow"><button onclick="renderAllItems()" style="border-color:#ffd966;color:#ffd966">📦 Tất cả vật phẩm</button></div><div class="crow"><button onclick="renderOnline()">👁 Ai đang trong map</button></div><div class="crow"><button onclick="heavenAdmin()">☁ Gọi Cổng Thiên Đường</button></div><div style="color:#c4c9dc;font-size:12px">Cổng hiện ở: ${HG.map?MAPN[HG.map]||HG.map:'chưa xuất hiện'}</div><div style="color:#f7e2b0;font-weight:700;margin-top:6px">Tài khoản trên thiết bị này</div>${rows}<div class="crow"><button onclick="renderProfile()">Quay lại</button><button onclick="closePanel()">Đóng</button></div>`}
 function adm(t){if(!isAdmin())return;if(t==='gold')gold+=100000;else if(t==='pt')points+=1000;else if(t==='spin')spins+=500;else if(t==='sword')bag.push({n:'Kiếm Của Satan',s:'atk',t:4,v:40});else if(t==='wing')wingOwn=true;save();refreshHud();renderAdmin();toast('✔ Admin: đã thêm')}
 function admDel(k){if(!isAdmin()||k===curUser.toLowerCase())return;if(!confirm('Xoá tài khoản '+k+'?'))return;const db=accRead();delete db[k];accWrite(db);{const lb=lbRead();delete lb[k];lbWrite(lb)}try{localStorage.removeItem('thdd_u_'+k)}catch(e){}renderAdmin()}
 
@@ -3657,6 +3657,7 @@ function admPlayer(pid){if(!isAdmin())return;const p=NET.peers[pid];
  const ok=admOkMap(p.map),mapName=MAPN[p.map]||(String(p.map).startsWith('cloud:')?'☁ Thiên Giới (riêng)':lbEsc(p.map));
  $('train').innerHTML=`<h2 style="color:#ff8a8a;margin:0">🛡 ${lbEsc(p.n)}</h2><div style="color:#c4c9dc;font-size:13px;text-align:center">${names[p.lead]||'?'} • ${mapName}<br>${p.dead?'💀 Đã gục':'❤ '+Math.round(p.hp||0)+(p.maxhp?'/'+p.maxhp:'')}</div>`+
  `<div class="crow"><button data-p="${lbEsc(pid)}" onclick="renderAllItems(this.dataset.p)">🎁 Tặng đồ</button></div>`+
+  `<div class="crow"><input id="admLvP" type="number" min="1" placeholder="Lv" style="width:100px;padding:7px;border-radius:8px;border:1px solid #9c855d;background:#10172e;color:#fff;text-align:center"><button data-p="${lbEsc(pid)}" onclick="admLvPeer(this.dataset.p)" style="border-color:#ffd966;color:#ffd966">⭐ Đặt Level người này</button></div>`+
  `<div class="crow"><button data-p="${lbEsc(pid)}" onclick="admGoto(this.dataset.p)" ${ok?'':'disabled'}>🚀 Dịch chuyển tới</button><button data-p="${lbEsc(pid)}" onclick="admBring(this.dataset.p)" ${admOkMap(cur)?'':'disabled'}>🧲 Kéo về chỗ tôi</button></div>`+
  (ok?'':'<div style="color:#ff9a8a;font-size:12px;text-align:center;width:min(420px,92%)">Map của họ (Casino / Đấu Trường / Thiên Đường / Thiên Giới) không dịch chuyển tới được.</div>')+
  `<div class="crow"><button onclick="renderOnline()">Quay lại</button><button onclick="closePanel()">Đóng</button></div>`}
@@ -4380,7 +4381,7 @@ const VUI={w:3200,h:2400,sx:440,sy:1200},VPL={x:1600,y:1200};
 const XG={busy:false,cd:0,elder:null,iv:0};
 MAPD.vuitown={w:VUI.w,h:VUI.h};BFLY.vuitown=[];SOL.vuitown=[];MAPN.vuitown='🏙 Thị Trấn Niềm Vui';
 /* mở khoá thế giới cũ sau khi được Thiên Giới đưa về (ASC.back) */
-Object.defineProperty(ADM,'old',{get(){return !!this._o||!!(ASC&&ASC.back)},set(v){this._o=v},configurable:true});
+Object.defineProperty(ADM,'old',{get(){return !!this._o},set(v){this._o=v},configurable:true});
 
 /* ---- khối nhà & toà nhà của thị trấn ---- */
 const VCOL=[[230,740],[860,1510],[1690,2340],[2460,2970]],VROW=[[300,580],[700,1110],[1290,1700],[1820,2180]];
@@ -4405,7 +4406,7 @@ const VNPC=[
  {x:2040,y:1010,c:'#4a7ac2',n:'Chú Thợ Rèn',L:['Nghe nói ngài vừa hạ được Xà Vương? Cả vùng đang bàn tán đấy!','Thị trấn này đông vui là nhờ có những người như ngài.']},
  {x:1250,y:1420,c:'#5bb06a',n:'Bé Mầm',L:['Anh ơi, anh có phải là tiên nhân không?','Mấy chị Thiên Giới đứng ở cổng phía bắc kia kìa, đẹp lắm!']},
  {x:1960,y:1420,c:'#c2a04a',n:'Lão Trà',L:['Ngồi nghỉ chút đi, uống chén trà cho khoẻ.','Thị Trấn Niềm Vui không có yêu xà, chỉ có tiếng cười thôi.']},
- {x:640,y:1235,c:'#9a5bc2',n:'Vệ Binh',L:['Cổng phía tây dẫn về Xà Ngự, nhưng đường đã xa rồi.','Muốn quay về Đồng Cỏ thì hãy nói chuyện với người của Thiên Giới ở quảng trường.']}];
+ {x:640,y:1235,c:'#9a5bc2',n:'Vệ Binh',L:['Cổng phía tây dẫn về Xà Ngự, nhưng đường đã xa rồi.','Muốn quay lại Xà Ngự, ngài chỉ cần quay đầu đi ngược về phía tây là được.']}];
 const VSTR=[[820,640,2380,640,.6,'#4ab0b0'],[2380,640,820,640,.5,'#c24a8a'],[800,300,800,2180,.45,'#8a8a4a'],[2400,2180,2400,300,.55,'#c25b4a'],[300,1760,2900,1760,.5,'#5bb06a'],[2900,1760,300,1760,.4,'#4a7ac2'],[300,1200,780,1200,.5,'#9a5bc2'],[2420,1200,2900,1200,.45,'#d35400']].map(([ax,ay,bx,by,sp,c],i)=>({ax,ay,bx,by,sp,c,ph:i*.37,n:''}));
 function vstrPos(s,T){const t=(Math.sin(T*.0016*s.sp*10+s.ph*9)+1)/2;return{x:s.ax+(s.bx-s.ax)*t,y:s.ay+(s.by-s.ay)*t}}
 
@@ -4513,7 +4514,9 @@ function drawVEld(e,T){if(e.a<=0)return;ctx.save();ctx.globalAlpha=e.a;drawVilla
  _daV()}}
 ACTM.vuiTalk=['gem','Trò chuyện'];ACTM.vuiAng=['gem','Trò chuyện'];
 function vuiXa(){xgFade('Ánh sáng Thiên Giới bao phủ... đưa ngài về Làng Xà Ngự.',()=>{ASC.w='xangu';ascStore();ascTo('xangu',{x:2250,y:XAC.y},'🐍 Làng Xà Ngự',true);fade=0;W.dir='left';state='cinema';refreshHud()},()=>{state='world'})}
-function vuiAngel(a){const xa=a.n==='Thiên Sứ Bạch';ascSay(a.n,['Chào mừng tiên nhân. Chúng ta là người của Thiên Giới, được phái xuống trấn giữ Thị Trấn Niềm Vui.','Chúng ta đã nghe tin ngài hạ được Xà Vương và cứu Làng Xà Ngự.'],()=>ascChoice(a.n,xa?'Ngài có muốn chúng ta đưa ngài trở về Làng Xà Ngự không?':'Ngài có muốn chúng ta đưa ngài trở về Đồng Cỏ không?',[xa?['🐍 Đưa ta về Làng Xà Ngự',()=>{ascClose();vuiXa()}]:['🌿 Đưa ta về Đồng Cỏ',()=>{ascClose();vuiHome()}],['Ta muốn ở lại thị trấn thêm chút nữa',()=>ascSay(a.n,['Vâng, khi nào ngài muốn về, cứ đến tìm chúng ta.'],ascClose)]]))}
+function vuiAngel(a){const xa=a.n==='Thiên Sứ Bạch',intro=['Chào mừng tiên nhân. Chúng ta là người của Thiên Giới, được phái xuống trấn giữ Thị Trấn Niềm Vui.','Chúng ta đã nghe tin ngài hạ được Xà Vương và cứu Làng Xà Ngự.'];
+ if(!xa){ascSay(a.n,intro.concat(['Đường phía trước còn dài, mong tiên nhân bảo trọng.']),ascClose);return}
+ ascSay(a.n,intro,()=>ascChoice(a.n,'Ngài có muốn chúng ta đưa ngài trở về Làng Xà Ngự không?',[['🐍 Đưa ta về Làng Xà Ngự',()=>{ascClose();vuiXa()}],['Ta muốn ở lại thị trấn thêm chút nữa',()=>ascSay(a.n,['Vâng, khi nào ngài muốn về, cứ đến tìm chúng ta.'],ascClose)]]))}
 
 /* ---- hiệu ứng chuyển cảnh ---- */
 function xgFade(text,mid,after){state='cinema';joyV={x:0,y:0};try{joyEnd()}catch(e){}
@@ -4536,8 +4539,8 @@ function xgGo(){ascSay('Ông lão',['Tiên nhân quả là người có tấm l�
  xgFade('Ông lão dẫn đường... đi qua rặng tre phía đông...',()=>{ASC.w='vuitown';ascStore();ascTo('vuitown',{x:VUI.sx,y:VUI.sy},'🏙 Thị Trấn Niềm Vui',true);fade=0;W.dir='right';state='cinema';
    XG.elder={map:'vuitown',x:VUI.sx-95,y:VUI.sy+6,a:1}},()=>{state='world';vuiIntro()})})}
 function vuiIntro(){
- ascSay('Ông lão',['Đến nơi rồi, tiên nhân. Đây là Thị Trấn Niềm Vui.','Nơi này rộng lớn như một đô thành, dân chúng an cư lạc nghiệp, không còn bóng yêu tà.','Ở quảng trường có người của Thiên Giới. Khi nào muốn, họ sẽ đưa ngài trở về Đồng Cỏ.','Lão phải quay về Xà Ngự trông nom bà con rồi. Xin tạm biệt, tiên nhân... bảo trọng!'],()=>{ascClose();const e=XG.elder;state='cinema';
-  clearInterval(XG.iv);XG.iv=setInterval(()=>{e.x-=5;e.a-=.012;if(e.a<=0||e.x<150){clearInterval(XG.iv);XG.elder=null;XG.busy=false;state='world';toast('🏙 Hãy dạo quanh thị trấn — người Thiên Giới ở quảng trường phía bắc')}},16)})}
+ ascSay('Ông lão',['Đến nơi rồi, tiên nhân. Đây là Thị Trấn Niềm Vui.','Nơi này rộng lớn như một đô thành, dân chúng an cư lạc nghiệp, không còn bóng yêu tà.','Ở quảng trường có người của Thiên Giới. Nếu muốn quay lại Xà Ngự, ngài chỉ cần quay đầu đi ngược về phía tây.','Lão phải quay về Xà Ngự trông nom bà con rồi. Xin tạm biệt, tiên nhân... bảo trọng!'],()=>{ascClose();const e=XG.elder;state='cinema';
+  clearInterval(XG.iv);XG.iv=setInterval(()=>{e.x-=5;e.a-=.012;if(e.a<=0||e.x<150){clearInterval(XG.iv);XG.elder=null;XG.busy=false;state='world';toast('🏙 Hãy dạo quanh thị trấn — muốn về Xà Ngự thì đi ngược về phía tây')}},16)})}
 {const _luV=lifeUpdate;lifeUpdate=function(dt){_luV(dt);if(XG.cd>0)XG.cd-=dt;
  if(state==='world'&&!XG.busy&&XG.cd<=0&&cur==='xangu'&&ASC&&ASC.xv&&ASC.hl&&!xvScene.on&&P.dead<=0&&W.x>2400&&Math.abs(W.y-XAC.y)<90)xgStart()}}
 
@@ -4646,6 +4649,23 @@ function gdStart(){xgFade('Khoảng đất trống phía bắc Thị Trấn Ni�
 {const _daG=doAction;doAction=function(){if(state==='world'&&cur==='vuitown'&&actKey==='gdTalk'){gdTalk(false);return}_daG()}}
 ACTM.gdTalk=['gem','Trò chuyện'];
 
+/* ================= ADMIN: ĐẶT LEVEL + BỎ ĐƯỜNG VỀ MAP 1 + QUAY ĐẦU VỀ XÀ NGỰ ================= */
+function admSetLv(L){L=Math.max(1,Math.min(99999,Math.floor(+L)||1));
+ for(const k in pts)pts[k]=0;points=0;ASC.bl=0;ASC.cv=0;window.XT_BL=0;let rest=L-1;
+ for(const k of ['atk','skill','def','rage','spd','hp']){const q=Math.min(rest,CAP[k]);pts[k]=q;rest-=q}
+ if(rest>0){ASC.bl=rest;window.XT_BL=rest}
+ try{ascStore()}catch(e){}P.maxHp=1000+pts.hp*50;P.hp=P.maxHp;save();refreshHud();return L}
+function admLvSelf(){if(!isAdmin())return;const e=$('admLv'),v=Math.floor(+(e&&e.value));if(!(v>=1)){toast('Nhập Level từ 1 trở lên');return}toast('✔ Đã đặt Level của bạn = '+admSetLv(v))}
+function admLvPeer(pid){if(!isAdmin())return;const p=NET.peers[pid];if(!p){toast('Người này không còn online');return}const e=$('admLvP'),v=Math.floor(+(e&&e.value));if(!(v>=1)){toast('Nhập Level từ 1 trở lên');return}
+ netSend({t:'gift',to:pid,gid:'@lv',q:Math.min(99999,v)});toast('✔ Đã đặt Level của '+p.n+' = '+Math.min(99999,v))}
+{const _nLv=netRecv;netRecv=function(o){if(o&&typeof o==='object'&&o.t==='gift'&&o.gid==='@lv'){if(o.id===NET.id||o.to!==NET.id)return;const p=NET.peers[o.id];if(!p||!p.ad)return;const v=admSetLv(o.q);floats.push({x:W.x,y:W.y-220,txt:'👑 Admin đặt Level = '+v,c:'#ffe27a',life:150});toast('👑 Admin đã đặt Level của bạn thành '+v);return}_nLv(o)}}
+/* dọn trạng thái cũ: ai đang kẹt ở map 1 sẽ được đưa lên map 2; đi ngược về phía tây trong thị trấn = về Xà Ngự */
+{const _luM=lifeUpdate;lifeUpdate=function(dt){_luM(dt);try{
+ if(ASC&&(ASC.back||ASC.w==='field')){ASC.back=0;if(ASC.w==='field')ASC.w=ASC.xv?'vuitown':'xangu';ascStore()}
+ if(cur==='vuitown'&&state==='world'&&P.dead<=0&&!GD.fight&&W.x<255&&Math.abs(W.y-VUI.sy)<110)vuiWest()}catch(e){console.error(e)}}}
+function vuiWest(){xgFade('Bạn quay đầu đi ngược lại... đã đi một quãng rất xa...',()=>{ASC.w='xangu';ascStore();ascTo('xangu',{x:2250,y:XAC.y},'🐍 Làng Xà Ngự',true);fade=0;W.dir='left';XG.cd=300},()=>{state='world'})}
+{const _liW=lifeItems;lifeItems=function(items,T){_liW(items,T);if(cur==='vuitown')items.push({y:1170,d:()=>akzLabel('◀ Về Làng Xà Ngự',330,1160)})}}
+
 /* ================= SỬA HỒ LÔ + KHOÁ Lv 9999 (PHẢI ĐÁNH AKAZA) ================= */
 /* hồ lô: ẩn khi mở bảng/hội thoại (trước đây chỉ cập nhật khi đang ở thế giới nên nút nằm đè lên bảng) */
 setInterval(()=>{try{hlTick()}catch(e){}},100);
@@ -4668,7 +4688,7 @@ const lvLockOn=()=>!ASC.done&&xtLv()>=LV_LOCK;
 
 /* ================= THIÊN SỨ Ở ĐỒNG CỎ: ĐI LẠI THỊ TRẤN NIỀM VUI ================= */
 const VFA={x:1470,y:540,n:'Thiên Sứ Lam',c:'#7fc8ff'};
-const vfaOn=()=>cur==='field'&&!!(ASC&&ASC.back);
+const vfaOn=()=>false;   // đã bỏ: không còn đường quay về map 1
 {const _bpF=blockedPt;blockedPt=function(x,y){if(vfaOn()&&Math.hypot(x-VFA.x,y-VFA.y)<26)return true;return _bpF(x,y)}}
 {const _liF=lifeItems;lifeItems=function(items,T){_liF(items,T);if(vfaOn())items.push({y:VFA.y,d:()=>drawAngel(VFA,T)})}}
 {const _caF=calcAction;calcAction=function(){if(vfaOn()&&!F&&!BF&&state==='world'&&Math.hypot(W.x-VFA.x,W.y-VFA.y)<130)return{k:'vuiBack',l:'💬 '+VFA.n};return _caF()}}
