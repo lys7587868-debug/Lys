@@ -205,8 +205,8 @@ function heroDraw(t,col,dir,x,y){const cv=sheetGet(t);const dw=130*HSCALE,dh=146
  else{const row={down:0,up:1,left:2,right:3}[dir]||0;ctx.imageSmoothingEnabled=false;ctx.drawImage(HERO,col*130,row*146,130,146,x,y,dw,dh);ctx.imageSmoothingEnabled=true}}
 const TN_SPR=new Image();TN_SPR.src='tieunhan.png';let tnOwn=false,skin=0;
 const tnReady=()=>TN_SPR.complete&&TN_SPR.naturalHeight>0;
-function drawTNSkin(x,y,dir,mv,an,lx){const tw=TN_SPR.naturalWidth/4,th=TN_SPR.naturalHeight/6,S=150/th,side=dir==='left'||dir==='right',row=side?4:dir==='up'?2:mv?1:0,fr=mv?Math.floor((an||0)/6)%4:(dir==='down'?Math.floor(performance.now()/200)%4:0);
- ctx.save();ctx.translate(x+(lx||0),0);if(dir==='left')ctx.scale(-1,1);ctx.drawImage(TN_SPR,fr*tw,row*th,tw,th,-tw*S/2,y-th*S+10,tw*S,th*S);ctx.restore()}
+function drawTNSkin(x,y,dir,mv,an,lx){const tw=TN_SPR.naturalWidth/4,th=TN_SPR.naturalHeight/5,S=150*HSCALE/th,side=dir==='left'||dir==='right',row=side?(dir==='left'?3:4):dir==='up'?2:mv?1:0,fr=mv?Math.floor((an||0)/6)%4:(dir==='down'?Math.floor(performance.now()/200)%4:0);
+ ctx.save();ctx.translate(x+(lx||0),0);ctx.drawImage(TN_SPR,fr*tw,row*th,tw,th,-tw*S/2,y-th*S+10,tw*S,th*S);ctx.restore()}
 function setSkin(n){if(n===1&&!tnOwn)return;skin=n;save();renderProfile();toast(n===1?'👁 Đã đổi ngoại hình: Tiểu Nhãn':'Đã đổi ngoại hình: Mặc định')}
 function skinRow(R){const b=(n,t)=>`<button onclick="setSkin(${n})" style="${skin===n?'border-color:#ffd966;color:#ffd966':''}">${t}</button>`;
  return R('🎭 Ngoại hình',tnOwn?b(0,'Mặc định')+' '+b(1,'👁 Tiểu Nhãn'):'Mặc định • <span style="color:#9aa3bd;font-weight:400">🔒 Tiểu Nhãn (nhập code ở Sự kiện)</span>')}
@@ -4675,9 +4675,9 @@ function eyeB(x,y,r,T,i){ctx.save();ctx.translate(x,y);ctx.fillStyle='#1a0508';c
  const o=Math.sin(T*.05+i)*r*.14;ctx.fillStyle='#d4141e';ctx.beginPath();ctx.arc(o,0,r*.55,0,7);ctx.fill();ctx.fillStyle='#1a0000';ctx.beginPath();ctx.arc(o,0,r*.22,0,7);ctx.fill();ctx.restore()}
 const EAST_SPR=new Image();EAST_SPR.src='tieunhan.png';
 function drawEG(T){const d=EG.dir,walk=EG.walk,b=Math.sin(T*.12)*2.5,sw=walk?Math.sin(T*.4)*6:0;
- if(EAST_SPR.complete&&EAST_SPR.naturalWidth){const tw=EAST_SPR.naturalWidth/4,th=EAST_SPR.naturalHeight/6,S=135/th,row=walk?({down:1,up:2,left:4,right:4}[d]||1):0,fr=Math.floor(T*(walk?.22:.08))%4;
+ if(EAST_SPR.complete&&EAST_SPR.naturalWidth){const tw=EAST_SPR.naturalWidth/4,th=EAST_SPR.naturalHeight/5,S=135/th,row=walk?({down:1,up:2,left:3,right:4}[d]||1):0,fr=Math.floor(T*(walk?.22:.08))%4;
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(EG.x,EG.y+2,36,10,0,0,7);ctx.fill();
-  ctx.save();ctx.translate(EG.x,0);if(walk&&d==='left')ctx.scale(-1,1);ctx.drawImage(EAST_SPR,fr*tw,row*th,tw,th,-tw*S/2,EG.y-th*S+10,tw*S,th*S);ctx.restore();akzLabel('👁 Tiểu Nhãn · Người Bảo Vệ',EG.x,EG.y-th*S-2);return}
+  ctx.save();ctx.translate(EG.x,0);ctx.drawImage(EAST_SPR,fr*tw,row*th,tw,th,-tw*S/2,EG.y-th*S+10,tw*S,th*S);ctx.restore();akzLabel('👁 Tiểu Nhãn · Người Bảo Vệ',EG.x,EG.y-th*S-2);return}
  ctx.save();ctx.translate(EG.x,EG.y);ctx.scale(1.25,1.25);
  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,2,30,8,0,0,7);ctx.fill();
  const E=[[-60,-66,13],[60,-66,13],[-46,-24,17],[48,-26,17]];
