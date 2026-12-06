@@ -576,7 +576,7 @@ function openBag(){if(state!=='world')return;renderBag();openPanel('train')}
 function renderBag(){
  const GR={};bag.forEach((it,i)=>{const k=[it.n,it.s,it.t,it.v,it.eq?1:0].join('|');(GR[k]=GR[k]||{i,c:0,it}).c++});
  const rows=Object.values(GR).map(({i,c,it})=>`<div class="row"><div style="flex:1"><b style="color:${TIERS[it.t].c}">${it.n}</b>${c>1?` <b style="color:#ffd966">x${c}</b>`:''} <small style="color:#c1c9df">+${it.v}% ${STAT[it.s]}</small></div>${it.s==='atk'?`<button onclick="equip(${i})" style="${it.eq?'border-color:#ffd966;color:#ffd966':''}">${it.eq?'✔ Đang cầm':'Cầm'}</button>`:''}<button onclick="sell(${i})">Bán 💰${SELLP[it.t]}</button>${c>1&&!it.eq?`<button onclick="sellGrp(${i})">Bán hết x${c}</button>`:''}</div>`).reverse().join('');
- $('train').innerHTML=`<h2 style="color:#f7e2b0;margin:0">🎒 TÚI ĐỒ</h2><div style="color:#ffd966;font-weight:700">💰 ${gold} vàng • Sát thương kiếm +${Math.round(bonus('atk')*100)}% (tướng +${Math.round(bonus('atk')*HERO_SHARE*100)}%) • Giảm sát thương +${Math.round(bonus('def')*100)}% • Hồi chiêu -${Math.round(Math.min(50,bonus('rage')*60+pts.rage*2))}%</div>`+tsBagRow()+(rows||'<div style="color:#aab">Túi trống. Đánh quái hoặc mở rương báu ngoài đồng để nhận đồ.</div>')+fishHtml()+'<button style="margin-top:8px" onclick="closePanel()">Đóng</button>'}
+ $('train').innerHTML=`<h2 style="color:#f7e2b0;margin:0">🎒 TÚI ĐỒ</h2><div style="color:#ffd966;font-weight:700">💰 ${gold} vàng • Sát thương kiếm +${Math.round(bonus('atk')*100)}% (đòn kiếm ×${SW_SCALE}) • Tướng ×${HERO_BOOST} • Giảm sát thương +${Math.round(bonus('def')*100)}% • Hồi chiêu -${Math.round(Math.min(50,bonus('rage')*60+pts.rage*2))}%</div>`+tsBagRow()+(rows||'<div style="color:#aab">Túi trống. Đánh quái hoặc mở rương báu ngoài đồng để nhận đồ.</div>')+fishHtml()+'<button style="margin-top:8px" onclick="closePanel()">Đóng</button>'}
 const TIERS=[{k:'Bình thường',p:.7,c:'#d6dbe6',v:[2,4]},{k:'Hiếm',p:.4,c:'#5bb8ff',v:[5,8]},{k:'Huyền thoại',p:.1,c:'#c77dff',v:[9,14]},{k:'Legendary',p:.05,c:'#ffb02e',v:[15,25]},{k:'Satan',p:0,c:'#ff2a2a',v:[40,40]},{k:'Thần Khí',p:0,c:'#ff7a1a',v:[60,60]}];
 const ITEMS={atk:['Thiết Kiếm','Thanh Phong Kiếm','Tử Điện Kiếm','Thiên Long Kiếm'],def:['Giáp Vải','Giáp Hộ Thân','Huyền Quy Giáp','Kim Thiền Giáp'],rage:['Hộ Phù','Ngọc Bội','Linh Châu','Nộ Long Phù']};
 const STAT={atk:'sát thương kiếm',def:'giảm sát thương nhận',rage:'giảm hồi chiêu'};
@@ -696,9 +696,14 @@ function renderOnline(){if(!isAdmin())return;$('train').innerHTML=`<h2 style="co
  clearInterval(onlT);netRoster();let _k=0;onlT=setInterval(()=>{if(++_k%5===0)netRoster();const e=$('onlList');if(!e||$('train').style.display==='none'||!isAdmin()){clearInterval(onlT);onlT=0;return}e.innerHTML=onlHtml()},1000)}
 function save(){if(!curUser)return;try{gemCheck()}catch(e){}lbUpdate();try{localStorage.setItem(SAVEKEY,JSON.stringify({kho,gold,bag,pts,points,fish,playerName,spins,renames,pets,ride,rideKind,cPlays,bdOwn,bdWear,angMat,wingOwn,wingOn,tnOwn,skin,lead,tsOwn,tsHero,usedCodes,gems,gemAch,bossKills,cWins,rawSwords,forgePts,forgeSt,solarE,maxGold,maxLv,rodOwn}))}catch(e){}touchAcc()}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVEKEY));if(d){kho=d.kho||kho;gold=d.gold||0;bag=d.bag||[];pts=Object.assign(pts,d.pts||{});points=d.points||0;for(const k in CAP){const c=capOf(k);if(Number.isFinite(c)&&(pts[k]||0)>c){points+=pts[k]-c;pts[k]=c}}fish=d.fish||{};playerName=d.playerName||'';spins=d.spins||0;renames=d.renames||0;pets=d.pets||{};rideKind=d.rideKind==='tire'&&pets.tire?'tire':'fox';ride=!!(d.ride&&(rideKind==='tire'?pets.tire:pets.fox));cPlays=d.cPlays||0;maxGold=d.maxGold|0;maxLv=(d.maxLv|0)||1;rodOwn=!!d.rodOwn;bdOwn=!!d.bdOwn;bdWear=!!d.bdWear;usedCodes=Array.isArray(d.usedCodes)?d.usedCodes:[];rawSwords=d.rawSwords|0;solarE=d.solarE|0;forgePts=d.forgePts|0;forgeSt=d.forgeSt&&typeof d.forgeSt.hit==='number'?d.forgeSt:null;angMat=d.angMat||0;wingOwn=!!d.wingOwn;wingOn=!!(d.wingOn&&d.wingOwn)&&!ride;tnOwn=!!d.tnOwn;tsOwn=!!d.tsOwn;tsHero=Number.isInteger(d.tsHero)?d.tsHero:-1;if(!tsOwn)tsHero=-1;gems=d.gems|0;gemAch=d.gemAch&&typeof d.gemAch==='object'?d.gemAch:{};if(!gemAch.f4)gemAch.f4={};bossKills=d.bossKills|0;cWins=d.cWins|0;skin=0;if(tnOwn)kho[6]=1;for(const q in kho)kho[q]=Math.min(1,kho[q]||0);if(Number.isInteger(d.lead)&&d.lead>=0&&d.lead<=6&&kho[d.lead]>0)lead=d.lead}}catch(e){}}
-let SWHIT=0;const HERO_SHARE=.3; /* % sát thương kiếm áp lên chiêu của tướng (0 = tách hẳn, 1 = như cũ) */
+let SWHIT=0;
+/* ===== CÂN BẰNG KIẾM / TƯỚNG (chỉnh 3 số này) =====
+   SW_SCALE   : nhân sát thương mọi đòn bằng kiếm (giảm nếu kiếm còn mạnh)
+   HERO_BOOST : nhân sát thương đòn của tướng (tăng nếu tướng còn yếu)
+   HERO_SHARE : % chỉ số 'Sát thương kiếm' chia cho tướng (0 = tách hẳn) */
+const SW_SCALE=.65,HERO_BOOST=1.6,HERO_SHARE=0;
 function swHitNow(){return !!(SWHIT||lead===4||(typeof hlkOn==='function'&&hlkOn()))}
-function atkMul(){const b=bonus('atk');return 1+(swHitNow()?b:b*HERO_SHARE)}
+function atkMul(){const b=bonus('atk');return swHitNow()?SW_SCALE*(1+b):HERO_BOOST*(1+b*HERO_SHARE)}
 function bonus(k){return Math.min(k==='def'?60:300,bag.filter(i=>i.s===k).reduce((a,i)=>a+i.v,0))/100}
 function rollLoot(){const got=[];TIERS.forEach((t,ti)=>{if(Math.random()<t.p){const k=['atk','def','rage'][Math.floor(Math.random()*3)];got.push({n:ITEMS[k][ti],s:k,t:ti,v:t.v[0]+Math.floor(Math.random()*(t.v[1]-t.v[0]+1))})}});return{got,g:50+Math.floor(Math.random()*100)}}
 function endBattle(b){
@@ -707,7 +712,7 @@ function endBattle(b){
  const had=kho[b.type]>0;kho[b.type]=1;const lt=rollLoot();gold+=lt.g;bag.push(...lt.got);save();pendingLoot=lt;
  r.textContent='CHIẾN THẮNG!'+(had?' ('+names[b.type]+' đã có sẵn)':' Thu phục '+names[b.type]);L.innerHTML='<div style="color:#ffd966">Về map để nhận chiến lợi phẩm ✨</div>';
 }
-function bagHtml(){return `<div style="color:#ffd966;font-weight:700">💰 ${gold} vàng • Sát thương kiếm +${Math.round(bonus('atk')*100)}% (tướng +${Math.round(bonus('atk')*HERO_SHARE*100)}%) • Giảm sát thương +${Math.round(bonus('def')*100)}% • Hồi chiêu -${Math.round(Math.min(50,bonus('rage')*60+pts.rage*2))}%</div>`+(bag.length?bag.slice().reverse().map(i=>`<div style="color:${TIERS[i.t].c}">${i.n} (+${i.v}% ${STAT[i.s]})</div>`).join(''):'<div style="color:#aab">Chưa có kho báu</div>')}
+function bagHtml(){return `<div style="color:#ffd966;font-weight:700">💰 ${gold} vàng • Sát thương kiếm +${Math.round(bonus('atk')*100)}% (đòn kiếm ×${SW_SCALE}) • Tướng ×${HERO_BOOST} • Giảm sát thương +${Math.round(bonus('def')*100)}% • Hồi chiêu -${Math.round(Math.min(50,bonus('rage')*60+pts.rage*2))}%</div>`+(bag.length?bag.slice().reverse().map(i=>`<div style="color:${TIERS[i.t].c}">${i.n} (+${i.v}% ${STAT[i.s]})</div>`).join(''):'<div style="color:#aab">Chưa có kho báu</div>')}
 let VS=1,VW=900,VH=500,fsTried=false,VOX=0,VOY=0,VSW=900,VSH=500;
 $('game').appendChild($('bottom'));
 function fit(){
