@@ -188,29 +188,21 @@ function fighter(type,x,face,isPlayer){return {type,x,home:x,y:365,face,hp:1000,
 const HERO=new Image();HERO.src='hero.png';
 const SHEETS={0:'sheet_tientu.png',1:'sheet_daosi.png',2:'sheet_tiennhan.png',3:'sheet_obito.png',4:'sheet_tindo.png',5:'sheet_arza.png'};
 const SH={};
-function sheetGet(t){const f=SHEETS[t];if(!f)return null;let s=SH[t];if(!s){s=SH[t]={img:new Image(),cv:null};s.img.onload=()=>sheetBake(s);s.img.src=f}return s.cv}
-function sheetBake(s){try{const im=s.img,w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h),p=d.data;
+function sheetGet(t){const f=SHEETS[t];if(!f)return null;let s=SH[t];if(!s){s=SH[t]={t:t,img:new Image(),cv:null};s.img.onload=()=>sheetBake(s);s.img.src=f}return s.cv}
+function sheetBake(s){try{const im=s.img,w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);if(s.t!==2){s.cv=c;return}const d=x.getImageData(0,0,w,h),p=d.data;
 const dark=(i)=>p[i+3]>200&&p[i]<60&&p[i+1]<60&&p[i+2]<60;
 for(let y=0;y<h;y++){let n=0;for(let xx=0;xx<w;xx++)if(dark((y*w+xx)*4))n++;if(n>w*.45)for(let k=-1;k<=1;k++){const yy=y+k;if(yy>=0&&yy<h)for(let xx=0;xx<w;xx++)p[(yy*w+xx)*4+3]=0}}
 for(let xx=0;xx<w;xx++){let n=0;for(let y=0;y<h;y++)if(dark((y*w+xx)*4))n++;if(n>h*.45)for(let k=-1;k<=1;k++){const x2=xx+k;if(x2>=0&&x2<w)for(let y=0;y<h;y++)p[(y*w+x2)*4+3]=0}}
 x.putImageData(d,0,0);s.cv=c}catch(e){}}
 /* hàng ngang trong sheet: [hàng, lật?] — mỗi sheet quay một hướng khác nhau */
-const SIDE={0:{L:[3,0],R:[2,0]},1:{L:[3,0],R:[2,0]},2:{L:[2,0],R:[3,0]},3:{L:[2,0],R:[2,1]},4:{L:[2,0],R:[3,0]},5:{L:[2,1],R:[2,0]}};
-const WCYC={3:[0,1,2,1]};
-function heroSel(t,dir){if(dir==='down')return[0,0];if(dir==='up')return[1,0];const m=SIDE[t]||SIDE[2];return dir==='left'?m.L:m.R}
-const PXC={};
-/* nhân vật người chơi: thu nhỏ rồi phóng to không làm mịn => pixel */
-function heroPix(t,cv,col,row,fw,fh,ix,iy){const k=t+'_'+col+'_'+row;let c=PXC[k];if(c)return c;
- const W0=56,H0=64;c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
- g.drawImage(cv,col*fw+ix,row*fh+iy,fw-2*ix,fh-2*iy,0,0,W0,H0);
- try{const d=g.getImageData(0,0,W0,H0),p=d.data;for(let i=0;i<p.length;i+=4){p[i+3]=p[i+3]>110?255:0;if(p[i+3]){p[i]=Math.round(p[i]/36)*36;p[i+1]=Math.round(p[i+1]/36)*36;p[i+2]=Math.round(p[i+2]/36)*36}}g.putImageData(d,0,0)}catch(e){}
- return PXC[k]=c}
-function heroDraw(t,col,dir,x,y,pix){const cv=sheetGet(t);
- if(cv){const sel=heroSel(t,dir),row=sel[0],cyc=WCYC[t];if(cyc)col=cyc[col&3];
-  const fw=cv.width/4,fh=cv.height/4,ix=fw*.02,iy=fh*.015;ctx.save();if(sel[1]){ctx.translate(x+130,y);ctx.scale(-1,1);x=0;y=0}
-  if(pix&&t!==2){ctx.imageSmoothingEnabled=false;ctx.drawImage(heroPix(t,cv,col,row,fw,fh,ix,iy),x,y,130,146)}
-  else{ctx.imageSmoothingEnabled=(t!==2);ctx.drawImage(cv,col*fw+ix,row*fh+iy,fw-2*ix,fh-2*iy,x,y,130,146)}
-  ctx.restore();ctx.imageSmoothingEnabled=true}
+const SIDE={2:{L:[2,0],R:[3,0]}};
+function heroSel(t,dir){if(dir==='down')return[0,0];if(dir==='up')return[1,0];const m=SIDE[t]||{L:[2,0],R:[3,0]};return dir==='left'?m.L:m.R}
+/* sheet pixel (130x146 mỗi khung, 4 hàng: xuống, lên, trái, phải) */
+function heroDraw(t,col,dir,x,y){const cv=sheetGet(t);
+ if(cv){const sel=heroSel(t,dir),row=sel[0];
+  if(t===2){const fw=cv.width/4,fh=cv.height/4,ix=fw*.02,iy=fh*.015;ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,col*fw+ix,row*fh+iy,fw-2*ix,fh-2*iy,x,y,130,146)}
+  else{const fw=cv.width/4,fh=cv.height/4;ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,col*fw,row*fh,fw,fh,x,y,130,146)}
+  ctx.imageSmoothingEnabled=true}
  else{const row={down:0,up:1,left:2,right:3}[dir]||0;ctx.imageSmoothingEnabled=false;ctx.drawImage(HERO,col*100,row*112,100,112,x,y,130,146);ctx.imageSmoothingEnabled=true}}
 const TN_SPR=new Image();TN_SPR.src='tieunhan.png';let tnOwn=false,skin=0;
 const tnReady=()=>TN_SPR.complete&&TN_SPR.naturalHeight>0;
@@ -451,7 +443,7 @@ function drawWorld(){
  const items=[...curNpcs(true).map(n=>({y:n.y,d:()=>{n.peer?drawPeer(n,T,z):drawEnemy(n,z)}})),
  {y:W.y+(flyH>20?600:0),d:()=>{if(!P.vanish){ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(W.x,W.y,30,9,0,0,7);ctx.fill()}ctx.globalAlpha=P.vanish?0:P.hide>0?.35:(P.dead>0?.4:1);if(ride&&!P.vanish)drawMount(W.x,W.y,T);ctx.save();if(dogHide())ctx.globalAlpha=0;if(ride)ctx.translate(0,-rideHt(rideKind));ctx.translate(0,-flyH);if(hlkOn()&&!P.vanish)drawRideSword(W.x,W.y,ttkOn()?ttkH(W):W.dir,T,W.moving,vkOn()?3:htkOn()?4:ttkOn()?5:tlkOn());if(wingOn&&W.dir!=='up')drawWings(W.x,W.y,W.dir,T,W.moving);
   if(false){const im=sprites[lead],h=150,w=im.naturalWidth/im.naturalHeight*h,bob=W.moving?Math.abs(Math.sin(W.anim*.25))*5:0,fl=((W.dir==='left'||W.dir==='right')?(lastL=W.dir==='left'):lastL)===(lead===4)?-1:1;ctx.save();ctx.translate(W.x+(W.atk>0?({left:-14,right:14}[W.dir]||0):0),W.y-bob);ctx.scale(fl,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
-  else if(skin===1&&tnOwn&&tnReady()){drawTNSkin(W.x,W.y,W.dir,!!(W.moving&&!(ride||hlkOn()||wingOn||flyH>5)),W.anim,W.atk>0?({left:-14,right:14}[W.dir]||0):0)}else if(HERO.naturalHeight||SHEETS[lead]){const row=W.dir,col=(W.moving&&!(ride||hlkOn()||wingOn||flyH>5))?Math.floor(W.anim/6)%4:0,lx=W.atk>0?({left:-14,right:14}[W.dir]||0):0;heroDraw(lead,col,row,W.x-65+lx,W.y-146,1)}if(wingOn&&W.dir==='up')drawWings(W.x,W.y,W.dir,T,W.moving);ctx.restore();ctx.globalAlpha=1}}];
+  else if(skin===1&&tnOwn&&tnReady()){drawTNSkin(W.x,W.y,W.dir,!!(W.moving&&!(ride||hlkOn()||wingOn||flyH>5)),W.anim,W.atk>0?({left:-14,right:14}[W.dir]||0):0)}else if(HERO.naturalHeight||SHEETS[lead]){const row=W.dir,col=(W.moving&&!(ride||hlkOn()||wingOn||flyH>5))?Math.floor(W.anim/6)%4:0,lx=W.atk>0?({left:-14,right:14}[W.dir]||0):0;heroDraw(lead,col,row,W.x-65+lx,W.y-146)}if(wingOn&&W.dir==='up')drawWings(W.x,W.y,W.dir,T,W.moving);ctx.restore();ctx.globalAlpha=1}}];
  if(cur==='field'){items.push({y:TREE.y,d:()=>{drawAncient(TREE.x,TREE.y,T);ctx.font=`bold ${15/z}px system-ui`;ctx.textAlign='center';ctx.lineWidth=3/z;ctx.strokeStyle='#000';ctx.fillStyle='#ffe6a8';ctx.strokeText('🌳 Cổ Thụ',TREE.x,TREE.y+60);ctx.fillText('🌳 Cổ Thụ',TREE.x,TREE.y+60)}});
   items.push({y:170,d:()=>{ctx.fillStyle='#5a3a1a';ctx.fillRect(1090,60,16,110);ctx.fillRect(1294,60,16,110);ctx.fillRect(1070,50,260,22);ctx.font='bold 22px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#ffe6a8';ctx.strokeText('🏘 LÀNG',1200,118);ctx.fillText('🏘 LÀNG',1200,118)}})}
  else if(cur==='village'){HOUSES.forEach(h=>items.push({y:h[1],d:()=>drawHouse(...h)}));STALLS.forEach(s=>items.push({y:s.y,d:()=>drawStall(s,T)}));items.push({y:860,d:()=>drawFountain(1000,860,T)});items.push({y:200,d:()=>{ctx.fillStyle='#5a3a1a';ctx.fillRect(992,170,16,50);ctx.fillRect(930,150,140,32);ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#bfe9ff';ctx.strokeText('🏖 Bờ Biển ▲',1000,174);ctx.fillText('🏖 Bờ Biển ▲',1000,174)}});items.push({y:760,d:()=>{ctx.fillStyle='#5a3a1a';ctx.fillRect(90,690,14,80);ctx.fillRect(60,668,160,34);ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#ffe6a8';ctx.strokeText('🎰 Casino ◀',140,693);ctx.fillText('🎰 Casino ◀',140,693)}});
@@ -1301,7 +1293,7 @@ function drawEnemy(n,z){if(n.dummy){drawDummy(n,z);return}
   const bob=Math.sin(n.t*.06)*3,im=sprites[n.type];
   ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(n.x,n.y,34,11,0,0,7);ctx.fill();
   ctx.save();ctx.globalAlpha=n.hide>0?.25:1;
-  const SX=SHEETS[n.type]&&sheetGet(n.type);ctx.translate(n.x,n.y+(SX?0:bob));if(!SX&&(n.type===4?n.face<0:n.face>0))ctx.scale(-1,1);
+  const SX=null;ctx.translate(n.x,n.y+(SX?0:bob));if(!SX&&(n.type===4?n.face<0:n.face>0))ctx.scale(-1,1);
   if(SX){const dx=n.x-(n._lx===undefined?n.x:n._lx),dy=n.y-(n._ly===undefined?n.y:n._ly);n._lx=n.x;n._ly=n.y;const mv=Math.abs(dx)+Math.abs(dy)>.25;if(mv){n._an=(n._an||0)+1;n._row=Math.abs(dy)>Math.abs(dx)*1.2?(dy>0?'down':'up'):(dx>0?'right':'left')}else if(n.face)n._row=n.face>0?'right':'left';heroDraw(n.type,mv?Math.floor(n._an/6)%4:0,n._row||'down',-65,-146)}
   else if(im.naturalHeight){const h=135,w=im.naturalWidth/im.naturalHeight*h;ctx.drawImage(im,-w/2,-h,w,h)}else phSprite(0,0,135);
   ctx.restore();{const _fl=n.flash;if(_fl>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,255,255,'+(Math.min(8,_fl)*.045)+')';ctx.beginPath();ctx.ellipse(n.x,n.y-70+bob,42,74,0,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}}
@@ -1625,7 +1617,7 @@ function drawPeer(n,T,z){const x=n.x,y=n.y,fy=n.fs?17:n.wg?58+Math.sin(T*.04+n.x
   ctx.save();ctx.globalAlpha=n.vanish?.2:n.dead?.4:1;let _fl=0;if(n.flash>0){_fl=n.flash;n.flash--}
   if(n.mount){const sv=[W.dir,W.moving,W.anim,FOXF];W.dir=n.dir;W.moving=n.mv;W.anim=n.an;n.mk==='tire'?drawTire(x,y,n.an*.22*((n.dir==='left'||n.dir==='up')?-1:1),n.mv,n.an):n.mk==='dog'?drawDogBodyAt(x,y,T,n.dir==='left'?-1:1,n.mv,n.an,1,1):drawFoxMount(x,y,T);W.dir=sv[0];W.moving=sv[1];W.anim=sv[2];FOXF=sv[3]}
   ctx.save();if(n.mount)ctx.translate(0,-(n.mk==='dog'?58:rideHt(n.mk)));ctx.translate(0,-fy);if(n.fs)drawRideSword(x,y,n.fs===5?ttkH(n):n.dir,T,n.mv,n.fs===3?3:n.fs===4?4:n.fs===5?5:n.fs===2);if(n.wg&&n.dir!=='up')drawWings(x,y,n.dir,T,n.mv);
-  if(n.sk===1&&tnReady())drawTNSkin(x,y,n.dir,!!(n.mv&&!(n.mount||n.fs||n.wg)),n.an,n.atk>0?({left:-14,right:14}[n.dir]||0):0);else if(HERO.naturalHeight||SHEETS[n.lead]){const row=n.dir||'down',col=(n.mv&&!(n.mount||n.fs||n.wg))?Math.floor(n.an/6)%4:0,lx=n.atk>0?({left:-14,right:14}[n.dir]||0):0;heroDraw(n.lead,col,row,x-65+lx,y-146,1)}if(n.wg&&n.dir==='up')drawWings(x,y,n.dir,T,n.mv);
+  if(n.sk===1&&tnReady())drawTNSkin(x,y,n.dir,!!(n.mv&&!(n.mount||n.fs||n.wg)),n.an,n.atk>0?({left:-14,right:14}[n.dir]||0):0);else if(HERO.naturalHeight||SHEETS[n.lead]){const row=n.dir||'down',col=(n.mv&&!(n.mount||n.fs||n.wg))?Math.floor(n.an/6)%4:0,lx=n.atk>0?({left:-14,right:14}[n.dir]||0):0;heroDraw(n.lead,col,row,x-65+lx,y-146)}if(n.wg&&n.dir==='up')drawWings(x,y,n.dir,T,n.mv);
   if(_fl>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,255,255,'+(Math.min(8,_fl)*.045)+')';ctx.beginPath();ctx.ellipse(x,y-75,36,76,0,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
   ctx.restore();ctx.restore();
   const w=112,bx=x-w/2,by=y-182-off,r=Math.max(0,Math.min(1,n.hp/(n.maxhp||1)));
