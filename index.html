@@ -197,11 +197,12 @@ x.putImageData(d,0,0);s.cv=c}catch(e){}}
 /* hàng ngang trong sheet: [hàng, lật?] — mỗi sheet quay một hướng khác nhau */
 function heroSel(t,dir){if(dir==='down')return[0,0];if(dir==='up')return[1,0];const m={L:[2,0],R:[3,0]};return dir==='left'?m.L:m.R}
 /* sheet pixel (130x146 mỗi khung, 4 hàng: xuống, lên, trái, phải) */
-function heroDraw(t,col,dir,x,y){const cv=sheetGet(t);
+const HSCALE=0.78; /* chỉnh độ lớn nhân vật: nhỏ hơn = giảm số này */
+function heroDraw(t,col,dir,x,y){const cv=sheetGet(t);const dw=130*HSCALE,dh=146*HSCALE;x=x+65-dw/2;y=y+146-dh;
  if(cv){const sel=heroSel(t,dir),row=sel[0];
-  {const fw=cv.width/4,fh=cv.height/4;ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,col*fw,row*fh,fw,fh,x,y,130,146)}
+  {const fw=cv.width/4,fh=cv.height/4;ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,col*fw,row*fh,fw,fh,x,y,dw,dh)}
   ctx.imageSmoothingEnabled=true}
- else{const row={down:0,up:1,left:2,right:3}[dir]||0;ctx.imageSmoothingEnabled=false;ctx.drawImage(HERO,col*130,row*146,130,146,x,y,130,146);ctx.imageSmoothingEnabled=true}}
+ else{const row={down:0,up:1,left:2,right:3}[dir]||0;ctx.imageSmoothingEnabled=false;ctx.drawImage(HERO,col*130,row*146,130,146,x,y,dw,dh);ctx.imageSmoothingEnabled=true}}
 const TN_SPR=new Image();TN_SPR.src='tieunhan.png';let tnOwn=false,skin=0;
 const tnReady=()=>TN_SPR.complete&&TN_SPR.naturalHeight>0;
 function drawTNSkin(x,y,dir,mv,an,lx){const tw=TN_SPR.naturalWidth/4,th=TN_SPR.naturalHeight/6,S=150/th,side=dir==='left'||dir==='right',row=side?4:dir==='up'?2:mv?1:0,fr=mv?Math.floor((an||0)/6)%4:(dir==='down'?Math.floor(performance.now()/200)%4:0);
