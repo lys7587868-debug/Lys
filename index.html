@@ -270,7 +270,7 @@ function showSel(mode){
  selMode=mode;state='select';joyV={x:0,y:0};
  $('selTitle').textContent=mode==='kho'?'KHO TƯỚNG':'KHO TƯỚNG';
  $('selSub').textContent=mode==='kho'?'Chạm vào tướng để chọn người ra trận (⭐). Thắng trận sẽ thu phục tướng đối thủ':'';
- for(let t=0;t<7;t++){const c=$('card'+t),n=kho[t]||0;c.style.opacity=n?1:.35;c.style.filter=n?'':'grayscale(1)';c.querySelector('b').textContent=n?'x'+n+(t===lead?' ⭐':'')+(tsOwn&&tsHero===t?' ⏳':''):'🔒 x0';c.classList.toggle('tsGlow',!!(n&&tsOwn&&tsHero===t))}
+ for(let t=0;t<7;t++){const c=$('card'+t),n=kho[t]||0;c.style.opacity=n?1:.35;c.style.filter=n?'':'grayscale(1)';c.querySelector('b').innerHTML=n?((t===lead?'⭐':'')+(tsHas(t)?tsIco(20):'')||'&nbsp;'):'🔒';c.classList.toggle('tsGlow',!!(n&&tsHas(t)))}
  $('bag').innerHTML='';$('select').style.display='flex';
 }
 function pickCard(t){if(!(kho[t]>0))return;if(t===lead){toast('Đang dùng '+names[t]);return}
@@ -303,7 +303,7 @@ const SHOPS={
 const STALLS=[{key:'weapon',x:540,y:700,col:'#c0392b'},{key:'armor',x:1000,y:600,col:'#2e86c1'},{key:'charm',x:1460,y:700,col:'#8e44ad'},{key:'general',x:1450,y:1060,col:'#d4ac0d'}];
 const HOUSES=[[250,330,300,220,'#8a3b2f'],[1750,330,300,220,'#2f5f8a'],[260,1150,280,200,'#6b4a8a'],[1740,1150,280,200,'#8a6a2f']];
 const SOL={field:[{c:1,x:700,y:1100,r:75}],village:[...HOUSES.map(([x,y,w,h])=>({x1:x-w/2,x2:x+w/2,y1:y-h*.55,y2:y})),...STALLS.map(s=>({x1:s.x-125,x2:s.x+125,y1:s.y-60,y2:s.y})),{c:1,x:1000,y:860,r:85},{x1:400,x2:640,y1:890,y2:1030}]};
-let gems=0,gemAch={f4:{}},bossKills=0,cWins=0,tsOwn=false,tsHero=-1;let maxGold=0,maxLv=1,cPlays=0,bdOwn=false,bdWear=false,angMat=0,wingOwn=false,wingOn=false,flyH=0,evtTab='fox',usedCodes=[];let cur='field',stash=null,fade=0,treeShake=0,waves=[],groundC={},actKey='',punchCd=0,curShop='weapon';
+let gems=0,gemAch={f4:{}},bossKills=0,cWins=0,tsOwn=false,tsHero=-1,tsStones=0,tsUsed=[];let maxGold=0,maxLv=1,cPlays=0,bdOwn=false,bdWear=false,angMat=0,wingOwn=false,wingOn=false,flyH=0,evtTab='fox',usedCodes=[];let cur='field',stash=null,fade=0,treeShake=0,waves=[],groundC={},actKey='',punchCd=0,curShop='weapon';
 let npcs=[],respawns=[],coins=[],floats=[],pendingLoot=null,npcCool=0,lastNpc=null,lead=2;
 MAPD.beach={w:2000,h:1500};SOL.beach=[{x1:0,x2:2000,y1:0,y2:790},{c:1,x:300,y:1000,r:26},{c:1,x:1700,y:980,r:26},{c:1,x:450,y:1300,r:26},{c:1,x:1600,y:1290,r:26},{x1:1215,x2:1385,y1:880,y2:960}];MAPD.casino={w:2000,h:1500};
 const CASM=[{key:'cLoto',x:650,y:620,em:'🎱',name:'Đoán Số Loto',c:'#2f6fb3'},{key:'cStock',x:1000,y:620,em:'📈',name:'Chứng Khoán',c:'#2f8f5a'},{key:'cSlot',x:1350,y:620,em:'🎰',name:'Máy Quay 777',c:'#b83a4a'}];
@@ -694,8 +694,8 @@ function onlHtml(){const L=[{n:(playerName||names[lead])+' (bạn)',map:cur,lead
  return h}
 function renderOnline(){if(!isAdmin())return;$('train').innerHTML=`<h2 style="color:#ff8a8a;margin:0">👁 AI ĐANG TRONG MAP</h2>${admLvBox()}<div id="onlList" style="display:flex;flex-direction:column;align-items:center;gap:6px;width:100%">${onlHtml()}</div><div class="crow"><button onclick="renderAdmin()">Quay lại</button><button onclick="closePanel()">Đóng</button></div>`;
  clearInterval(onlT);netRoster();let _k=0;onlT=setInterval(()=>{if(++_k%5===0)netRoster();const e=$('onlList');if(!e||$('train').style.display==='none'||!isAdmin()){clearInterval(onlT);onlT=0;return}e.innerHTML=onlHtml()},1000)}
-function save(){if(!curUser)return;try{gemCheck()}catch(e){}lbUpdate();try{localStorage.setItem(SAVEKEY,JSON.stringify({kho,gold,bag,pts,points,fish,playerName,spins,renames,pets,ride,rideKind,cPlays,bdOwn,bdWear,angMat,wingOwn,wingOn,tnOwn,skin,lead,tsOwn,tsHero,usedCodes,gems,gemAch,bossKills,cWins,rawSwords,forgePts,forgeSt,solarE,maxGold,maxLv,rodOwn}))}catch(e){}touchAcc()}
-function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVEKEY));if(d){kho=d.kho||kho;gold=d.gold||0;bag=d.bag||[];pts=Object.assign(pts,d.pts||{});points=d.points||0;for(const k in CAP){const c=capOf(k);if(Number.isFinite(c)&&(pts[k]||0)>c){points+=pts[k]-c;pts[k]=c}}fish=d.fish||{};playerName=d.playerName||'';spins=d.spins||0;renames=d.renames||0;pets=d.pets||{};rideKind=d.rideKind==='tire'&&pets.tire?'tire':'fox';ride=!!(d.ride&&(rideKind==='tire'?pets.tire:pets.fox));cPlays=d.cPlays||0;maxGold=d.maxGold|0;maxLv=(d.maxLv|0)||1;rodOwn=!!d.rodOwn;bdOwn=!!d.bdOwn;bdWear=!!d.bdWear;usedCodes=Array.isArray(d.usedCodes)?d.usedCodes:[];rawSwords=d.rawSwords|0;solarE=d.solarE|0;forgePts=d.forgePts|0;forgeSt=d.forgeSt&&typeof d.forgeSt.hit==='number'?d.forgeSt:null;angMat=d.angMat||0;wingOwn=!!d.wingOwn;wingOn=!!(d.wingOn&&d.wingOwn)&&!ride;tnOwn=!!d.tnOwn;tsOwn=!!d.tsOwn;tsHero=Number.isInteger(d.tsHero)?d.tsHero:-1;if(!tsOwn)tsHero=-1;gems=d.gems|0;gemAch=d.gemAch&&typeof d.gemAch==='object'?d.gemAch:{};if(!gemAch.f4)gemAch.f4={};bossKills=d.bossKills|0;cWins=d.cWins|0;skin=0;if(tnOwn)kho[6]=1;for(const q in kho)kho[q]=Math.min(1,kho[q]||0);if(Number.isInteger(d.lead)&&d.lead>=0&&d.lead<=6&&kho[d.lead]>0)lead=d.lead}}catch(e){}}
+function save(){if(!curUser)return;try{gemCheck()}catch(e){}lbUpdate();try{localStorage.setItem(SAVEKEY,JSON.stringify({kho,gold,bag,pts,points,fish,playerName,spins,renames,pets,ride,rideKind,cPlays,bdOwn,bdWear,angMat,wingOwn,wingOn,tnOwn,skin,lead,tsStones,tsUsed,usedCodes,gems,gemAch,bossKills,cWins,rawSwords,forgePts,forgeSt,solarE,maxGold,maxLv,rodOwn}))}catch(e){}touchAcc()}
+function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVEKEY));if(d){kho=d.kho||kho;gold=d.gold||0;bag=d.bag||[];pts=Object.assign(pts,d.pts||{});points=d.points||0;for(const k in CAP){const c=capOf(k);if(Number.isFinite(c)&&(pts[k]||0)>c){points+=pts[k]-c;pts[k]=c}}fish=d.fish||{};playerName=d.playerName||'';spins=d.spins||0;renames=d.renames||0;pets=d.pets||{};rideKind=d.rideKind==='tire'&&pets.tire?'tire':'fox';ride=!!(d.ride&&(rideKind==='tire'?pets.tire:pets.fox));cPlays=d.cPlays||0;maxGold=d.maxGold|0;maxLv=(d.maxLv|0)||1;rodOwn=!!d.rodOwn;bdOwn=!!d.bdOwn;bdWear=!!d.bdWear;usedCodes=Array.isArray(d.usedCodes)?d.usedCodes:[];rawSwords=d.rawSwords|0;solarE=d.solarE|0;forgePts=d.forgePts|0;forgeSt=d.forgeSt&&typeof d.forgeSt.hit==='number'?d.forgeSt:null;angMat=d.angMat||0;wingOwn=!!d.wingOwn;wingOn=!!(d.wingOn&&d.wingOwn)&&!ride;tnOwn=!!d.tnOwn;if(Array.isArray(d.tsUsed)||d.tsStones!==undefined){tsStones=Math.max(0,d.tsStones|0);tsUsed=Array.isArray(d.tsUsed)?d.tsUsed.filter(Number.isInteger):[]}else{tsStones=0;tsUsed=[];if(d.tsOwn){if(Number.isInteger(d.tsHero)&&d.tsHero>=0)tsUsed=[d.tsHero];else tsStones=1}}gems=d.gems|0;gemAch=d.gemAch&&typeof d.gemAch==='object'?d.gemAch:{};if(!gemAch.f4)gemAch.f4={};bossKills=d.bossKills|0;cWins=d.cWins|0;skin=0;if(tnOwn)kho[6]=1;for(const q in kho)kho[q]=Math.min(1,kho[q]||0);if(Number.isInteger(d.lead)&&d.lead>=0&&d.lead<=6&&kho[d.lead]>0)lead=d.lead}}catch(e){}}
 let SWHIT=0;
 /* ===== CÂN BẰNG KIẾM / TƯỚNG (chỉnh 3 số này) =====
    SW_SCALE   : nhân sát thương mọi đòn bằng kiếm (giảm nếu kiếm còn mạnh)
@@ -1099,7 +1099,7 @@ const HEROES={
 const SW_KEY={'Thiết Kiếm':'iron','Thanh Phong Kiếm':'wind','Tử Điện Kiếm':'volt','Thiên Long Kiếm':'dragon','Kiếm Của Satan':'satan','Kiếm Vàng':'gold','Hỏa Long Kiếm':'hlong','Bạch Thiên Long Kiếm':'tlong','Gươm Vạn Kiếp':'vank','Hỏa Thần Kiếm':'hthan','Thiên Thần Kiếm':'tthan'};
 const SW_STAT={iron:{r:150,d:18,c:.95},wind:{r:165,d:22,c:.95},volt:{r:175,d:28,c:.95},dragon:{r:195,d:36,c:.9},satan:{r:235,d:55,c:.55},gold:{r:205,d:44,c:.95},hlong:{r:215,d:50,c:.95},tlong:{r:235,d:58,c:.95},vank:{r:230,d:62,c:.95},hthan:{r:300,d:56,c:.95},tthan:{r:330,d:60,c:.95}};
 const skB=()=>pts.skill*5;
-const cdMul=()=>1-Math.min(.5,bonus('rage')*.6+pts.rage*.02);
+const cdMul=()=>{const w=swordItem();return 1-Math.min(.5,bonus('rage')*.6+pts.rage*.02+(w&&w.n==='Kiếm Của Satan'?.15:0))};
 function swordItem(){return bag.find(i=>i.eq&&i.s==='atk')||null}
 function hlkOn(){const w=swordItem();return !!(w&&(w.n==='Hỏa Long Kiếm'||w.n==='Bạch Thiên Long Kiếm'||w.n==='Gươm Vạn Kiếp'||w.n==='Hỏa Thần Kiếm'||w.n==='Thiên Thần Kiếm'))}
 function htkOn(){const w=swordItem();return !!(w&&w.n==='Hỏa Thần Kiếm')}
@@ -1187,7 +1187,7 @@ function castSkill(i,useAim){
   const sk=HEROES[lead].sk[i];if(!sk||P.cd[i]>0||!canAct())return;
   if(!useAim)AIM.moved=false;
   const ai=sk.aim?resolveAim(sk):null;AIM.moved=false;
-  P.cd[i]=P.cdMax[i]=Math.max(30,sk.cd*cdMul()-((tsOwn&&tsHero===lead)?120:0));
+  P.cd[i]=P.cdMax[i]=Math.max(30,sk.cd*cdMul()-(tsHas(lead)?120:0));
   const ang=ai?Math.atan2((ai.y-60)-(W.y-65),ai.x-W.x):P.face;if(ai)faceAng(ang);NET.ck=14;netSend({t:'cast',l:lead,i,map:cur,x:Math.round(W.x),y:Math.round(W.y),a:ang,tx:ai?Math.round(ai.x):0,ty:ai?Math.round(ai.y):0});
   switch(lead*10+i){
    case 20:aoes.push({x:ai.x,y:ai.y,r:105,delay:45,dur:78,dmg:Math.round((60+skB())),ticks:4,tk:0,kind:'sun',own:'p',t:0});break;
@@ -3748,7 +3748,7 @@ function aiCat(){if(AIC.length)return AIC;
  for(const it of SHOPS.weapon.list)eqp(it,'🗡');
  eqp({n:'Kiếm Của Satan',s:'atk',t:4,v:40},'🗡');eqp({n:'Kiếm Vàng',s:'atk',t:3,v:30},'🗡');eqp({n:'Bạch Thiên Long Kiếm',s:'atk',t:5,v:60},'🗡');eqp({n:'Gươm Vạn Kiếp',s:'atk',t:5,v:70},'🗡');eqp({n:'Hỏa Thần Kiếm',s:'atk',t:5,v:70},'🔥');eqp({n:'Hỏa Long Kiếm',s:'atk',t:5,v:60},'🐉');eqp({n:'Thiên Thần Kiếm',s:'atk',t:5,v:70},'👼');
  for(const it of SHOPS.armor.list)eqp(it,'🛡');for(const it of SHOPS.charm.list)eqp(it,'🧿');
- add('timestone','Đá Thời Gian','#e6b3ff','⏳','Duy nhất 1 viên • gắn vào 1 tướng, -2s hồi chiêu',q=>{if(tsOwn)return false;tsOwn=true});
+ add('timestone','Đá Thời Gian','#e6b3ff','💎','Gắn được nhiều tướng, mỗi tướng 1 lần • -2s hồi chiêu',q=>{tsStones+=q});
   add('wing','Cánh Thiên Thần','#bfe9ff','🪽','Trang bị bay',q=>{wingOwn=true});
  add('fox','Cáo 9 Đuôi','#ffd9a0','🦊','Thú cưỡi',q=>{pets.fox=1});
  add('hero5','Arza (tướng)','#e8f0ff','⚔','Mở khóa tướng',q=>{kho[5]=1});
@@ -5055,21 +5055,21 @@ function renderAch(){
 '@keyframes tsTw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}'+
 '.tsRb{background:linear-gradient(90deg,#ff4d4d,#ffa94d,#ffe14d,#4cd964,#35d0ff,#4d7cff,#b266ff,#ff4d4d);background-size:200% 100%;animation:tsSlide 3s linear infinite;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:800}'+
 '.card.tsGlow{position:relative;animation:tsGlowK 6s linear infinite}'+
-'.card.tsGlow::after{content:"✦ ✧ ✦";position:absolute;left:6px;right:6px;top:4px;display:flex;justify-content:space-between;font-size:15px;pointer-events:none;color:#fff;text-shadow:0 0 6px #fff,0 0 10px #ff8ad0;animation:tsTw 1.3s ease-in-out infinite}'+
 '.card.tsGlow b{background:linear-gradient(90deg,#ff4d4d,#ffa94d,#ffe14d,#4cd964,#35d0ff,#4d7cff,#b266ff,#ff4d4d);background-size:200% 100%;animation:tsSlide 3s linear infinite;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}';
 document.head.appendChild(st)})();
-function tsIco(sz){sz=sz||18;return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" style="vertical-align:-3px;animation:tsHue 4s linear infinite"><defs><linearGradient id="tsG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d4d"/><stop offset=".25" stop-color="#ffe14d"/><stop offset=".5" stop-color="#4cd964"/><stop offset=".75" stop-color="#35d0ff"/><stop offset="1" stop-color="#b266ff"/></linearGradient></defs><path d="M6 2h12v4l-4 6 4 6v4H6v-4l4-6-4-6z" fill="url(#tsG)" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><path d="M9 5h6M9 19h6" stroke="#fff" stroke-opacity=".8" stroke-width="1.4"/></svg>'}
+function tsHas(t){return tsUsed.indexOf(t)>=0}
+function tsIco(sz){sz=sz||18;return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" style="vertical-align:-4px;overflow:visible;filter:drop-shadow(0 0 3px #fff8)"><defs><linearGradient id="tsG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d4d"/><stop offset=".17" stop-color="#ffa94d"/><stop offset=".33" stop-color="#ffe14d"/><stop offset=".5" stop-color="#4cd964"/><stop offset=".67" stop-color="#35d0ff"/><stop offset=".83" stop-color="#4d7cff"/><stop offset="1" stop-color="#b266ff"/></linearGradient></defs><g style="animation:tsHue 3s linear infinite"><path d="M7 4h10l5 6-10 11L2 10z" fill="url(#tsG)" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><path d="M2 10h20M7 4l2 6 3 11M17 4l-2 6-3 11M9 10l3-6 3 6" stroke="#fff" stroke-opacity=".65" stroke-width=".7" fill="none"/></g><g stroke="#fff" stroke-width="1.4" stroke-linecap="round" style="transform-box:fill-box;transform-origin:center"><path d="M21 0v4M19 2h4" style="animation:tsTw 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center"/><path d="M2 0v3M .5 1.5h3" style="animation:tsTw 1.2s ease-in-out .5s infinite;transform-box:fill-box;transform-origin:center"/><path d="M12 22v2M11 23h2" style="animation:tsTw 1.2s ease-in-out .9s infinite;transform-box:fill-box;transform-origin:center"/></g></svg>'}
 function tsBagRow(){
-  if(!tsOwn)return '';
-  const bound=tsHero>=0;
-  return '<div class="row" style="border-color:#e6b3ff;background:#241a3d"><div style="flex:1;min-width:0"><b class="tsRb">'+'⏳ Đá Thời Gian'+'</b> '+tsIco(16)+'<div style="font-size:11px;color:#c1c9df">'+(bound?'Đã gắn vào <b style="color:#ffe6a8">'+names[tsHero]+'</b> — mọi chiêu giảm 2s hồi chiêu (không thể tách ra)':'Duy nhất 1 viên. Dùng để gắn vào 1 tướng: hào quang 7 sắc + giảm 2s hồi chiêu mọi chiêu')+'</div></div>'+(bound?'<span style="color:#6fe58a;font-weight:800;white-space:nowrap">✔ Đã gắn</span>':'<button onclick="tsUse()" style="border-color:#e6b3ff">Dùng</button>')+'</div>'}
+  if(tsStones<=0)return '';
+  return '<div class="row" style="border-color:#e6b3ff;background:#241a3d"><div style="flex:1;min-width:0">'+tsIco(18)+' <b class="tsRb">Đá Thời Gian</b> <b style="color:#ffd966">x'+tsStones+'</b><div style="font-size:11px;color:#c1c9df">Gắn vào tướng: hào quang 7 sắc + giảm 2s hồi chiêu mọi chiêu. Mỗi tướng chỉ dùng 1 lần, dùng xong đá biến mất.</div></div><button onclick="tsUse()" style="border-color:#e6b3ff">Dùng</button></div>'}
 function tsModal(html){let m=document.getElementById('tsMd');if(m)m.remove();m=document.createElement('div');m.id='tsMd';m.style.cssText='position:fixed;inset:0;z-index:9999;background:#000b;display:flex;align-items:center;justify-content:center';m.innerHTML='<div style="background:#1b2543;border:2px solid #e6b3ff;border-radius:14px;padding:16px 18px;text-align:center;max-width:90%;max-height:85vh;overflow:auto;color:#fff;box-shadow:0 0 24px #000">'+html+'</div>';document.body.appendChild(m);return m}
 function tsClose(){const m=document.getElementById('tsMd');if(m)m.remove()}
 function tsUse(){
-  if(!tsOwn||tsHero>=0)return;
-  const hs=Object.keys(kho).map(Number).filter(t=>kho[t]>0&&names[t]);
-  tsModal('<div class="tsRb" style="font-size:18px;margin-bottom:4px">⏳ Đá Thời Gian</div><div style="margin-bottom:10px;font-size:13px;color:#c1c9df">Chọn tướng muốn gắn đá</div><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">'+hs.map(t=>'<button onclick="tsAsk('+t+')">'+names[t]+'</button>').join('')+'</div><div style="margin-top:12px"><button onclick="tsClose()">Hủy</button></div>')}
+  if(tsStones<=0){tsClose();return}
+  const hs=Object.keys(kho).map(Number).filter(t=>kho[t]>0&&names[t]&&!tsHas(t));
+  if(!hs.length){tsClose();toast('Mọi tướng của bạn đã dùng Đá Thời Gian rồi');return}
+  tsModal('<div style="font-size:18px;margin-bottom:4px">'+tsIco(20)+' <b class="tsRb">Đá Thời Gian</b> x'+tsStones+'</div><div style="margin-bottom:10px;font-size:13px;color:#c1c9df">Chọn tướng muốn dùng đá</div><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">'+hs.map(t=>'<button onclick="tsAsk('+t+')">'+names[t]+'</button>').join('')+'</div><div style="margin-top:12px"><button onclick="tsClose()">Hủy</button></div>')}
 function tsAsk(t){
-  tsModal('<div style="font-size:16px;font-weight:800;color:#f7e2b0;margin-bottom:8px">Xác nhận gắn Đá Thời Gian</div><div style="margin-bottom:6px">Gắn vào <b style="color:#ffe6a8">'+names[t]+'</b>?</div><div style="font-size:12px;color:#ff9a8a;margin-bottom:12px">Sau khi gắn sẽ không thể tách ra hay đổi tướng khác.</div><div style="display:flex;gap:10px;justify-content:center"><button onclick="tsDo('+t+')">✔ Xác nhận</button><button onclick="tsUse()">Quay lại</button></div>')}
-function tsDo(t){if(!tsOwn||tsHero>=0||!(kho[t]>0)){tsClose();return}tsHero=t;save();tsClose();try{renderBag()}catch(e){}toast('⏳ Đã gắn Đá Thời Gian vào '+names[t]+': giảm 2s hồi chiêu mọi chiêu')}
+  tsModal('<div style="font-size:16px;font-weight:800;color:#f7e2b0;margin-bottom:8px">Xác nhận dùng Đá Thời Gian</div><div style="margin-bottom:6px">Dùng cho <b style="color:#ffe6a8">'+names[t]+'</b>?</div><div style="font-size:12px;color:#ff9a8a;margin-bottom:12px">Mỗi tướng chỉ dùng 1 lần, đá sẽ biến mất sau khi dùng.</div><div style="display:flex;gap:10px;justify-content:center"><button onclick="tsDo('+t+')">✔ Xác nhận</button><button onclick="tsUse()">Quay lại</button></div>')}
+function tsDo(t){if(tsStones<=0||tsHas(t)||!(kho[t]>0)){tsClose();return}tsStones--;tsUsed.push(t);save();tsClose();try{renderBag()}catch(e){}toast('Đã dùng Đá Thời Gian cho '+names[t]+': giảm 2s hồi chiêu mọi chiêu')}
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
