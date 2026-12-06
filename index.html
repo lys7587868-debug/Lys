@@ -591,13 +591,7 @@ function accPurge(){const db=accRead(),now=Date.now();let ch=false;for(const k i
 function touchAcc(){if(!curUser)return;const db=accRead(),a=db[curUser.toLowerCase()];if(!a)return;const now=Date.now(),nm=playerName||curUser;if(a.n===nm&&now-(a.last||0)<60000)return;a.n=nm;a.last=now;accWrite(db)}
 function nameTaken(v,reg){const l=v.toLowerCase(),me=curUser?curUser.toLowerCase():'';if(!reg&&l==='lys'&&me!=='lys')return true;const db=accRead();for(const k in db){if(k===me)continue;if(k===l||String(db[k].n||'').toLowerCase()===l)return true}try{for(const id in NET.peers){if(String(NET.peers[id].n||'').toLowerCase()===l)return true}}catch(e){}return false}
 function logout(){save();try{localStorage.removeItem(SESS_KEY)}catch(e){}location.reload()}
-function accBoot(){accPurge();let s=null;try{s=localStorage.getItem(SESS_KEY)}catch(e){}const db=accRead();if(s&&db[s]){if(String(db[s].u).toLowerCase()!=='lys'){showMaint();return false}curUser=db[s].u;SAVEKEY='thdd_u_'+s;db[s].last=Date.now();accWrite(db);return true}showMaint();return false}
-/* ===== BẢO TRÌ: người thường chỉ thấy màn hình này; Admin chạm 7 lần vào tiêu đề để đăng nhập ===== */
-function showMaint(){if(document.getElementById('maintBox'))return;const o=document.createElement('div');o.id='maintBox';
- o.style.cssText='position:fixed;inset:0;z-index:99998;background:radial-gradient(circle at 50% 35%,#1a2650,#0b1025 70%);display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif';
- o.innerHTML='<div style="max-width:420px"><div id="mtT" style="font-size:clamp(22px,6vw,30px);font-weight:900;color:#f7e2b0;letter-spacing:1px;user-select:none;-webkit-user-select:none">✦ TIÊN HIỆP ĐỐI ĐẦU ✦</div><div style="font-size:54px;margin:22px 0 10px">🛠</div><div style="font-size:clamp(20px,5.5vw,26px);font-weight:800;color:#ffd966">Đang Update</div><div style="font-size:clamp(15px,4.2vw,18px);margin-top:8px;color:#c4c9dc">Dự kiến vô thời hạn</div></div>';
- document.body.appendChild(o);let n=0,tm=0;o.querySelector('#mtT').onclick=()=>{clearTimeout(tm);tm=setTimeout(()=>n=0,2500);if(++n>=7){n=0;o.remove();let lg=false;try{lg=!!localStorage.getItem('thdd')}catch(e){}showAuth(false)}}}
-
+function accBoot(){accPurge();let s=null;try{s=localStorage.getItem(SESS_KEY)}catch(e){}const db=accRead();if(s&&db[s]){curUser=db[s].u;SAVEKEY='thdd_u_'+s;db[s].last=Date.now();accWrite(db);return true}{let lg=false;try{lg=!!localStorage.getItem('thdd')}catch(e){}showAuth(lg)}return false}
 function showAuth(legacy){
  const o=document.createElement('div');o.id='authBox';
  o.style.cssText='position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#0b1025,#1a2040);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif';
@@ -648,8 +642,8 @@ function showAuth(legacy){
 }
 function accRows(R){let h=R('👤 Tài khoản',curUser||'—');if(isAdmin())h+=R('🏅 Huy hiệu','<span style="color:#ff4d4d">Admin</span>')+'<button style="margin-top:8px;border-color:#ff6b6b" onclick="renderAdmin()">🛠 Bảng Admin</button><button style="margin-top:8px;border-color:#ff6b6b" onclick="renderOnline()">👁 Ai đang trong map</button>';return h+'<button style="margin-top:8px" onclick="logout()">🚪 Đăng xuất</button>'}
 function renderAdmin(){if(!isAdmin())return;const db=accRead(),now=Date.now(),me=curUser.toLowerCase();
- const rows=Object.keys(db).map(k=>{const a=db[k],dd=Math.floor((now-(a.last||0))/864e5);return `<div class="row"><div style="flex:1"><b style="color:#ffe6a8">${a.u}</b> <small style="color:#c1c9df">chơi lần cuối ${dd} ngày trước (còn ${Math.max(0,30-dd)} ngày)</small></div><button onclick="admSetLvLocal('${k}')">🎚 Đặt Lv</button>${k===me?'':`<button onclick="admDel('${k}')">Xoá</button>`}</div>`}).join('');
- $('train').innerHTML=`<h2 style="color:#ff8a8a;margin:0">🛠 BẢNG ADMIN</h2><div style="color:#ffd966;font-weight:700">💰 ${gold} • ⭐ ${points} • 🎡 ${spins}</div><div class="crow"><button onclick="adm('gold')">+100.000 💰</button><button onclick="adm('pt')">+1000 ⭐</button><button onclick="adm('spin')">+500 🎡</button></div><div class="crow"><button onclick="renderAllItems()" style="border-color:#ffd966;color:#ffd966">📦 Tất cả vật phẩm</button></div><div class="crow"><button onclick="renderOnline()">👁 Ai đang trong map</button></div><div class="crow"><button onclick="heavenAdmin()">☁ Gọi Cổng Thiên Đường</button></div><div class="crow"><button onclick="admWorld('vuitown')">🏙 Tới Thị Trấn Niềm Vui</button><button onclick="admWorld('field')">🌿 Về Đồng Cỏ</button></div>${admLvBox()}<div style="color:#c4c9dc;font-size:12px">Cổng hiện ở: ${HG.map?MAPN[HG.map]||HG.map:'chưa xuất hiện'}</div><div style="color:#f7e2b0;font-weight:700;margin-top:6px">Tài khoản trên thiết bị này</div>${rows}<div class="crow"><button onclick="renderProfile()">Quay lại</button><button onclick="closePanel()">Đóng</button></div>`}
+ const rows=Object.keys(db).map(k=>{const a=db[k],dd=Math.floor((now-(a.last||0))/864e5);return `<div class="row"><div style="flex:1"><b style="color:#ffe6a8">${a.u}</b> <small style="color:#c1c9df">chơi lần cuối ${dd} ngày trước (còn ${Math.max(0,30-dd)} ngày)</small></div><button onclick="admSetLvLocal('${k}')">🎚 Đặt Lv</button><button onclick="admResetLocal('${k}')">♻ 9999</button>${k===me?'':`<button onclick="admDel('${k}')">Xoá</button>`}</div>`}).join('');
+ $('train').innerHTML=`<h2 style="color:#ff8a8a;margin:0">🛠 BẢNG ADMIN</h2><div style="color:#ffd966;font-weight:700">💰 ${gold} • ⭐ ${points} • 🎡 ${spins}</div><div class="crow"><button onclick="adm('gold')">+100.000 💰</button><button onclick="adm('pt')">+1000 ⭐</button><button onclick="adm('spin')">+500 🎡</button></div><div class="crow"><button onclick="renderAllItems()" style="border-color:#ffd966;color:#ffd966">📦 Tất cả vật phẩm</button></div><div class="crow"><button onclick="renderOnline()">👁 Ai đang trong map</button></div><div class="crow"><button onclick="heavenAdmin()">☁ Gọi Cổng Thiên Đường</button></div><div class="crow"><button onclick="admWorld('vuitown')">🏙 Tới Thị Trấn Niềm Vui</button><button onclick="admWorld('field')">🌿 Về Đồng Cỏ</button></div>${admLvBox()}<div class="crow"><button onclick="admResetSelf()" style="border-color:#ffd966;color:#ffd966">♻ Reset Lv 9999 (chưa đánh Akaza)</button></div><div style="color:#c4c9dc;font-size:12px">Cổng hiện ở: ${HG.map?MAPN[HG.map]||HG.map:'chưa xuất hiện'}</div><div style="color:#f7e2b0;font-weight:700;margin-top:6px">Tài khoản trên thiết bị này</div>${rows}<div class="crow"><button onclick="renderProfile()">Quay lại</button><button onclick="closePanel()">Đóng</button></div>`}
 function adm(t){if(!isAdmin())return;if(t==='gold')gold+=100000;else if(t==='pt')points+=1000;else if(t==='spin')spins+=500;else if(t==='sword')bag.push({n:'Kiếm Của Satan',s:'atk',t:4,v:40});else if(t==='wing')wingOwn=true;save();refreshHud();renderAdmin();toast('✔ Admin: đã thêm')}
 function admDel(k){if(!isAdmin()||k===curUser.toLowerCase())return;if(!confirm('Xoá tài khoản '+k+'?'))return;const db=accRead();delete db[k];accWrite(db);{const lb=lbRead();delete lb[k];lbWrite(lb)}try{localStorage.removeItem('thdd_u_'+k)}catch(e){}renderAdmin()}
 
@@ -692,7 +686,7 @@ function onlHtml(){const L=[{n:(playerName||names[lead])+' (bạn)',map:cur,lead
  if(OFF.length){const ago=t=>{const m=Math.max(0,Math.round((Date.now()-(t||0))/6e4));return m<60?m+' phút trước':m<1440?Math.round(m/60)+' giờ trước':Math.round(m/1440)+' ngày trước'};h+=`<div style="color:#9aa3c7;font-weight:700;margin-top:10px;width:min(560px,94%)">💤 Offline (${OFF.length})</div>`;OFF.sort((a,b)=>(b.t||0)-(a.t||0)).forEach(r=>{h+=`<div class="row"><div style="flex:1;min-width:0"><b style="color:#aab">${lbEsc(r.n||r.k)}</b><div style="font-size:11px;color:#8f97b8">Map cuối: ${MAPN[r.m]||lbEsc(r.m||'?')} • ${ago(r.t)}</div></div><span style="color:#8f97b8">Lv ${r.l|0} • 💰${(r.g|0).toLocaleString('en-US')}</span></div>`})}
  if(L.length===1&&!OFF.length)h+='<div style="color:#8f97b8;font-size:12px;width:min(560px,94%);text-align:center;margin-top:6px">Chưa thấy ai khác. Người chơi phải cùng kết nối online (/online ws://...) hoặc mở tab khác trên cùng máy.</div>';
  return h}
-function renderOnline(){if(!isAdmin())return;$('train').innerHTML=`<h2 style="color:#ff8a8a;margin:0">👁 AI ĐANG TRONG MAP</h2>${admLvBox()}<div id="onlList" style="display:flex;flex-direction:column;align-items:center;gap:6px;width:100%">${onlHtml()}</div><div class="crow"><button onclick="renderAdmin()">Quay lại</button><button onclick="closePanel()">Đóng</button></div>`;
+function renderOnline(){if(!isAdmin())return;$('train').innerHTML=`<h2 style="color:#ff8a8a;margin:0">👁 AI ĐANG TRONG MAP</h2>${admLvBox()}<div class="crow"><button onclick="admResetByName()" style="border-color:#ffd966;color:#ffd966">♻ Reset 9999 theo tên người online</button></div><div id="onlList" style="display:flex;flex-direction:column;align-items:center;gap:6px;width:100%">${onlHtml()}</div><div class="crow"><button onclick="renderAdmin()">Quay lại</button><button onclick="closePanel()">Đóng</button></div>`;
  clearInterval(onlT);netRoster();let _k=0;onlT=setInterval(()=>{if(++_k%5===0)netRoster();const e=$('onlList');if(!e||$('train').style.display==='none'||!isAdmin()){clearInterval(onlT);onlT=0;return}e.innerHTML=onlHtml()},1000)}
 function save(){if(!curUser)return;try{gemCheck()}catch(e){}lbUpdate();try{localStorage.setItem(SAVEKEY,JSON.stringify({kho,gold,bag,pts,points,fish,playerName,spins,renames,pets,ride,rideKind,cPlays,bdOwn,bdWear,angMat,wingOwn,wingOn,tnOwn,skin,lead,tsStones,tsUsed,usedCodes,gems,gemAch,bossKills,cWins,rawSwords,forgePts,forgeSt,solarE,maxGold,maxLv,rodOwn}))}catch(e){}touchAcc()}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVEKEY));if(d){kho=d.kho||kho;gold=d.gold||0;bag=d.bag||[];pts=Object.assign(pts,d.pts||{});points=d.points||0;for(const k in CAP){const c=capOf(k);if(Number.isFinite(c)&&(pts[k]||0)>c){points+=pts[k]-c;pts[k]=c}}fish=d.fish||{};playerName=d.playerName||'';spins=d.spins||0;renames=d.renames||0;pets=d.pets||{};rideKind=d.rideKind==='tire'&&pets.tire?'tire':'fox';ride=!!(d.ride&&(rideKind==='tire'?pets.tire:pets.fox));cPlays=d.cPlays||0;maxGold=d.maxGold|0;maxLv=(d.maxLv|0)||1;rodOwn=!!d.rodOwn;bdOwn=!!d.bdOwn;bdWear=!!d.bdWear;usedCodes=Array.isArray(d.usedCodes)?d.usedCodes:[];rawSwords=d.rawSwords|0;solarE=d.solarE|0;forgePts=d.forgePts|0;forgeSt=d.forgeSt&&typeof d.forgeSt.hit==='number'?d.forgeSt:null;angMat=d.angMat||0;wingOwn=!!d.wingOwn;wingOn=!!(d.wingOn&&d.wingOwn)&&!ride;tnOwn=!!d.tnOwn;if(Array.isArray(d.tsUsed)||d.tsStones!==undefined){tsStones=Math.max(0,d.tsStones|0);tsUsed=Array.isArray(d.tsUsed)?d.tsUsed.filter(Number.isInteger):[]}else{tsStones=0;tsUsed=[];if(d.tsOwn){if(Number.isInteger(d.tsHero)&&d.tsHero>=0)tsUsed=[d.tsHero];else tsStones=1}}gems=d.gems|0;gemAch=d.gemAch&&typeof d.gemAch==='object'?d.gemAch:{};if(!gemAch.f4)gemAch.f4={};bossKills=d.bossKills|0;cWins=d.cWins|0;skin=0;if(tnOwn)kho[6]=1;for(const q in kho)kho[q]=Math.min(1,kho[q]||0);if(Number.isInteger(d.lead)&&d.lead>=0&&d.lead<=6&&kho[d.lead]>0)lead=d.lead}}catch(e){}}
@@ -3503,7 +3497,7 @@ function hvPlay(win,done){
  raf=requestAnimationFrame(frame)}
 
 /* ===== TỰ KIỂM TRA BẢN CẬP NHẬT ===== */
-const BUILD='b1204-2210';
+const BUILD='b1206-1200';
 function showUpd(){if($('updBar'))return;const d=document.createElement('div');d.id='updBar';d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:200;background:#14281a;border:2px solid #6fe58a;color:#bff5c9;padding:10px 16px;border-radius:12px;font-weight:800;text-align:center;box-shadow:0 0 18px #6fe58a88';d.innerHTML='🔄 Có bản cập nhật mới! <button style="margin-left:8px">Cập nhật ngay</button>';d.querySelector('button').onclick=()=>{location.href=location.pathname+'?v='+Date.now()};document.body.appendChild(d)}
 async function chkUpdate(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)showUpd()}catch(e){}}
 setTimeout(chkUpdate,6000);setInterval(chkUpdate,180000);
@@ -3905,7 +3899,7 @@ function admPlayer(pid){if(!isAdmin())return;const p=NET.peers[pid];
  clearInterval(onlT);onlT=0;
  const ok=admOkMap(p.map),mapName=MAPN[p.map]||(String(p.map).startsWith('cloud:')?'☁ Thiên Giới (riêng)':lbEsc(p.map));
  $('train').innerHTML=`<h2 style="color:#ff8a8a;margin:0">🛡 ${lbEsc(p.n)}</h2><div style="color:#c4c9dc;font-size:13px;text-align:center">${names[p.lead]||'?'} • ${mapName}<br>${p.dead?'💀 Đã gục':'❤ '+Math.round(p.hp||0)+(p.maxhp?'/'+p.maxhp:'')}</div>`+
- `<div class="crow"><button data-p="${lbEsc(pid)}" onclick="renderAllItems(this.dataset.p)">🎁 Tặng đồ</button></div>`+admLvBox()+`<div class="crow"><button data-p="${lbEsc(pid)}" onclick="admLvPeer(this.dataset.p)">🎚 Đặt level người này</button></div>`+
+ `<div class="crow"><button data-p="${lbEsc(pid)}" onclick="renderAllItems(this.dataset.p)">🎁 Tặng đồ</button></div>`+admLvBox()+`<div class="crow"><button data-p="${lbEsc(pid)}" onclick="admLvPeer(this.dataset.p)">🎚 Đặt level người này</button></div>`+`<div class="crow"><button data-p="${lbEsc(pid)}" onclick="admResetPeer(this.dataset.p)" style="border-color:#ffd966;color:#ffd966">♻ Reset về Lv 9999 (đánh lại Akaza)</button></div>`+
  `<div class="crow"><button data-p="${lbEsc(pid)}" onclick="admGoto(this.dataset.p)" ${ok?'':'disabled'}>🚀 Dịch chuyển tới</button><button data-p="${lbEsc(pid)}" onclick="admBring(this.dataset.p)" ${admOkMap(cur)?'':'disabled'}>🧲 Kéo về chỗ tôi</button></div>`+
  (ok?'':'<div style="color:#ff9a8a;font-size:12px;text-align:center;width:min(420px,92%)">Map của họ (Casino / Đấu Trường / Thiên Đường / Thiên Giới) không dịch chuyển tới được.</div>')+
  `<div class="crow"><button onclick="renderOnline()">Quay lại</button><button onclick="closePanel()">Đóng</button></div>`}
@@ -3959,7 +3953,7 @@ function admLvSend(pid,name){if(!isAdmin())return;if(!confirm('Đặt level củ
 function admLvName(n){admLvSend('',n)}
 function admLvPeer(pid){const p=NET.peers[pid];if(!p){toast('Người này không còn online');return}admLvSend(pid,p.n)}
 const admSender=o=>{const p=NET.peers[o.id];if(p&&p.ad)return true;const nm=String(o.n||'').toLowerCase(),r=(NET.roster||[]).find(x=>String(x.n||x.k).toLowerCase()===nm);return !!(r&&r.ad)};
-{const _nLv=netRecv;netRecv=function(o){if(o&&typeof o==='object'&&o.t==='lvset'){if(o.id===NET.id)return;const me=String(playerName||names[lead]).toLowerCase();if(!(o.to===NET.id||(o.tn&&String(o.tn).toLowerCase()===me)))return;if(!admSender(o))return;const L=admApplyLv(o.lv);toast('🎚 Admin đã đặt level của bạn về Lv '+L);return}_nLv(o)}}
+{const _nLv=netRecv;netRecv=function(o){if(o&&typeof o==='object'&&o.t==='lvset'){if(o.id===NET.id)return;const me=String(playerName||names[lead]).toLowerCase();if(!(o.to===NET.id||(o.tn&&String(o.tn).toLowerCase()===me)))return;if(!admSender(o))return;if(o.rs){admResetProg();toast('♻ Admin đã reset bạn về Lv 9999 — hãy đánh Akaza để lên Lv 10000');return}const L=admApplyLv(o.lv);toast('🎚 Admin đã đặt level của bạn về Lv '+L);return}_nLv(o)}}
 /* admin ra vào Đồng Cỏ <-> Thị Trấn Niềm Vui */
 function admWorld(to){if(!isAdmin())return;
  if(admBusy()||cur==='arena'||cur==='casino'){toast('Hãy rời Đấu Trường / Casino / Thiên Giới trước');return}
@@ -3969,6 +3963,44 @@ function admWorld(to){if(!isAdmin())return;
  else{changeMap('field');fade=0;cur='field';W.x=1200;W.y=275;W.dir='down';P.inv=Math.max(P.inv,120);
   if(!npcs||!npcs.length){try{for(let i=0;i<5;i++)spawnNpc(Math.floor(Math.random()*3))}catch(e){}}
   toast('🌿 Admin: về Đồng Cỏ')}}
+
+
+/* ============ ADMIN: RESET VỀ Lv 9999 (CHƯA ĐÁNH AKAZA) -> đánh Akaza -> Lv 10000 -> Đại Thánh -> làm lại Xà Vương ============ */
+const ADM_OLDMAPS=['field','village','casino','dojo','shrine','ice','cave','arena','sword','akaza','beach','forge','cloud'];
+function admResetProg(){
+ try{ascClose()}catch(e){}
+ const r=admAlloc(pts,9998,isAdmin());
+ for(const k in pts)pts[k]=r.pts[k]||0;
+ points=0;ASC={done:false,bl:r.left||0,cv:0};window.XT_BL=ASC.bl;   // xoá toàn bộ tiến trình thế giới mới (xv, mxk, hồ lô, ...)
+ try{ascStore()}catch(e){}
+ try{localStorage.removeItem(SAVEKEY+':east')}catch(e){}
+ try{XTS.boss=null;XTS.rs=0;XTS.rs2=0;XTS.J=[];XTS.Pj=[]}catch(e){}
+ maxLv=9999;P.maxHp=1000+pts.hp*50;P.hp=P.maxHp;
+ if(!ADM_OLDMAPS.includes(cur)){   // đang ở thế giới mới -> đưa về Đồng Cỏ
+  try{closePanel()}catch(e){}
+  const bak=ADM.old;ADM.old=true;try{changeMap('field')}catch(e){}ADM.old=bak;
+  cur='field';W.x=1200;W.y=275;W.dir='down';W.moving=false;fade=0;P.inv=Math.max(P.inv,120);coins=[];floats=[];waves=[];drops=[];smashes=[];actKey='';
+  if(!npcs||!npcs.length){try{for(let i=0;i<5;i++)spawnNpc(Math.floor(Math.random()*3))}catch(e){}}
+ }
+ if(state==='cinema'||state==='select')state='world';
+ save();refreshHud();return 9999}
+function admResetSelf(){if(!isAdmin())return;if(!confirm('Reset bản thân về Lv 9999 (chưa đánh Akaza, xoá tiến trình thế giới mới)?'))return;
+ admResetProg();renderAdmin();toast('♻ Đã reset về Lv 9999 — hãy đánh Akaza để lên Lv 10000')}
+/* tài khoản khác lưu trên thiết bị này */
+function admResetLocal(k){if(!isAdmin())return;
+ if(k===curUser.toLowerCase()){admResetSelf();return}
+ if(!confirm('Reset "'+k+'" về Lv 9999 (chưa đánh Akaza, làm lại Đại Thánh + Xà Vương)?'))return;
+ try{const key='thdd_u_'+k,d=JSON.parse(localStorage.getItem(key));if(!d){toast('Không đọc được dữ liệu tài khoản');return}
+  const r=admAlloc(d.pts||{},9998,k==='lys');d.pts=Object.assign({},d.pts||{},r.pts);d.points=0;d.maxLv=9999;localStorage.setItem(key,JSON.stringify(d));
+  for(const s of [':asc',':east',':lastmap'])localStorage.removeItem(key+s);
+  const lb=lbRead();if(lb[k]){lb[k].l=9999;lbWrite(lb)}
+  toast('♻ Đã reset '+k+' về Lv 9999')}catch(e){toast('Lỗi khi reset')}
+ renderAdmin()}
+/* người chơi đang online: gửi lệnh, máy họ tự áp dụng */
+function admResetSend(pid,name){if(!isAdmin())return;if(!confirm('Reset '+name+' về Lv 9999 (đánh lại Akaza → Đại Thánh → Xà Vương)?'))return;
+ netSend({t:'lvset',to:pid||'',tn:name,lv:9999,rs:1});toast('♻ Đã gửi lệnh reset '+name+' về Lv 9999')}
+function admResetPeer(pid){const p=NET.peers[pid];if(!p){toast('Người này không còn online');return}admResetSend(pid,p.n)}
+function admResetByName(){const n=prompt('Tên người chơi online cần reset về Lv 9999:');if(n&&n.trim())admResetSend('',n.trim())}
 
 /* ================= LÃNH ĐỊA AKAZA (bên trái Hang Lucifer) + BOSS AKAZA ================= */
 MAPD.akaza={w:2000,h:1500};BFLY.akaza=[];SOL.akaza=[];
