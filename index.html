@@ -463,8 +463,8 @@ function drawWorld(){
  ctx.restore();ctx.restore();if(cur==='ice')drawSnow();if(cur==='cave')drawCaveDark();combatScreen();
   if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade/40})`;ctx.fillRect(0,0,VW,VH)}
 }
-let spins=0,renames=0,pets={},ride=false,rideKind='fox';let gold=0,bag=[],pts={atk:0,def:0,hp:0,rage:0,spd:0,skill:0},points=0,bonusTurn=false;
-const CAP={atk:1500,skill:6300,def:180,rage:20,spd:20,hp:1980};const capOf=k=>(k==='hp'&&typeof isAdmin==='function'&&isAdmin())?Infinity:CAP[k];const STATS=[['atk','Đánh thường','+1 sát thương mỗi đòn thường'],['skill','Skill','+sát thương mỗi chiêu (kiếm & tướng)'],['def','Thủ','-2% sát thương nhận'],['hp','Máu','+50 máu tối đa'],['rage','Hồi chiêu','-2% thời gian hồi chiêu'],['spd','Tốc','+2% tốc độ chạy']];
+let spins=0,renames=0,pets={},ride=false,rideKind='fox';let gold=0,bag=[],pts={atk:0,sword:0,def:0,hp:0,rage:0,spd:0,skill:0},points=0,bonusTurn=false;
+const CAP={atk:2500,sword:5000,skill:6300,def:180,rage:20,spd:20,hp:1980};const capOf=k=>(k==='hp'&&typeof isAdmin==='function'&&isAdmin())?Infinity:CAP[k];const STATS=[['atk','Đánh thường','+1 sát thương mỗi đòn thường (tướng, khi không cầm kiếm)'],['sword','Kiếm','+1 sát thương đòn kiếm & skill kiếm mỗi điểm'],['skill','Skill','+5 sát thương mỗi chiêu của tướng mỗi điểm'],['def','Thủ','-2% sát thương nhận'],['hp','Máu','+50 máu tối đa'],['rage','Hồi chiêu','-2% thời gian hồi chiêu'],['spd','Tốc','+2% tốc độ chạy']];
 function openPanel(id){state='select';joyV={x:0,y:0};joyEnd();$(id).style.display='flex'}
 function closePanel(){try{casStop()}catch(e){}evtOpen=false;$('shop').style.display='none';$('train').style.display='none';state='world';refreshHud()}
 function openTrain(){if(state!=='world')return;renderTrain();openPanel('train')}
@@ -570,12 +570,12 @@ function saveName(){const v=($('pnIn').value||'').trim().slice(0,16);
 function renderProfile(){
  const lv=1+Object.values(pts).reduce((a,b)=>a+b,0)+(window.XT_BL||0),sw=swordItem(),own=Object.keys(kho).filter(k=>kho[k]>0).length+' tướng',nf=Object.values(fish||{}).reduce((a,b)=>a+(b||0),0),R=(l,v)=>`<div class="row"><div style="flex:1;color:#c4c9dc">${l}</div><b style="color:#ffe6a8">${v}</b></div>`;
  $('train').innerHTML=`<h2 style="color:#f7e2b0;margin:0">👤 HỒ SƠ NHÂN VẬT</h2><div style="display:flex;align-items:center;gap:14px;width:min(560px,94%)"><div style="width:92px;height:92px;border-radius:50%;overflow:hidden;border:3px solid #f5dfaa;background:#26305a;flex:none"><img src="${sprites[lead].src}" style="width:100%;height:100%;object-fit:cover;object-position:50% 3%"></div><div style="flex:1"><div style="color:#c4c9dc;font-size:12px">Tên nhân vật • ${renameCost()?'Đổi tên: 6000 💰 xu':'Đổi tên lần đầu: MIỄN PHÍ'}</div><div style="display:flex;gap:6px"><input id="pnIn" maxlength="16" value="${(playerName||'').replace(/"/g,'&quot;')}" placeholder="Đặt tên..." style="flex:1;min-width:0;padding:8px;border-radius:8px;border:1px solid #8b7958;background:#10172f;color:#fff;font-size:15px"><button onclick="saveName()">${renameCost()?'Đổi (6000💰)':'Lưu (free)'}</button></div><div style="color:#c4c9dc;font-size:12px;margin-top:4px">Đang dùng tướng: ${names[lead]}</div></div></div>`
- +R('Cấp',lv)+R('💰 Vàng',gold)+R(gemIco(14)+' Đá quý (Gem)',gems)+R('⭐ Điểm tu luyện chưa dùng',points)+R('Chỉ số tu luyện',`Đánh ${pts.atk} • Skill ${pts.skill} • Thủ ${pts.def} • Máu ${pts.hp} • Hồi chiêu ${pts.rage} • Tốc ${pts.spd}`)+R('🦸 Tướng sở hữu',own)+skinRow(R)+R('🦊 Linh thú',pets.fox?'Cáo 9 Đuôi'+(ride?' (đang cưỡi)':''):'—')+R('🗡 Kiếm đang cầm',sw?sw.n:'Tay không')+R('🎒 Số món đồ',bag.length)+R('🐟 Số cá',nf)+R('🎰 Lượt chơi casino',cPlays)+R('🏅 Huy hiệu',bdOwn?'Bạc Thủ <button onclick="toggleBadge()">'+(bdWear?'Tháo':'Đeo')+'</button>':'Chưa có ('+cPlays+'/50 lượt)')+accRows(R)
+ +R('Cấp',lv)+R('💰 Vàng',gold)+R(gemIco(14)+' Đá quý (Gem)',gems)+R('⭐ Điểm tu luyện chưa dùng',points)+R('Chỉ số tu luyện',`Đánh ${pts.atk} • Kiếm ${pts.sword} • Skill ${pts.skill} • Thủ ${pts.def} • Máu ${pts.hp} • Hồi chiêu ${pts.rage} • Tốc ${pts.spd}`)+R('🦸 Tướng sở hữu',own)+skinRow(R)+R('🦊 Linh thú',pets.fox?'Cáo 9 Đuôi'+(ride?' (đang cưỡi)':''):'—')+R('🗡 Kiếm đang cầm',sw?sw.n:'Tay không')+R('🎒 Số món đồ',bag.length)+R('🐟 Số cá',nf)+R('🎰 Lượt chơi casino',cPlays)+R('🏅 Huy hiệu',bdOwn?'Bạc Thủ <button onclick="toggleBadge()">'+(bdWear?'Tháo':'Đeo')+'</button>':'Chưa có ('+cPlays+'/50 lượt)')+accRows(R)
  +'<button style="margin-top:8px" onclick="renderLB()">🏆 Bảng xếp hạng</button><button style="margin-top:8px" onclick="closePanel()">Đóng</button>'}
 function openBag(){if(state!=='world')return;renderBag();openPanel('train')}
 function renderBag(){
  const GR={};bag.forEach((it,i)=>{const k=[it.n,it.s,it.t,it.v,it.eq?1:0].join('|');(GR[k]=GR[k]||{i,c:0,it}).c++});
- const rows=Object.values(GR).map(({i,c,it})=>`<div class="row"><div style="flex:1"><b style="color:${TIERS[it.t].c}">${it.n}</b>${c>1?` <b style="color:#ffd966">x${c}</b>`:''} <small style="color:#c1c9df">+${it.v}% ${STAT[it.s]}</small></div>${it.s==='atk'?`<button onclick="equip(${i})" style="${it.eq?'border-color:#ffd966;color:#ffd966':''}">${it.eq?'✔ Đang cầm':'Cầm'}</button>`:''}<button onclick="sell(${i})">Bán 💰${SELLP[it.t]}</button>${c>1&&!it.eq?`<button onclick="sellGrp(${i})">Bán hết x${c}</button>`:''}</div>`).reverse().join('');
+ const rows=Object.values(GR).map(({i,c,it})=>`<div class="row"><div style="flex:1"><b style="color:${TIERS[it.t].c}">${it.n}</b>${c>1?` <b style="color:#ffd966">x${c}</b>`:''} <small style="color:#c1c9df">${itTxt(it)}</small></div>${it.s==='atk'?`<button onclick="equip(${i})" style="${it.eq?'border-color:#ffd966;color:#ffd966':''}">${it.eq?'✔ Đang cầm':'Cầm'}</button>`:''}<button onclick="sell(${i})">Bán 💰${SELLP[it.t]}</button>${c>1&&!it.eq?`<button onclick="sellGrp(${i})">Bán hết x${c}</button>`:''}</div>`).reverse().join('');
  $('train').innerHTML=`<h2 style="color:#f7e2b0;margin:0">🎒 TÚI ĐỒ</h2><div style="color:#ffd966;font-weight:700">💰 ${gold} vàng • Sát thương kiếm +${Math.round(bonus('atk')*100)}% (đòn kiếm ×${SW_SCALE}) • Tướng ×${HERO_BOOST} • Giảm sát thương +${Math.round(bonus('def')*100)}% • Hồi chiêu -${Math.round(Math.min(50,bonus('rage')*60+pts.rage*2))}%</div>`+tsBagRow()+(rows||'<div style="color:#aab">Túi trống. Đánh quái hoặc mở rương báu ngoài đồng để nhận đồ.</div>')+fishHtml()+'<button style="margin-top:8px" onclick="closePanel()">Đóng</button>'}
 const TIERS=[{k:'Bình thường',p:.7,c:'#d6dbe6',v:[2,4]},{k:'Hiếm',p:.4,c:'#5bb8ff',v:[5,8]},{k:'Huyền thoại',p:.1,c:'#c77dff',v:[9,14]},{k:'Legendary',p:.05,c:'#ffb02e',v:[15,25]},{k:'Satan',p:0,c:'#ff2a2a',v:[40,40]},{k:'Thần Khí',p:0,c:'#ff7a1a',v:[60,60]}];
 const ITEMS={atk:['Thiết Kiếm','Thanh Phong Kiếm','Tử Điện Kiếm','Thiên Long Kiếm'],def:['Giáp Vải','Giáp Hộ Thân','Huyền Quy Giáp','Kim Thiền Giáp'],rage:['Hộ Phù','Ngọc Bội','Linh Châu','Nộ Long Phù']};
@@ -704,7 +704,8 @@ let SWHIT=0;
 const SW_SCALE=.65,HERO_BOOST=1.6,HERO_SHARE=0;
 function swHitNow(){return !!(SWHIT||lead===4||(typeof hlkOn==='function'&&hlkOn()))}
 function atkMul(){const b=bonus('atk');return swHitNow()?SW_SCALE*(1+b):HERO_BOOST*(1+b*HERO_SHARE)}
-function bonus(k){return Math.min(k==='def'?60:300,bag.filter(i=>i.s===k).reduce((a,i)=>a+i.v,0))/100}
+const SW_PCT={'Kiếm Của Satan':20,'Hỏa Long Kiếm':12};/* % dame kiếm: tạm tắt mọi kiếm, chỉ giữ 2 kiếm này (khi đang cầm) */
+function bonus(k){if(k==='atk'){const w=swordItem();return w&&SW_PCT[w.n]?SW_PCT[w.n]/100:0}return Math.min(k==='def'?60:300,bag.filter(i=>i.s===k).reduce((a,i)=>a+i.v,0))/100}
 function rollLoot(){const got=[];TIERS.forEach((t,ti)=>{if(Math.random()<t.p){const k=['atk','def','rage'][Math.floor(Math.random()*3)];got.push({n:ITEMS[k][ti],s:k,t:ti,v:t.v[0]+Math.floor(Math.random()*(t.v[1]-t.v[0]+1))})}});return{got,g:50+Math.floor(Math.random()*100)}}
 function endBattle(b){
  const r=$('result'),L=$('loot');
@@ -712,7 +713,8 @@ function endBattle(b){
  const had=kho[b.type]>0;kho[b.type]=1;const lt=rollLoot();gold+=lt.g;bag.push(...lt.got);save();pendingLoot=lt;
  r.textContent='CHIẾN THẮNG!'+(had?' ('+names[b.type]+' đã có sẵn)':' Thu phục '+names[b.type]);L.innerHTML='<div style="color:#ffd966">Về map để nhận chiến lợi phẩm ✨</div>';
 }
-function bagHtml(){return `<div style="color:#ffd966;font-weight:700">💰 ${gold} vàng • Sát thương kiếm +${Math.round(bonus('atk')*100)}% (đòn kiếm ×${SW_SCALE}) • Tướng ×${HERO_BOOST} • Giảm sát thương +${Math.round(bonus('def')*100)}% • Hồi chiêu -${Math.round(Math.min(50,bonus('rage')*60+pts.rage*2))}%</div>`+(bag.length?bag.slice().reverse().map(i=>`<div style="color:${TIERS[i.t].c}">${i.n} (+${i.v}% ${STAT[i.s]})</div>`).join(''):'<div style="color:#aab">Chưa có kho báu</div>')}
+function itTxt(i){return i.s==='atk'?(SW_PCT[i.n]!=null?'+'+SW_PCT[i.n]+'% sát thương kiếm':'(tạm tắt % dame)'):'+'+i.v+'% '+STAT[i.s]}
+function bagHtml(){return `<div style="color:#ffd966;font-weight:700">💰 ${gold} vàng • Sát thương kiếm +${Math.round(bonus('atk')*100)}% (đòn kiếm ×${SW_SCALE}) • Tướng ×${HERO_BOOST} • Giảm sát thương +${Math.round(bonus('def')*100)}% • Hồi chiêu -${Math.round(Math.min(50,bonus('rage')*60+pts.rage*2))}%</div>`+(bag.length?bag.slice().reverse().map(i=>`<div style="color:${TIERS[i.t].c}">${i.n} (${itTxt(i)})</div>`).join(''):'<div style="color:#aab">Chưa có kho báu</div>')}
 let VS=1,VW=900,VH=500,fsTried=false,VOX=0,VOY=0,VSW=900,VSH=500;
 $('game').appendChild($('bottom'));
 function fit(){
@@ -1096,7 +1098,7 @@ const HEROES={
  3:{sk:[{n:'Hỏa Cầu',e:'🔥',cd:360,aim:'dir',range:560},{n:'Ẩn Thân',e:'🌫️',cd:600,aim:null},{n:'Kamui',e:'👁',cd:1200,aim:null}]},5:{sk:[{n:'Tứ Kiếm',e:'⚔',cd:480,aim:'pt',range:560},{n:'Hỏa Luân Trảm',e:'🔥',cd:780,aim:null},{n:'Ma Pháp Trận',e:'✨',cd:1080,aim:'dir',range:560}]}};
 const SW_KEY={'Thiết Kiếm':'iron','Thanh Phong Kiếm':'wind','Tử Điện Kiếm':'volt','Thiên Long Kiếm':'dragon','Kiếm Của Satan':'satan','Kiếm Vàng':'gold','Hỏa Long Kiếm':'hlong','Bạch Thiên Long Kiếm':'tlong','Gươm Vạn Kiếp':'vank','Hỏa Thần Kiếm':'hthan','Thiên Thần Kiếm':'tthan'};
 const SW_STAT={iron:{r:150,d:18,c:.95},wind:{r:165,d:22,c:.95},volt:{r:175,d:28,c:.95},dragon:{r:195,d:36,c:.9},satan:{r:235,d:55,c:.55},gold:{r:205,d:44,c:.95},hlong:{r:215,d:50,c:.95},tlong:{r:235,d:58,c:.95},vank:{r:230,d:62,c:.95},hthan:{r:300,d:56,c:.95},tthan:{r:330,d:60,c:.95}};
-const skM=()=>1+pts.skill/120;
+const skB=()=>pts.skill*5;
 const cdMul=()=>1-Math.min(.5,bonus('rage')*.6+pts.rage*.02);
 function swordItem(){return bag.find(i=>i.eq&&i.s==='atk')||null}
 function hlkOn(){const w=swordItem();return !!(w&&(w.n==='Hỏa Long Kiếm'||w.n==='Bạch Thiên Long Kiếm'||w.n==='Gươm Vạn Kiếp'||w.n==='Hỏa Thần Kiếm'||w.n==='Thiên Thần Kiếm'))}
@@ -1173,7 +1175,7 @@ function castBasic(){
   if(sw){const key=SW_KEY[sw.n]||'iron',S=SW_STAT[key],sl={kind:key,x:W.x,y:W.y-65,fy:W.y,a,t:0,dur:key==='satan'?28:key==='hlong'||key==='hthan'?26:key==='tlong'||key==='tthan'?30:key==='vank'?24:20,range:S.r};
     if(key==='satan'){sl.pts=[];sl.br=[];const px=-Math.sin(a),py=Math.cos(a);for(let d=18;d<=S.r+10;d+=20){const j=(Math.random()-.5)*16;sl.pts.push([Math.cos(a)*d+px*j,Math.sin(a)*d*.62+py*j*.62])}
       for(let k=0;k<4;k++){const b=sl.pts[2+Math.floor(Math.random()*(sl.pts.length-3))],ba=a+(Math.random()<.5?-1:1)*(.5+Math.random()*.5),L=35+Math.random()*45;sl.br.push([b[0],b[1],b[0]+Math.cos(ba)*L,b[1]+Math.sin(ba)*L*.62])}shake=6}
-    if(key==='hlong'||key==='hthan')hlongSparks(a,S.r);if(key==='tlong'||key==='tthan')tlongSparks(a,S.r);if(key==='vank')vkSparks(a,S.r);slashes.push(sl);SWHIT=1;try{coneHit(a,S.r,S.c,S.d+pts.atk)}finally{SWHIT=0}return}
+    if(key==='hlong'||key==='hthan')hlongSparks(a,S.r);if(key==='tlong'||key==='tthan')tlongSparks(a,S.r);if(key==='vank')vkSparks(a,S.r);slashes.push(sl);SWHIT=1;try{coneHit(a,S.r,S.c,S.d+pts.sword)}finally{SWHIT=0}return}
   switch(lead){
    case 2:shoot(a,{kind:'ray',dmg:20+pts.atk,speed:15,range:470,r:16});break;
    case 0:shoot(a,{kind:'flower',dmg:15+pts.atk,speed:11,range:340,r:20});break;
@@ -1188,17 +1190,17 @@ function castSkill(i,useAim){
   P.cd[i]=P.cdMax[i]=Math.max(30,sk.cd*cdMul()-((tsOwn&&tsHero===lead)?120:0));
   const ang=ai?Math.atan2((ai.y-60)-(W.y-65),ai.x-W.x):P.face;if(ai)faceAng(ang);NET.ck=14;netSend({t:'cast',l:lead,i,map:cur,x:Math.round(W.x),y:Math.round(W.y),a:ang,tx:ai?Math.round(ai.x):0,ty:ai?Math.round(ai.y):0});
   switch(lead*10+i){
-   case 20:aoes.push({x:ai.x,y:ai.y,r:105,delay:45,dur:78,dmg:Math.round(60*skM()),ticks:4,tk:0,kind:'sun',own:'p',t:0});break;
+   case 20:aoes.push({x:ai.x,y:ai.y,r:105,delay:45,dur:78,dmg:Math.round((60+skB())),ticks:4,tk:0,kind:'sun',own:'p',t:0});break;
    case 21:{const hv=Math.round(300*(1+pts.skill/400));P.heal=120;P.healRate=hv/120;floats.push({x:W.x,y:W.y-200,txt:'Hồi '+hv+' máu',c:'#9dffb0',life:90})}break;
    case 22:P.portal={t:0,n:0,a:ang,ox:-Math.cos(ang)*60,oy:-80-Math.sin(ang)*30};break;
-   case 0:{const t=ai.n||nearestE(ai.x,ai.y,170);aoes.push({x:t?t.x:ai.x,y:t?t.y:ai.y,follow:t||null,r:95,delay:10,dur:190,dmg:Math.round(15*skM()),ticks:12,tk:0,kind:'orbit',own:'p',t:0});break}
+   case 0:{const t=ai.n||nearestE(ai.x,ai.y,170);aoes.push({x:t?t.x:ai.x,y:t?t.y:ai.y,follow:t||null,r:95,delay:10,dur:190,dmg:Math.round((15+skB())),ticks:12,tk:0,kind:'orbit',own:'p',t:0});break}
    case 1:{P.zoneF={t:0,x:W.x,y:W.y,tx:ai.x,ty:ai.y,tn:ai.n||nearestE(ai.x,ai.y,200),fly:false,hit:false,fl:Array.from({length:64},()=>({ox:(Math.random()-.5)*230,oy:(Math.random()-.5)*60,delay:Math.random()*34,s:.8+Math.random()*.7,rot:Math.random()*6.28,d2:Math.random()*26,k:Math.random()}))};break}
    case 10:{const t=ai.n||nearestE(ai.x,ai.y,200);P.dash={n:t,tx:ai.x,ty:ai.y,t:0,ph:'run',hits:0};break}
    case 11:P.glow={t:0,hit:false};P.inv=Math.max(P.inv,80);break;
-   case 30:shoot(ang,{kind:'fire',dmg:Math.round(70*skM()),speed:11,range:560,r:30});break;
+   case 30:shoot(ang,{kind:'fire',dmg:Math.round((70+skB())),speed:11,range:560,r:30});break;
    case 31:P.hide=120;vfx.push({x:W.x,y:W.y-60,t:0,dur:40,k:'out'});break;
    case 32:P.eye={t:0,done:false};break
-   case 60:tnCast0(ai,ang);break;case 61:tnCast1();break;case 62:tnCast2(ai,ang);break;case 50:arzCast0(ai,ang);break;case 51:arzCast1();break;case 52:arzCast2(ai,ang);break;case 40:aoes.push({x:ai.x,y:ai.y,r:115,delay:34,dur:30,dmg:Math.round(120*skM()),ticks:1,tk:0,kind:'divine',own:'p',t:0,sa:Math.random()*.5-.25});break
+   case 60:tnCast0(ai,ang);break;case 61:tnCast1();break;case 62:tnCast2(ai,ang);break;case 50:arzCast0(ai,ang);break;case 51:arzCast1();break;case 52:arzCast2(ai,ang);break;case 40:aoes.push({x:ai.x,y:ai.y,r:115,delay:34,dur:30,dmg:Math.round(120+pts.sword),ticks:1,tk:0,kind:'divine',own:'p',t:0,sa:Math.random()*.5-.25});break
    case 41:P.rdash={t:0,a:ang,m:0,dist:470,hit:new Set()};P.inv=Math.max(P.inv,40);break
    case 42:{const t0=nearestE(W.x,W.y,640);P.rain={t:0,tg:t0||null,px:t0?t0.x:W.x+Math.cos(P.face)*260,py:t0?t0.y:W.y+Math.sin(P.face)*260,n:0};P.vanish=true;P.inv=Math.max(P.inv,200);rLight(W.x,W.y-60,4);break}}}
 
@@ -1264,28 +1266,28 @@ if((NET.tk+=dt)>6){NET.tk=0;netStat();netSend({t:'pos',as:AR.slot,st:P.stun>0,x:
       if(d<=64||D.t>45){D.ph='hit';D.t=0;if(!tg)P.dash=null}
       else{const st=Math.min(d,17*dt),nx=W.x+dx/d*st,ny=W.y+dy/d*st;if(free(nx,ny)){W.x=nx;W.y=ny;for(let k=0;k<3;k++)coins.push({x:W.x,y:W.y-60+(Math.random()-.5)*50,vx:0,vy:0,g:0,life:16,c:'#cfe8ff',r:6})}else P.dash=null}
     }else{
-      if(!tg)P.dash=null;else{W.atk=8;const k=Math.floor(D.t/13);while(D.hits<3&&D.hits<=k){D.hits++;hurtEnemy(tg,25+pts.skill);shake=6;for(let q=0;q<14;q++)coins.push({x:tg.x,y:tg.y-60,vx:(Math.random()-.5)*12,vy:(Math.random()-.5)*12,g:0,life:18,c:'#fff',r:3})}
+      if(!tg)P.dash=null;else{W.atk=8;const k=Math.floor(D.t/13);while(D.hits<3&&D.hits<=k){D.hits++;hurtEnemy(tg,25+(pts.skill*5));shake=6;for(let q=0;q<14;q++)coins.push({x:tg.x,y:tg.y-60,vx:(Math.random()-.5)*12,vy:(Math.random()-.5)*12,g:0,life:18,c:'#fff',r:3})}
         if(D.hits>=3&&D.t>=40){tg.stun=60;floats.push({x:tg.x,y:tg.y-175,txt:'Choáng!',c:'#ffe08a',life:70});P.dash=null}}}}
   camBack=Math.max(0,camBack-dt);
   if(P.rdash){const D=P.rdash;D.t+=dt;P.inv=Math.max(P.inv,3);const st=Math.min(26*dt,D.dist-D.m),nx=W.x+Math.cos(D.a)*st,ny=W.y+Math.sin(D.a)*st;
     if(st<=0||!free(nx,ny)){P.rdash=null;P.inv=Math.max(P.inv,15)}
     else{rtrails.push({x1:W.x,y1:W.y-60,x2:nx,y2:ny-60,t:0,dur:40});W.x=nx;W.y=ny;D.m+=st;W.atk=6;
-      for(const n of curNpcs()){if(n.dead||n.hide>0||D.hit.has(n))continue;if(Math.hypot(n.x-W.x,n.y-W.y)<75){D.hit.add(n);hurtEnemy(n,95+pts.skill);shake=9;for(let k=0;k<18;k++)coins.push({x:n.x,y:n.y-60,vx:(Math.random()-.5)*13,vy:(Math.random()-.5)*13,g:0,life:20,c:'#ff2a3a',r:4})}}
+      for(const n of curNpcs()){if(n.dead||n.hide>0||D.hit.has(n))continue;if(Math.hypot(n.x-W.x,n.y-W.y)<75){D.hit.add(n);hurtEnemy(n,95+pts.sword);shake=9;for(let k=0;k<18;k++)coins.push({x:n.x,y:n.y-60,vx:(Math.random()-.5)*13,vy:(Math.random()-.5)*13,g:0,life:20,c:'#ff2a3a',r:4})}}
       if(Math.random()<.7)coins.push({x:W.x,y:W.y-60+(Math.random()-.5)*50,vx:0,vy:0,g:0,life:14,c:'#ff2a2a',r:5});
       if(D.m>=D.dist-.5){P.rdash=null;P.inv=Math.max(P.inv,15)}}}
   if(P.rain){const R=P.rain;R.t+=dt;P.inv=Math.max(P.inv,3);if(R.tg&&!R.tg.dead){R.px=R.tg.x;R.py=R.tg.y}
     if(R.t>=10&&R.t<75){while(R.n<25&&R.n<Math.floor((R.t-10)/2.6)+1){R.n++;const ks=[Math.PI/4,-Math.PI/4,Math.PI/5,-Math.PI/5,.15,Math.PI/2.4],a=ks[Math.floor(Math.random()*ks.length)]+(Math.random()-.5)*.16,off=(Math.random()-.5)*190,ox=Math.cos(a+1.57)*off,oy=Math.sin(a+1.57)*off,cy=R.py-55;
-      rsl.push({x:R.px+ox,y:cy+oy,a,len:260+Math.random()*160,t:0,dur:9,s:Math.random()<.5?1:-1});if(R.n%6===0)rLight(R.px,R.py-40,1);if(R.tg&&!R.tg.dead){hurtEnemy(R.tg,14+Math.floor(pts.skill*.3));shake=5}
+      rsl.push({x:R.px+ox,y:cy+oy,a,len:260+Math.random()*160,t:0,dur:9,s:Math.random()<.5?1:-1});if(R.n%6===0)rLight(R.px,R.py-40,1);if(R.tg&&!R.tg.dead){hurtEnemy(R.tg,14+Math.floor(pts.sword*.3));shake=5}
       for(let k=0;k<8;k++)coins.push({x:R.px+ox,y:cy+oy,vx:(Math.random()-.5)*10,vy:(Math.random()-.5)*10,g:0,life:16,c:'#ff2a2a',r:3})}}
-    if(R.t>=82&&!R.fin){R.fin=1;for(const q of[-.75,.75])rsl.push({x:R.px,y:R.py-55,a:q,len:560,t:0,dur:12,s:1,big:1});if(R.tg&&!R.tg.dead)hurtEnemy(R.tg,Math.round(40*skM()));shake=12}
+    if(R.t>=82&&!R.fin){R.fin=1;for(const q of[-.75,.75])rsl.push({x:R.px,y:R.py-55,a:q,len:560,t:0,dur:12,s:1,big:1});if(R.tg&&!R.tg.dead)hurtEnemy(R.tg,Math.round(40+pts.sword));shake=12}
     if(R.t>=100){P.rain=null;P.vanish=false;camBack=50;W.atk=8;rLight(W.x,W.y-60,5);for(let k=0;k<26;k++)coins.push({x:W.x,y:W.y-60,vx:(Math.random()-.5)*12,vy:(Math.random()-.5)*12,g:0,life:20,c:'#ff3a4a',r:4})}}
-  if(P.portal){const Q=P.portal;Q.t+=dt;if(Q.n<14&&Q.t>=14+Q.n*7){Q.n++;const a=Q.a+(Math.random()-.5)*.14;bolts.push({x:W.x+Q.ox,y:W.y+Q.oy,vx:Math.cos(a)*16,vy:Math.sin(a)*16,own:'p',kind:'ray',dmg:Math.round(24*skM()),r:14,life:40,t:0})}if(Q.t>=14+14*7+20)P.portal=null}
+  if(P.portal){const Q=P.portal;Q.t+=dt;if(Q.n<14&&Q.t>=14+Q.n*7){Q.n++;const a=Q.a+(Math.random()-.5)*.14;bolts.push({x:W.x+Q.ox,y:W.y+Q.oy,vx:Math.cos(a)*16,vy:Math.sin(a)*16,own:'p',kind:'ray',dmg:Math.round((24+skB())),r:14,life:40,t:0})}if(Q.t>=14+14*7+20)P.portal=null}
   if(P.zoneF){const Z=P.zoneF;Z.t+=dt;
     if(Z.t>=55&&!Z.fly){Z.fly=true;if(Z.tn&&!Z.tn.dead){Z.tx=Z.tn.x;Z.ty=Z.tn.y}}
-    if(Z.t>=100&&!Z.hit){Z.hit=true;aoes.push({x:Z.tx,y:Z.ty,r:105,delay:0,dur:2,dmg:Math.round(200*skM()),ticks:1,tk:0,kind:'bloom',own:'p',t:0})}
+    if(Z.t>=100&&!Z.hit){Z.hit=true;aoes.push({x:Z.tx,y:Z.ty,r:105,delay:0,dur:2,dmg:Math.round((200+skB())),ticks:1,tk:0,kind:'bloom',own:'p',t:0})}
     if(Z.t>=132)P.zoneF=null}
-  if(P.glow){const G=P.glow;G.t+=dt;if(G.t>=58&&!G.hit){G.hit=true;aoes.push({x:W.x,y:W.y,r:470,delay:0,dur:2,dmg:Math.round(270*skM()),ticks:1,tk:0,kind:'blastW',own:'p',t:0})}if(G.t>=105)P.glow=null}
-  if(P.eye){const E=P.eye;E.t+=dt;if(E.t>=70&&!E.done){E.done=true;for(const n of curNpcs()){if(!n.dead&&n.hide<=0&&Math.hypot(n.x-W.x,n.y-W.y)<560)aoes.push({x:n.x,y:n.y,follow:n,r:105,delay:0,dur:150,dmg:Math.round(40*skM()),ticks:8,tk:0,kind:'swirl',own:'p',t:0})}}if(E.t>=240)P.eye=null}
+  if(P.glow){const G=P.glow;G.t+=dt;if(G.t>=58&&!G.hit){G.hit=true;aoes.push({x:W.x,y:W.y,r:470,delay:0,dur:2,dmg:Math.round((270+skB())),ticks:1,tk:0,kind:'blastW',own:'p',t:0})}if(G.t>=105)P.glow=null}
+  if(P.eye){const E=P.eye;E.t+=dt;if(E.t>=70&&!E.done){E.done=true;for(const n of curNpcs()){if(!n.dead&&n.hide<=0&&Math.hypot(n.x-W.x,n.y-W.y)<560)aoes.push({x:n.x,y:n.y,follow:n,r:105,delay:0,dur:150,dmg:Math.round((40+skB())),ticks:8,tk:0,kind:'swirl',own:'p',t:0})}}if(E.t>=240)P.eye=null}
   fxScan(true);for(const n of curNpcs())enemyUpdate(n,dt);fxScan(false);
   for(const b of bolts){b.x+=b.vx*dt;b.y+=b.vy*dt;b.t+=dt;
     if(b.kind==='fire')coins.push({x:b.x,y:b.y+(Math.random()-.5)*20,vx:-b.vx*.1,vy:-1,g:0,life:18,c:Math.random()<.5?'#ff8a2a':'#ffd27a',r:5+Math.random()*4});
@@ -1833,18 +1835,18 @@ function drawHring(s,p){
  for(let j=0;j<18;j++){const th=rot+j/18*6.283,fl=16+Math.sin(performance.now()/55+j*2)*8,bx=Math.cos(th)*R,by=Math.sin(th)*R*sq,tx=Math.cos(th)*(R+fl+8),ty=Math.sin(th)*(R+fl+8)*sq;
   ctx.fillStyle=j%2?'#ffb02e':'#ff5a1a';ctx.beginPath();ctx.moveTo(bx-Math.sin(th)*5,by+Math.cos(th)*4);ctx.lineTo(tx,ty);ctx.lineTo(bx+Math.sin(th)*5,by-Math.cos(th)*4);ctx.closePath();ctx.fill()}}
 function hlkRing(){const R=235;slashes.push({kind:'hring',x:W.x,y:W.y-65,fy:W.y,a:0,t:0,dur:24,range:R,rot:Math.random()*6.28});
- for(const n of curNpcs()){if(n.dead||n.hide>0)continue;if(Math.hypot(n.x-W.x,(n.y-W.y)*1.35)<R+30)hurtEnemy(n,95+pts.skill)}
+ for(const n of curNpcs()){if(n.dead||n.hide>0)continue;if(Math.hypot(n.x-W.x,(n.y-W.y)*1.35)<R+30)hurtEnemy(n,95+pts.sword)}
  shake=Math.max(shake,7);for(let k=0;k<22;k++){const an=Math.random()*6.283;coins.push({x:W.x+Math.cos(an)*R*.8,y:W.y-60+Math.sin(an)*R*.6,vx:Math.cos(an)*2,vy:-1-Math.random()*2,g:0,life:22,c:k%2?'#ff7a1a':'#ffd34a',r:3+Math.random()*3})}}
 function castHlk(i,drag){
  if(!hlkOn()||P.hcd[i]>0||!canAct())return;
  if(i===2){P.hcd[2]=P.hcdMax[2]=900*cdMul();P.hspin={t:0,n:0,next:0};P.inv=Math.max(P.inv,5*14+30);floats.push({x:W.x,y:W.y-215,txt:'🐉 Long Trảm 360°!',c:'#ff7a1a',life:70});return}
  const R=i===0?640:560,A=hlkAim(R,drag),a=A.a;faceAng(a);P.hcd[i]=P.hcdMax[i]=(i===0?300:600)*cdMul();
- if(i===0){shoot(a,{kind:'dhead',dmg:130+pts.skill,speed:13,range:640,r:46,pierce:1});shake=Math.max(shake,5);floats.push({x:W.x,y:W.y-215,txt:'🐉 Long Hỏa!',c:'#ffb02e',life:60})}
+ if(i===0){shoot(a,{kind:'dhead',dmg:130+pts.sword,speed:13,range:640,r:46,pierce:1});shake=Math.max(shake,5);floats.push({x:W.x,y:W.y-215,txt:'🐉 Long Hỏa!',c:'#ffb02e',life:60})}
  else{const dd=Math.hypot(A.x-W.x,A.y-W.y),D=A.manual?Math.max(160,dd):A.n?Math.max(120,dd):380,S=22,
-   b={x:W.x,y:W.y-65,vx:Math.cos(a)*S,vy:Math.sin(a)*S,own:'p',kind:'dform',dmg:170+pts.skill,r:64,life:D/S,t:0,pierce:1};
+   b={x:W.x,y:W.y-65,vx:Math.cos(a)*S,vy:Math.sin(a)*S,own:'p',kind:'dform',dmg:170+pts.sword,r:64,life:D/S,t:0,pierce:1};
   bolts.push(b);P.hdr={b};P.vanish=true;P.inv=Math.max(P.inv,D/S+25);shake=Math.max(shake,8);floats.push({x:W.x,y:W.y-215,txt:'🐉 Hóa Long!',c:'#ff7a1a',life:60})}}
 function hlkFinish(skip){const H=P.hdr;if(!H)return;P.hdr=null;P.vanish=false;P.inv=Math.max(P.inv,20);if(H.b)H.b.dead=true;
- if(!skip){aoes.push({x:W.x,y:W.y,r:150,delay:0,dur:26,dmg:140+pts.skill,ticks:1,tk:0,kind:'hboom',own:'p',t:0});shake=12;
+ if(!skip){aoes.push({x:W.x,y:W.y,r:150,delay:0,dur:26,dmg:140+pts.sword,ticks:1,tk:0,kind:'hboom',own:'p',t:0});shake=12;
   for(let k=0;k<34;k++)coins.push({x:W.x,y:W.y-50,vx:(Math.random()-.5)*14,vy:(Math.random()-.5)*14,g:0,life:26,c:k%2?'#ff7a1a':'#ffd34a',r:4+Math.random()*3})}}
 function hlkUpdate(dt){
  if(hlkOn()){if(ride)ride=false;if(wingOn)wingOn=false}
@@ -1928,16 +1930,16 @@ function tlkStrike(S){let tx,ty,best=null;const c=curNpcs().filter(n=>!n.dead&&!
  if(c.length){best=c[Math.floor(Math.random()*c.length)];tx=best.x;ty=best.y-10}else{const an=Math.random()*6.283,r=Math.random()*150;tx=S.x+Math.cos(an)*r;ty=S.y+Math.sin(an)*r*.7}
  const x0=S.cx+(Math.random()-.5)*50,y0=S.cy+22,pts2=[[x0,y0]],N=9;for(let k=1;k<N;k++){const f=k/N;pts2.push([x0+(tx-x0)*f+(Math.random()-.5)*34,y0+(ty-y0)*f])}pts2.push([tx,ty]);
  const m=pts2[4],br=[m,[m[0]+(Math.random()<.5?-1:1)*(30+Math.random()*30),m[1]+40+Math.random()*30]];
- tlg.push({pts:pts2,br,t:0,dur:12});tlkHit(tx,ty+10,95,115+pts.skill);tfx.push({x:tx,y:ty+10,t:0,dur:16,r:80});tlkPuff(tx,ty,10,5);shake=Math.max(shake,4)}
+ tlg.push({pts:pts2,br,t:0,dur:12});tlkHit(tx,ty+10,95,115+pts.sword);tfx.push({x:tx,y:ty+10,t:0,dur:16,r:80});tlkPuff(tx,ty,10,5);shake=Math.max(shake,4)}
 function tlkUpdate(dt){
  if(!tlkOn()){if(P.tspin||P.twave||P.tstorm)tlkAbort()}
  for(let i=tfx.length-1;i>=0;i--){tfx[i].t+=dt;if(tfx[i].t>=tfx[i].dur)tfx.splice(i,1)}
  for(let i=tlg.length-1;i>=0;i--){tlg[i].t+=dt;if(tlg[i].t>=tlg[i].dur)tlg.splice(i,1)}
  const sp=P.tspin;if(sp){if(P.dead>0){P.tspin=null;P.vanish=false}else{sp.t+=dt;W.atk=6;P.inv=Math.max(P.inv,3);
-  if(sp.n<6&&sp.t>=10+sp.n*7){for(let k=0;k<8;k++){const a=sp.a0+sp.n*.4+k*Math.PI/4;bolts.push({x:W.x,y:W.y-55,vx:Math.cos(a)*9,vy:Math.sin(a)*9,own:'p',kind:'tcloud',dmg:35+pts.skill,r:26,life:270/9,t:0,pierce:1})}sp.n++;tlkPuff(W.x,W.y-55,6,4)}
+  if(sp.n<6&&sp.t>=10+sp.n*7){for(let k=0;k<8;k++){const a=sp.a0+sp.n*.4+k*Math.PI/4;bolts.push({x:W.x,y:W.y-55,vx:Math.cos(a)*9,vy:Math.sin(a)*9,own:'p',kind:'tcloud',dmg:35+pts.sword,r:26,life:270/9,t:0,pierce:1})}sp.n++;tlkPuff(W.x,W.y-55,6,4)}
   if(sp.t>=64){P.tspin=null;P.vanish=false;P.inv=Math.max(P.inv,20);tlkPuff(W.x,W.y-50,30,7);tfx.push({x:W.x,y:W.y,t:0,dur:20,r:90})}}}
  const wv=P.twave;if(wv){if(P.dead>0)P.twave=null;else{wv.t+=dt;
-  if(wv.n<9&&wv.t>=wv.n*4){const A=hlkAim(560,null),a=(wv.a!=null?wv.a:A.a)+((wv.n%3)-1)*.2;faceAng(a);shoot(a,{kind:'wwave',dmg:55+pts.skill,speed:21,range:560,r:30,pierce:1});wv.n++;shake=Math.max(shake,2)}
+  if(wv.n<9&&wv.t>=wv.n*4){const A=hlkAim(560,null),a=(wv.a!=null?wv.a:A.a)+((wv.n%3)-1)*.2;faceAng(a);shoot(a,{kind:'wwave',dmg:55+pts.sword,speed:21,range:560,r:30,pierce:1});wv.n++;shake=Math.max(shake,2)}
   if(wv.n>=9&&wv.t>wv.n*4+4)P.twave=null}}
  const st=P.tstorm;if(st){st.t+=dt;if(st.n<9&&st.t>=st.next){st.n++;st.next+=7;tlkStrike(st)}if(st.t>st.next+22)P.tstorm=null}}
 {const _cu=combatUpdate;combatUpdate=function(dt){tlkUpdate(dt);_cu(dt)}}
@@ -2532,7 +2534,7 @@ function vkRingGround(r,T){const f=vkRingFade(r),g=Math.min(1,r.t/14),R=r.R*(.3+
 function vkRingSword(r,th,T){const f=vkRingFade(r),g=Math.min(1,r.t/14),R=r.R*.95*(.3+.7*g),px=r.x+Math.cos(th)*R,py=r.y+Math.sin(th)*R*.72-34,tx=-Math.sin(th),ty=Math.cos(th)*.72;
  ctx.save();ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(px,py+34,22,7,0,0,7);ctx.fill();
  ctx.globalAlpha=f;ctx.translate(px,py);ctx.rotate(Math.atan2(ty,tx));ctx.translate(-28,0);vkBlade(78,10,T,10);ctx.restore()}
-function vkRingHit(r){for(const n of curNpcs()){if(n.dead||n.hide>0)continue;if(Math.hypot(n.x-r.x,(n.y-r.y)*1.35)<r.R+16){hurtEnemy(n,18+Math.floor(pts.skill*.35));vkBurst(n.x,n.y-60,5)}}}
+function vkRingHit(r){for(const n of curNpcs()){if(n.dead||n.hide>0)continue;if(Math.hypot(n.x-r.x,(n.y-r.y)*1.35)<r.R+16){hurtEnemy(n,18+Math.floor(pts.sword*.35));vkBurst(n.x,n.y-60,5)}}}
 /* chiêu 3: vạn kiếm sau lưng, bắn lần lượt rồi bay về */
 function vkBuild(bx){const N=9,a=[];for(let i=0;i<N;i++){const ph=Math.PI*(1.08+.84*i/(N-1));a.push({i,ox:bx*38+Math.cos(ph)*46,oy:-95+Math.sin(ph)*34,ang:ph,st:'idle',x:0,y:0,ft:0,tr:[],hr:null,tg:null,tx:0,ty:0})}return a}
 function vkFire(S,w){w.st='fly';w.ft=0;w.tr=[];
@@ -2550,11 +2552,11 @@ function vkSwarmStep(S,dt){
   if(w.st==='fly'){let tx,ty;if(w.tg&&w.tg.dead){w.tx=w.tg.x;w.ty=w.tg.y-60;w.tg=null}
    if(w.tg){tx=w.tg.x;ty=w.tg.y-60}else{tx=w.tx;ty=w.ty}
    const dx=tx-w.x,dy=ty-w.y,d=Math.hypot(dx,dy)||1,sp=26*dt;w.ang=Math.atan2(dy,dx);
-   if(d<=sp+(w.tg?34:6)){if(w.tg&&!S.rem){hurtEnemy(w.tg,55+Math.floor(pts.skill*.6));shake=Math.max(shake,3)}vkBurst(w.x,w.y,10);w.st='ret';w.ft=0;w.hr=new Set()}
+   if(d<=sp+(w.tg?34:6)){if(w.tg&&!S.rem){hurtEnemy(w.tg,55+Math.floor(pts.sword*.6));shake=Math.max(shake,3)}vkBurst(w.x,w.y,10);w.st='ret';w.ft=0;w.hr=new Set()}
    else{w.x+=dx/d*sp;w.y+=dy/d*sp}
    if(w.st==='fly'&&w.ft>60){w.st='ret';w.ft=0;w.hr=new Set()}}
   else if(w.st==='ret'){const dx=ox-w.x,dy=(oy-70)-w.y,d=Math.hypot(dx,dy)||1,sp=Math.min(34,16+w.ft*.6)*dt;w.ang=Math.atan2(dy,dx);
-   if(!S.rem)for(const n of curNpcs()){if(n.dead||n.hide>0||w.hr.has(n))continue;if(Math.hypot(w.x-n.x,w.y-(n.y-60))<48){w.hr.add(n);hurtEnemy(n,40+Math.floor(pts.skill*.4));vkBurst(n.x,n.y-60,8)}}
+   if(!S.rem)for(const n of curNpcs()){if(n.dead||n.hide>0||w.hr.has(n))continue;if(Math.hypot(w.x-n.x,w.y-(n.y-60))<48){w.hr.add(n);hurtEnemy(n,40+Math.floor(pts.sword*.4));vkBurst(n.x,n.y-60,8)}}
    if(d<=sp+26){w.st='done';vkBurst(ox,oy-70,6)}else{w.x+=dx/d*sp;w.y+=dy/d*sp}
    if(w.ft>150)w.st='done'}}
  if(!alive||S.t>600)S.done=true}
@@ -2567,7 +2569,7 @@ function vkCast(i,drag){
  if(!arenaCan()){arenaDeny();return}
  if(P.hcd[i]>0||!canAct())return;
  if(i===0){const A=hlkAim(680,drag),a=A.a;faceAng(a);P.hcd[0]=P.hcdMax[0]=330*cdMul();
-  shoot(a,{kind:'vkthrow',dmg:140+pts.skill,speed:17,range:700,r:42,pierce:1});shake=Math.max(shake,4);
+  shoot(a,{kind:'vkthrow',dmg:140+pts.sword,speed:17,range:700,r:42,pierce:1});shake=Math.max(shake,4);
   floats.push({x:W.x,y:W.y-215,txt:'🗡 Phi Kiếm!',c:'#d9c2ff',life:60});
   netSend({t:'vk',k:'throw',map:cur,x:Math.round(W.x+Math.cos(a)*30),y:Math.round(W.y-65+Math.sin(a)*30),a:Math.round(a*1000)/1000});return}
  if(i===1){P.hcd[1]=P.hcdMax[1]=900*cdMul();VK.rings=VK.rings.filter(r=>!r.own);
@@ -2644,7 +2646,7 @@ function arzGroupStep(g,dt){let bx,by;
   let tx,ty;if(g.tg&&!g.tg.dead&&!g.rem){tx=g.tg.x;ty=g.tg.y-60}else{tx=g.ax;ty=g.ay}
   const dx=tx-w.x,dy=ty-w.y,d=Math.hypot(dx,dy)||1,sp=25*dt;w.ang=Math.atan2(dy,dx);
   if(d<=sp+30||w.ft>70){
-   if(!g.rem){const dmg=80+Math.floor(pts.skill*.6);if(g.tg&&!g.tg.dead)hurtEnemy(g.tg,dmg);else for(const n of curNpcs()){if(n.dead||n.hide>0)continue;if(Math.hypot(n.x-tx,(n.y-60)-ty)<90)hurtEnemy(n,dmg)}shake=Math.max(shake,3)}
+   if(!g.rem){const dmg=80+Math.floor((pts.skill*5)*.6);if(g.tg&&!g.tg.dead)hurtEnemy(g.tg,dmg);else for(const n of curNpcs()){if(n.dead||n.hide>0)continue;if(Math.hypot(n.x-tx,(n.y-60)-ty)<90)hurtEnemy(n,dmg)}shake=Math.max(shake,3)}
    arzBurst(w.x,w.y,12);w.st='done'}
   else{w.x+=dx/d*sp;w.y+=dy/d*sp}}
  if(!alive||g.t>400)g.done=true}
@@ -2656,7 +2658,7 @@ function arzDrawGroup(g){if(g.rem&&g.map!==cur)return;
 function arzFx(x,y,R,delay){AZ.fx.push({x,y,R,map:cur,t:-delay,dur:34,rot:Math.random()*6.28})}
 function arzCast1(){P.inv=Math.max(P.inv,50);AZ.sp={t:0,n:0};floats.push({x:W.x,y:W.y-215,txt:'🔥 Hỏa Luân Trảm!',c:'#ffb02e',life:70})}
 function arzFirePulse(R){arzFx(W.x,W.y,R,0);
- for(const n of curNpcs()){if(n.dead||n.hide>0)continue;if(Math.hypot(n.x-W.x,(n.y-W.y)*1.35)<R+30)hurtEnemy(n,95+Math.floor(pts.skill*.6))}
+ for(const n of curNpcs()){if(n.dead||n.hide>0)continue;if(Math.hypot(n.x-W.x,(n.y-W.y)*1.35)<R+30)hurtEnemy(n,95+Math.floor((pts.skill*5)*.6))}
  shake=Math.max(shake,8);for(let k=0;k<28;k++){const an=Math.random()*6.283;coins.push({x:W.x+Math.cos(an)*R*.85,y:W.y-40+Math.sin(an)*R*.6,vx:Math.cos(an)*2,vy:-1-Math.random()*2.5,g:0,life:24,c:k%2?'#ff7a1a':'#ffd34a',r:3+Math.random()*3})}}
 function arzDrawFire(f,T){if(f.t<0||f.map!==cur)return;const p=f.t/f.dur,al=Math.max(0,1-p*p),Rr=f.R*(.25+.75*Math.min(1,p*1.8)),sq=.72,cx=f.x,cy=f.y-30;
  ctx.save();ctx.globalAlpha=al;
@@ -2675,7 +2677,7 @@ function arzCast2(ai,ang){AZ.c=AZ.c.filter(q=>!q.own);
 function arzShot(c){const rr=c.R*.55,sx=c.x+(Math.random()-.5)*rr*1.2,sy=c.y-115+(Math.random()-.5)*rr*1.2;let a=c.a;
  if(c.own){const t=c.tg&&!c.tg.dead?c.tg:nearestE(c.x,c.y,860);if(t)a=Math.atan2((t.y-60)-sy,t.x-sx)}
  a+=(Math.random()-.5)*.1;
- if(c.own)bolts.push({x:sx,y:sy,vx:Math.cos(a)*26,vy:Math.sin(a)*26,own:'p',kind:'arzsword',dmg:42+Math.floor(pts.skill*.45),r:26,life:30,t:0});
+ if(c.own)bolts.push({x:sx,y:sy,vx:Math.cos(a)*26,vy:Math.sin(a)*26,own:'p',kind:'arzsword',dmg:42+Math.floor((pts.skill*5)*.45),r:26,life:30,t:0});
  else AZ.rs.push({x:sx,y:sy,vx:Math.cos(a)*26,vy:Math.sin(a)*26,t:0,life:30});
  arzBurst(sx,sy,2)}
 function arzDrawCircle(c,T){if(c.map!==cur)return;const p=Math.min(1,c.t/14),f=p*Math.min(1,(c.dur-c.t)/18);if(f<=0)return;const R=c.R*(.3+.7*p),cx=c.x,cy=c.y-115,rot=c.t*.02;
@@ -2806,7 +2808,7 @@ function tnCast1(){
 function tnUpdate(dt){
  for(const q of TNS.tr)q.t+=dt;TNS.tr=TNS.tr.filter(q=>q.t<46);
  if(TNS.tr.length){for(const n of curNpcs()){if(n.dead||n.hide>0)continue;n._tnT=(n._tnT||0)-dt;if(n._tnT>0)continue;
-  for(const q of TNS.tr){if(Math.hypot(n.x-q.x,n.y-q.y)<45){hurtEnemy(n,Math.round(35*skM()));n._tnT=18;tnDark(n.x,n.y-50,4,5,'#7a1030');tnHeal(.005);break}}}}
+  for(const q of TNS.tr){if(Math.hypot(n.x-q.x,n.y-q.y)<45){hurtEnemy(n,Math.round((35+skB())));n._tnT=18;tnDark(n.x,n.y-50,4,5,'#7a1030');tnHeal(.005);break}}}}
  for(const s of TNS.imp)s.t+=dt;TNS.imp=TNS.imp.filter(s=>s.t<s.dur);
  for(const r of TNS.rg)r.t+=dt;TNS.rg=TNS.rg.filter(r=>r.t<r.dur);
  /* --- chiêu 1 --- */
@@ -2832,7 +2834,7 @@ function tnUpdate(dt){
     const dx=W.x-n.x,dy=W.y-n.y,d=Math.hypot(dx,dy)||1;if(d>88){const st=Math.min(d-88,(9+S.t*.3)*dt);moveE(n,dx/d*st,dy/d*st)}}
    if(S.t>=50){S.ph='push';S.t=50;shake=Math.max(shake,10);
     TNS.rg.push({x:W.x,y:W.y,t:0,dur:30,R:S.R,k:'push'});
-    const dm=Math.round(85*skM());let hit2=0;
+    const dm=Math.round((85+skB()));let hit2=0;
     for(const n of S.list){if(n.dead||n.hide>0)continue;
      const dx=n.x-W.x,dy=n.y-W.y,d=Math.hypot(dx,dy);if(n.peer&&d>S.R*.7)continue;
      const a=d<1?Math.random()*6.283:Math.atan2(dy,dx);
@@ -2861,7 +2863,7 @@ function tnSpikeWave(h){
  const N=12;for(let k=0;k<N;k++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*.92;h.sp.push({x:h.x+Math.cos(a)*h.R*r,y:h.y+Math.sin(a)*h.R*.62*r,t:-Math.random()*5,dur:30,h:tnRnd(70,125),lean:tnRnd(-1,1)})}
  if(h.map!==cur)return;shake=Math.max(shake,3);
  if(!h.own)return;
- const dm=Math.round(42*skM());let hit3=0;
+ const dm=Math.round((42+skB()));let hit3=0;
  for(const n of curNpcs()){if(n.dead||n.hide>0)continue;if(tnInHole(h,n)){hurtEnemy(n,dm);hit3++;if(hit3<=3)tnDark(n.x,n.y-40,3,5,'#7a1030')}}
  if(hit3)tnHeal(.01)}
 function tnDrawHole(h,T){
@@ -3172,15 +3174,15 @@ function ttkZapPulse(a,sx,sy,rem){const L=540,ex=sx+Math.cos(a)*L,ey=sy+Math.sin
  tlg.push(ttkLine(sx,sy,ex,ey,10));if(Math.random()<.7)tlg.push(ttkLine(sx,sy,ex+(Math.random()-.5)*70,ey+(Math.random()-.5)*70,8));
  tlkPuff(sx,sy,6,4);if(rem)return;
  const hits=[];for(const n of curNpcs()){if(n.dead||n.hide>0)continue;const dx=n.x-sx,dy=(n.y-60)-sy,d=Math.hypot(dx,dy);if(d>L+40)continue;let da=Math.abs(Math.atan2(dy,dx)-a);if(da>Math.PI)da=6.283-da;if(da<.3||(d<100&&da<.9))hits.push(n)}
- for(const n of hits){hurtEnemy(n,48+pts.skill);tfx.push({x:n.x,y:n.y,t:0,dur:12,r:60});tlkPuff(n.x,n.y-50,8,5)}
- for(const n of hits.slice(0,3)){const m=curNpcs().find(q=>q!==n&&!q.dead&&!(q.hide>0)&&!hits.includes(q)&&Math.hypot(q.x-n.x,q.y-n.y)<230);if(m){hurtEnemy(m,30+Math.floor(pts.skill*.5));tlg.push(ttkLine(n.x,n.y-50,m.x,m.y-50,10));tlkPuff(m.x,m.y-50,6,4)}}
+ for(const n of hits){hurtEnemy(n,48+pts.sword);tfx.push({x:n.x,y:n.y,t:0,dur:12,r:60});tlkPuff(n.x,n.y-50,8,5)}
+ for(const n of hits.slice(0,3)){const m=curNpcs().find(q=>q!==n&&!q.dead&&!(q.hide>0)&&!hits.includes(q)&&Math.hypot(q.x-n.x,q.y-n.y)<230);if(m){hurtEnemy(m,30+Math.floor(pts.sword*.5));tlg.push(ttkLine(n.x,n.y-50,m.x,m.y-50,10));tlkPuff(m.x,m.y-50,6,4)}}
  if(hits.length)shake=Math.max(shake,3)}
 /* chiêu 3: mây đánh nhiều hướng */
 function ttkStrike(cx,cy,tx,ty,rem){let ex=tx,ey=ty-10;
  if(!rem){const c=curNpcs().filter(n=>!n.dead&&!(n.hide>0)&&Math.hypot(n.x-tx,n.y-ty)<240);if(c.length){const b=c[Math.floor(Math.random()*c.length)];ex=b.x;ey=b.y-10}else{const an=Math.random()*6.283,r=Math.random()*120;ex=tx+Math.cos(an)*r;ey=ty+Math.sin(an)*r*.7}}
  else{const an=Math.random()*6.283,r=Math.random()*120;ex=tx+Math.cos(an)*r;ey=ty+Math.sin(an)*r*.7}
  tlg.push(ttkLine(cx+(Math.random()-.5)*40,cy+22,ex,ey,12));tfx.push({x:ex,y:ey+10,t:0,dur:16,r:80});tlkPuff(ex,ey,10,5);
- if(!rem){tlkHit(ex,ey+10,95,70+pts.skill);shake=Math.max(shake,3)}}
+ if(!rem){tlkHit(ex,ey+10,95,70+pts.sword);shake=Math.max(shake,3)}}
 function ttkStorm(x,y,tg,rem){const N=6,cl=[];
  for(let i=0;i<N;i++){const an=i/N*6.283+.3,cx=x+Math.cos(an)*250,cy=y+Math.sin(an)*150-130;cl.push([cx,cy]);ttkCloud(cx,cy,22+12*6+30,1.5,true)}
  for(let k=0;k<12;k++)ttkAt(22+k*6,()=>{const c=cl[k%N];let tx=x,ty=y;if(tg&&!tg.dead){tx=tg.x;ty=tg.y}ttkStrike(c[0],c[1],tx,ty,rem)},!rem)}
@@ -3674,7 +3676,7 @@ function dogSkill(i,aim){
   for(let k=0;k<3;k++){let tx,ty;const q=ts[k]||ts[0];
    if(q){tx=q.n.x+(ts[k]?0:(Math.random()-.5)*120);ty=q.n.y+(ts[k]?0:(Math.random()-.5)*60)}
    else{tx=W.x+Math.cos(P.face)*(240+k*80)+(Math.random()-.5)*60;ty=W.y+Math.sin(P.face)*(240+k*80)+(Math.random()-.5)*60}
-   DGR.orbs.push({x0:W.x,gy0:W.y,h0:150,tx,ty,t:-k*9,dur:36,dmg:Math.round(62*skM()+pts.atk)})}
+   DGR.orbs.push({x0:W.x,gy0:W.y,h0:150,tx,ty,t:-k*9,dur:36,dmg:Math.round((62+skB())+pts.atk)})}
   P.cd[2]=P.cdMax[2]=Math.round(240*cdMul());DGR.throwT=24}}
 function dogUnform(){if(!DGR.robot)return;DGR.robot=false;DGR.xf={dir:'out',t:0};dgBurst(W.x,W.y-110,24,7,1);DGR.rings.push({x:W.x,y:W.y,mx:120,l:0,dur:26})}
 function dogTick(dt){
@@ -3700,7 +3702,7 @@ function dogTick(dt){
   if(d){d.t+=dt;const sp=DASH.sp*dt,nx=W.x+Math.cos(d.a)*sp,ny=W.y+Math.sin(d.a)*sp;let mvd=false;
    if(free(nx,W.y)){W.x=nx;mvd=true}if(free(W.x,ny)){W.y=ny;mvd=true}
    P.inv=Math.max(P.inv,6);
-   for(const n of curNpcs()){if(n.dead||n.hide>0||d.hit.has(n))continue;if(Math.hypot(n.x-W.x,n.y-W.y)<85){d.hit.add(n);hurtEnemy(n,Math.round(52*skM()+pts.atk));dgBurst(n.x,n.y-60,14,6,1);shake=Math.max(shake,5)}}
+   for(const n of curNpcs()){if(n.dead||n.hide>0||d.hit.has(n))continue;if(Math.hypot(n.x-W.x,n.y-W.y)<85){d.hit.add(n);hurtEnemy(n,Math.round((52+skB())+pts.atk));dgBurst(n.x,n.y-60,14,6,1);shake=Math.max(shake,5)}}
    dgBurst(W.x-Math.cos(d.a)*40,W.y-45,2,3,1);
    if(d.t>=d.dur||!mvd)DGR.dash=null}
   if(DGR.throwT>0)DGR.throwT-=dt;
@@ -3821,8 +3823,8 @@ function drawHtFire(b){const T=performance.now()/16,an=Math.atan2(b.vy,b.vx);ctx
  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(6,0,13,0,7);ctx.fill();ctx.restore()}
 /* tia chém: vẽ như chém Hỏa Long nhưng dài hơn */
 {const _dsH=drawSlash;drawSlash=function(s){if(s.kind==='hthan'){_dsH(Object.assign({},s,{kind:'hlong'}));return}_dsH(s)}}
-function htBeam(a){if(P.dead>0)return;const R=SW_STAT.hthan.r+60;slashes.push({kind:'hthan',x:W.x,y:W.y-65,fy:W.y,a,t:0,dur:26,range:R});hlongSparks(a,R);coneHit(a,R,.32,120+pts.skill);shake=Math.max(shake,4)}
-function htPillar(x,y){aoes.push({x,y,r:175,delay:0,dur:50,dmg:230+pts.skill,ticks:1,tk:0,kind:'hpillar',own:'p',t:0});shake=Math.max(shake,13);
+function htBeam(a){if(P.dead>0)return;const R=SW_STAT.hthan.r+60;slashes.push({kind:'hthan',x:W.x,y:W.y-65,fy:W.y,a,t:0,dur:26,range:R});hlongSparks(a,R);coneHit(a,R,.32,120+pts.sword);shake=Math.max(shake,4)}
+function htPillar(x,y){aoes.push({x,y,r:175,delay:0,dur:50,dmg:230+pts.sword,ticks:1,tk:0,kind:'hpillar',own:'p',t:0});shake=Math.max(shake,13);
  for(let k=0;k<40;k++)coins.push({x,y:y-30,vx:(Math.random()-.5)*12,vy:-2-Math.random()*9,g:0,life:30,c:k%2?'#ff7a1a':'#ffd34a',r:4+Math.random()*3});
  floats.push({x,y:y-230,txt:'🔥 Hỏa Trụ!',c:'#ff9a3c',life:70})}
 function htkCast(i,drag){
@@ -3834,7 +3836,7 @@ function htkCast(i,drag){
   floats.push({x:W.x,y:W.y-215,txt:'🔥 Tam Hỏa Trảm!',c:'#ffb02e',life:60});return}
  const A=hlkAim(560,drag),a=A.a;faceAng(a);P.hcd[1]=P.hcdMax[1]=660*cdMul();
  const dd=Math.hypot(A.x-W.x,A.y-W.y),D=A.manual?Math.max(160,dd):A.n?Math.max(120,dd):420,S=24,
-  b={x:W.x,y:W.y-65,vx:Math.cos(a)*S,vy:Math.sin(a)*S,own:'p',kind:'hfire',dmg:170+pts.skill,r:62,life:D/S,t:0,pierce:1};
+  b={x:W.x,y:W.y-65,vx:Math.cos(a)*S,vy:Math.sin(a)*S,own:'p',kind:'hfire',dmg:170+pts.sword,r:62,life:D/S,t:0,pierce:1};
  bolts.push(b);P.hdr={b};P.vanish=true;P.inv=Math.max(P.inv,D/S+30);shake=Math.max(shake,8);
  floats.push({x:W.x,y:W.y-215,txt:'🔥 Hóa Hỏa!',c:'#ff7a1a',life:60})}
 {const _cht=castHlk;castHlk=function(i,drag){if(htkOn())return htkCast(i,drag);return _cht(i,drag)}}
@@ -3867,7 +3869,7 @@ function drawHtSlash(b){const an=Math.atan2(b.vy,b.vx);ctx.save();ctx.translate(
  ctx.restore()}
 function htWave(n){const base=n*.39+Math.random()*.2;
  for(let k=0;k<8;k++){const a=base+k*Math.PI/4+(Math.random()-.5)*.22,S=10+Math.random()*5;
-  bolts.push({x:W.x+Math.cos(a)*30,y:W.y-65+Math.sin(a)*30,vx:Math.cos(a)*S,vy:Math.sin(a)*S,own:'p',kind:'htslash',dmg:55+pts.skill,r:40,life:560/S,t:0,pierce:1})}
+  bolts.push({x:W.x+Math.cos(a)*30,y:W.y-65+Math.sin(a)*30,vx:Math.cos(a)*S,vy:Math.sin(a)*S,own:'p',kind:'htslash',dmg:55+pts.sword,r:40,life:560/S,t:0,pierce:1})}
  shake=Math.max(shake,5);for(let k=0;k<14;k++){const an=Math.random()*6.283;coins.push({x:W.x,y:W.y-60,vx:Math.cos(an)*6,vy:Math.sin(an)*6,g:0,life:20,c:k%2?'#ff7a1a':'#ffd34a',r:3+Math.random()*3})}}
 {const _cuU=combatUpdate;combatUpdate=function(dt){
  const U=HT.ult;
@@ -3930,7 +3932,7 @@ function admLvIn(el){const v=Math.floor(+el.value);admLvVal=v>=1?Math.min(10000,
 const admLvBox=()=>`<div class="crow" style="align-items:center"><span style="color:#ffd966">🎚 Level đặt lại:</span><input type="number" min="1" max="10000" value="${admLvVal}" oninput="admLvIn(this)" style="width:110px;padding:8px;border-radius:8px;border:1px solid #8b7958;background:#10172f;color:#fff;font-size:16px"></div>`;
 /* chia (tgt) điểm vào các chỉ số theo tỉ lệ hiện có, tôn trọng giới hạn (máu vô hạn chỉ với admin) */
 function admAlloc(p,tgt,adm){
- const ks=['atk','skill','def','hp','rage','spd'],cap=k=>(k==='hp'&&adm)?Infinity:CAP[k];
+ const ks=['atk','sword','skill','def','hp','rage','spd'],cap=k=>(k==='hp'&&adm)?Infinity:CAP[k];
  const w={};let W=0;ks.forEach(k=>{w[k]=Math.max(0,+(p&&p[k])||0);W+=w[k]});
  if(!W){ks.forEach(k=>w[k]=CAP[k]);W=ks.reduce((a,k)=>a+w[k],0)}
  const o={};let used=0;ks.forEach(k=>{o[k]=Math.min(cap(k),Math.floor(tgt*w[k]/W));used+=o[k]});
