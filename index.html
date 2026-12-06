@@ -185,25 +185,23 @@ let act=null,proj=[],lights=null,vort=[],pops=[];let state='select',player,enemy
 const names=['Tiên Tử','Đạo Sĩ','Tiên Nhân','Obito','Tín Đồ Lucifer','Arza'],colors=['#c9a7ff','#65b8f5'];
 function fighter(type,x,face,isPlayer){return {type,x,home:x,y:365,face,hp:1000,maxHp:1000,rage:0,maxRage:700,anim:0,act:'idle',actTime:0,guard:0,flash:0,isPlayer,dead:false,alpha:1,phased:false}}
 
-const HERO=new Image();HERO.src='hero.png';
+const HERO=new Image();HERO.src='sheet_tiennhan.png';
 const SHEETS={0:'sheet_tientu.png',1:'sheet_daosi.png',2:'sheet_tiennhan.png',3:'sheet_obito.png',4:'sheet_tindo.png',5:'sheet_arza.png'};
 const SH={};
 function sheetGet(t){const f=SHEETS[t];if(!f)return null;let s=SH[t];if(!s){s=SH[t]={t:t,img:new Image(),cv:null};s.img.onload=()=>sheetBake(s);s.img.src=f}return s.cv}
-function sheetBake(s){try{const im=s.img,w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);if(s.t!==2){s.cv=c;return}const d=x.getImageData(0,0,w,h),p=d.data;
+function sheetBake(s){try{const im=s.img,w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);s.cv=c;return;const d=x.getImageData(0,0,w,h),p=d.data;
 const dark=(i)=>p[i+3]>200&&p[i]<60&&p[i+1]<60&&p[i+2]<60;
 for(let y=0;y<h;y++){let n=0;for(let xx=0;xx<w;xx++)if(dark((y*w+xx)*4))n++;if(n>w*.45)for(let k=-1;k<=1;k++){const yy=y+k;if(yy>=0&&yy<h)for(let xx=0;xx<w;xx++)p[(yy*w+xx)*4+3]=0}}
 for(let xx=0;xx<w;xx++){let n=0;for(let y=0;y<h;y++)if(dark((y*w+xx)*4))n++;if(n>h*.45)for(let k=-1;k<=1;k++){const x2=xx+k;if(x2>=0&&x2<w)for(let y=0;y<h;y++)p[(y*w+x2)*4+3]=0}}
 x.putImageData(d,0,0);s.cv=c}catch(e){}}
 /* hàng ngang trong sheet: [hàng, lật?] — mỗi sheet quay một hướng khác nhau */
-const SIDE={2:{L:[2,0],R:[3,0]}};
-function heroSel(t,dir){if(dir==='down')return[0,0];if(dir==='up')return[1,0];const m=SIDE[t]||{L:[2,0],R:[3,0]};return dir==='left'?m.L:m.R}
+function heroSel(t,dir){if(dir==='down')return[0,0];if(dir==='up')return[1,0];const m={L:[2,0],R:[3,0]};return dir==='left'?m.L:m.R}
 /* sheet pixel (130x146 mỗi khung, 4 hàng: xuống, lên, trái, phải) */
 function heroDraw(t,col,dir,x,y){const cv=sheetGet(t);
  if(cv){const sel=heroSel(t,dir),row=sel[0];
-  if(t===2){const fw=cv.width/4,fh=cv.height/4,ix=fw*.02,iy=fh*.015;ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,col*fw+ix,row*fh+iy,fw-2*ix,fh-2*iy,x,y,130,146)}
-  else{const fw=cv.width/4,fh=cv.height/4;ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,col*fw,row*fh,fw,fh,x,y,130,146)}
+  {const fw=cv.width/4,fh=cv.height/4;ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,col*fw,row*fh,fw,fh,x,y,130,146)}
   ctx.imageSmoothingEnabled=true}
- else{const row={down:0,up:1,left:2,right:3}[dir]||0;ctx.imageSmoothingEnabled=false;ctx.drawImage(HERO,col*100,row*112,100,112,x,y,130,146);ctx.imageSmoothingEnabled=true}}
+ else{const row={down:0,up:1,left:2,right:3}[dir]||0;ctx.imageSmoothingEnabled=false;ctx.drawImage(HERO,col*130,row*146,130,146,x,y,130,146);ctx.imageSmoothingEnabled=true}}
 const TN_SPR=new Image();TN_SPR.src='tieunhan.png';let tnOwn=false,skin=0;
 const tnReady=()=>TN_SPR.complete&&TN_SPR.naturalHeight>0;
 function drawTNSkin(x,y,dir,mv,an,lx){const tw=TN_SPR.naturalWidth/4,th=TN_SPR.naturalHeight/6,S=150/th,side=dir==='left'||dir==='right',row=side?4:dir==='up'?2:mv?1:0,fr=mv?Math.floor((an||0)/6)%4:(dir==='down'?Math.floor(performance.now()/200)%4:0);
@@ -4438,7 +4436,7 @@ const XA_PEACE={'Bà Lụa':['Hôm nay trời đẹp quá, đêm qua cuối cùn
 const XA_HERO={'Bà Lụa':['Ngày đẹp trời thật! Giờ làng Xà Ngự thái bình rồi.','Nhìn tượng ngài giữa làng, bà thấy yên lòng lắm.'],'Lão Tiều':['Tượng Xà Thần đã được thay bằng tượng của ngài đó, nhìn oai chưa!','Con cháu lão sẽ kể chuyện ngài cho đến muôn đời.'],'Cậu Bé Tre':['Anh ơi! Em lớn lên cũng muốn làm anh hùng như anh!','Hôm nay trời đẹp ghê, em ra đứng cạnh tượng anh chụp hình nha!']};
 function xaLines(v){if(ASC.xv&&XA_HERO[v.n])return XA_HERO[v.n];if((ASC.mxk||xtLv()>=MX_LV_CAP)&&XA_PEACE[v.n])return XA_PEACE[v.n];return v.L}
 let XST=null;
-function xaStatueCache(){if(XST)return XST;if(!(HERO.complete&&HERO.naturalHeight))return null;const c=document.createElement('canvas');c.width=195;c.height=219;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(HERO,0,0,100,112,0,0,195,219);const d=g.getImageData(0,0,195,219),a=d.data;for(let i=0;i<a.length;i+=4){const v=Math.min(255,(a[i]*.3+a[i+1]*.59+a[i+2]*.11)*1.05|0);a[i]=a[i+1]=a[i+2]=v}g.putImageData(d,0,0);return XST=c}
+function xaStatueCache(){if(XST)return XST;if(!(HERO.complete&&HERO.naturalHeight))return null;const c=document.createElement('canvas');c.width=195;c.height=219;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(HERO,0,0,130,146,0,0,195,219);const d=g.getImageData(0,0,195,219),a=d.data;for(let i=0;i<a.length;i+=4){const v=Math.min(255,(a[i]*.3+a[i+1]*.59+a[i+2]*.11)*1.05|0);a[i]=a[i+1]=a[i+2]=v}g.putImageData(d,0,0);return XST=c}
 {const _dsX=drawXaStatue;drawXaStatue=function(T){
  const vw=VW/camZ,vh=VH/camZ,mx=camX+vw/2,my=camY+vh/2;if(Math.abs(XAC.x-mx)>vw/2+260||Math.abs(XAC.y-my)>vh/2+420)return;
  if(!ASC.xv){_dsX(T);return}
