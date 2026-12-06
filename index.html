@@ -704,7 +704,7 @@ let SWHIT=0;
 const SW_SCALE=.65,HERO_BOOST=1.6,HERO_SHARE=0;
 function swHitNow(){return !!(SWHIT||lead===4||(typeof hlkOn==='function'&&hlkOn()))}
 function atkMul(){const b=bonus('atk');return swHitNow()?SW_SCALE*(1+b):HERO_BOOST*(1+b*HERO_SHARE)}
-const SW_PCT={'Kiếm Của Satan':20,'Hỏa Long Kiếm':12};/* % dame kiếm: tạm tắt mọi kiếm, chỉ giữ 2 kiếm này (khi đang cầm) */
+const SW_PCT={'Kiếm Của Satan':20,'Hỏa Thần Kiếm':12,'Thiết Kiếm':1,'Thanh Phong Kiếm':2,'Tử Điện Kiếm':3,'Thiên Long Kiếm':4,'Kiếm Vàng':4,'Hỏa Long Kiếm':5,'Bạch Thiên Long Kiếm':6,'Gươm Vạn Kiếp':7,'Thiên Thần Kiếm':7};/* % dame kiếm theo kiếm đang cầm */
 function bonus(k){if(k==='atk'){const w=swordItem();return w&&SW_PCT[w.n]?SW_PCT[w.n]/100:0}return Math.min(k==='def'?60:300,bag.filter(i=>i.s===k).reduce((a,i)=>a+i.v,0))/100}
 function rollLoot(){const got=[];TIERS.forEach((t,ti)=>{if(Math.random()<t.p){const k=['atk','def','rage'][Math.floor(Math.random()*3)];got.push({n:ITEMS[k][ti],s:k,t:ti,v:t.v[0]+Math.floor(Math.random()*(t.v[1]-t.v[0]+1))})}});return{got,g:50+Math.floor(Math.random()*100)}}
 function endBattle(b){
@@ -713,7 +713,7 @@ function endBattle(b){
  const had=kho[b.type]>0;kho[b.type]=1;const lt=rollLoot();gold+=lt.g;bag.push(...lt.got);save();pendingLoot=lt;
  r.textContent='CHIẾN THẮNG!'+(had?' ('+names[b.type]+' đã có sẵn)':' Thu phục '+names[b.type]);L.innerHTML='<div style="color:#ffd966">Về map để nhận chiến lợi phẩm ✨</div>';
 }
-function itTxt(i){return i.s==='atk'?(SW_PCT[i.n]!=null?'+'+SW_PCT[i.n]+'% sát thương kiếm':'(tạm tắt % dame)'):'+'+i.v+'% '+STAT[i.s]}
+function itTxt(i){return i.s==='atk'?(SW_PCT[i.n]!=null?'+'+SW_PCT[i.n]+'% sát thương kiếm':'(không có % dame)'):'+'+i.v+'% '+STAT[i.s]}
 function bagHtml(){return `<div style="color:#ffd966;font-weight:700">💰 ${gold} vàng • Sát thương kiếm +${Math.round(bonus('atk')*100)}% (đòn kiếm ×${SW_SCALE}) • Tướng ×${HERO_BOOST} • Giảm sát thương +${Math.round(bonus('def')*100)}% • Hồi chiêu -${Math.round(Math.min(50,bonus('rage')*60+pts.rage*2))}%</div>`+(bag.length?bag.slice().reverse().map(i=>`<div style="color:${TIERS[i.t].c}">${i.n} (${itTxt(i)})</div>`).join(''):'<div style="color:#aab">Chưa có kho báu</div>')}
 let VS=1,VW=900,VH=500,fsTried=false,VOX=0,VOY=0,VSW=900,VSH=500;
 $('game').appendChild($('bottom'));
