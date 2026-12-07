@@ -583,7 +583,7 @@ function openBag(){if(state!=='world')return;renderBag();openPanel('train')}
 function renderBag(){
  const GR={};bag.forEach((it,i)=>{const k=[it.n,it.s,it.t,it.v,it.eq?1:0].join('|');(GR[k]=GR[k]||{i,c:0,it}).c++});
  const rows=Object.values(GR).map(({i,c,it})=>`<div class="row"><div style="flex:1"><b style="color:${TIERS[it.t].c}">${it.n}</b>${c>1?` <b style="color:#ffd966">x${c}</b>`:''} <small style="color:#c1c9df">${itTxt(it)}</small></div>${it.s==='atk'?`<button onclick="equip(${i})" style="${it.eq?'border-color:#ffd966;color:#ffd966':''}">${it.eq?'✔ Đang cầm':'Cầm'}</button>`:''}<button onclick="sell(${i})">Bán 💰${SELLP[it.t]}</button>${c>1&&!it.eq?`<button onclick="sellGrp(${i})">Bán hết x${c}</button>`:''}</div>`).reverse().join('');
- $('train').innerHTML=`<h2 style="color:#f7e2b0;margin:0">🎒 TÚI ĐỒ</h2><div style="color:#ffd966;font-weight:700">💰 ${gold} vàng • Sát thương kiếm +${Math.round(bonus('atk')*100)}% (đòn kiếm ×${SW_SCALE}) • Tướng ×${HERO_BOOST} • Giảm sát thương +${Math.round(bonus('def')*100)}% • Hồi chiêu -${Math.round(Math.min(50,bonus('rage')*60+pts.rage*2))}%</div>`+tsBagRow()+(rows||'<div style="color:#aab">Túi trống. Đánh quái hoặc mở rương báu ngoài đồng để nhận đồ.</div>')+fishHtml()+'<button style="margin-top:8px" onclick="closePanel()">Đóng</button>'}
+ $('train').innerHTML=`<h2 style="color:#f7e2b0;margin:0">🎒 TÚI ĐỒ</h2><div style="color:#ffd966;font-weight:700">💰 ${gold} vàng • Sát thương kiếm +${Math.round(bonus('atk')*100)}%${liemOn()?' · 30% xuyên giáp':''} (đòn kiếm ×${SW_SCALE}) • Tướng ×${HERO_BOOST} • Giảm sát thương +${Math.round(bonus('def')*100)}% • Hồi chiêu -${Math.round(Math.min(50,bonus('rage')*60+pts.rage*2))}%</div>`+tsBagRow()+(rows||'<div style="color:#aab">Túi trống. Đánh quái hoặc mở rương báu ngoài đồng để nhận đồ.</div>')+fishHtml()+'<button style="margin-top:8px" onclick="closePanel()">Đóng</button>'}
 const TIERS=[{k:'Bình thường',p:.7,c:'#d6dbe6',v:[2,4]},{k:'Hiếm',p:.4,c:'#5bb8ff',v:[5,8]},{k:'Huyền thoại',p:.1,c:'#c77dff',v:[9,14]},{k:'Legendary',p:.05,c:'#ffb02e',v:[15,25]},{k:'Satan',p:0,c:'#ff2a2a',v:[40,40]},{k:'Thần Khí',p:0,c:'#ff7a1a',v:[60,60]}];
 const ITEMS={atk:['Thiết Kiếm','Thanh Phong Kiếm','Tử Điện Kiếm','Thiên Long Kiếm'],def:['Giáp Vải','Giáp Hộ Thân','Huyền Quy Giáp','Kim Thiền Giáp'],rage:['Hộ Phù','Ngọc Bội','Linh Châu','Nộ Long Phù']};
 const STAT={atk:'sát thương kiếm',def:'giảm sát thương nhận',rage:'giảm hồi chiêu'};
@@ -705,7 +705,7 @@ let SWHIT=0;
 const SW_SCALE=.65,HERO_BOOST=1.6,HERO_SHARE=0;
 function swHitNow(){return !!(SWHIT||lead===4||(typeof hlkOn==='function'&&hlkOn()))}
 function atkMul(){const b=bonus('atk');return swHitNow()?SW_SCALE*(1+b):HERO_BOOST*(1+b*HERO_SHARE)}
-const SW_PCT={'Kiếm Của Satan':20,'Hỏa Thần Kiếm':12,'Thiết Kiếm':1,'Thanh Phong Kiếm':2,'Tử Điện Kiếm':3,'Thiên Long Kiếm':4,'Kiếm Vàng':4,'Hỏa Long Kiếm':5,'Bạch Thiên Long Kiếm':6,'Gươm Vạn Kiếp':7,'Thiên Thần Kiếm':7,'Liềm Linh Hồn':17};/* % dame kiếm theo kiếm đang cầm */
+const SW_PCT={'Kiếm Của Satan':20,'Hỏa Thần Kiếm':12,'Thiết Kiếm':1,'Thanh Phong Kiếm':2,'Tử Điện Kiếm':3,'Thiên Long Kiếm':4,'Kiếm Vàng':4,'Hỏa Long Kiếm':5,'Bạch Thiên Long Kiếm':6,'Gươm Vạn Kiếp':7,'Thiên Thần Kiếm':7,'Liềm Linh Hồn':9};/* % dame kiếm theo kiếm đang cầm */
 function bonus(k){if(k==='atk'){const w=swordItem();return w&&SW_PCT[w.n]?SW_PCT[w.n]/100:0}return Math.min(k==='def'?60:300,bag.filter(i=>i.s===k).reduce((a,i)=>a+i.v,0))/100}
 function rollLoot(){const got=[];TIERS.forEach((t,ti)=>{if(Math.random()<t.p){const k=['atk','def','rage'][Math.floor(Math.random()*3)];got.push({n:ITEMS[k][ti],s:k,t:ti,v:t.v[0]+Math.floor(Math.random()*(t.v[1]-t.v[0]+1))})}});return{got,g:50+Math.floor(Math.random()*100)}}
 function endBattle(b){
@@ -715,7 +715,7 @@ function endBattle(b){
  r.textContent='CHIẾN THẮNG!'+(had?' ('+names[b.type]+' đã có sẵn)':' Thu phục '+names[b.type]);L.innerHTML='<div style="color:#ffd966">Về map để nhận chiến lợi phẩm ✨</div>';
 }
 function itTxt(i){return i.s==='atk'?(SW_PCT[i.n]!=null?'+'+SW_PCT[i.n]+'% sát thương kiếm'+(i.n==='Liềm Linh Hồn'?' · 30% cơ hội xuyên giáp':''):'(không có % dame)'):'+'+i.v+'% '+STAT[i.s]}
-function bagHtml(){return `<div style="color:#ffd966;font-weight:700">💰 ${gold} vàng • Sát thương kiếm +${Math.round(bonus('atk')*100)}% (đòn kiếm ×${SW_SCALE}) • Tướng ×${HERO_BOOST} • Giảm sát thương +${Math.round(bonus('def')*100)}% • Hồi chiêu -${Math.round(Math.min(50,bonus('rage')*60+pts.rage*2))}%</div>`+(bag.length?bag.slice().reverse().map(i=>`<div style="color:${TIERS[i.t].c}">${i.n} (${itTxt(i)})</div>`).join(''):'<div style="color:#aab">Chưa có kho báu</div>')}
+function bagHtml(){return `<div style="color:#ffd966;font-weight:700">💰 ${gold} vàng • Sát thương kiếm +${Math.round(bonus('atk')*100)}%${liemOn()?' · 30% xuyên giáp':''} (đòn kiếm ×${SW_SCALE}) • Tướng ×${HERO_BOOST} • Giảm sát thương +${Math.round(bonus('def')*100)}% • Hồi chiêu -${Math.round(Math.min(50,bonus('rage')*60+pts.rage*2))}%</div>`+(bag.length?bag.slice().reverse().map(i=>`<div style="color:${TIERS[i.t].c}">${i.n} (${itTxt(i)})</div>`).join(''):'<div style="color:#aab">Chưa có kho báu</div>')}
 let VS=1,VW=900,VH=500,fsTried=false,VOX=0,VOY=0,VSW=900,VSH=500;
 $('game').appendChild($('bottom'));
 function fit(){
@@ -3757,7 +3757,7 @@ function aiCat(){if(AIC.length)return AIC;
  const add=(id,n,col,em,sub,fn)=>AIC.push({id,n,col,em,sub,fn});
  const eqp=(it,em)=>add('b:'+it.n,it.n,TIERS[it.t].c,em,'+'+it.v+'% '+STAT[it.s],q=>{for(let i=0;i<Math.min(q,99);i++)bag.push({n:it.n,s:it.s,t:it.t,v:it.v})});
  for(const it of SHOPS.weapon.list)eqp(it,'🗡');
- eqp({n:'Kiếm Của Satan',s:'atk',t:4,v:40},'🗡');eqp({n:'Kiếm Vàng',s:'atk',t:3,v:30},'🗡');eqp({n:'Bạch Thiên Long Kiếm',s:'atk',t:5,v:60},'🗡');eqp({n:'Gươm Vạn Kiếp',s:'atk',t:5,v:70},'🗡');eqp({n:'Hỏa Thần Kiếm',s:'atk',t:5,v:70},'🔥');eqp({n:'Hỏa Long Kiếm',s:'atk',t:5,v:60},'🐉');eqp({n:'Thiên Thần Kiếm',s:'atk',t:5,v:70},'👼');
+ eqp({n:'Kiếm Của Satan',s:'atk',t:4,v:40},'🗡');eqp({n:'Kiếm Vàng',s:'atk',t:3,v:30},'🗡');eqp({n:'Bạch Thiên Long Kiếm',s:'atk',t:5,v:60},'🗡');eqp({n:'Gươm Vạn Kiếp',s:'atk',t:5,v:70},'🗡');eqp({n:'Hỏa Thần Kiếm',s:'atk',t:5,v:70},'🔥');eqp({n:'Hỏa Long Kiếm',s:'atk',t:5,v:60},'🐉');eqp({n:'Thiên Thần Kiếm',s:'atk',t:5,v:70},'👼');eqp({n:'Liềm Linh Hồn',s:'atk',t:5,v:60},'🌙');
  for(const it of SHOPS.armor.list)eqp(it,'🛡');for(const it of SHOPS.charm.list)eqp(it,'🧿');
  add('timestone','Đá Thời Gian','#e6b3ff','💎','Gắn được nhiều tướng, mỗi tướng 1 lần • -2s hồi chiêu',q=>{tsStones+=q});
   add('wing','Cánh Thiên Thần','#bfe9ff','🪽','Trang bị bay',q=>{wingOwn=true});
@@ -5528,7 +5528,7 @@ function tsAsk(t){
 function tsDo(t){if(tsStones<=0||tsHas(t)||!(kho[t]>0)){tsClose();return}tsStones--;tsUsed.push(t);save();tsClose();try{renderBag()}catch(e){}toast('Đã dùng Đá Thời Gian cho '+names[t]+': giảm 2s hồi chiêu mọi chiêu')}
 /* ===== LIỀM: 3 chiêu + hồn trắng ===== */
 P.lcd=[0,0,0];P.lcdMax=[1,1,1];P.lkS=0;
-const LA={on:false,i:0,sx:0,sy:0,dx:0,dy:0,moved:false},LQ_R=[540,480,440];
+const LA={on:false,i:0,sx:0,sy:0,dx:0,dy:0,moved:false},LQ_R=[540,480,560];
 const lkArmor=()=>Math.max(0,(pts.def|0)+Math.round(bonus('def')*100)); /* số giáp hiện có: điểm giáp + % giảm sát thương từ đồ */
 const lkTg=()=>curNpcs().filter(n=>!n.dead&&n.hide<=0);
 const lkPeerOk=n=>cur!=='casino'&&!(cur==='arena'&&!(AR.phase==='fight'&&AR.me&&n.pid===AR.oppId));
@@ -5561,7 +5561,7 @@ function lkCast(i,drag){
  if(!liemOn()||P.lcd[i]>0||!canAct())return;
  const A=hlkAim(LQ_R[i],drag),a=A.a;faceAng(a);P.lcd[i]=P.lcdMax[i]=[420,780,600][i]*cdMul();
  if(i<2){LQ.th={x:W.x,y:W.y-65,a,d:0,max:LQ_R[i],ph:'out',tg:null,rot:0,kind:i};floats.push({x:W.x,y:W.y-215,txt:i?'🪝 Câu Hồn Xoay!':'🌙 Phi Liềm!',c:'#ffffff',life:60})}
- else{LQ.dash={a,left:440,hit:new Set(),lx:W.x,ly:W.y};P.inv=Math.max(P.inv,30);floats.push({x:W.x,y:W.y-215,txt:'👻 Hồn Lướt!',c:'#ffffff',life:60})}}
+ else{LQ.dash={a,left:560,hit:new Set(),lx:W.x,ly:W.y};P.inv=Math.max(P.inv,30);floats.push({x:W.x,y:W.y-215,txt:'👻 Hồn Lướt!',c:'#ffffff',life:60})}}
 function lkUpdate(dt){
  const on=state==='world'&&liemOn();$('game').classList.toggle('lk',on);
  for(let i=0;i<3;i++){P.lcd[i]=Math.max(0,P.lcd[i]-dt);if(on){const el=$('lS'+(i+1)),v=el&&el.querySelector('.cdv'),cd=P.lcd[i];if(v){v.style.setProperty('--cd',(cd>0?Math.min(100,cd/(P.lcdMax[i]||1)*100):0)+'%');v.textContent=cd>0?Math.ceil(cd/60):''}}}
