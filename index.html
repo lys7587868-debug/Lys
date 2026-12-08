@@ -505,7 +505,7 @@ function drawFountain(x,y,t){
  ctx.fillStyle='#b4bec5';ctx.fillRect(x-14,y-90,28,86);ctx.fillStyle='#bfe6ff';for(let i=0;i<8;i++){const a=t*.06+i*.8;ctx.beginPath();ctx.arc(x+Math.cos(a)*26,y-90+Math.abs(Math.sin(a*1.3))*22,5,0,7);ctx.fill()}}
 function drawWorld(){
  const m=MAPD[cur],foc=AKZ.spec&&P.dead>0?AKZ.spec:P.rain&&P.dead<=0?{x:P.rain.px,y:P.rain.py}:BF?{x:(W.x+BF.vx)/2,y:(W.y+BF.vy)/2+30}:{x:W.x,y:W.y},kf=(P.rain||camBack>0||BF||camSm>0)?.08:1;
- camP.x+=(foc.x-camP.x)*kf;camP.y+=(foc.y-camP.y)*kf;camZk+=((P.rain?1.35:BF?(BF.zoom?.5:.78):1)-camZk)*kf;
+ camP.x+=(foc.x-camP.x)*kf;camP.y+=(foc.y-camP.y)*kf;camZk+=(((P.rain?1.35:BF?(BF.zoom?.5:.78):1)/(typeof camViewScale==='number'?camViewScale:1))-camZk)*kf;
  const z=.188*VH/146*camZk,vw=VW/z,vh=VH/z,cx=vw>=m.w?(m.w-vw)/2:Math.max(0,Math.min(m.w-vw,camP.x-vw/2)),cy=vh>=m.h?(m.h-vh)/2:Math.max(0,Math.min(m.h-vh,camP.y-vh/2+30)),T=performance.now()/16;
  camX=cx;camY=cy;camZ=z;ctx.imageSmoothingEnabled=true;ctx.save();ctx.scale(z,z);ctx.fillStyle='#16382f';ctx.fillRect(0,0,vw,vh);ctx.save();ctx.translate(-cx,-cy);
  for(const k in groundC)if(k!==cur){try{groundC[k].width=0}catch(e){}delete groundC[k]}
@@ -631,9 +631,24 @@ function saveName(){const v=($('pnIn').value||'').trim().slice(0,16);
   const cost=renameCost();if(gold<cost){toast('Không đủ linh thạch! Cần '+ltTxt(cost));return}
   gold-=cost;renames++;playerName=v;save();refreshHud();renderProfile();
   toast(cost?'Đã đổi tên (-'+ltTxt(cost)+')':'Đã đặt tên (miễn phí lần đầu)')}
+let camViewScale=(()=>{try{const v=parseFloat(localStorage.getItem('thdd_cam_view'));return(isFinite(v)&&v>=1&&v<=3)?Math.round(v*10)/10:1}catch(e){return 1}})();
+window.setCamView=function(v,fromSlider){
+ v=Math.max(1,Math.min(3,Math.round((parseFloat(v)||1)*10)/10));
+ camViewScale=v;
+ try{localStorage.setItem('thdd_cam_view',String(v))}catch(e){}
+ const lb=$('camViewVal');if(lb)lb.textContent='×'+v;
+ const rg=$('camViewRng');if(rg&&!fromSlider)rg.value=String(v);
+ document.querySelectorAll('#train [data-cv]').forEach(b=>{const on=Math.abs(parseFloat(b.dataset.cv)-v)<0.01;b.style.borderColor=on?'#fde047':'';b.style.color=on?'#fde047':''});
+};
+function camViewRow(){
+ const p=[[1,'Mặc định (×1)'],[1.5,'Vừa (×1.5)'],[2,'Xa (×2)'],[3,'Rất xa (×3)']];
+ const btns=p.map(([v,l])=>`<button data-cv="${v}" onclick="setCamView(${v})" style="${Math.abs(camViewScale-v)<0.01?'border-color:#fde047;color:#fde047':''}">${l}</button>`).join('');
+ return `<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#c4c9dc">🔭 Phạm vi nhìn bản đồ</span><b id="camViewVal" style="color:#ffe6a8">×${camViewScale}</b></div><div style="display:flex;gap:5px;flex-wrap:wrap">${btns}</div><div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#c4c9dc"><span>×1</span><input id="camViewRng" type="range" min="1" max="3" step="0.1" value="${camViewScale}" oninput="setCamView(this.value,true)" style="flex:1;accent-color:#fde047;cursor:pointer"><span>×3</span></div></div>`;
+}
 function renderProfile(){
  const lv=xtLvNow(),sw=swordItem(),own=Object.keys(kho).filter(k=>kho[k]>0).length+' tướng',nf=Object.values(fish||{}).reduce((a,b)=>a+(b||0),0),R=(l,v)=>`<div class="row"><div style="flex:1;color:#c4c9dc">${l}</div><b style="color:#ffe6a8">${v}</b></div>`;
  $('train').innerHTML=`<h2 style="color:#f7e2b0;margin:0">👤 HỒ SƠ NHÂN VẬT</h2><div style="display:flex;align-items:center;gap:14px;width:min(560px,94%)"><div style="width:92px;height:92px;border-radius:50%;overflow:hidden;border:3px solid #f5dfaa;background:#26305a;flex:none"><img src="${sprites[lead].src}" style="width:100%;height:100%;object-fit:cover;object-position:50% 3%"></div><div style="flex:1"><div style="color:#c4c9dc;font-size:12px">Tên nhân vật • ${renameCost()?'Đổi tên: '+ltTxt(6000):'Đổi tên lần đầu: MIỄN PHÍ'}</div><div style="display:flex;gap:6px"><input id="pnIn" maxlength="16" value="${(playerName||'').replace(/"/g,'&quot;')}" placeholder="Đặt tên..." style="flex:1;min-width:0;padding:8px;border-radius:8px;border:1px solid #8b7958;background:#10172f;color:#fff;font-size:15px"><button onclick="saveName()">${renameCost()?'Đổi ('+ltShort(6000)+')':'Lưu (free)'}</button></div><div style="color:#c4c9dc;font-size:12px;margin-top:4px">Đang dùng tướng: ${names[lead]}</div></div></div>`
+ +camViewRow()
  +R('Cấp',lv+' • '+ltRealmName(lv))+R('Linh Thạch',ltHtml(gold,15))+R(gemIco(14)+' Đá quý (Gem)',gems)+R('⭐ Điểm tu luyện chưa dùng',points)+R('Chỉ số tu luyện',`Đánh ${pts.atk} • Kiếm ${pts.sword} • Skill ${pts.skill} • Thủ ${pts.def} • Máu ${pts.hp} • Hồi chiêu ${pts.rage} • Tốc ${pts.spd} • Bạo ${pts.crit} • ST Bạo ${pts.cdmg} • Xuyên giáp ${pts.pen} • Hồi máu ${pts.regen}`)+R('🦸 Tướng sở hữu',own)+skinRow(R)+R('🦊 Linh thú',pets.fox?'Cáo 9 Đuôi'+(ride?' (đang cưỡi)':''):'—')+R('🗡 Kiếm đang cầm',sw?sw.n:'Tay không')+R('🎒 Số món đồ',bag.length)+R('🐟 Số cá',nf)+R('🎰 Lượt chơi casino',cPlays)+R('🏅 Huy hiệu',bdOwn?'Bạc Thủ <button onclick="toggleBadge()">'+(bdWear?'Tháo':'Đeo')+'</button>':'Chưa có ('+cPlays+'/50 lượt)')+accRows(R)
  +'<button style="margin-top:8px" onclick="renderLB()">🏆 Bảng xếp hạng</button><button style="margin-top:8px" onclick="closePanel()">Đóng</button>'}
 function openBag(){if(state!=='world')return;renderBag();openPanel('train')}
@@ -7263,15 +7278,22 @@ function blit(cv,c,cx,cy,ent){
   g.drawImage(cv,0,0,cv.width,cv.height,(rx-cx)*S,(ry-cy)*S,cv.width*S,cv.height*S);
   g.restore();
 }
-function drawDragonEnt(bodyWX,bodyWY,faceLeft,key,st,seat){
+function drawDragonEnt(bodyWX,bodyWY,faceLeft,key,st,seat,lookAng){
   refreshS();
-  const dir=castFaceT>0?dragon.facing:(faceLeft?-1:1);
+  const hasAng=typeof lookAng==='number'&&isFinite(lookAng);
+  if(hasAng&&castFaceT<=0){
+    let da=lookAng-(dragon.angle||0);
+    while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;
+    dragon.angle=(dragon.angle||0)+da*0.24;
+  }
+  const dir=castFaceT>0?dragon.facing:(hasAng?(Math.abs(Math.cos(lookAng))>0.12?(Math.cos(lookAng)>=0?1:-1):(dragon.facing||(faceLeft?-1:1))):(faceLeft?-1:1));
   const hover=(12+st*1.5),sd=EVO_STAGES[st].segDist||4.6;
   const tx=bodyWX/S+(seat?dir*sd*2:0),ty=bodyWY/S+hover;
   moveChain(dragon,tx,ty,dir,sd);
-  const tt=state.time,att=state.mouthOpenTimer>0||castFaceT>0;
-  const tgt=att?Math.atan2(Math.sin(dragon.angle),Math.abs(Math.cos(dragon.angle)))*dir:Math.sin(tt*4.5)*0.04*dir;
-  dragon.headTilt+=(tgt-dragon.headTilt)*0.2;
+  const tt=state.time;
+  const rawTilt=Math.atan2(Math.sin(dragon.angle||0),Math.abs(Math.cos(dragon.angle||0)))*dir;
+  const tgt=Math.max(-1.15,Math.min(1.15,rawTilt))+Math.sin(tt*4.2)*0.03*dir;
+  dragon.headTilt+=(tgt-dragon.headTilt)*0.22;
   state.paletteKey=key;state.activeDragonKey=key;state.evoStage=st;lastDrawT=state.time;
   const pal=PALETTES[key],rx=Math.round(dragon.x),ry=Math.round(dragon.y);
   dctx.setTransform(1,0,0,1,0,0);dctx.clearRect(0,0,dcv.width,dcv.height);
@@ -7345,14 +7367,41 @@ function bossCast(n,sk){
   /* tiêu đề chiêu hiện trên đầu boss giống game gốc */
 }
 let faceL=false;
-function drawMount(x,y,dirName,key,st){
+function drawMount(x,y,dirName,key,st,lookAng){
   if(!ready)return;
   if(dirName==='left')faceL=true;else if(dirName==='right')faceL=false;
-  drawDragonEnt(x,y,faceL,key,st,true);
+  drawDragonEnt(x,y,faceL,key,st,true,lookAng);
 }
-function drawPet(x,y,faceLeft,key,st){
+function drawPet(x,y,faceLeft,key,st,lookAng){
   if(!ready)return false;
-  drawDragonEnt(x,y,faceLeft,key,st,false);return true;
+  drawDragonEnt(x,y,faceLeft,key,st,false,lookAng);return true;
+}
+let toLongEnt=null;
+function drawToLong(tl,tSec,bob){
+  if(!ready)return false;
+  refreshS();
+  if(!toLongEnt){
+    toLongEnt={x:0,y:0,vx:0,vy:0,facing:1,angle:0,headTilt:0,mouthOpenTimer:0,segments:[],_init:false};
+    for(let i=0;i<MAX_SEGS;i++)toLongEnt.segments.push({x:0,y:0});
+  }
+  const en=toLongEnt;
+  const nearP=Math.hypot(G.W.x-tl.x,G.W.y-tl.y)<360;
+  let tgtAng=nearP?Math.atan2((G.W.y-50)-(tl.y+bob),G.W.x-tl.x):Math.atan2(tl.vy||0,tl.vx||tl.facing||1);
+  let da=tgtAng-(en.angle||0);
+  while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;
+  en.angle=(en.angle||0)+da*0.16;
+  const dir=Math.abs(Math.cos(en.angle))>0.12?(Math.cos(en.angle)>=0?1:-1):(en.facing||1);
+  moveChain(en,tl.x/S,(tl.y-42+bob)/S,dir,5.0);
+  const rawTilt=Math.atan2(Math.sin(en.angle),Math.abs(Math.cos(en.angle)))*dir;
+  const tgtTilt=Math.max(-1.1,Math.min(1.1,rawTilt))+Math.sin(tSec*3.2)*0.04*dir;
+  en.headTilt+=(tgtTilt-en.headTilt)*0.2;
+  const rx=Math.round(en.x),ry=Math.round(en.y);
+  bctx.setTransform(1,0,0,1,0,0);bctx.clearRect(0,0,bcv.width,bcv.height);
+  bctx.save();bctx.translate(280-rx,200-ry);
+  drawDragonBodyAndHead(bctx,en,PALETTES.gold,'gold',5,tSec,1.22);
+  bctx.restore();
+  blit(bcv,G.ctx,280,200,{x:rx,y:ry});
+  return true;
 }
 function drawBoss(n,tSec,bob){
   if(!ready||!SPECIES[n.edElem])return false;
@@ -7758,7 +7807,7 @@ function clear(){
   dragon._init=false;castFaceT=0;
 }
 function bind(h){H=h;ready=true}
-return {cast,petBasic,bossCast,drawMount,drawPet,drawBoss,update,render,clear,bind,ready:()=>ready,dbg:()=>POOLS.filter(k=>state[k].length).map(k=>k+':'+state[k].length).join(' ')+' | '+JSON.stringify(ptar)+' S='+S};
+return {cast,petBasic,bossCast,drawMount,drawPet,drawBoss,drawToLong,update,render,clear,bind,ready:()=>ready,dbg:()=>POOLS.filter(k=>state[k].length).map(k=>k+':'+state[k].length).join(' ')+' | '+JSON.stringify(ptar)+' S='+S};
 })({
   get ctx(){return ctx},get camX(){return camX},get camY(){return camY},get camZ(){return camZ},
   get VW(){return VW},get VH(){return VH},get W(){return W},get P(){return P},get HSCALE(){return HSCALE},
@@ -7967,12 +8016,35 @@ function edCastDragonSkill(slotIdx,originX,originY,aimAng,target,isPet){
   return true;
 }
 
-window.edRideCast=function(idx){
+const EDAIM={on:false,i:-1,sx:0,sy:0,dx:0,dy:0,moved:false,range:460};
+function edDirAng(){
+  if(typeof joyV==='object'&&joyV&&Math.hypot(joyV.x,joyV.y)>0.15)return Math.atan2(joyV.y,joyV.x);
+  return W.dir==='left'?Math.PI:W.dir==='up'?-Math.PI/2:W.dir==='down'?Math.PI/2:0;
+}
+function edResolveAim(){
+  const R=EDAIM.range||460;
+  if(EDAIM.moved){
+    const len=Math.hypot(EDAIM.dx,EDAIM.dy)||1, m=Math.min(1,len/70);
+    return {x:W.x+(EDAIM.dx/len)*m*R, y:W.y-30+(EDAIM.dy/len)*m*R, manual:true};
+  }
+  const tg=edNearest(W.x,W.y-50,560);
+  if(tg)return {x:tg.x, y:tg.y-30, n:tg, manual:false};
+  const a=edDirAng();
+  return {x:W.x+Math.cos(a)*R*0.65, y:W.y-30+Math.sin(a)*R*0.65, manual:false};
+}
+window.edRideCast=function(idx,manualPt){
   if(state!=='world'||!(ride&&rideKind==='edragon')||P.dead>0)return;
   if(ED.cds[idx]>0)return;
-  const tg=edNearest(W.x,W.y-50,520);
-  const ang=tg?Math.atan2((tg.y-40)-(W.y-60),tg.x-W.x):(W.dir==='left'?Math.PI:W.dir==='up'?-Math.PI/2:W.dir==='down'?Math.PI/2:0);
-  if(tg)W.dir=tg.x<W.x?'left':'right';
+  let tg=null, ang=0;
+  if(manualPt&&typeof manualPt.x==='number'&&typeof manualPt.y==='number'){
+    tg={x:manualPt.x, y:manualPt.y};
+    ang=Math.atan2(manualPt.y-(W.y-55), manualPt.x-W.x);
+  }else{
+    tg=edNearest(W.x,W.y-50,560);
+    ang=tg?Math.atan2((tg.y-40)-(W.y-60),tg.x-W.x):edDirAng();
+  }
+  P.face=ang;
+  W.dir=Math.abs(Math.cos(ang))>Math.abs(Math.sin(ang))?(Math.cos(ang)<0?'left':'right'):(Math.sin(ang)<0?'up':'down');
   edCastDragonSkill(idx,W.x,W.y-55,ang,tg,false);
 };
 
@@ -8049,16 +8121,31 @@ window.edTickCompanion=function(dt){
   return true;
 };
 
+let edPrevMX=0, edPrevMY=0, edMountAng=0;
 window.edDrawMount=function(x,y,T){
   const bob=Math.sin(performance.now()/220)*(W.moving?4:2.5);
-  PXD.drawMount(x,y-58+bob,W.dir,ED.active,edCurStage());
+  const dx=x-edPrevMX, dy=y-edPrevMY;
+  edPrevMX=x; edPrevMY=y;
+  if(EDAIM.on){
+    const a=edResolveAim();
+    edMountAng=Math.atan2(a.y-(y-55), a.x-x);
+  }else if(W.moving){
+    if(typeof joyV==='object'&&joyV&&Math.hypot(joyV.x,joyV.y)>0.12)edMountAng=Math.atan2(joyV.y,joyV.x);
+    else if(Math.hypot(dx,dy)>0.4&&Math.hypot(dx,dy)<120)edMountAng=Math.atan2(dy,dx);
+    else edMountAng=edDirAng();
+  }else{
+    const tg=edNearest(x,y-50,420);
+    if(tg)edMountAng=Math.atan2((tg.y-45)-(y-55), tg.x-x);
+    else if(typeof P.face==='number'&&isFinite(P.face))edMountAng=P.face;
+  }
+  PXD.drawMount(x,y-58+bob,W.dir,ED.active,edCurStage(),edMountAng);
 };
 
 window.edDrawCompanion=function(T){
   const D=window.__TLD;if(!D||!D.init)return false;
   if(ride&&rideKind==='edragon')return true;
   const bob=Math.sin(performance.now()/240)*6;
-  return PXD.drawPet(D.x,D.y+10+bob,Math.cos(D.ang)<0,ED.active,edCurStage());
+  return PXD.drawPet(D.x,D.y+10+bob,Math.cos(D.ang)<0,ED.active,edCurStage(),D.ang);
 };
 
 /* ---------- 5 KHU RỒNG & 5 BOSS (TĂNG SÁT THƯƠNG BOSS ~2.2×) ---------- */
@@ -8166,6 +8253,13 @@ const isEdMap=m=>ED_MAP_IDS.includes(m);
 window.isEdMap=isEdMap;
 const getZoneByMap=m=>ED_ZONES.find(z=>z.id===m||z.bossMap===m);
 const edIsIsland=m=>m==='dragon_island'||m===ED2_ISLAND;
+const edTileDraw=id=>{
+  if(edIsIsland(id))return ED_TILE_DRAW;
+  const z=getZoneByMap(id);
+  if(z&&id===z.bossMap)return Math.round(ED_TILE_DRAW*1.8);
+  if(z)return Math.round(ED_TILE_DRAW*1.55);
+  return ED_TILE_DRAW;
+};
 const edIsW2=m=>m===ED2_ISLAND||!!(getZoneByMap(m)||{}).w2;
 const edNewW=()=>typeof ASC!=='undefined'&&!!ASC.done&&!ADM.old;
 const edAdm=()=>{try{return !!isAdmin()}catch(e){return false}};
@@ -8184,8 +8278,8 @@ window.edIslandFor=()=>edW2Ctx()?ED2_ISLAND:'dragon_island';
 const ED2_GATES={xangu:{x:2150,y:1700},vuitown:{x:1600,y:1580}};   // vị trí cổng Đảo Rồng Tân Giới trên Map 2
 
 function regEdMap(id,label){
-  const md=ED_MAPS[id];
-  MAPD[id]={w:md.w*ED_TILE_DRAW,h:md.h*ED_TILE_DRAW};
+  const md=ED_MAPS[id], td=edTileDraw(id);
+  MAPD[id]={w:md.w*td,h:md.h*td};
   MAPN[id]=label;SOL[id]=[];BFLY[id]=[];
 }
 regEdMap('dragon_island','🐉 Đảo Tổ Long');
@@ -8207,7 +8301,7 @@ window.edBackNewWorld=function(){
 };
 
 function mkEdGround(name){
-  const md=ED_MAPS[name], {w,h}=MAPD[name];
+  const md=ED_MAPS[name], td=edTileDraw(name), {w,h}=MAPD[name];
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;
   const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
   const tsImg=edGetImg('tileset.png'), prImg=edGetImg('atlas-props.png');
@@ -8218,13 +8312,13 @@ function mkEdGround(name){
       for(let i=0;i<arr.length;i++){
         const tid=arr[i];if(tid===null||tid===undefined||tid<0)continue;
         const r=ED_TS[tid];if(!r)continue;
-        g.drawImage(tsImg,r[0],r[1],r[2],r[3],(i%md.w)*ED_TILE_DRAW,Math.floor(i/md.w)*ED_TILE_DRAW,ED_TILE_DRAW,ED_TILE_DRAW);
+        g.drawImage(tsImg,r[0],r[1],r[2],r[3],(i%md.w)*td,Math.floor(i/md.w)*td,td,td);
       }
     };
     drawLayer(md.nen);drawLayer(md.vc);drawLayer(md.tt);
   }
   if(prImg&&md.props){
-    const s=ED_TILE_DRAW/16;
+    const s=td/16;
     for(const [ptype,px4,py4] of md.props){
       const fr=ED_PROPS[ptype];if(!fr)continue;
       const dw=(fr[2]/4)*s, dh=(fr[3]/4)*s;
@@ -8249,7 +8343,7 @@ function mkEdMob(def,x,y,isBoss,zone){
     edSpd:def.spd||2.3, edSkill:def.skill||'', edElem:def.elem||'', edActT:0, edSkIdx:0,
     vx:0, vy:0, wA:Math.random()*6.28, wT:60+Math.random()*90, dashT:0, dashVx:0, dashVy:0,
     x,y,hx:x,hy:y,sp:-1,vil:0,t:Math.random()*99,hp:def.hp,maxHp:def.hp,
-    cd:70,scd:130+Math.random()*90,stun:0,hide:0,aggro:false,flash:0,face:1,wind:0,rush:0,sd:Math.random()<.5?1:-1,dead:false
+    cd:isBoss?45:70,scd:isBoss?(45+Math.random()*30):(130+Math.random()*90),stun:0,hide:0,aggro:false,flash:0,face:1,wind:0,rush:0,sd:Math.random()<.5?1:-1,dead:false
   };
 }
 function fillEdZone(z){
@@ -8332,10 +8426,13 @@ drawEnemy=function(n,z){
     if(!(n.edBoss&&PXD.drawBoss(n,tSec,bob)))edDrawSprite(n.edSpr,act,tSec,n.x,n.y-bob,n.face<0,1.0);
     ctx.restore();
     const barY=n.y-(n.edBoss?(PXD.ready()?175:228):140)-bob;
-    if(n.hide<=0&&(n.hp<n.maxHp||n.aggro||n.edBoss)){
-      const bw=n.edBoss?165:96,bx=n.x-bw/2;
-      ctx.fillStyle='#000b';ctx.fillRect(bx-2,barY-2,bw+4,12);
-      ctx.fillStyle=n.edBoss?'#f59e0b':'#e34d66';ctx.fillRect(bx,barY,bw*Math.max(0,n.hp/n.maxHp),8);
+    if(n.hide<=0){
+      const bw=n.edBoss?180:112, bh=n.edBoss?13:11, bx=n.x-bw/2;
+      ctx.fillStyle='#000b';ctx.fillRect(bx-2,barY-2,bw+4,bh+4);
+      ctx.fillStyle=n.edBoss?'#f59e0b':'#e34d66';ctx.fillRect(bx,barY,bw*Math.max(0,n.hp/n.maxHp),bh);
+      ctx.font='bold '+(n.edBoss?13:12)/z+'px system-ui';ctx.textAlign='center';ctx.lineWidth=3/z;ctx.strokeStyle='#000';ctx.fillStyle='#fff';
+      const hpTxt=Math.ceil(Math.max(0,n.hp)).toLocaleString('vi-VN');
+      ctx.strokeText(hpTxt,n.x,barY+bh-1);ctx.fillText(hpTxt,n.x,barY+bh-1);
     }
     ctx.font='bold '+(n.edBoss?16:13)/z+'px system-ui';ctx.textAlign='center';ctx.lineWidth=3/z;ctx.strokeStyle='#000';
     ctx.fillStyle=n.edBoss?'#fde047':'#ffe6a8';
@@ -8490,7 +8587,7 @@ updateWorld=function(dt){
       n.dashT-=dt;n.vx=n.dashVx;n.vy=n.dashVy;
       n.x=Math.max(70,Math.min(m.w-70,n.x+n.vx*dt));
       n.y=Math.max(80,Math.min(m.h-70,n.y+n.vy*dt));
-      if(dist<90&&n.cd<=0&&P.dead<=0){n.cd=36;hurtPlayer(Math.round(n.edAtk*1.2))}
+      if(dist<90&&n.cd<=0&&P.dead<=0){n.cd=36;hurtPlayer(Math.round(n.edAtk*(n.edBoss?1.5:1.2)))}
       continue;
     }
     if(dist<560||n.aggro||n.edBoss){
@@ -8508,11 +8605,11 @@ updateWorld=function(dt){
       n.y=Math.max(80,Math.min(m.h-70,n.y+n.vy*dt));
       n.cd-=dt;n.scd-=dt;
       if(n.scd<=0&&P.dead<=0){
-        if(n.edBoss){n.scd=120+Math.random()*55;edCastBossSkill(n,ang)}
+        if(n.edBoss){n.scd=65+Math.random()*35;edCastBossSkill(n,ang)}
         else if(dist<420){n.scd=165+Math.random()*85;edCastMobSkill(n,ang)}
       }
       if(dist<(n.edBoss?125:85)&&n.cd<=0&&P.dead<=0){
-        n.cd=n.edBoss?65:85;n.edActT=20;hurtPlayer(n.edAtk||25);
+        n.cd=n.edBoss?48:85;n.edActT=20;hurtPlayer(n.edBoss?Math.round((n.edAtk||25)*1.5):(n.edAtk||25));
       }
     }else{
       n.wT-=dt;
@@ -8547,6 +8644,17 @@ const _coEd=combatOver;
 combatOver=function(T){
   _coEd(T);
   if(state!=='world')return;
+  if(EDAIM.on&&ride&&rideKind==='edragon'){
+    const a=edResolveAim(), dr=edCurDragon();
+    ctx.save();
+    ctx.strokeStyle=dr.col2||'#fde047';ctx.lineWidth=3.5;ctx.setLineDash([10,8]);
+    ctx.beginPath();ctx.moveTo(W.x,W.y-55);ctx.lineTo(a.x,a.y);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=(dr.col||'#f59e0b')+'33';
+    ctx.beginPath();ctx.ellipse(a.x,a.y,88,54,0,0,7);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(a.x,a.y,8,0,7);ctx.fillStyle=dr.col2||'#fff';ctx.fill();
+    ctx.restore();
+  }
   const tSec=performance.now()/1000;
   for(const d of edDots){
     const al=Math.min(1,(d.dur-d.t)/12);
@@ -8609,7 +8717,7 @@ lifeItems=function(items,T){
     const tl=ED.toLong,w2=cur===ED2_ISLAND;
     items.push({y:tl.y,d:()=>{
       const bob=Math.sin(performance.now()/380)*8;
-      edDrawSprite('npc-to-long-hoang-kim','idle',performance.now()/1000,tl.x,tl.y+bob,tl.facing<0,1.0);
+      if(!PXD.drawToLong(tl,performance.now()/1000,bob))edDrawSprite('npc-to-long-hoang-kim','idle',performance.now()/1000,tl.x,tl.y+bob,tl.facing<0,1.0);
       ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#ffe27a';
       ctx.strokeText('👑 Tổ Long Hoàng Kim',tl.x,tl.y-225+bob);ctx.fillText('👑 Tổ Long Hoàng Kim',tl.x,tl.y-225+bob);
       if(Math.hypot(W.x-tl.x,W.y-tl.y)<360){
@@ -8717,7 +8825,7 @@ function edRenderDragons(){
 {const st=document.createElement('style');st.textContent=
   '#edBtn{display:none;position:absolute;right:10px;top:114px;z-index:8;width:44px;height:44px;min-width:0;padding:0;border-radius:50%;align-items:center;justify-content:center;font-size:22px;border:2px solid #fde047;background:radial-gradient(circle at 35% 28%,#8a5a14,#2e1c06 72%);color:#fff;box-shadow:0 3px 0 #080d1b;cursor:pointer}.w #edBtn{display:flex}#game.bf #edBtn{display:none!important}@media(orientation:portrait){#edBtn{top:174px}}'+
   '#edPad{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:8;gap:8px;align-items:center;pointer-events:auto}'+
-  '.ed-sk{width:62px;height:62px;min-width:62px!important;padding:2px!important;border-radius:50%;border:2px solid #fde047;background:radial-gradient(circle at 35% 28%,#332450,#130d24 76%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;box-shadow:0 3px 0 #080d1b,0 0 12px #000a;cursor:pointer}'+
+  '.ed-sk{width:62px;height:62px;min-width:62px!important;padding:2px!important;border-radius:50%;border:2px solid #fde047;background:radial-gradient(circle at 35% 28%,#332450,#130d24 76%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;box-shadow:0 3px 0 #080d1b,0 0 12px #000a;cursor:pointer;touch-action:none;user-select:none}'+
   '.ed-sk .ed-ic{font-size:19px;line-height:1}.ed-sk .ed-nm{font-size:9px;font-weight:800;margin-top:2px;white-space:nowrap}.ed-sk .ed-cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fde047;text-shadow:0 1px 4px #000;pointer-events:none}';
  document.head.appendChild(st);
  const b=document.createElement('button');b.id='edBtn';b.title='Quản lý 4 Rồng & Tiến Hóa';b.textContent='🐉';b.onclick=()=>edOpenDragons();document.getElementById('game').appendChild(b);
@@ -8725,7 +8833,27 @@ function edRenderDragons(){
  for(let i=0;i<4;i++){
    const sb=document.createElement('button');sb.id='edSk'+i;sb.className='ed-sk';
    sb.innerHTML='<span class="ed-ic">🐉</span><span class="ed-nm">KN'+(i+1)+'</span><span class="ed-cd"></span>';
-   sb.onclick=()=>edRideCast(i);pad.appendChild(sb);
+   sb.addEventListener('pointerdown',e=>{
+     e.preventDefault();
+     if(state!=='world'||!(ride&&rideKind==='edragon')||P.dead>0)return;
+     const dr=edCurDragon(), sk=dr.skills[i];
+     if(!sk||edCurStage()<sk.st||ED.cds[i]>0)return;
+     try{sb.setPointerCapture(e.pointerId)}catch(_){}
+     EDAIM.on=true;EDAIM.i=i;EDAIM.sx=e.clientX;EDAIM.sy=e.clientY;EDAIM.dx=EDAIM.dy=0;EDAIM.moved=false;
+   });
+   sb.addEventListener('pointermove',e=>{
+     if(!EDAIM.on||EDAIM.i!==i)return;
+     EDAIM.dx=e.clientX-EDAIM.sx;EDAIM.dy=e.clientY-EDAIM.sy;
+     if(Math.hypot(EDAIM.dx,EDAIM.dy)>10)EDAIM.moved=true;
+   });
+   sb.addEventListener('pointerup',()=>{
+     if(!EDAIM.on||EDAIM.i!==i)return;
+     const pt=EDAIM.moved?edResolveAim():null;
+     EDAIM.on=false;EDAIM.i=-1;EDAIM.moved=false;
+     edRideCast(i,pt);
+   });
+   sb.addEventListener('pointercancel',()=>{if(EDAIM.i===i){EDAIM.on=false;EDAIM.i=-1;EDAIM.moved=false}});
+   pad.appendChild(sb);
  }
  document.getElementById('game').appendChild(pad);
 }
@@ -8740,7 +8868,7 @@ const _svEd=save;save=function(){_svEd.apply(this,arguments);edSave()};
 const _lsEd=loadSave;loadSave=function(){const r=_lsEd.apply(this,arguments);edLoad();return r};
 edLoad();
 PXD.bind({deal:edDealDmg,targets:edTargets});
-window.__ED=ED;window.__ED_ZONES=ED_ZONES;
+window.__ED=ED;window.__ED_ZONES=ED_ZONES;window.__EDAIM=EDAIM;
 })();
 
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
