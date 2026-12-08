@@ -260,7 +260,7 @@ function heroDraw(t,col,dir,x,y){const cv=sheetGet(t);const dw=130*HSCALE,dh=146
  if(cv){const sel=heroSel(t,dir),row=sel[0];
   {const fw=cv.width/4,fh=cv.height/4;ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,col*fw,row*fh,fw,fh,x,y,dw,dh)}
   ctx.imageSmoothingEnabled=true}
- else{const row={down:0,up:1,left:2,right:3}[dir]||0;ctx.imageSmoothingEnabled=false;ctx.drawImage(HERO,col*130,row*146,130,146,x,y,dw,dh);ctx.imageSmoothingEnabled=true}}
+ else if(HERO.complete&&HERO.naturalWidth>0){const row={down:0,up:1,left:2,right:3}[dir]||0;ctx.imageSmoothingEnabled=false;ctx.drawImage(HERO,col*130,row*146,130,146,x,y,dw,dh);ctx.imageSmoothingEnabled=true}}
 const TN_SPR=new Image();TN_SPR.src='tieunhan.png';let tnOwn=false,skin=0;
 const tnReady=()=>TN_SPR.complete&&TN_SPR.naturalHeight>0;
 let TNA=0;const TNS={d:null,p:null,h:null,pits:[],imp:[],rg:[],tr:[]}; /* Tiểu Nhãn: thời gian hiệu ứng chiêu 1 (hàng 6 của sheet) */
@@ -4475,7 +4475,7 @@ ACTM.ascTalk=['gem','Trò chuyện'];ACTM.ascGuide=['gem','Trò chuyện'];
 
 /* ================= LÀNG XÀ NGỰ + Đại Thánh ================= */
 const ADM={old:false,btn:null};
-const XAS={x:1300,y:1830},XAC={x:1300,y:950},ASC_MAP=()=>(cur==='xatre'||cur==='mangxa'||cur==='xavuong'?cur:ASC.w||'newland');
+const XAS={x:1300,y:1830},XAC={x:1300,y:950},ASC_MAP=()=>(cur==='xatre'||cur==='mangxa'||cur==='xavuong'||(typeof window.isEdMap==='function'&&window.isEdMap(cur))?cur:ASC.w||'newland');
 const dtImg=new Image();dtImg.src='daithanh.png';
 MAPD.xangu={w:2600,h:2000};BFLY.xangu=[];SOL.xangu=[];
 const XAH=[[700,640],[1900,640],[620,1290],[1980,1290],[1000,380],[1600,380],[1700,1560]].map(([x,y])=>({x,y,w:250,h:170}));
@@ -5913,7 +5913,7 @@ tlLoad();
 /* ===== v15: DỊCH CHUYỂN NHANH giữa các bản đồ (nút 🌀 góc phải trên hoặc phím M) =====
    Chỉnh nhanh: TRV_MAPS (danh sách điểm đến), TRV_CD (thời gian chờ giữa 2 lần dịch chuyển, giây). */
 (function(){
-const TRV_MAPS=['field','village','beach','casino','dojo','shrine','ice','cave','forge','dragon_island','drg_z1','drg_z2','drg_z3','drg_z4','drg_z5','drg_b1','drg_b2','drg_b3','drg_b4','drg_b5'];
+const TRV_MAPS=['field','village','beach','casino','dojo','shrine','ice','cave','forge','dragon_island','drg_z1','drg_z2','drg_z3','drg_z4','drg_z5','drg_b1','drg_b2','drg_b3','drg_b4','drg_b5','drg2_island','drg2_z1','drg2_z2','drg2_z3','drg2_z4','drg2_z5','drg2_b1','drg2_b2','drg2_b3','drg2_b4','drg2_b5'];
 const TRV_CD=5;
 let last=0;
 const $e=id=>document.getElementById(id);
@@ -5930,11 +5930,13 @@ function render(){
  const m=why(),cd=Math.ceil(TRV_CD-(Date.now()-last)/1000);
  $e('train').innerHTML='<h2 style="color:#9fe8ff;margin:0">🌀 DỊCH CHUYỂN NHANH</h2><div style="color:#c4c9dc;font-size:13px;text-align:center;width:min(420px,92%)">Chọn bản đồ muốn đến. Miễn phí, chờ '+TRV_CD+' giây giữa hai lần.'+(m?'<br><b style="color:#ff9a8a">'+m+'</b>':'')+'</div>'
   +'<div style="width:min(420px,92%);display:flex;flex-direction:column;gap:6px">'
-  +(typeof ASC!=='undefined'&&ASC.done&&typeof window.isEdMap==='function'&&window.isEdMap(cur)?'<div class="row" style="border-color:#c084fc;background:#261a44"><div style="flex:1"><b style="color:#e9d5ff">🌌 Quay về Khu Mới (Thế Giới Mới)</b></div><button onclick="edBackNewWorld()">Về Khu Mới</button></div>':'')+TRV_MAPS.filter(k=>!(typeof ASC!=='undefined'&&ASC.done&&!ADM.old&&!(typeof window.isEdMap==='function'&&window.isEdMap(k)))).map(k=>{const cur_=cur===k;return '<div class="row"><div style="flex:1"><b>'+mapName(k)+'</b>'+(cur_?'<br><small style="color:#6fe58a">Bạn đang ở đây</small>':'')+'</div><button '+(cur_||(m&&cd>0)||!here()?'disabled':'')+' onclick="trvGo(\''+k+'\')">Đến</button></div>'}).join('')+'</div>'
+  +(typeof ASC!=='undefined'&&ASC.done&&typeof window.isEdMap==='function'&&window.isEdMap(cur)?'<div class="row" style="border-color:#c084fc;background:#261a44"><div style="flex:1"><b style="color:#e9d5ff">🌌 Quay về Khu Mới (Thế Giới Mới)</b></div><button onclick="edBackNewWorld()">Về Khu Mới</button></div>':'')+TRV_MAPS.filter(k=>typeof window.edTrvOk==='function'?window.edTrvOk(k):!(typeof ASC!=='undefined'&&ASC.done&&!ADM.old&&!(typeof window.isEdMap==='function'&&window.isEdMap(k)))).map(k=>{const cur_=cur===k;return '<div class="row"><div style="flex:1"><b>'+mapName(k)+'</b>'+(cur_?'<br><small style="color:#6fe58a">Bạn đang ở đây</small>':'')+'</div><button '+(cur_||(m&&cd>0)||!here()?'disabled':'')+' onclick="trvGo(\''+k+'\')">Đến</button></div>'}).join('')+'</div>'
   +'<button style="margin-top:6px" onclick="closePanel()">Đóng</button>'}
 window.trvOpen=function(){if(state!=='world')return;render();openPanel('train')};
 window.trvGo=function(k){
- if(!TRV_MAPS.includes(k)||k===cur)return;
+ if(!TRV_MAPS.includes(k))return;
+ if(typeof window.edTrvMap==='function')k=window.edTrvMap(k);
+ if(k===cur)return;
  const m=why();if(m){render();toast(m);return}
  const s0=stash,from=cur;
  closePanel();
@@ -5947,6 +5949,1824 @@ window.trvGo=function(k){
  const b=document.createElement('button');b.id='ftBtn';b.title='Dịch chuyển nhanh (M)';b.textContent='🌀';b.onclick=()=>trvOpen();$e('game').appendChild(b)}
 addEventListener('keydown',e=>{if(e.repeat||state!=='world')return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;if(e.key.toLowerCase()==='m')trvOpen()});
 })();
+
+
+/* ============================================================================================
+   PXD — HOẠT ẢNH PIXEL RỒNG & BOSS RỒNG (trích nguyên văn từ eastern_dragon_vfx.html)
+   Thay thế toàn bộ sprite + VFX atlas cũ của 4 hệ Rồng (cưỡi & đồng hành) và 5 Boss Rồng.
+   - Rồng: vẽ bằng code pixel (drawSculptedHead / drawDragonBodyAndHead), 4 chiêu mỗi hệ.
+   - Boss: drawEnemy(boss) + castBossSkill (đạn & vùng cảnh báo) của game rồng.
+   Hệ tọa độ engine = tọa độ game / S (S = edCharScale ≈ 2.78); vẽ qua canvas nhỏ rồi phóng to không làm mờ.
+   ============================================================================================ */
+window.PXD=(function(G){
+let S=(146*G.HSCALE)/41;
+const refreshS=()=>{S=(146*G.HSCALE)/41};
+let VW=480,VH=270,ctx=null,ready=false,H={deal:null,targets:null};
+const BOSS_W=1e6,BOSS_H=1e6,BOSS_STAT_MULT=1;
+
+    const EVO_STAGES = [
+      { stage: 0, name: 'Trứng Rồng', giai: 'Trứng',          segs: 1,  segDist: 0,   baseSpeed: 84,  unlock: 'Đánh thường (Húc)' },
+      { stage: 1, name: 'Ấu Long',    giai: 'Sơ giai',        segs: 12, segDist: 3.2, baseSpeed: 108, unlock: 'Mở Lướt + KN 1',
+        req: { 'long-chau-ha-pham': 1, 'linh-thach-ha-pham': 50, 'long-huyet': 3, 'long-cot': 2 } },
+      { stage: 2, name: 'Thiếu Long', giai: 'Trung giai',     segs: 18, segDist: 3.8, baseSpeed: 120, unlock: 'Mở KN 2 + Râu & Sừng',
+        req: { 'long-chau-trung-pham': 1, 'linh-thach-trung-pham': 100, 'long-huyet': 6, 'long-cot': 4 } },
+      { stage: 3, name: 'Thành Long', giai: 'Cao giai',       segs: 24, segDist: 4.3, baseSpeed: 132, unlock: 'Mở KN 3 + Bờm đầy đủ',
+        req: { 'long-chau-thuong-pham': 1, 'linh-thach-thuong-pham': 200, 'long-huyet': 12, 'long-cot': 8 } },
+      { stage: 4, name: 'Cổ Long',    giai: 'Địa/Thiên giai', segs: 27, segDist: 4.5, baseSpeed: 144, unlock: 'Cường hóa KN 1–3',
+        req: { 'long-chau-cuc-pham': 1, 'linh-thach-cuc-pham': 400, 'long-huyet': 24, 'long-cot': 16 } },
+      { stage: 5, name: 'Thần Long',  giai: 'Thần giai',      segs: 30, segDist: 4.6, baseSpeed: 156, unlock: 'Mở CHIÊU CUỐI + Vương miện',
+        req: { 'long-chau-tien-pham': 1, 'linh-thach-tien-pham': 800, 'long-huyet': 48, 'long-cot': 32 } }
+    ];
+
+    const PALETTES = {
+      fire: {
+        name: 'Hỏa Long', outline: '#1a080e', bodyDark: '#6b1218', bodyMid: '#bd261e', bodyLight: '#eb5523',
+        scaleHi: '#ffa630', bellyDark: '#bd7519', bellyLight: '#ffe066', maneDark: '#d9381e', maneMid: '#ff8c1a', maneLight: '#fff48f',
+        horn: '#cf9642', hornHi: '#ffe599', whisker: '#fff6db', claw: '#ffffff', eye: '#fff76b',
+        pearlCore: '#ffffff', pearlMid: '#6bf5ff', pearlOuter: '#1c8cff', eggShell: '#f5e1c8', eggSpot: '#d9381e', eggCrack: '#ffae2b',
+        fire: ['#ffffff', '#fff275', '#ff9d2e', '#e83b1e', '#6e1c24'], lightning: ['#ffffff', '#ffd966', '#ff8c1a'],
+        bannerStyle: 'bg-red-950/90 text-amber-200 border-amber-400', basicIcon: '🔥', basicName: 'Hỏa Long Trảo',
+        sk1: { id: 'fire_breath', icon: '🐉', name: 'Long Viêm Tức', cd: 2.8 },
+        sk2: { id: 'fire_meteor', icon: '🌋', name: 'Thiên Hỏa Giáng', cd: 4.2 },
+        sk3: { id: 'fire_ring',   icon: '☄️', name: 'Hỏa Luân Phượng Vũ', cd: 4.8 },
+        ult: { id: 'ult_fire',    icon: '☀️', name: 'Cửu Thiên Phần Diệt', cd: 6.5 }
+      },
+      jade: {
+        name: 'Thanh Long', outline: '#071718', bodyDark: '#0e4a44', bodyMid: '#188a70', bodyLight: '#36cc8f',
+        scaleHi: '#99ffb3', bellyDark: '#6ca667', bellyLight: '#dbffa3', maneDark: '#126e82', maneMid: '#28c7d4', maneLight: '#c4ffff',
+        horn: '#b8d9a3', hornHi: '#f2ffe0', whisker: '#d9fffa', claw: '#ffffff', eye: '#ffeb55',
+        pearlCore: '#ffffff', pearlMid: '#ffea75', pearlOuter: '#ff8826', eggShell: '#d4f5e9', eggSpot: '#19876e', eggCrack: '#52ffe8',
+        fire: ['#ffffff', '#b8fff6', '#33e6cc', '#128a99', '#0d3d4d'], lightning: ['#ffffff', '#99ffdd', '#42d4ff'],
+        bannerStyle: 'bg-emerald-950/90 text-cyan-200 border-cyan-400', basicIcon: '🍃', basicName: 'Thanh Phong Trảo',
+        sk1: { id: 'jade_thunder', icon: '⚡', name: 'Lôi Vân Trận', cd: 2.8 },
+        sk2: { id: 'jade_tornado', icon: '🌪️', name: 'Long Quyển Phong', cd: 4.2 },
+        sk3: { id: 'jade_blades',  icon: '🌊', name: 'Phong Lôi Trảm', cd: 4.8 },
+        ult: { id: 'ult_jade',     icon: '⛈️', name: 'Cửu Lôi Diệt Thế', cd: 6.5 }
+      },
+      gold: {
+        name: 'Kim Long', outline: '#211408', bodyDark: '#7a4a12', bodyMid: '#cf8a1d', bodyLight: '#fac832',
+        scaleHi: '#fff6a6', bellyDark: '#a66e2e', bellyLight: '#fff8db', maneDark: '#d97b16', maneMid: '#ffcb3d', maneLight: '#ffffff',
+        horn: '#d9c698', hornHi: '#ffffff', whisker: '#ffffff', claw: '#ffffff', eye: '#ff3b30',
+        pearlCore: '#ffffff', pearlMid: '#ff85a2', pearlOuter: '#e62255', eggShell: '#fff5d6', eggSpot: '#d99323', eggCrack: '#ffffff',
+        fire: ['#ffffff', '#fff9b0', '#ffd040', '#f58216', '#8a350f'], lightning: ['#ffffff', '#fff29e', '#ffb833'],
+        bannerStyle: 'bg-amber-950/90 text-yellow-200 border-yellow-300', basicIcon: '✨', basicName: 'Kim Long Trảo',
+        sk1: { id: 'gold_swords', icon: '⚔️', name: 'Kiếm Vũ Hoàng Kim', cd: 2.8 },
+        sk2: { id: 'gold_seal',   icon: '☸️', name: 'Bát Quái Thánh Trận', cd: 4.2 },
+        sk3: { id: 'gold_beam',   icon: '🔆', name: 'Kim Quang Pháo', cd: 4.8 },
+        ult: { id: 'ult_gold',    icon: '👑', name: 'Vạn Pháp Quy Tông', cd: 6.5 }
+      },
+      void: {
+        name: 'Hắc Long', outline: '#090612', bodyDark: '#1f1636', bodyMid: '#3f266b', bodyLight: '#733eb0',
+        scaleHi: '#c285ff', bellyDark: '#522659', bellyLight: '#d470e6', maneDark: '#8c144e', maneMid: '#e62974', maneLight: '#ffa6cc',
+        horn: '#8d7ea8', hornHi: '#e6dbff', whisker: '#f5c2ff', claw: '#f5e6ff', eye: '#ff3864',
+        pearlCore: '#ffffff', pearlMid: '#ff70b8', pearlOuter: '#991aff', eggShell: '#36234f', eggSpot: '#170c26', eggCrack: '#ff52b7',
+        fire: ['#ffffff', '#ffb8f0', '#e639a4', '#7a198f', '#2c0b42'], lightning: ['#ffffff', '#f0a6ff', '#ff4791'],
+        bannerStyle: 'bg-purple-950/95 text-fuchsia-200 border-fuchsia-400', basicIcon: '🩸', basicName: 'U Minh Trảo',
+        sk1: { id: 'void_hole',    icon: '🌑', name: 'Hư Không Cầu', cd: 2.8 },
+        sk2: { id: 'void_eclipse', icon: '🌌', name: 'U Minh Bạo Tạc', cd: 4.2 },
+        sk3: { id: 'void_rifts',   icon: '⚡', name: 'Hư Không Trảm', cd: 4.8 },
+        ult: { id: 'ult_void',     icon: '🕳️', name: 'Hư Không Thôn Phệ', cd: 6.5 }
+      }
+    };
+
+    const BOSS_PALETTES = {
+      xich_giap: {
+        elemStyle: 'fire', stage: 3, scaleBoost: 1.15,
+        outline: '#16080a', bodyDark: '#5e1414', bodyMid: '#a8221e', bodyLight: '#e04a2b', scaleHi: '#ff9b54',
+        bellyDark: '#7c2d12', bellyLight: '#fdba74', maneDark: '#9a3412', maneMid: '#f97316', maneLight: '#fef08a',
+        horn: '#d6d3d1', hornHi: '#ffffff', eye: '#fef08a', whisker: '#fb923c', claw: '#fde68a',
+        pearlOuter: '#ea580c', pearlMid: '#facc15', pearlCore: '#ffffff',
+        fire: ['#ffffff', '#fef08a', '#f97316', '#dc2626', '#450a0a']
+      },
+      huyen_bang: {
+        elemStyle: 'jade', stage: 3, scaleBoost: 1.18,
+        outline: '#091124', bodyDark: '#16386b', bodyMid: '#2563eb', bodyLight: '#38bdf8', scaleHi: '#bae6fd',
+        bellyDark: '#1e3a8a', bellyLight: '#e0f2fe', maneDark: '#0284c7', maneMid: '#7dd3fc', maneLight: '#ffffff',
+        horn: '#7dd3fc', hornHi: '#ffffff', eye: '#e0f2fe', whisker: '#bae6fd', claw: '#e0f2fe',
+        pearlOuter: '#0284c7', pearlMid: '#7dd3fc', pearlCore: '#ffffff',
+        fire: ['#ffffff', '#e0f2fe', '#38bdf8', '#1d4ed8', '#0c1c3d']
+      },
+      loi_minh: {
+        elemStyle: 'void', stage: 4, scaleBoost: 1.22,
+        outline: '#0c0820', bodyDark: '#231963', bodyMid: '#4338ca', bodyLight: '#818cf8', scaleHi: '#fde047',
+        bellyDark: '#312e81', bellyLight: '#fef08a', maneDark: '#ca8a04', maneMid: '#facc15', maneLight: '#ffffff',
+        horn: '#facc15', hornHi: '#ffffff', eye: '#fef08a', whisker: '#fde047', claw: '#fef08a',
+        pearlOuter: '#4338ca', pearlMid: '#facc15', pearlCore: '#ffffff',
+        fire: ['#ffffff', '#fef08a', '#facc15', '#4f46e5', '#1e1b4b']
+      },
+      thien_ha: {
+        elemStyle: 'jade', stage: 4, scaleBoost: 1.26,
+        outline: '#080c1c', bodyDark: '#0f172a', bodyMid: '#1d4ed8', bodyLight: '#60a5fa', scaleHi: '#e879f9',
+        bellyDark: '#312e81', bellyLight: '#c4b5fd', maneDark: '#7e22ce', maneMid: '#c084fc', maneLight: '#ffffff',
+        horn: '#93c5fd', hornHi: '#ffffff', eye: '#f0abfc', whisker: '#93c5fd', claw: '#e0e7ff',
+        pearlOuter: '#7e22ce', pearlMid: '#60a5fa', pearlCore: '#ffffff',
+        fire: ['#ffffff', '#e0e7ff', '#60a5fa', '#7e22ce', '#1e1038']
+      },
+      cuu_tieu: {
+        elemStyle: 'gold', stage: 5, scaleBoost: 1.30,
+        outline: '#1a1004', bodyDark: '#78350f', bodyMid: '#d97706', bodyLight: '#facc15', scaleHi: '#fef9c3',
+        bellyDark: '#065f46', bellyLight: '#6ee7b7', maneDark: '#059669', maneMid: '#34d399', maneLight: '#fef9c3',
+        horn: '#fef08a', hornHi: '#ffffff', eye: '#ffffff', whisker: '#fef08a', claw: '#ffffff',
+        pearlOuter: '#059669', pearlMid: '#fde047', pearlCore: '#ffffff',
+        fire: ['#ffffff', '#fef9c3', '#fde047', '#10b981', '#064e3b']
+      }
+    };
+
+    function px(c, x, y, color, w = 1, h = 1) { c.fillStyle = color; c.fillRect(Math.round(x), Math.round(y), w, h); }
+    function drawPixelCircle(c, cx, cy, r, color) {
+      c.fillStyle = color;
+      const ix = Math.round(cx), iy = Math.round(cy), ir = Math.round(r);
+      for (let dy = -ir; dy <= ir; dy++)
+        for (let dx = -ir; dx <= ir; dx++)
+          if (dx * dx + dy * dy <= ir * ir + ir * 0.4) c.fillRect(ix + dx, iy + dy, 1, 1);
+    }
+    function drawPixelRing(c, cx, cy, r, color, steps = 32) {
+      const ix = Math.round(cx), iy = Math.round(cy);
+      for (let a = 0; a < steps; a++) { const ang = (a / steps) * Math.PI * 2; px(c, ix + Math.cos(ang) * r, iy + Math.sin(ang) * r, color); }
+    }
+    function drawPixelLine(c, x0, y0, x1, y1, color) {
+      c.fillStyle = color;
+      let ix0 = Math.round(x0), iy0 = Math.round(y0);
+      const ix1 = Math.round(x1), iy1 = Math.round(y1);
+      const dx = Math.abs(ix1 - ix0), sx = ix0 < ix1 ? 1 : -1;
+      const dy = -Math.abs(iy1 - iy0), sy = iy0 < iy1 ? 1 : -1;
+      let err = dx + dy;
+      while (true) {
+        c.fillRect(ix0, iy0, 1, 1);
+        if (ix0 === ix1 && iy0 === iy1) break;
+        const e2 = 2 * err;
+        if (e2 >= dy) { err += dy; ix0 += sx; }
+        if (e2 <= dx) { err += dx; iy0 += sy; }
+      }
+    }
+
+
+const MAX_SEGS=30;
+const dragon={x:0,y:0,vx:0,vy:0,angle:0,facing:1,hopPhase:0,headTilt:0,hp:100,invuln:0,segments:[],_init:false};
+for(let i=0;i<MAX_SEGS;i++)dragon.segments.push({x:0,y:0});
+const petDragon=dragon;
+const ptar={x:0,y:0};                       /* vị trí người chơi (mục tiêu của boss) */
+const cds={basic:0,dash:0,sk1:0,sk2:0,sk3:0,ult:0};
+const state={
+  paletteKey:'gold',evoStage:0,mounted:true,activeDragonKey:null,atk:100,
+  time:0,mouthOpenTimer:0,fireBreathTimer:0,dashTimer:0,skyFlashTimer:0,skyFlashColor:'#fff',ultDimTimer:0,
+  enemies:[],enemyShots:[],bossHazards:[],
+  embers:[],hitSparks:[],meleeCombo:0,meleeComboTimer:0,meleeSlashes:[],
+  fireWheels:[],windBlades:[],goldBeams:[],fireParticles:[],
+  meteorTargets:[],meteors:[],explosions:[],shockwaves:[],
+  skyThunders:[],chainArcs:[],tornadoes:[],goldSwords:[],
+  goldSeals:[],voidClaws:[],voidHoles:[],voidEclipses:[],voidPillars:[]
+};
+const floatTexts={push(o){G.floats.push({x:o.x*S,y:o.y*S-70,txt:o.text,c:o.color,life:90})}};
+const POOLS=['enemyShots','bossHazards','embers','hitSparks','meleeSlashes','fireWheels','windBlades','goldBeams','fireParticles','meteorTargets','meteors','explosions','shockwaves','skyThunders','chainArcs','tornadoes','goldSwords','goldSeals','voidClaws','voidHoles','voidEclipses','voidPillars'];
+
+/* ---- tiện ích nối với game ---- */
+const getBaseAtk=()=>state.atk;
+const getCdrMult=()=>1;
+const getSpeedMult=()=>1;
+function addShake(d,p){G.addShake(p*2.2)}
+function addSkyFlash(c,d=0.16){state.skyFlashColor=c;state.skyFlashTimer=d}
+function showBanner(){}
+function pxHurt(d,mult){if(G.P.dead>0)return;G.hurtPlayer(Math.max(1,Math.round(d*mult)))}
+    function spawnExplosion(x, y, colors, radius = 15) {
+      state.explosions.push({ x, y, colors, maxR: radius, life: 0.38, maxLife: 0.38 });
+      for (let i = 0; i < 10; i++) {
+        const a = Math.random() * Math.PI * 2, spd = 30 + Math.random() * 68;
+        state.hitSparks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, color: colors[i % 2 === 0 ? 1 : 2], life: 0.32, maxLife: 0.45 });
+      }
+    }
+
+    function getNearestEnemy(maxRange = 235) {
+      let best = null, bestD = maxRange;
+      for (const en of state.enemies) {
+        const d = Math.hypot(en.x - dragon.x, en.y - dragon.y);
+        if (d < bestD) { bestD = d; best = en; }
+      }
+      return best;
+    }
+
+    function resolveCastAngle(overrideAngle, allowAutoTarget = true) {
+      let ang = dragon.angle;
+      if (typeof overrideAngle === 'number' && !Number.isNaN(overrideAngle)) {
+        ang = overrideAngle;
+      } else if (allowAutoTarget) {
+        const target = getNearestEnemy(235);
+        if (target) ang = Math.atan2(target.y - dragon.y, target.x - dragon.x);
+      }
+      dragon.angle = ang;
+      dragon.facing = Math.cos(ang) >= 0 ? 1 : -1;
+      dragon.headTilt = Math.atan2(Math.sin(ang), Math.abs(Math.cos(ang))) * dragon.facing;
+      return ang;
+    }
+
+
+/* ---- đại diện (proxy) cho kẻ địch của game trong không gian engine ---- */
+const PROX=new WeakMap();
+function syncEnemies(){
+  state.enemies.length=0;
+  const list=H.targets?H.targets(0,0):[];
+  for(const n of list){
+    let p=PROX.get(n);
+    if(!p){p={ref:n,hitFlash:0,vx:0,vy:0};PROX.set(n,p)}
+    p.x=n.x/S;p.y=n.y/S;p.sx=p.x;p.sy=p.y;p.isBoss=!!n.edBoss;p.r=n.edBoss?26:13;
+    state.enemies.push(p);
+  }
+}
+function applyBack(){
+  for(const p of state.enemies){
+    if(p.isBoss)continue;
+    const dx=p.x-p.sx,dy=p.y-p.sy;
+    if(dx||dy){p.ref.x+=dx*S;p.ref.y+=dy*S}
+  }
+}
+function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
+  const hitSet=opts.hitSet||null,pet=!G.rideDragon();
+  for(const en of state.enemies){
+    if(hitSet&&hitSet.has(en))continue;
+    if(Math.hypot(en.x-cx,en.y-cy)>radius+en.r)continue;
+    if(hitSet)hitSet.add(en);
+    if(H.deal)H.deal(en.ref,Math.max(1,Math.round(dmg*(0.92+Math.random()*0.16))),pet);
+  }
+}
+
+    const SKILL_DMG_MULT = {
+      basic: 1.00, // 100% ATK — Đánh thường
+      sk1:   1.20, // 120% ATK — Chiêu 1
+      sk2:   1.40, // 140% ATK — Chiêu 2
+      sk3:   1.60, // 160% ATK — Chiêu 3
+      ult:   2.00  // 200% ATK — Chiêu Cuối
+    };
+
+    function triggerBasicAttack(overrideAngle = null, overrideDist = null) {
+      if (cds.basic > 0) return;
+      cds.basic = 0.24 * getCdrMult();
+      const pal = PALETTES[state.paletteKey], st = state.evoStage;
+      const ang = resolveCastAngle(overrideAngle, true), cos = Math.cos(ang), sin = Math.sin(ang);
+      const hasDist = typeof overrideDist === 'number' && !Number.isNaN(overrideDist);
+      const aimDist = hasDist ? Math.max(16, Math.min(64, overrideDist)) : null;
+      state.mouthOpenTimer = 0.24;
+      const mountedDragon = state.mounted && st >= 1;
+
+      const atk = getBaseAtk();
+      const basicDmg = atk * SKILL_DMG_MULT.basic;
+      if (!mountedDragon) {
+        // Cultivator Sword Qi / Palm Strike when on foot (100% ATK)
+        const combo = state.meleeCombo;
+        state.meleeCombo = (state.meleeCombo + 1) % 3;
+        state.meleeComboTimer = 0.85;
+        const cyanCols = ['#ffffff', '#e0f2fe', '#38bdf8', '#0284c7', '#0c4a6e'];
+        const reach = combo === 2 ? 28 : 22;
+        const hitDist = hasDist ? Math.min(aimDist, reach * 1.45) : (reach * 0.8);
+        const slashOff = hasDist ? Math.max(4, hitDist - reach * 0.55) : 4;
+        state.meleeSlashes.push({ x: dragon.x + cos * slashOff, y: dragon.y - 10 + sin * slashOff, off: slashOff, angle: ang, r: reach, combo, life: 0.18, maxLife: 0.18, colors: cyanCols });
+        const hx = dragon.x + cos * hitDist, hy = dragon.y - 6 + sin * (hitDist * 0.9);
+        damageEnemiesInCircle(hx, hy, reach * 0.9, basicDmg, { skillMult: SKILL_DMG_MULT.basic });
+        for (let k = 0; k < 5; k++) {
+          const a = ang + (Math.random() - 0.5) * 1.2, spd = 30 + Math.random() * 55;
+          state.hitSparks.push({ x: hx, y: hy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, color: cyanCols[k % 3], life: 0.2, maxLife: 0.25 });
+        }
+        addShake(0.08, 1.0);
+        return;
+      }
+
+      const combo = state.meleeCombo;
+      state.meleeCombo = (state.meleeCombo + 1) % 3;
+      state.meleeComboTimer = 0.85;
+      const reach = (24 + st * 4) * (combo === 2 ? 1.25 : 1.0);
+      const hitDist = hasDist ? Math.min(aimDist, reach * 1.35) : (reach * 0.8);
+      const slashOff = hasDist ? Math.max(6, hitDist - reach * 0.5) : 6;
+      state.meleeSlashes.push({ x: dragon.x + cos * slashOff, y: dragon.y - 12 + sin * slashOff, off: slashOff, angle: ang, r: reach, combo, life: combo === 2 ? 0.24 : 0.19, maxLife: combo === 2 ? 0.24 : 0.19, colors: pal.fire });
+
+      const hx = dragon.x + cos * hitDist, hy = dragon.y - 8 + sin * (hitDist * 0.9);
+      damageEnemiesInCircle(hx, hy, reach * 0.85, basicDmg, { skillMult: SKILL_DMG_MULT.basic });
+      for (let k = 0; k < (combo === 2 ? 10 : 5); k++) {
+        const a = ang + (Math.random() - 0.5) * 1.3, spd = 35 + Math.random() * 65;
+        state.hitSparks.push({ x: hx, y: hy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, color: pal.fire[k % 2], life: 0.22, maxLife: 0.28 });
+      }
+      if (combo === 2 && st >= 3) state.shockwaves.push({ x: hx, y: hy, r: 4, maxR: 30, life: 0.25, maxLife: 0.25, colors: pal.fire });
+      addShake(combo === 2 ? 0.16 : 0.1, combo === 2 ? 2.0 : 1.2);
+    }
+
+    function triggerDash(overrideAngle = null, overrideDist = null) {
+      if (state.evoStage < 1) { showBanner('🔒 Cần ấp nở Trứng Rồng lên Bậc 1 (Sơ giai)'); return; }
+      if (!state.mounted) { showBanner('🐉 Hãy nhấn [🐉 Cưỡi Rồng] để dùng kỹ năng Rồng!'); return; }
+      if (cds.dash > 0) return;
+      cds.dash = 1.6 * getCdrMult();
+      const pal = PALETTES[state.paletteKey];
+      const ang = resolveCastAngle(overrideAngle, false);
+      const hasDist = typeof overrideDist === 'number' && !Number.isNaN(overrideDist);
+      const ratio = hasDist ? Math.max(0.28, Math.min(1.2, overrideDist / 92)) : 1.0;
+      state.dashTimer = hasDist ? (0.14 + 0.24 * ratio) : 0.38;
+      dragon.invuln = hasDist ? Math.max(0.26, 0.18 + 0.22 * ratio) : 0.4;
+      const impulse = (hasDist ? (85 + 160 * ratio) : 235) * getSpeedMult();
+      dragon.vx += Math.cos(ang) * impulse;
+      dragon.vy += Math.sin(ang) * impulse;
+      state.shockwaves.push({ x: dragon.x, y: dragon.y - 10, r: 4, maxR: 36, life: 0.32, maxLife: 0.32, colors: pal.fire });
+      addShake(0.14, 1.5);
+    }
+
+    function triggerSkill1(overrideAngle = null, overrideDist = null) {
+      if (state.evoStage < 1) { showBanner('🔒 KN 1 mở khi ấp nở lên Bậc 1 (Sơ giai)'); return; }
+      if (!state.mounted) { showBanner('🐉 Hãy nhấn [🐉 Cưỡi Rồng] để dùng kỹ năng Rồng!'); return; }
+      if (cds.sk1 > 0) return;
+      const pal = PALETTES[state.paletteKey], sk = pal.sk1;
+      cds.sk1 = sk.cd * getCdrMult();
+      const st = state.evoStage, ang = resolveCastAngle(overrideAngle, true), cos = Math.cos(ang), sin = Math.sin(ang);
+      const hasDist = typeof overrideDist === 'number' && !Number.isNaN(overrideDist);
+      const aimDist = hasDist ? Math.max(22, Math.min(135, overrideDist)) : null;
+      const mx = dragon.x + cos * 18, my = dragon.y - 14 + sin * 8, atk = getBaseAtk();
+      const sk1Dmg = atk * SKILL_DMG_MULT.sk1;
+      state.mouthOpenTimer = 0.85; showBanner(`${sk.icon} ${sk.name} (120% ST)`);
+
+      if (sk.id === 'fire_breath') {
+        const hitDist = hasDist ? aimDist : 68;
+        state.fireBreathTimer = st >= 4 ? 1.05 : 0.78;
+        state.fireBreathDist = hitDist;
+        state.fireBreathTick = 0;
+        state.fireBreathDmg = sk1Dmg;
+        state.fireBreathAngle = hasDist ? ang : null;
+        addShake(0.65, 2.0);
+        if (hasDist) state.shockwaves.push({ x: dragon.x + cos * hitDist, y: dragon.y - 6 + sin * hitDist, r: 6, maxR: 38, life: 0.3, maxLife: 0.3, colors: pal.fire });
+      } else if (sk.id === 'jade_thunder') {
+        addSkyFlash('#99ffdd', 0.18); addShake(0.55, 2.8);
+        const count = st >= 4 ? 6 : 4;
+        if (hasDist) {
+          const cx = dragon.x + cos * aimDist, cy = dragon.y - 6 + sin * aimDist;
+          for (let i = 0; i < count; i++) {
+            const rad = i === 0 ? 0 : (14 + (i % 2) * 14);
+            const a = (i / Math.max(1, count - 1)) * Math.PI * 2 + ang;
+            const tx = cx + Math.cos(a) * rad, ty = cy + Math.sin(a) * rad * 0.78;
+            spawnSkyThunder(tx, ty, i * 0.07, pal.lightning, sk1Dmg);
+          }
+        } else {
+          for (let i = 0; i < count; i++) {
+            const tx = mx + cos * (36 + i * 30) + (Math.random() - 0.5) * 24, ty = my + sin * (36 + i * 30) + (Math.random() - 0.5) * 24;
+            spawnSkyThunder(tx, ty, i * 0.08, pal.lightning, sk1Dmg);
+          }
+        }
+      } else if (sk.id === 'gold_swords') {
+        const n = st >= 4 ? 7 : 5;
+        const tx = hasDist ? (dragon.x + cos * aimDist) : null;
+        const ty = hasDist ? (dragon.y - 6 + sin * aimDist) : null;
+        const lifeVal = hasDist ? Math.max(0.18, (aimDist + 24) / 270) : 0.9;
+        for (let i = 0; i < n; i++) {
+          const off = i - (n - 1) / 2;
+          const sx = dragon.x - cos * 14 + Math.cos(ang + Math.PI / 2) * off * 9;
+          const sy = dragon.y - 16 + Math.sin(ang + Math.PI / 2) * off * 9;
+          const a = hasDist ? (Math.atan2(ty - sy, tx - sx) + off * 0.04) : (ang + off * 0.12);
+          state.goldSwords.push({ x: sx, y: sy, angle: a, vx: Math.cos(a) * 270, vy: Math.sin(a) * 270, wait: 0.18 + i * 0.04, life: lifeVal, maxLife: lifeVal, colors: pal.fire, dmg: sk1Dmg });
+        }
+        addShake(0.25, 1.8);
+      } else if (sk.id === 'void_hole') {
+        if (hasDist) {
+          const tx = dragon.x + cos * aimDist, ty = dragon.y - 6 + sin * aimDist;
+          const lifeVal = 0.65 + (aimDist / 135) * 0.55;
+          state.voidHoles.push({ x: mx + cos * 12, y: my + sin * 12, vx: 0, vy: 0, targetX: tx, targetY: ty, r: st >= 4 ? 12 : 9, life: lifeVal, maxLife: lifeVal, colors: pal.fire, tick: 0, tickDmg: sk1Dmg, dmg: sk1Dmg });
+        } else {
+          state.voidHoles.push({ x: mx + cos * 18, y: my + sin * 18, vx: cos * 92, vy: sin * 92, r: st >= 4 ? 12 : 9, life: 1.2, maxLife: 1.2, colors: pal.fire, tick: 0, tickDmg: sk1Dmg, dmg: sk1Dmg });
+        }
+        addShake(0.45, 1.8);
+      }
+    }
+
+    function triggerSkill2(overrideAngle = null, overrideDist = null) {
+      if (state.evoStage < 2) { showBanner('🔒 KN 2 mở khi tiến hóa Trung giai'); return; }
+      if (!state.mounted) { showBanner('🐉 Hãy nhấn [🐉 Cưỡi Rồng] để dùng kỹ năng Rồng!'); return; }
+      if (cds.sk2 > 0) return;
+      const pal = PALETTES[state.paletteKey], sk = pal.sk2;
+      cds.sk2 = sk.cd * getCdrMult();
+      const st = state.evoStage, ang = resolveCastAngle(overrideAngle, true), cos = Math.cos(ang), sin = Math.sin(ang);
+      const hasDist = typeof overrideDist === 'number' && !Number.isNaN(overrideDist);
+      const aimDist = hasDist ? Math.max(24, Math.min(155, overrideDist)) : null;
+      const mx = dragon.x + cos * 18, my = dragon.y - 14 + sin * 8, atk = getBaseAtk();
+      const sk2Dmg = atk * SKILL_DMG_MULT.sk2;
+      state.mouthOpenTimer = 0.8; showBanner(`${sk.icon} ${sk.name} (140% ST)`);
+
+      if (sk.id === 'fire_meteor') {
+        addSkyFlash('#ff5522', 0.18); addShake(0.85, 2.8);
+        const count = st >= 4 ? 7 : 5;
+        const cx = hasDist ? (dragon.x + cos * aimDist) : null;
+        const cy = hasDist ? (dragon.y - 6 + sin * aimDist) : null;
+        for (let i = 0; i < count; i++) {
+          const tx = hasDist
+            ? (cx + (i === 0 ? 0 : (Math.random() - 0.5) * 52))
+            : (mx + cos * (35 + i * 24) + (Math.random() - 0.5) * 60);
+          const ty = hasDist
+            ? (cy + (i === 0 ? 0 : (Math.random() - 0.5) * 36))
+            : (my + sin * (35 + i * 24) + (Math.random() - 0.5) * 44);
+          state.meteorTargets.push({ x: tx, y: ty, life: 0.72 + i * 0.08, maxLife: 0.72 + i * 0.08, colors: pal.fire });
+          state.meteors.push({ x: tx + 52, y: ty - 130 - i * 16, vx: -68, vy: 175, targetY: ty, r: st >= 4 ? 6.0 : 4.8, colors: pal.fire, dmg: sk2Dmg });
+        }
+      } else if (sk.id === 'jade_tornado') {
+        const cx = hasDist ? (dragon.x + cos * aimDist) : null;
+        const cy = hasDist ? (dragon.y - 6 + sin * aimDist) : null;
+        for (let i = 0; i < (st >= 4 ? 2 : 1); i++) {
+          const a = ang + (i === 0 ? 0 : 0.35);
+          const off = i === 0 ? 0 : 22;
+          state.tornadoes.push({
+            x: mx + Math.cos(a) * 14, y: my + Math.sin(a) * 14,
+            vx: Math.cos(a) * 85, vy: Math.sin(a) * 85,
+            targetX: hasDist ? (cx + Math.cos(ang + Math.PI / 2) * off) : undefined,
+            targetY: hasDist ? (cy + Math.sin(ang + Math.PI / 2) * off) : undefined,
+            life: 1.6, maxLife: 1.6, colors: pal.fire, tick: 0, dmg: sk2Dmg
+          });
+        }
+        addShake(0.65, 1.9);
+      } else if (sk.id === 'gold_seal') {
+        const tx = hasDist ? (dragon.x + cos * aimDist) : (mx + cos * 55);
+        const ty = hasDist ? (dragon.y - 6 + sin * aimDist) : (my + sin * 55);
+        state.goldSeals.push({ x: tx, y: ty, r: st >= 4 ? 36 : 28, life: 1.35, maxLife: 1.35, colors: pal.fire, tick: 0, tickDmg: sk2Dmg });
+        addSkyFlash('#fff7b2', 0.18); addShake(0.7, 2.3);
+      } else if (sk.id === 'void_eclipse') {
+        const cx = hasDist ? (dragon.x + cos * aimDist) : (mx + cos * 55);
+        const cy = hasDist ? (dragon.y - 6 + sin * aimDist) : (my + sin * 55);
+        state.voidEclipses.push({ x: cx, y: cy - 42, r: 20, life: 1.45, maxLife: 1.45, colors: pal.fire });
+        for (let i = -1; i <= 1; i++) state.voidPillars.push({ x: cx + i * 38, y: cy, delay: 0.18 + (i + 1) * 0.12, life: 0.9, maxLife: 0.9, colors: pal.fire, tick: 0, tickDmg: sk2Dmg });
+        addSkyFlash('#7a198f', 0.24); addShake(0.85, 2.8);
+      }
+    }
+
+    function triggerSkill3(overrideAngle = null, overrideDist = null) {
+      if (state.evoStage < 3) { showBanner('🔒 KN 3 mở khi tiến hóa Cao giai'); return; }
+      if (!state.mounted) { showBanner('🐉 Hãy nhấn [🐉 Cưỡi Rồng] để dùng kỹ năng Rồng!'); return; }
+      if (cds.sk3 > 0) return;
+      const pal = PALETTES[state.paletteKey], sk = pal.sk3;
+      cds.sk3 = sk.cd * getCdrMult();
+      const ang = resolveCastAngle(overrideAngle, true), cos = Math.cos(ang), sin = Math.sin(ang);
+      const hasDist = typeof overrideDist === 'number' && !Number.isNaN(overrideDist);
+      const aimDist = hasDist ? Math.max(24, Math.min(175, overrideDist)) : null;
+      const mx = dragon.x + cos * 18, my = dragon.y - 14 + sin * 8, atk = getBaseAtk();
+      const sk3Dmg = atk * SKILL_DMG_MULT.sk3;
+      state.mouthOpenTimer = 0.85; showBanner(`${sk.icon} ${sk.name} (160% ST)`);
+
+      if (sk.id === 'fire_ring') {
+        const tx = hasDist ? (dragon.x + cos * aimDist) : undefined;
+        const ty = hasDist ? (dragon.y - 6 + sin * aimDist) : undefined;
+        const orbT = hasDist ? 0.65 : 1.5;
+        const lifeT = hasDist ? (orbT + Math.max(0.28, (aimDist + 36) / 215)) : 2.15;
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          state.fireWheels.push({ x: dragon.x + Math.cos(a) * 34, y: dragon.y - 12 + Math.sin(a) * 24, ang: a, vx: 0, vy: 0, targetX: tx, targetY: ty, orbitTime: orbT, life: lifeT, colors: pal.fire, tick: 0, burnDmg: sk3Dmg, dmg: sk3Dmg });
+        }
+        addShake(0.3, 2.0);
+      } else if (sk.id === 'jade_blades') {
+        const lifeVal = hasDist ? Math.max(0.18, (aimDist + 16) / 230) : 0.72;
+        for (let i = 0; i < 5; i++) {
+          const a = ang + (i - 2) * (hasDist ? 0.12 : 0.16);
+          state.windBlades.push({ x: mx, y: my, angle: a, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, delay: i * 0.04, life: lifeVal, colors: pal.fire, dmg: sk3Dmg });
+        }
+        addSkyFlash('#99ffdd', 0.16); addShake(0.35, 2.2);
+      } else if (sk.id === 'gold_beam') {
+        state.goldBeams.push({ x: mx, y: my, angle: ang, lockedAngle: hasDist ? ang : null, maxDist: hasDist ? Math.max(40, aimDist) : 240, charge: 0.22, life: 0.8, colors: pal.fire, tick: 0, tickDmg: sk3Dmg });
+        addSkyFlash('#fff29e', 0.18); addShake(0.7, 2.6);
+      } else if (sk.id === 'void_rifts') {
+        for (let i = 0; i < 5; i++) {
+          const d = hasDist ? (16 + (i / 4) * Math.max(12, aimDist - 16)) : (24 + i * 24);
+          const tx = (hasDist ? dragon.x : mx) + cos * d;
+          const ty = (hasDist ? (dragon.y - 6) : my) + sin * d;
+          state.voidClaws.push({ x: tx, y: ty, angle: ang + (i % 2 === 0 ? 0.3 : -0.3), delay: i * 0.06, life: 0.48, maxLife: 0.48, colors: pal.fire, tick: 0, tickDmg: sk3Dmg });
+        }
+        addSkyFlash('#8c144e', 0.18); addShake(0.5, 2.6);
+      }
+    }
+
+    function triggerUltimate(overrideAngle = null, overrideDist = null) {
+      if (state.evoStage < 5) { showBanner('🔒 Chiêu Cuối mở khi tiến hóa Thần giai'); return; }
+      if (!state.mounted) { showBanner('🐉 Hãy nhấn [🐉 Cưỡi Rồng] để dùng kỹ năng Rồng!'); return; }
+      if (cds.ult > 0) return;
+      const pal = PALETTES[state.paletteKey], u = pal.ult;
+      cds.ult = u.cd * getCdrMult();
+      const ang = resolveCastAngle(overrideAngle, true), atk = getBaseAtk();
+      const ultDmg = atk * SKILL_DMG_MULT.ult;
+      const hasDist = typeof overrideDist === 'number' && !Number.isNaN(overrideDist);
+      const aimDist = hasDist ? Math.max(0, Math.min(185, overrideDist)) : 0;
+      const ux = hasDist ? (dragon.x + Math.cos(ang) * aimDist) : dragon.x;
+      const uy = hasDist ? (dragon.y - 6 + Math.sin(ang) * aimDist) : dragon.y;
+      state.mouthOpenTimer = 1.3; state.ultDimTimer = 1.7;
+      showBanner(`★ CHIÊU CUỐI: ${u.name} (200% ST) ★`, true);
+
+      // Huge AoE ultimate shockwave hit (200% ATK)
+      damageEnemiesInCircle(ux, uy, 175, ultDmg, { skillMult: SKILL_DMG_MULT.ult });
+
+      if (u.id === 'ult_fire') {
+        addSkyFlash('#ff3b14', 0.34); addShake(1.5, 4.0);
+        state.shockwaves.push({ x: ux, y: uy - 10, r: 8, maxR: 220, life: 0.95, maxLife: 0.95, colors: pal.fire });
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2, d = 55 + (i % 2) * 58, tx = ux + Math.cos(a) * d, ty = uy + Math.sin(a) * d * 0.65;
+          state.meteorTargets.push({ x: tx, y: ty, life: 0.75, maxLife: 0.75, colors: pal.fire });
+          state.meteors.push({ x: tx + 55, y: ty - 145 - (i % 4) * 20, vx: -70, vy: 185, targetY: ty, r: 7.2, colors: pal.fire, dmg: ultDmg });
+        }
+      } else if (u.id === 'ult_jade') {
+        addSkyFlash('#70ffe6', 0.34); addShake(1.5, 4.0);
+        state.shockwaves.push({ x: ux, y: uy - 10, r: 8, maxR: 210, life: 0.9, maxLife: 0.9, colors: pal.fire });
+        for (let k = 0; k < 3; k++) {
+          const a = ang + k * ((Math.PI * 2) / 3);
+          state.tornadoes.push({ x: ux + Math.cos(a) * 24, y: uy + Math.sin(a) * 18, vx: Math.cos(a) * 76, vy: Math.sin(a) * 55, life: 1.9, maxLife: 1.9, colors: pal.fire, tick: 0, dmg: ultDmg });
+        }
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2, d = 60 + (i % 2) * 60, tx = ux + Math.cos(a) * d * 1.15, ty = uy + Math.sin(a) * d * 0.7;
+          spawnSkyThunder(tx, ty, 0.08 + i * 0.07, pal.lightning, ultDmg); pts.push({ x: tx, y: ty });
+        }
+        for (let i = 0; i < pts.length - 1; i++) state.chainArcs.push({ x0: pts[i].x, y0: pts[i].y, x1: pts[i + 1].x, y1: pts[i + 1].y, delay: 0.14 + i * 0.07, life: 0.5, maxLife: 0.5, colors: pal.lightning });
+      } else if (u.id === 'ult_gold') {
+        addSkyFlash('#fff5a8', 0.34); addShake(1.5, 3.8);
+        state.goldSeals.push({ x: ux, y: uy, r: 82, life: 1.85, maxLife: 1.85, colors: pal.fire, grand: true, tick: 0, tickDmg: ultDmg });
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          state.goldSwords.push({ x: ux + Math.cos(a) * 28, y: uy - 12 + Math.sin(a) * 22, angle: a, vx: Math.cos(a) * 270, vy: Math.sin(a) * 270, wait: 0.25 + (i % 4) * 0.08, life: 1.0, maxLife: 1.0, colors: pal.fire, dmg: ultDmg });
+        }
+      } else if (u.id === 'ult_void') {
+        addSkyFlash('#991aff', 0.36); addShake(1.7, 4.2);
+        state.voidEclipses.push({ x: ux, y: uy - 42, r: 30, life: 1.9, maxLife: 1.9, colors: pal.fire });
+        state.voidHoles.push({ x: ux, y: uy - 10, vx: 0, vy: 0, r: 22, life: 1.55, maxLife: 1.55, colors: pal.fire, mega: true, tick: 0, tickDmg: ultDmg, dmg: ultDmg });
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          state.voidClaws.push({ x: ux + Math.cos(a) * 72, y: uy - 10 + Math.sin(a) * 48, angle: a, delay: 0.12 + i * 0.07, life: 0.55, maxLife: 0.55, colors: pal.fire, tick: 0, tickDmg: ultDmg });
+        }
+      }
+    }
+
+    function spawnSkyThunder(tx, ty, delay, colors, dmg = 30, isPet = false) {
+      const pts = [{ x: tx + (Math.random() - 0.5) * 14, y: ty - 200 }];
+      for (let s = 1; s < 7; s++) pts.push({ x: tx + (Math.random() - 0.5) * 20, y: ty - 200 + (s / 7) * 200 });
+      pts.push({ x: tx, y: ty });
+      state.skyThunders.push({ pts, delay, life: 0.4, maxLife: 0.4, colors, dmg, isPet });
+    }
+
+    function drawSculptedHead(c, hx, hy, dir, st, t, pal, elem = state.paletteKey, entity = dragon, scaleMult = 1) {
+      const jawOpen = (entity === dragon ? (state.mouthOpenTimer > 0 || state.fireBreathTimer > 0) : (entity.mouthOpenTimer > 0)) ? 3 : 0;
+      const headScale = (st === 1 ? 0.86 : (st === 2 ? 1.02 : (st === 3 ? 1.16 : (st === 4 ? 1.24 : 1.32)))) * scaleMult;
+      const origHx = Math.round(hx), origHy = Math.round(hy + Math.sin(t * 6.5) * 1.1);
+
+      c.save(); c.translate(origHx, origHy); c.rotate(entity.headTilt || 0); c.scale(headScale, headScale);
+      hx = 0; hy = 0;
+      const rx = (off, w = 1) => dir === 1 ? (hx + off) : (hx - off - w + 1);
+
+      if (st === 5) {
+        c.save(); c.globalAlpha = 0.78;
+        if (elem === 'gold') {
+          drawPixelRing(c, hx - dir * 2, hy - 14, 11, '#fff6a6', 24);
+          for (let r = 0; r < 8; r++) { const a = t * 1.4 + r * (Math.PI / 4); drawPixelLine(c, hx - dir * 2 + Math.cos(a) * 11, hy - 14 + Math.sin(a) * 11, hx - dir * 2 + Math.cos(a) * 15, hy - 14 + Math.sin(a) * 15, '#ffd040'); }
+        } else if (elem === 'void') { drawPixelRing(c, hx - dir * 2, hy - 18, 8, '#e639a4', 18); drawPixelCircle(c, hx - dir * 2, hy - 18, 5, '#090612'); }
+        else { drawPixelRing(c, hx - dir * 1, hy - 18, 8, pal.maneLight, 20); px(c, hx - dir * 1, hy - 26, '#ffffff', 2, 2); }
+        c.restore();
+      }
+
+      if (st >= 2) {
+        if (elem === 'fire') {
+          const strands = st >= 5 ? 9 : (st >= 3 ? 5 : 3);
+          for (let m = 0; m < strands; m++) {
+            const off = m - (strands - 1) / 2, mLen = (st >= 5 ? 20 : 10 + st * 2.2) + (m % 2) * 4 + Math.sin(t * 14 + m * 1.3) * 2.8;
+            const bx = hx - dir * 4, by = hy - 2 + off * 2.1, tx = bx - dir * mLen, ty = by - 4 + Math.sin(t * 10 + m) * 2.8;
+            drawPixelLine(c, bx, by + 1, tx, ty + 1, pal.outline);
+            drawPixelLine(c, bx, by, tx, ty, pal.maneDark); drawPixelLine(c, bx, by - 1, bx + (tx - bx) * 0.78, by - 1 + (ty - by) * 0.78, pal.maneMid);
+            if (st >= 3) px(c, bx + (tx - bx) * 0.45, by - 1 + (ty - by) * 0.45, pal.maneLight, 2, 1);
+          }
+        } else if (elem === 'jade') {
+          const finLen = st >= 5 ? 24 : (8 + st * 2);
+          for (let f = -2; f <= 2; f++) { const by = hy - 3 + f * 2.2, sway = Math.sin(t * 9 + f) * 3.0; drawPixelLine(c, hx - dir * 4, by, hx - dir * (4 + finLen), by - 5 + sway, pal.maneDark); drawPixelLine(c, hx - dir * 4, by - 1, hx - dir * (4 + finLen * 0.85), by - 6 + sway, pal.maneMid); px(c, hx - dir * (4 + finLen), by - 5 + sway, pal.maneLight, 2, 1); }
+          drawPixelRing(c, hx - dir * 10, hy + 2, 3.5, pal.maneLight, 10);
+        } else if (elem === 'gold') {
+          // Lush, long flowing celestial mane behind head (extra long & majestic at Stage 5 Thần Long!)
+          const strands = st >= 5 ? 9 : 4;
+          for (let m = 0; m < strands; m++) {
+            const off = m - (strands - 1) / 2;
+            const mLen = (st >= 5 ? 22 : 9) + (m % 2) * 5 + Math.sin(t * 8 + m * 1.1) * 2.4;
+            const bx = hx - dir * 4, by = hy - 3 + off * 1.9;
+            const mx = bx - dir * (mLen * 0.55), my = by - 2 + Math.sin(t * 7 + m) * 2.2;
+            const tx = bx - dir * mLen, ty = by + 2 + Math.sin(t * 7 - m * 0.7) * 3.2;
+            drawPixelLine(c, bx, by + 1, mx, my + 1, pal.outline); drawPixelLine(c, mx, my + 1, tx, ty + 1, pal.outline);
+            drawPixelLine(c, bx, by, mx, my, pal.maneDark); drawPixelLine(c, mx, my, tx, ty, pal.maneDark);
+            drawPixelLine(c, bx, by - 1, mx, my - 1, pal.maneMid); drawPixelLine(c, mx, my - 1, tx, ty - 1, pal.maneMid);
+            drawPixelLine(c, bx - dir * 2, by - 1, mx, my - 1, pal.maneLight);
+            if (st >= 5) px(c, tx, ty - 1, '#ffffff', 2, 1);
+          }
+        } else if (elem === 'void') {
+          const spikes = st >= 5 ? 7 : 3;
+          for (let s = 0; s < spikes; s++) { const a = (dir === 1 ? Math.PI : 0) + (s - (spikes - 1) / 2) * 0.28 * dir, len = (st >= 5 ? 22 : 8 + st * 2) + (s % 2) * 4; drawPixelLine(c, hx - dir * 3, hy - 2, hx - dir * 3 + Math.cos(a) * len, hy - 2 + Math.sin(a) * len, pal.outline); drawPixelLine(c, hx - dir * 3, hy - 3, hx - dir * 3 + Math.cos(a) * (len - 1), hy - 3 + Math.sin(a) * (len - 1), pal.maneMid); px(c, hx - dir * 3 + Math.cos(a) * len, hy - 2 + Math.sin(a) * len, pal.maneLight, 2, 1); }
+        }
+      }
+
+      if (st >= 2) {
+        const aH = st === 2 ? 8 : (st === 3 ? 12 : (st === 4 ? 15 : 23));
+        const thickHorn = (x0, y0, x1, y1, colMain, colHi) => {
+          drawPixelLine(c, x0 - dir, y0, x1 - dir, y1, pal.outline);
+          drawPixelLine(c, x0 + dir, y0, x1 + dir, y1, pal.outline);
+          drawPixelLine(c, x0, y0 - 1, x1, y1 - 1, pal.outline);
+          drawPixelLine(c, x0, y0, x1, y1, colMain);
+          drawPixelLine(c, x0 + dir * 0.6, y0 - 0.5, x1 + dir * 0.6, y1 - 0.5, colHi);
+        };
+        if (elem === 'fire') {
+          thickHorn(hx - dir * 2, hy - 6, hx - dir * 10, hy - 6 - aH, pal.horn, pal.hornHi);
+          thickHorn(hx + dir, hy - 6, hx - dir * 4, hy - 6 - aH, pal.horn, pal.hornHi);
+          if (st >= 3) { thickHorn(hx - dir * 6, hy - 6 - aH * 0.45, hx - dir * 1, hy - 6 - aH * 0.85, pal.horn, '#ffffff'); thickHorn(hx - dir * 2, hy - 6 - aH * 0.55, hx + dir * 3, hy - 6 - aH * 0.9, pal.horn, '#ffffff'); }
+        } else if (elem === 'jade') {
+          let jx = hx - dir * 1, jy = hy - 6;
+          for (let k = 1; k <= 5; k++) { const nx = jx - dir * (k * 1.1), ny = jy - (aH / 5); thickHorn(jx, jy, nx, ny, pal.horn, pal.hornHi); jx = nx; jy = ny; }
+          thickHorn(hx - dir * 5, hy - 6 - aH * 0.45, hx + dir * 3, hy - 6 - aH * 0.78, pal.horn, pal.scaleHi);
+        } else if (elem === 'gold') {
+          // Thick, long, majestically branched Imperial Dragon Antlers!
+          const b1x = hx - dir * 3, b1y = hy - 7, m1x = hx - dir * 8, m1y = hy - 7 - aH * 0.52, t1x = hx - dir * 13, t1y = hy - 7 - aH;
+          thickHorn(b1x, b1y, m1x, m1y, pal.horn, pal.hornHi);
+          thickHorn(m1x, m1y, t1x, t1y, pal.hornHi, '#ffffff');
+          // Front antler + imperial branches
+          const b2x = hx + dir * 1, b2y = hy - 7, m2x = hx - dir * 3, m2y = hy - 7 - aH * 0.55, t2x = hx - dir * 6, t2y = hy - 7 - aH * 1.05;
+          thickHorn(b2x, b2y, m2x, m2y, pal.horn, pal.hornHi);
+          thickHorn(m2x, m2y, t2x, t2y, pal.hornHi, '#ffffff');
+          // Antler tines (3-point royal crown!)
+          thickHorn(m1x, m1y, m1x + dir * 4, m1y - aH * 0.36, pal.hornHi, '#ffffff');
+          thickHorn(m2x, m2y, m2x + dir * 5, m2y - aH * 0.34, pal.hornHi, '#ffffff');
+          if (st >= 5) {
+            thickHorn(m1x - dir * 2, m1y - aH * 0.22, m1x - dir * 7, m1y - aH * 0.38, pal.horn, pal.hornHi);
+            px(c, hx - 1, hy - 10, '#ff3b30', 3, 3); px(c, hx, hy - 9, '#ffffff', 1, 1); // imperial ruby gem
+          } else px(c, hx - 1, hy - 9, '#ff3b30', 2, 2);
+        } else if (elem === 'void') {
+          thickHorn(hx, hy - 6, hx - dir * 12, hy - 6 - aH * 0.78, pal.horn, pal.maneLight);
+          thickHorn(hx - dir * 12, hy - 6 - aH * 0.78, hx - dir * 18, hy - 4 - aH * 1.02, pal.maneMid, '#ffffff');
+          thickHorn(hx + dir * 3, hy - 7, hx + dir * 8, hy - 12, pal.maneMid, pal.maneLight);
+        }
+      }
+
+      const snoutLen = elem === 'jade' ? 11 : (elem === 'void' ? 9 : 10);
+      px(c, rx(-6, 12), hy - 7, pal.outline, 12, 11); px(c, rx(5, snoutLen), hy - 5, pal.outline, snoutLen, 7);
+      if (elem !== 'void') px(c, rx(5 + snoutLen - 4, 4), hy - 7, pal.outline, 4, 3); else px(c, rx(5 + snoutLen - 3, 4), hy - 4, pal.outline, 4, 4);
+      px(c, rx(4, snoutLen), hy + 2 + jawOpen, pal.outline, snoutLen, 4);
+
+      px(c, rx(-5, 10), hy - 6, pal.bodyDark, 10, 9); px(c, rx(-4, 9), hy - 5, pal.bodyMid, 9, 7); px(c, rx(-2, 6), hy - 5, pal.bodyLight, 6, 3);
+      px(c, rx(5, snoutLen - 1), hy - 4, pal.bodyMid, snoutLen - 1, 5); px(c, rx(6, snoutLen - 3), hy - 4, pal.bodyLight, snoutLen - 3, 2);
+      px(c, rx(5 + snoutLen - 4, 3), hy - 6, pal.scaleHi, 3, 2); px(c, rx(5 + snoutLen - 3, 1), hy - 4, pal.outline, 1, 1);
+
+      if (jawOpen > 0) { px(c, rx(5, 8), hy + 1, pal.fire[3], 8, 2 + jawOpen - 1); px(c, rx(6, 5), hy + 2, pal.fire[0], 5, 2); }
+      px(c, rx(8, 1), hy + 1, '#ffffff', 1, 2); px(c, rx(11, 1), hy + 1, '#ffffff', 1, 2);
+      if (elem === 'void') px(c, rx(9, 1), hy + 2 + jawOpen, '#ffffff', 1, 2);
+      px(c, rx(5, snoutLen - 2), hy + 3 + jawOpen, pal.bodyMid, snoutLen - 2, 2);
+      if (elem === 'void') drawPixelLine(c, rx(8, 1), hy + 5 + jawOpen, rx(11, 1), hy + 8 + jawOpen, pal.maneMid);
+      else { px(c, rx(6, 6), hy + 5 + jawOpen, pal.maneMid, 6, 2); px(c, rx(7, 4), hy + 7 + jawOpen, pal.maneLight, 4, 1); }
+
+      px(c, rx(0, 6), hy - 5, pal.scaleHi, 6, 1); px(c, rx(1, 4), hy - 4, pal.outline, 4, 3);
+      px(c, rx(2, 3), hy - 3, pal.eye, 3, 2); px(c, rx(3, 1), hy - 3, '#ffffff', 1, 1);
+      if (elem === 'void' && st >= 3) drawPixelLine(c, rx(1, 1), hy - 3, rx(-4, 1), hy - 4 + Math.sin(t * 14), pal.eye);
+      px(c, rx(-4, 3), hy - 1, pal.scaleHi, 3, 2);
+
+      c.restore();
+
+      if (st >= 2) {
+        const tilt = entity.headTilt || 0, spd = Math.hypot(entity.vx || 0, entity.vy || 0), moveBlend = Math.min(1, spd / 55);
+        const backAng = spd > 8 ? Math.atan2(-(entity.vy || 0), -(entity.vx || 0)) : (dir === 1 ? Math.PI : 0), perpAng = backAng + Math.PI / 2;
+        const dashing = entity === dragon ? state.dashTimer > 0 : (entity.dashTimer > 0);
+        // Longer, thicker, glowing dragon whiskers (especially lush at Stage 5 Thần Long!)
+        const wSteps = (st >= 5 ? 19 : (st >= 3 ? 11 : 7)) + (dashing ? 3 : 0);
+        const segLen = ((st >= 5 ? 2.4 : 1.9) + moveBlend * 0.9) * headScale;
+        for (let w = 0; w < 2; w++) {
+          const lx = dir * (w === 0 ? 12 : 10) * headScale, ly = (w === 0 ? -2 : 1.5) * headScale;
+          let wx0 = origHx + lx * Math.cos(tilt) - ly * Math.sin(tilt), wy0 = origHy + lx * Math.sin(tilt) + ly * Math.cos(tilt);
+          const sideSpread = w === 0 ? -1 : 1;
+          for (let k = 1; k <= wSteps; k++) {
+            const frac = k / wSteps, ripple = Math.sin(t * (7.5 + moveBlend * 9) - k * 0.55 + w * 2.1) * (1.4 + frac * (3.2 + moveBlend * 1.5)) * headScale;
+            const spread = sideSpread * (1 - frac * 0.45) * (1.6 - moveBlend * 0.4) * headScale;
+            const wx1 = wx0 + Math.cos(backAng) * segLen + Math.cos(perpAng) * (ripple * 0.36 + spread);
+            const wy1 = wy0 + Math.sin(backAng) * segLen + Math.sin(perpAng) * (ripple * 0.36 + spread);
+            if (st >= 5) {
+              // Thick 2-layer luminous whisker for Thần Long!
+              drawPixelLine(c, wx0, wy0 + 1.2, wx1, wy1 + 1.2, pal.maneDark);
+              drawPixelLine(c, wx0, wy0 + 0.5, wx1, wy1 + 0.5, pal.maneMid);
+              drawPixelLine(c, wx0, wy0 - 0.5, wx1, wy1 - 0.5, pal.whisker);
+              if (k === wSteps) drawPixelCircle(c, wx1, wy1, 1.8 * scaleMult, '#ffffff');
+            } else {
+              drawPixelLine(c, wx0, wy0, wx1, wy1, pal.whisker);
+            }
+            wx0 = wx1; wy0 = wy1;
+          }
+        }
+      }
+    }
+
+    function drawDragonBodyAndHead(c, entity, pal, elem, st, t, scaleMult = 1.0) {
+      const dir = entity.facing || 1;
+      const isPlayer = entity === dragon;
+      const segs = entity.segments;
+      const count = Math.min(segs.length, EVO_STAGES[st].segs);
+      const bodyThickness = elem === 'jade' ? 0.94 : (elem === 'gold' ? 1.08 : 1.0);
+      const sizeScale = (st === 1 ? 0.72 : (st === 2 ? 0.86 : (st === 3 ? 0.98 : (st === 4 ? 1.06 : 1.14)))) * bodyThickness * scaleMult;
+      const hoverY = (12 + st * 1.5) * (0.85 + 0.15 * scaleMult);
+
+      c.save();
+      if (!isPlayer && entity.hitFlash > 0) c.globalAlpha = 0.68;
+
+      c.save(); c.globalAlpha = 0.24;
+      for (let i = count - 1; i >= 0; i--) drawPixelCircle(c, segs[i].x, segs[i].y + 3, Math.max(2, (6.0 - (i / count) * 3.5) * sizeScale), '#0a1410');
+      c.restore();
+
+      const pts = [];
+      for (let i = 0; i < count; i++) {
+        const s = segs[i], frac = i / Math.max(1, count - 1), waveY = Math.sin(t * 7.5 - i * 0.46) * (3.5 + st * 0.65) * Math.sin(frac * Math.PI);
+        let baseR = frac < 0.14 ? (5.4 + frac * 10) : (frac < 0.56 ? (6.8 - (frac - 0.14) * 1.8) : Math.max(1.8, 6.0 * (1 - (frac - 0.56) / 0.50)));
+        pts.push({ x: s.x, y: s.y - hoverY + waveY, r: baseR * sizeScale });
+      }
+
+      const tail = pts[pts.length - 1], tailPrev = pts[pts.length - 2], tAng = Math.atan2(tail.y - tailPrev.y, tail.x - tailPrev.x), perpA = tAng + Math.PI / 2;
+      if (elem === 'fire') {
+        const tongues = st >= 5 ? 9 : (st >= 2 ? 5 : 3);
+        for (let f = 0; f < tongues; f++) { const len = (st >= 5 ? 24 : 8 + st * 1.5) * scaleMult + (f % 2) * 5 * scaleMult + Math.sin(t * 15 + f) * 2.8, sp = (f - (tongues - 1) / 2) * 0.24; drawPixelLine(c, tail.x, tail.y, tail.x + Math.cos(tAng + sp) * len, tail.y + Math.sin(tAng + sp) * len, pal.maneDark); drawPixelLine(c, tail.x, tail.y, tail.x + Math.cos(tAng + sp) * len * 0.72, tail.y + Math.sin(tAng + sp) * len * 0.72, pal.maneMid); if (st >= 3) px(c, tail.x + Math.cos(tAng + sp) * len * 0.45, tail.y + Math.sin(tAng + sp) * len * 0.45, pal.maneLight, 2, 2); }
+      } else if (elem === 'jade') {
+        const fanLen = (st >= 5 ? 26 : 9 + st * 1.7) * scaleMult;
+        for (let r = -4; r <= 4; r++) { const sp = r * 0.19 + Math.sin(t * 10 + r) * 0.08, l = fanLen * (1 - Math.abs(r) * 0.07); drawPixelLine(c, tail.x, tail.y, tail.x + Math.cos(tAng + sp) * l, tail.y + Math.sin(tAng + sp) * l, pal.maneDark); drawPixelLine(c, tail.x, tail.y, tail.x + Math.cos(tAng + sp) * (l - 1.5), tail.y + Math.sin(tAng + sp) * (l - 1.5), Math.abs(r) % 2 === 0 ? pal.maneLight : pal.maneMid); }
+      } else if (elem === 'gold') {
+        // Grand Flowing Celestial Dragon Tail Plume (extra long & multi-ribboned at Stage 5 Thần Long!)
+        const sLen = (st >= 5 ? 32 : 12 + st * 1.7) * scaleMult;
+        const tipX = tail.x + Math.cos(tAng) * sLen, tipY = tail.y + Math.sin(tAng) * sLen;
+        const midX = tail.x + Math.cos(tAng) * (sLen * 0.45), midY = tail.y + Math.sin(tAng) * (sLen * 0.45);
+        // Flowing golden tail ribbons
+        const ribbons = st >= 5 ? 7 : 3;
+        for (let r = 0; r < ribbons; r++) {
+          const off = r - (ribbons - 1) / 2;
+          const sway = Math.sin(t * 8 + r * 1.1) * 3.5 * scaleMult;
+          const rLen = sLen * (1.05 - Math.abs(off) * 0.11);
+          const rx1 = tail.x + Math.cos(tAng + off * 0.16) * (rLen * 0.55) + Math.cos(perpA) * sway * 0.4;
+          const ry1 = tail.y + Math.sin(tAng + off * 0.16) * (rLen * 0.55) + Math.sin(perpA) * sway * 0.4;
+          const rx2 = tail.x + Math.cos(tAng + off * 0.22) * rLen + Math.cos(perpA) * sway;
+          const ry2 = tail.y + Math.sin(tAng + off * 0.22) * rLen + Math.sin(perpA) * sway;
+          drawPixelLine(c, tail.x, tail.y, rx1, ry1, pal.maneDark);
+          drawPixelLine(c, rx1, ry1, rx2, ry2, pal.maneMid);
+          if (Math.abs(off) <= 1) drawPixelLine(c, tail.x, tail.y, rx2, ry2, pal.maneLight);
+        }
+        // Central Divine Spear Fin
+        drawPixelLine(c, tail.x, tail.y, midX + Math.cos(perpA) * 6.5 * scaleMult, midY + Math.sin(perpA) * 6.5 * scaleMult, pal.maneMid);
+        drawPixelLine(c, tail.x, tail.y, midX - Math.cos(perpA) * 6.5 * scaleMult, midY - Math.sin(perpA) * 6.5 * scaleMult, pal.maneMid);
+        drawPixelLine(c, midX + Math.cos(perpA) * 6.5 * scaleMult, midY + Math.sin(perpA) * 6.5 * scaleMult, tipX, tipY, pal.maneLight);
+        drawPixelLine(c, midX - Math.cos(perpA) * 6.5 * scaleMult, midY - Math.sin(perpA) * 6.5 * scaleMult, tipX, tipY, pal.maneLight);
+        drawPixelLine(c, tail.x, tail.y, tipX, tipY, '#ffffff');
+      } else if (elem === 'void') {
+        const bLen = (st >= 5 ? 26 : 10 + st * 1.7) * scaleMult, tipX = tail.x + Math.cos(tAng) * bLen, tipY = tail.y + Math.sin(tAng) * bLen;
+        const bLX = tail.x + Math.cos(tAng) * 4 + Math.cos(perpA) * 7.5 * scaleMult, bLY = tail.y + Math.sin(tAng) * 4 + Math.sin(perpA) * 7.5 * scaleMult;
+        const bRX = tail.x + Math.cos(tAng) * 4 - Math.cos(perpA) * 7.5 * scaleMult, bRY = tail.y + Math.sin(tAng) * 4 - Math.sin(perpA) * 7.5 * scaleMult;
+        drawPixelLine(c, bLX, bLY, tipX, tipY, pal.outline); drawPixelLine(c, bRX, bRY, tipX, tipY, pal.outline);
+        drawPixelLine(c, tail.x, tail.y, bLX, bLY, pal.maneMid); drawPixelLine(c, tail.x, tail.y, bRX, bRY, pal.maneMid); drawPixelLine(c, tail.x, tail.y, tipX, tipY, pal.maneLight);
+      }
+
+      const drawDragonLeg = (idx, isFar, isFront) => {
+        if (idx >= pts.length) return;
+        const p = pts[idx], legScale = Math.max(0.75, sizeScale), phase = isFar ? Math.PI : 0;
+        const slashBoost = (isPlayer && isFront && state.meleeSlashes.length > 0) ? 5.5 : 0;
+        const sw = Math.sin(t * 7.5 - idx * 0.4 + phase) * 2.4;
+        const sx = p.x + (isFar ? dir * 2.5 : -dir * 0.5), sy = p.y + (isFar ? 0.5 : 1.5);
+        const ex = sx - dir * (3.6 * legScale) + sw * 0.5, ey = sy + p.r * 0.72 + 4.8 * legScale;
+        const wx = ex + dir * ((isFront ? 7.2 : 5.4) * legScale + slashBoost) + sw, wy = ey + (isFront ? 2.6 : 3.6) * legScale - slashBoost * 0.45;
+        const mainCol = isFar ? pal.bodyDark : pal.bodyMid, hiCol = isFar ? pal.bodyMid : pal.bodyLight;
+        // Thick muscular upper arm
+        for (let o = -1.5; o <= 1.5; o += 1) drawPixelLine(c, sx + o, sy, ex + o, ey, pal.outline);
+        drawPixelLine(c, sx, sy, ex, ey, mainCol);
+        if (!isFar) { drawPixelLine(c, sx + dir, sy, ex + dir, ey - 1, hiCol); drawPixelCircle(c, sx, sy + 1, 2.5 * legScale, pal.outline); drawPixelCircle(c, sx, sy + 1, 1.9 * legScale, mainCol); }
+        // Flowing 3-strand elbow mane plumes (extra majestic at Stage 5!)
+        if (st >= 2 && !isFar) {
+          const pLen = (st >= 5 ? 8.0 : 4.8) * legScale;
+          for (let f = -1; f <= 1; f++) {
+            const fy = ey + f * 1.4, fSway = Math.sin(t * 10 + f) * 1.2;
+            drawPixelLine(c, ex - dir, fy, ex - dir * pLen, fy - 2 + fSway, pal.maneDark);
+            drawPixelLine(c, ex - dir, fy - 0.8, ex - dir * (pLen * 0.82), fy - 2.6 + fSway, pal.maneMid);
+            if (st >= 5 && f === 0) drawPixelLine(c, ex - dir * 2, fy - 0.8, ex - dir * (pLen * 0.65), fy - 2.4 + fSway, pal.maneLight);
+          }
+        }
+        // Armored forearm & wrist gauntlet
+        drawPixelLine(c, ex, ey - 1.4, wx, wy - 1.4, pal.outline); drawPixelLine(c, ex, ey + 1.4, wx, wy + 1.4, pal.outline);
+        drawPixelLine(c, ex, ey, wx, wy, mainCol);
+        if (!isFar) drawPixelLine(c, ex, ey - 0.8, wx, wy - 0.8, hiCol);
+        drawPixelCircle(c, wx, wy, 2.5 * legScale, pal.outline);
+        drawPixelCircle(c, wx, wy, 1.8 * legScale, mainCol);
+        if (!isFar) drawPixelCircle(c, wx + dir * 0.5, wy - 0.5, 1.0 * legScale, pal.scaleHi);
+
+        // Imperial 5-Talon Sculpted Dragon Claws (thick, sharply hooked 2-jointed talons with gleaming tips!)
+        const clawCol = isFar ? '#cbd5e1' : pal.claw;
+        const clawBaseCol = isFar ? pal.bodyMid : pal.hornHi;
+        const talons = [
+          { dx: 4.2, dy: -2.2, tipDx: 6.4, tipDy: -0.6 },
+          { dx: 4.8, dy: -0.2, tipDx: 6.6, tipDy:  1.8 },
+          { dx: 4.0, dy:  1.8, tipDx: 5.0, tipDy:  3.9 },
+          { dx: 1.8, dy:  3.0, tipDx: 1.6, tipDy:  5.0 },
+          { dx:-2.6, dy:  1.8, tipDx:-3.8, tipDy:  3.6 } // 5th Imperial Dewclaw!
+        ];
+        const numTalons = st >= 5 ? 5 : (st >= 2 ? 4 : 3);
+        for (let k = 0; k < numTalons; k++) {
+          const tl = talons[k];
+          const kx = wx + dir * tl.dx * legScale, ky = wy + tl.dy * legScale;
+          const tx = wx + dir * tl.tipDx * legScale, ty = wy + tl.tipDy * legScale;
+          // Bold outline for crisp readability
+          drawPixelLine(c, wx, wy + 1.1, kx, ky + 1.1, pal.outline);
+          drawPixelLine(c, kx, ky + 1.1, tx, ty + 1.1, pal.outline);
+          drawPixelLine(c, wx, wy - 0.6, kx, ky - 0.6, pal.outline);
+          // Knuckle joint + razor-sharp hooked tip
+          drawPixelLine(c, wx, wy, kx, ky, clawBaseCol);
+          drawPixelLine(c, kx, ky, tx, ty, clawCol);
+          px(c, tx, ty, '#ffffff', 1.5, 1.5);
+        }
+      };
+
+      const frontLegIdx = Math.min(pts.length - 2, Math.floor(pts.length * 0.22));
+      const backLegIdx = Math.min(pts.length - 2, Math.floor(pts.length * 0.60));
+      drawDragonLeg(frontLegIdx, true, true);
+      if (st >= 2) drawDragonLeg(backLegIdx, true, false);
+
+      for (let i = pts.length - 1; i >= 0; i--) drawPixelCircle(c, pts[i].x, pts[i].y, pts[i].r + 1.2, pal.outline);
+      if (elem === 'fire') { for (let i = pts.length - 2; i >= 1; i -= 2) { const p = pts[i], spH = st >= 3 ? 6 : 3.5; drawPixelLine(c, p.x, p.y - p.r, p.x - dir * 3, p.y - p.r - spH, pal.maneDark); drawPixelLine(c, p.x + dir, p.y - p.r, p.x - dir * 2, p.y - p.r - spH * 0.7, pal.maneMid); } }
+      else if (elem === 'jade') { for (let i = pts.length - 2; i >= 1; i--) { const p = pts[i], prev = pts[i - 1], finH = 3.5 + Math.sin(t * 10 - i * 0.6) * 1.4; drawPixelLine(c, p.x, p.y - p.r - finH, prev.x, prev.y - prev.r - finH, pal.maneLight); drawPixelLine(c, p.x, p.y - p.r, p.x, p.y - p.r - finH, pal.maneMid); } }
+      else if (elem === 'gold') { for (let i = pts.length - 2; i >= 1; i -= 2) { const p = pts[i]; px(c, p.x - 1, p.y - p.r - 4, pal.maneDark, 3, 4); px(c, p.x, p.y - p.r - 5, pal.maneLight, 1, 4); } }
+      else if (elem === 'void') { for (let i = pts.length - 2; i >= 1; i -= 2) { const p = pts[i], spH = st >= 3 ? 7 : 4.5; drawPixelLine(c, p.x, p.y - p.r, p.x - dir * 2, p.y - p.r - spH, pal.outline); drawPixelLine(c, p.x, p.y - p.r, p.x - dir * 1, p.y - p.r - spH + 1, pal.maneMid); px(c, p.x - dir * 2, p.y - p.r - spH, pal.maneLight); } }
+
+      for (let i = pts.length - 1; i >= 1; i--) {
+        const p = pts[i];
+        drawPixelCircle(c, p.x, p.y, p.r, pal.bodyDark); drawPixelCircle(c, p.x, p.y - 0.8, Math.max(1, p.r - 1.2), pal.bodyMid);
+        if (p.r >= 3) { px(c, p.x - 2, p.y + p.r - 3, pal.bellyDark, 4, 3); px(c, p.x - 1, p.y + p.r - 2, pal.bellyLight, 3, 2); }
+        if (elem === 'gold' && p.r >= 2.8) { px(c, p.x - 1, p.y - 2, pal.scaleHi, 3, 1); if (i % 2 === 0) px(c, p.x, p.y - 3, '#ffffff', 1, 1); }
+        else if (elem === 'void' && i % 2 === 0 && p.r >= 2.6) { px(c, p.x - 1, p.y - 1, pal.maneMid, 2, 1); px(c, p.x, p.y - 1, pal.maneLight, 1, 1); }
+        else if (i % 2 === 0 && p.r >= 2.6) { px(c, p.x, p.y - 1, pal.bodyLight, 2, 1); px(c, p.x, p.y - 2, pal.scaleHi, 1, 1); }
+      }
+
+      drawDragonLeg(frontLegIdx, false, true);
+      if (st >= 2) drawDragonLeg(backLegIdx, false, false);
+      drawSculptedHead(c, Math.round(pts[0].x), Math.round(pts[0].y), dir, st, t, pal, elem, entity, scaleMult);
+
+      if (st >= 2) {
+        const pearls = st >= 5 ? 2 : 1;
+        for (let p = 0; p < pearls; p++) {
+          const a = t * 3.5 + p * Math.PI, ox = pts[0].x + dir * 18 * scaleMult + Math.cos(a) * 7, oy = pts[0].y + Math.sin(a) * 5;
+          drawPixelCircle(c, ox, oy, 3.2, pal.pearlOuter); drawPixelCircle(c, ox, oy, 2.0, pal.pearlMid); px(c, ox - 1, oy - 1, pal.pearlCore, 2, 2);
+        }
+      }
+      c.restore();
+    }
+
+    // ==================== XIANXIA CULTIVATOR & NPC TỔ LONG DRAWING ====================
+    function drawCultivatorPixel(c, cx, cy, dir, moving, t, mounted = false) {
+      const ix = Math.round(cx), iy = Math.round(cy);
+      const bob = mounted ? Math.sin(t * 7.5) * 0.9 : (moving ? Math.abs(Math.sin(dragon.hopPhase)) * 1.8 : Math.sin(t * 4.5) * 0.6);
+      const step = moving && !mounted ? Math.sin(dragon.hopPhase) * 2.0 : 0;
+      const y0 = Math.round(iy - bob);
+
+      // Ground shadow when on foot
+      if (!mounted) {
+        c.save(); c.globalAlpha = 0.28;
+        drawPixelCircle(c, ix, iy + 2, 7.5, '#0a1410');
+        c.restore();
+      }
+
+      // 1. Long flowing black hair back layer
+      px(c, ix - 7, y0 - 20, '#14171f', 14, 15);
+      px(c, ix - 6, y0 - 19, '#232836', 12, 13);
+
+      // 2. White boots (stepping when walking, tucked when riding)
+      if (!mounted) {
+        px(c, ix - 4, y0 - 2 + Math.round(step), '#1f2937', 4, 3);
+        px(c, ix - 3, y0 - 1 + Math.round(step), '#e2e8f0', 2, 2);
+        px(c, ix + 1, y0 - 2 - Math.round(step), '#1f2937', 4, 3);
+        px(c, ix + 2, y0 - 1 - Math.round(step), '#e2e8f0', 2, 2);
+      }
+
+      // 3. White-to-Cyan Gradient Hanfu Robe & Flowing Sleeves (matching user sprite!)
+      // Outer robe outline
+      px(c, ix - 6, y0 - 12, '#1e293b', 12, 11);
+      // Wide flowing sleeves
+      px(c, ix - 9, y0 - 10, '#1e293b', 4, 6);
+      px(c, ix + 5, y0 - 10, '#1e293b', 4, 6);
+      px(c, ix - 8, y0 - 9, '#f1f5f9', 3, 2); px(c, ix - 8, y0 - 7, '#67e8f9', 3, 2);
+      px(c, ix + 5, y0 - 9, '#f1f5f9', 3, 2); px(c, ix + 5, y0 - 7, '#67e8f9', 3, 2);
+      // Inner Hanfu torso (white upper -> icy cyan lower skirt)
+      px(c, ix - 5, y0 - 11, '#f8fafc', 10, 4);
+      px(c, ix - 2, y0 - 11, '#7dd3fc', 4, 4); // cyan inner collar
+      px(c, ix - 5, y0 - 6, '#e0f2fe', 10, 2);
+      px(c, ix - 5, y0 - 4, '#67e8f9', 10, 2); // cyan gradient hem
+      px(c, ix - 4, y0 - 2, '#f8fafc', 8, 1);  // crisp white bottom trim
+      // Dark teal waist sash + diagonal black sword strap
+      px(c, ix - 5, y0 - 7, '#164e63', 10, 2);
+      drawPixelLine(c, ix + dir * 3, y0 - 11, ix - dir * 1, y0 - 7, '#111827');
+      // Hands
+      px(c, ix - 7, y0 - 5, '#fed7aa', 2, 2);
+      px(c, ix + 5, y0 - 5, '#fed7aa', 2, 2);
+
+      // 4. Head, Hair Bun (Topknot), Silver Hairpin & Cute Xianxia Face
+      // Topknot bun + silver hairpin
+      px(c, ix - 3, y0 - 25, '#111827', 6, 4);
+      px(c, ix - 2, y0 - 24, '#334155', 4, 2);
+      px(c, ix - 2, y0 - 23, '#cbd5e1', 4, 1); // bun band
+      px(c, ix + 3, y0 - 22, '#e2e8f0', 3, 2); // hairpin ornament
+      // Hair crown
+      px(c, ix - 6, y0 - 22, '#111827', 12, 4);
+      px(c, ix - 5, y0 - 21, '#272e3f', 10, 2);
+      // Face
+      px(c, ix - 5, y0 - 19, '#1f2937', 10, 8);
+      px(c, ix - 4, y0 - 18, '#fde8d7', 8, 6);
+      px(c, ix - 5, y0 - 16, '#fed7aa', 1, 2); // left ear
+      px(c, ix + 4, y0 - 16, '#fed7aa', 1, 2); // right ear
+      // Expressive RPG Eyes (shifted slightly toward facing dir)
+      const ex = dir > 0 ? 1 : 0;
+      px(c, ix - 3 + ex, y0 - 16, '#334155', 2, 3);
+      px(c, ix + 1 + ex, y0 - 16, '#334155', 2, 3);
+      px(c, ix - 3 + ex, y0 - 16, '#ffffff', 1, 1);
+      px(c, ix + 1 + ex, y0 - 16, '#ffffff', 1, 1);
+    }
+
+    function drawEnemy(c, en, t) {
+      const ix = Math.round(en.x), iy = Math.round(en.y);
+      const dir = (en.vx < -4) ? -1 : ((en.vx > 4) ? 1 : (ptar.x >= en.x ? 1 : -1));
+      const bob = Math.sin(t * (en.isBoss ? 4.2 : 6.8) + en.x * 0.1) * (en.isBoss ? 2.4 : 1.5);
+      const flash = en.hitFlash > 0;
+      const c1 = flash ? '#ffffff' : en.col1;
+      const c2 = flash ? '#ffffff' : en.col2;
+      const acc = flash ? '#ffffff' : (en.accent || en.eye);
+
+      if (en.isBoss) {
+        const bPal = BOSS_PALETTES[en.species] || BOSS_PALETTES.xich_giap;
+        // Subtle elemental ground aura underneath the Boss Dragon
+        c.save();
+        c.globalAlpha = 0.42;
+        drawPixelRing(c, ix, iy + 3, 24 + Math.sin(t * 6) * 2, bPal.maneMid, 28);
+        c.globalAlpha = 0.65;
+        if (en.species === 'xich_giap') {
+          for (let k = 0; k < 4; k++) { const a = t * 2.2 + k * 1.57; px(c, ix + Math.cos(a) * 24, iy - 6 - ((t * 22 + k * 9) % 18), '#fde047', 2, 2); }
+        } else if (en.species === 'huyen_bang') {
+          for (let k = 0; k < 4; k++) { const a = t * 2.3 + k * 1.57; const sx = ix + Math.cos(a) * 26, sy = iy - 12 + Math.sin(a) * 10; drawPixelLine(c, sx, sy - 3, sx, sy + 3, '#e0f2fe'); drawPixelLine(c, sx - 2, sy, sx + 2, sy, '#38bdf8'); }
+        } else if (en.species === 'loi_minh') {
+          for (let k = 0; k < 2; k++) { const a = t * 5 + k * 3.14; drawPixelLine(c, ix + Math.cos(a) * 18, iy - 12, ix + Math.cos(a + 0.5) * 28, iy - 18 + Math.sin(t * 30 + k) * 4, '#fef08a'); }
+        } else if (en.species === 'thien_ha') {
+          drawPixelRing(c, ix, iy + 3, 30, '#c084fc', 24);
+          for (let k = 0; k < 5; k++) { const a = t * 1.8 + k * 1.25; px(c, ix + Math.cos(a) * 28, iy - 10 + Math.sin(a) * 12, '#ffffff', 2, 2); }
+        } else {
+          for (let r = 0; r < 9; r++) { const a = t * 1.2 + (r / 9) * Math.PI * 2; drawPixelLine(c, ix + Math.cos(a) * 22, iy + 3 + Math.sin(a) * 11, ix + Math.cos(a) * 29, iy + 3 + Math.sin(a) * 14, r % 2 ? '#fef9c3' : '#34d399'); }
+        }
+        c.restore();
+
+        // Render Boss Dragon with the EXACT SAME sculpted Eastern Dragon anatomy as our dragon!
+        drawDragonBodyAndHead(c, en, bPal, bPal.elemStyle, bPal.stage, t, bPal.scaleBoost);
+        return;
+      }
+
+      // Ground shadow for regular creatures
+      c.save(); c.globalAlpha = 0.28; drawPixelCircle(c, ix, iy + en.r * 0.45, en.r * 0.98, '#080b12'); c.restore();
+      {
+        const my = iy - 4 + bob;
+        const rx = (off, w = 1) => dir === 1 ? (ix + off) : (ix - off - w + 1);
+        const outline = '#090612';
+        // Stronger realm variant (tierVariant === 1) gets a pulsing spirit aura ring!
+        if (en.tierVariant === 1) {
+          c.save(); c.globalAlpha = 0.48;
+          drawPixelRing(c, ix, iy + 2, en.r + 4 + Math.sin(t * 7) * 1.2, acc, 18);
+          c.restore();
+        }
+
+        if (en.species === 'thanh_xa') {
+          // 1. THANH XÀ YÊU: Sculpted Emerald Cobra/Viper with S-curved body, flared hood, fangs & poison mist
+          for (let s = 6; s >= 1; s--) {
+            const frac = s / 6;
+            const sx = ix - dir * (2 + s * 3.4), sy = my + 4 + Math.sin(t * 8.5 - s * 1.1) * (1.8 + frac * 1.8);
+            const sr = Math.max(2.0, 5.2 - s * 0.55);
+            drawPixelCircle(c, sx, sy, sr + 1.1, outline);
+            drawPixelCircle(c, sx, sy, sr, c1);
+            drawPixelCircle(c, sx, sy - 0.8, Math.max(1, sr - 1.1), c2);
+            if (s % 2 === 0 && sr >= 2.6) px(c, sx - 1, sy - 1, '#fef08a', 2, 1); // diamond scale spot
+            if (sr >= 2.8) px(c, sx - 1, sy + sr - 2, '#bbf7d0', 2, 1); // belly scale
+          }
+          // Flared Cobra Hood + twin gold eye-spots
+          drawPixelCircle(c, ix - dir * 1, my - 3, 7.2, outline);
+          drawPixelCircle(c, ix - dir * 1, my - 3, 6.0, c1);
+          px(c, rx(-5, 8), my - 6, c2, 8, 5);
+          px(c, rx(-4, 2), my - 4, '#fde047', 2, 2); // hood marking
+          // Angular Viper Head & Snout
+          px(c, rx(-2, 9), my - 8, outline, 9, 6);
+          px(c, rx(-1, 8), my - 7, c1, 8, 4);
+          px(c, rx(1, 6), my - 7, c2, 6, 2);
+          // Glowing Slit Eye + White Fang + Forked Tongue
+          px(c, rx(3, 3), my - 6, outline, 3, 2);
+          px(c, rx(4, 2), my - 6, '#fef08a', 2, 2);
+          px(c, rx(6, 1), my - 3, '#ffffff', 1, 2); // fang
+          if (Math.sin(t * 10) > 0.1) {
+            drawPixelLine(c, ix + dir * 7, my - 4, ix + dir * 11, my - 4, '#f43f5e');
+            px(c, ix + dir * 12, my - 5, '#f43f5e', 1, 1);
+            px(c, ix + dir * 12, my - 3, '#f43f5e', 1, 1);
+          }
+          // Drifting emerald venom bubbles
+          for (let v = 0; v < 2; v++) {
+            const vx = ix + Math.sin(t * 4.2 + v * 3) * 8, vy = my - 9 - ((t * 14 + v * 6) % 10);
+            px(c, vx, vy, v ? '#86efac' : '#4ade80', 2, 2);
+          }
+        } else if (en.species === 'hoa_linh_giao') {
+          // 2. HỎA LINH GIAO: Sculpted Crimson Fire-Drake with arching tail, flame crest, horns & clawed forelegs
+          for (let s = 5; s >= 1; s--) {
+            const sx = ix - dir * (2 + s * 3.8), sy = my + 2 + Math.sin(t * 9 - s * 0.9) * 2.4;
+            const sr = Math.max(2.2, 5.8 - s * 0.65);
+            drawPixelCircle(c, sx, sy, sr + 1.1, outline);
+            drawPixelCircle(c, sx, sy, sr, c1);
+            drawPixelCircle(c, sx, sy - 0.8, Math.max(1, sr - 1.2), c2);
+            if (s % 2 === 1) drawPixelLine(c, sx, sy - sr, sx - dir * 2, sy - sr - 3.5, '#fde047'); // flame spine
+            if (sr >= 3) px(c, sx - 1, sy + sr - 2, '#fed7aa', 3, 2); // golden belly
+          }
+          // Blazing tail tip
+          const tx = ix - dir * 22, ty = my + 2 + Math.sin(t * 9 - 4.5) * 2.4;
+          drawPixelLine(c, tx, ty, tx - dir * 5, ty - 3 + Math.sin(t * 16) * 2, '#f97316');
+          drawPixelLine(c, tx, ty, tx - dir * 3, ty - 2, '#fef08a');
+          // Foreleg with 2-talon claw
+          const lx = ix + dir * 2, ly = my + 4 + Math.sin(t * 9) * 1.2;
+          drawPixelLine(c, ix, my + 2, lx, ly + 4, outline);
+          drawPixelLine(c, ix, my + 2, lx, ly + 3, c1);
+          px(c, lx + dir * 1, ly + 3, '#fef08a', 2, 1);
+          // Drake Head + Swept-back Horns + Flame Crest
+          drawPixelLine(c, ix - dir * 2, my - 7, ix - dir * 8, my - 13, '#fef08a');
+          drawPixelLine(c, ix + dir * 1, my - 7, ix - dir * 4, my - 14, '#fb923c');
+          px(c, rx(-4, 11), my - 8, outline, 11, 8);
+          px(c, rx(-3, 9), my - 7, c1, 9, 6);
+          px(c, rx(0, 7), my - 7, c2, 7, 3);
+          px(c, rx(5, 5), my - 5, outline, 5, 4); // snout
+          px(c, rx(5, 4), my - 4, c2, 4, 2);
+          px(c, rx(6, 3), my - 2, '#fef08a', 3, 1); // glowing ember jaw
+          px(c, rx(2, 3), my - 6, outline, 3, 2);
+          px(c, rx(3, 2), my - 6, '#fef08a', 2, 2);
+          // Rising embers
+          px(c, ix + Math.cos(t * 6.5) * 8, my - 10 - ((t * 18) % 10), '#fef08a', 2, 2);
+          px(c, ix - Math.sin(t * 5.2) * 7, my - 8 - ((t * 14 + 5) % 9), '#fb923c', 1, 2);
+        } else if (en.species === 'phong_van_thu') {
+          // 3. PHONG VÂN THÚ: Sculpted Winged Wind-Cloud Spirit Beast with articulated flapping wings & cloud tail
+          const flap = Math.sin(t * 13) * 5.5;
+          // Swirling wind aura ring
+          c.save(); c.globalAlpha = 0.42; drawPixelRing(c, ix, my + 2, 13 + Math.sin(t * 9) * 1.5, '#bae6fd', 16); c.restore();
+          // Back Wing (far)
+          drawPixelLine(c, ix - dir * 2, my - 4, ix - dir * 10, my - 12 + flap, '#0284c7');
+          drawPixelLine(c, ix - dir * 2, my - 3, ix - dir * 13, my - 9 + flap, '#7dd3fc');
+          drawPixelLine(c, ix - dir * 3, my - 2, ix - dir * 11, my - 5 + flap, '#e0f2fe');
+          // Flowing Cloud-Scroll Tail
+          for (let k = 1; k <= 3; k++) {
+            const cx = ix - dir * (6 + k * 3.5), cy = my + 1 + Math.sin(t * 11 + k) * 2.2;
+            drawPixelCircle(c, cx, cy, 4.2 - k * 0.7, '#e0f2fe');
+            drawPixelCircle(c, cx, cy, 2.8 - k * 0.5, c2);
+          }
+          // Agile Quadruped Beast Torso + Stepping Legs
+          const step = Math.sin(t * 10) * 2.2;
+          drawPixelLine(c, ix - 4, my + 2, ix - 6 + step, my + 8, outline);
+          drawPixelLine(c, ix + 4, my + 2, ix + 5 - step, my + 8, outline);
+          drawPixelLine(c, ix - 4, my + 2, ix - 5 + step, my + 7, c2);
+          drawPixelLine(c, ix + 4, my + 2, ix + 4 - step, my + 7, c2);
+          px(c, rx(-7, 13), my - 4, outline, 13, 8);
+          px(c, rx(-6, 11), my - 3, c1, 11, 6);
+          px(c, rx(-4, 8), my - 3, c2, 8, 3);
+          px(c, rx(-5, 9), my + 1, '#e0f2fe', 9, 2); // cloud chest fluff
+          // Front Articulated Feathered Wing
+          drawPixelLine(c, ix - dir * 1, my - 2, ix - dir * 9, my - 11 - flap * 0.85, outline);
+          drawPixelLine(c, ix - dir * 1, my - 1, ix - dir * 12, my - 7 - flap * 0.85, '#e0f2fe');
+          drawPixelLine(c, ix - dir * 2, my, ix - dir * 10, my - 4 - flap * 0.75, '#ffffff');
+          drawPixelLine(c, ix - dir * 1, my - 1, ix - dir * 8, my - 9 - flap * 0.85, c2);
+          // Horned Spirit Beast Head
+          px(c, rx(3, 8), my - 9, outline, 8, 7);
+          px(c, rx(4, 6), my - 8, c1, 6, 5);
+          px(c, rx(5, 5), my - 8, c2, 5, 2);
+          drawPixelLine(c, ix + dir * 5, my - 9, ix + dir * 2, my - 14, '#fef08a'); // curved spirit horn
+          px(c, rx(7, 2), my - 7, '#fef08a', 2, 2); // glowing eye
+        } else if (en.species === 'long_quy') {
+          // 4. ĐỊA MẠCH LONG QUY: Sculpted Armored Dragon Tortoise with hexagonal golden rune shell, 4 legs & dragon head
+          const step = Math.sin(t * 6.5) * 1.6;
+          // 4 Sturdy Clawed Tortoise Legs
+          for (const [lx, ly, ph] of [[-7, 5, 1], [6, 5, -1], [-4, 6, -1], [3, 6, 1]]) {
+            const sx = ix + lx + step * ph, sy = my + ly;
+            drawPixelCircle(c, sx, sy, 3.0, outline);
+            drawPixelCircle(c, sx, sy, 2.0, c1);
+            px(c, sx + dir * 1, sy + 1, '#fef08a', 2, 1); // claws
+          }
+          // Short armored tail
+          drawPixelLine(c, ix - dir * 10, my + 2, ix - dir * 15, my + 1, outline);
+          drawPixelLine(c, ix - dir * 10, my + 2, ix - dir * 14, my + 1, c2);
+          // Heavy Domed Hexagonal Carapace
+          drawPixelCircle(c, ix, my + 1, 10.6, outline);
+          drawPixelCircle(c, ix, my + 1, 9.4, c1);
+          px(c, ix - 9, my + 3, '#fde047', 18, 2); // golden shell rim
+          drawPixelCircle(c, ix, my - 2, 6.4, c2); // upper golden dome
+          // Hexagonal Earth-Vein Rune Lines
+          drawPixelLine(c, ix - 6, my - 2, ix + 6, my - 2, '#fef08a');
+          drawPixelLine(c, ix, my - 8, ix, my + 3, '#fef08a');
+          drawPixelLine(c, ix - 5, my - 6, ix + 5, my + 2, '#78350f');
+          drawPixelLine(c, ix + 5, my - 6, ix - 5, my + 2, '#78350f');
+          px(c, ix - 1, my - 3, '#ffffff', 2, 2); // central earth-vein core
+          // Protruding Horned Dragon Head + Whiskers
+          px(c, rx(7, 9), my - 6, outline, 9, 7);
+          px(c, rx(8, 7), my - 5, c1, 7, 5);
+          px(c, rx(9, 6), my - 5, c2, 6, 2);
+          drawPixelLine(c, ix + dir * 9, my - 6, ix + dir * 6, my - 11, '#fef08a'); // dragon horn
+          drawPixelLine(c, ix + dir * 13, my - 2, ix + dir * 17, my - 1 + Math.sin(t * 8), '#fde047'); // whisker
+          px(c, rx(11, 2), my - 4, '#ffffff', 2, 2); // fierce eye
+        } else {
+          // 5. LÔI KIẾP LONG ẢNH: Ethereal Spectral Purple-Gold Lightning Dragon Phantom
+          c.save(); c.globalAlpha = 0.88;
+          // Orbiting Thunder-Rune Halo
+          drawPixelRing(c, ix, my - 3, 12.5, '#facc15', 18);
+          // Tapering Spectral Serpentine Coils fading into plasma wisps
+          for (let s = 5; s >= 1; s--) {
+            const sx = ix - dir * (2 + s * 3.6), sy = my + Math.sin(t * 10 - s * 1.0) * 3.2;
+            const sr = Math.max(1.8, 5.5 - s * 0.7);
+            c.globalAlpha = 0.85 - s * 0.11;
+            drawPixelCircle(c, sx, sy, sr + 1, '#1e1038');
+            drawPixelCircle(c, sx, sy, sr, s % 2 ? c1 : c2);
+            if (s % 2 === 0) px(c, sx, sy - sr, '#fef08a', 2, 1);
+          }
+          c.globalAlpha = 0.94;
+          // Phantom Dragon Head + Jagged Lightning Antlers
+          px(c, rx(-4, 12), my - 9, '#1e1038', 12, 8);
+          px(c, rx(-3, 10), my - 8, c1, 10, 6);
+          px(c, rx(0, 8), my - 8, c2, 8, 3);
+          px(c, rx(6, 5), my - 6, c2, 5, 3); // spectral snout
+          // Jagged Lightning Antlers
+          drawPixelLine(c, ix - dir * 1, my - 9, ix - dir * 6, my - 16, '#fef08a');
+          drawPixelLine(c, ix - dir * 4, my - 13, ix - dir * 9, my - 14, '#ffffff');
+          drawPixelLine(c, ix + dir * 2, my - 9, ix + dir * 6, my - 15, '#e879f9');
+          // Glowing White-Gold Eyes + Crackling Arc
+          px(c, rx(4, 3), my - 7, '#ffffff', 3, 2);
+          px(c, rx(5, 1), my - 7, '#facc15', 1, 2);
+          drawPixelLine(c, ix - 9, my - 6, ix - 4, my - 11 + Math.sin(t * 35) * 2, '#fef08a');
+          drawPixelLine(c, ix + 8, my + 2, ix + 13, my - 3 + Math.cos(t * 35) * 2, '#c084fc');
+          c.restore();
+        }
+
+        // Mini HP bar + Color-coded Level label (green < realm, yellow = same realm, red > realm)
+        const bw = 20, frac = Math.max(0, en.hp / en.maxHp);
+        px(c, ix - 10, iy - en.r - 12, '#090612', bw + 2, 4);
+        px(c, ix - 9, iy - en.r - 11, en.tierVariant === 1 ? '#f59e0b' : '#ef4444', Math.round(bw * frac), 2);
+        const pRealm = BALANCE.realmOf(state.charLevel).realm.id;
+        const lvCol = en.realmId < pRealm ? '#86efac' : (en.realmId > pRealm ? '#fca5a5' : '#fef08a');
+        const lvTxt = `Lv.${en.level}`;
+        c.font = 'bold 6px monospace'; c.textAlign = 'center';
+        c.fillStyle = '#090612'; c.fillText(lvTxt, ix + 1, iy - en.r - 14);
+        c.fillStyle = lvCol; c.fillText(lvTxt, ix, iy - en.r - 15);
+      }
+    }
+
+    // ==================== DRAGON DRAWING (SHARED BY PLAYER & BOSS DRAGONS) ====================
+    function castBossSkill(en, dx, dy) {
+      const baseA = Math.atan2(dy, dx);
+      const sk = en.skillIdx % 3;
+      en.skillIdx++;
+      en.mouthOpenTimer = 0.7;
+      const bLv = en.level || 50;
+      let skillTitle = '';
+
+      if (en.species === 'xich_giap') {
+        // Xích Giáp Giao Long (Sơ giai — Hỏa Giáp)
+        if (sk === 0) {
+          skillTitle = '🔥 Hỏa Giáp Xung Kích!';
+          en.dashTimer = 0.45;
+          en.vx = Math.cos(baseA) * 210; en.vy = Math.sin(baseA) * 210;
+          state.shockwaves.push({ x: en.x, y: en.y - 10, r: 6, maxR: 46, life: 0.35, maxLife: 0.35, colors: ['#ffffff', '#fef08a', '#f97316'] });
+          for (let k = -1; k <= 1; k++) {
+            const a = baseA + Math.PI + k * 0.4;
+            state.enemyShots.push({ kind: 'fire', x: en.x, y: en.y, vx: Math.cos(a) * 85, vy: Math.sin(a) * 85, r: 4.5, dmg: en.atk, attackerLevel: bLv, skillMult: 1.0, col: '#f97316', life: 2.0 });
+          }
+        } else if (sk === 1) {
+          skillTitle = '🔥 Xích Viêm Khạc Lửa!';
+          for (let k = -2; k <= 2; k++) {
+            const a = baseA + k * 0.22;
+            state.enemyShots.push({ kind: 'fire', x: en.x + Math.cos(baseA) * 16, y: en.y - 10 + Math.sin(baseA) * 10, vx: Math.cos(a) * 125, vy: Math.sin(a) * 125, r: 4.5, dmg: en.atk, attackerLevel: bLv, skillMult: 1.0, col: '#f97316', life: 2.2 });
+          }
+        } else {
+          skillTitle = '🌋 Dung Nham Địa Chấn!';
+          for (let i = 0; i < 3; i++) {
+            const tx = Math.max(54, Math.min(BOSS_W - 54, ptar.x + (i === 0 ? 0 : (Math.random() - 0.5) * 90)));
+            const ty = Math.max(52, Math.min(BOSS_H - 48, ptar.y + (i === 0 ? 0 : (Math.random() - 0.5) * 70)));
+            state.bossHazards.push({ kind: 'magma_quake', x: tx, y: ty, r: 26, timer: 0.72 + i * 0.14, maxTimer: 0.72 + i * 0.14, burst: 0.38, dmg: Math.round(en.atk * 1.35), attackerLevel: bLv, skillMult: 1.35, col: '#f97316' });
+          }
+        }
+      } else if (en.species === 'huyen_bang') {
+        // Huyền Băng Long (Trung giai — Hàn Băng)
+        if (sk === 0) {
+          skillTitle = '❄️ Băng Tinh Bạo Xạ!';
+          for (let k = -3; k <= 3; k++) {
+            const a = baseA + k * 0.17;
+            state.enemyShots.push({ kind: 'ice', x: en.x + Math.cos(baseA) * 16, y: en.y - 10, vx: Math.cos(a) * 145, vy: Math.sin(a) * 145, r: 4, dmg: en.atk, attackerLevel: bLv, skillMult: 1.0, col: '#38bdf8', life: 2.2 });
+          }
+        } else if (sk === 1) {
+          skillTitle = '🧊 Hàn Băng Trận!';
+          for (let i = 0; i < 4; i++) {
+            const a = (i / 4) * Math.PI * 2 + Math.random() * 0.5;
+            const d = i === 0 ? 0 : 48;
+            const tx = Math.max(54, Math.min(BOSS_W - 54, ptar.x + Math.cos(a) * d));
+            const ty = Math.max(52, Math.min(BOSS_H - 48, ptar.y + Math.sin(a) * d));
+            state.bossHazards.push({ kind: 'ice_nova', x: tx, y: ty, r: 28, timer: 0.78 + i * 0.1, maxTimer: 0.78 + i * 0.1, burst: 0.38, dmg: Math.round(en.atk * 1.35), attackerLevel: bLv, skillMult: 1.35, col: '#38bdf8' });
+          }
+        } else {
+          skillTitle = '❄️ Băng Phong Vòng Xoáy!';
+          for (let k = 0; k < 10; k++) {
+            const a = baseA + (k / 10) * Math.PI * 2;
+            state.enemyShots.push({ kind: 'ice', x: en.x, y: en.y - 8, vx: Math.cos(a) * 108, vy: Math.sin(a) * 108, r: 4, dmg: en.atk, attackerLevel: bLv, skillMult: 1.0, col: '#7dd3fc', life: 2.5 });
+          }
+        }
+      } else if (en.species === 'loi_minh') {
+        // Lôi Minh Long (Cao giai — Lôi Đình)
+        if (sk === 0) {
+          skillTitle = '⚡ Cửu Thiên Lôi Giáng!';
+          for (let i = 0; i < 5; i++) {
+            const tx = Math.max(52, Math.min(BOSS_W - 52, ptar.x + (i === 0 ? 0 : (Math.random() - 0.5) * 120)));
+            const ty = Math.max(50, Math.min(BOSS_H - 46, ptar.y + (i === 0 ? 0 : (Math.random() - 0.5) * 90)));
+            state.bossHazards.push({ kind: 'sky_lightning', x: tx, y: ty, r: 24, timer: 0.65 + i * 0.12, maxTimer: 0.65 + i * 0.12, burst: 0.38, dmg: Math.round(en.atk * 1.4), attackerLevel: bLv, skillMult: 1.4, col: '#facc15' });
+          }
+        } else if (sk === 1) {
+          skillTitle = '⚡ Lôi Điện Bùng Nổ!';
+          for (let k = -2; k <= 3; k++) {
+            const a = baseA + (k - 0.5) * 0.2;
+            state.enemyShots.push({ kind: 'lightning', x: en.x + Math.cos(baseA) * 16, y: en.y - 10, vx: Math.cos(a) * 155, vy: Math.sin(a) * 155, r: 4.2, dmg: en.atk, attackerLevel: bLv, skillMult: 1.0, col: '#facc15', life: 2.1 });
+          }
+        } else {
+          skillTitle = '⚡ Lôi Quang Xung Kích!';
+          en.dashTimer = 0.42;
+          en.vx = Math.cos(baseA) * 245; en.vy = Math.sin(baseA) * 245;
+          for (let k = 0; k < 8; k++) {
+            const a = (k / 8) * Math.PI * 2;
+            state.enemyShots.push({ kind: 'lightning', x: en.x, y: en.y - 8, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, r: 3.8, dmg: en.atk, attackerLevel: bLv, skillMult: 1.0, col: '#818cf8', life: 1.9 });
+          }
+        }
+      } else if (en.species === 'thien_ha') {
+        // Thiên Hà Thương Long (Địa/Thiên giai — Tinh Hà)
+        if (sk === 0) {
+          skillTitle = '🌠 Tinh Hà Vẫn Thạch!';
+          for (let i = 0; i < 5; i++) {
+            const tx = Math.max(52, Math.min(BOSS_W - 52, ptar.x + (i === 0 ? 0 : (Math.random() - 0.5) * 130)));
+            const ty = Math.max(50, Math.min(BOSS_H - 46, ptar.y + (i === 0 ? 0 : (Math.random() - 0.5) * 90)));
+            state.bossHazards.push({ kind: 'starfall', x: tx, y: ty, r: 28, timer: 0.78 + i * 0.14, maxTimer: 0.78 + i * 0.14, burst: 0.38, dmg: Math.round(en.atk * 1.4), attackerLevel: bLv, skillMult: 1.4, col: '#c084fc' });
+          }
+        } else if (sk === 1) {
+          skillTitle = '🌌 Ngân Hà Xoáy Ốc!';
+          for (let k = 0; k < 12; k++) {
+            const a = baseA + (k / 12) * Math.PI * 2;
+            const spd = (k % 2 === 0) ? 130 : 92;
+            state.enemyShots.push({ kind: 'star', x: en.x, y: en.y - 10, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 4.5, dmg: en.atk, attackerLevel: bLv, skillMult: 1.0, col: k % 2 ? '#c084fc' : '#60a5fa', life: 2.6 });
+          }
+        } else {
+          skillTitle = '🌌 Hấp Lực Tinh Vực!';
+          state.shockwaves.push({ x: en.x, y: en.y - 10, r: 6, maxR: 85, life: 0.45, maxLife: 0.45, colors: ['#ffffff', '#60a5fa', '#c084fc'] });
+          for (let k = -3; k <= 3; k++) {
+            const a = baseA + k * 0.16;
+            state.enemyShots.push({ kind: 'star', x: en.x + Math.cos(baseA) * 16, y: en.y - 10, vx: Math.cos(a) * 140, vy: Math.sin(a) * 140, r: 4.2, dmg: en.atk, attackerLevel: bLv, skillMult: 1.0, col: '#60a5fa', life: 2.2 });
+          }
+        }
+      } else {
+        // Cửu Tiêu Tiên Long (Thần giai — Tiên Quang Kiếm Trận)
+        if (sk === 0) {
+          skillTitle = '⚔️ Cửu Tiêu Kiếm Trận!';
+          for (let k = -4; k <= 4; k++) {
+            const a = baseA + k * 0.13;
+            state.enemyShots.push({ kind: 'sword', x: en.x + Math.cos(a + Math.PI / 2) * k * 4, y: en.y - 12 + Math.sin(a + Math.PI / 2) * k * 4, vx: Math.cos(a) * 168, vy: Math.sin(a) * 168, r: 4.5, dmg: en.atk, attackerLevel: bLv, skillMult: 1.0, col: '#fde047', life: 2.3 });
+          }
+        } else if (sk === 1) {
+          skillTitle = '✨ Tiên Quang Thiên Trụ!';
+          for (let i = 0; i < 4; i++) {
+            const tx = Math.max(54, Math.min(BOSS_W - 54, ptar.x + (i === 0 ? 0 : (Math.random() - 0.5) * 120)));
+            const ty = Math.max(52, Math.min(BOSS_H - 48, ptar.y + (i === 0 ? 0 : (Math.random() - 0.5) * 85)));
+            state.bossHazards.push({ kind: 'divine_pillar', x: tx, y: ty, r: 30, timer: 0.74 + i * 0.13, maxTimer: 0.74 + i * 0.13, burst: 0.38, dmg: Math.round(en.atk * 1.45), attackerLevel: bLv, skillMult: 1.45, col: '#34d399' });
+          }
+        } else {
+          skillTitle = '👑 Vạn Long Quy Tông!';
+          state.shockwaves.push({ x: en.x, y: en.y - 10, r: 8, maxR: 110, life: 0.5, maxLife: 0.5, colors: ['#ffffff', '#fde047', '#34d399'] });
+          for (let k = 0; k < 12; k++) {
+            const a = baseA + (k / 12) * Math.PI * 2;
+            state.enemyShots.push({ kind: k % 2 ? 'sword' : 'divine', x: en.x, y: en.y - 10, vx: Math.cos(a) * 130, vy: Math.sin(a) * 130, r: 4.5, dmg: en.atk, attackerLevel: bLv, skillMult: 1.0, col: k % 2 ? '#fde047' : '#34d399', life: 2.5 });
+          }
+        }
+      }
+
+      if (skillTitle) {
+        floatTexts.push({ x: en.x, y: en.y - 38, text: skillTitle, color: en.accent || '#fde047', life: 1.15, maxLife: 1.15 });
+      }
+    }
+
+
+/* ---- hệ số sát thương cho từng chiêu (cân bằng theo công thức sát thương Rồng của game) ---- */
+const K_DMG={fire:[0.22,1.0,0.5,1.2],jade:[0.3,0.3,0.5,0.7],gold:[0.4,0.2,0.35,0.45],void:[0.4,0.3,0.4,0.4]};
+
+/* ---- chuỗi thân rồng ---- */
+function moveChain(ent,tx,ty,dir,segDist,count){
+  if(!ent._init||Math.hypot(ent.x-tx,ent.y-ty)>280){
+    ent.x=tx;ent.y=ty;
+    for(let i=0;i<ent.segments.length;i++){ent.segments[i].x=tx-dir*i*segDist;ent.segments[i].y=ty}
+    ent._init=true;
+  }
+  const ox=ent.x,oy=ent.y;ent.x=tx;ent.y=ty;
+  ent.vx=(tx-ox)*60;ent.vy=(ty-oy)*60;
+  const slow=Math.hypot(ent.vx,ent.vy)<16,sg=ent.segments;
+  sg[0].x=tx;sg[0].y=ty;
+  for(let i=1;i<sg.length;i++){
+    if(slow){const k=0.07;sg[i].x+=(tx-dir*i*segDist-sg[i].x)*k;sg[i].y+=(ty-sg[i].y)*k}
+    const prev=sg[i-1],cur=sg[i],a=Math.atan2(prev.y-cur.y,prev.x-cur.x);
+    cur.x=prev.x-Math.cos(a)*segDist;cur.y=prev.y-Math.sin(a)*segDist;
+  }
+  ent.facing=dir;
+}
+let castFaceT=0,lastDrawT=-9;
+const dcv=document.createElement('canvas');dcv.width=480;dcv.height=240;const dctx=dcv.getContext('2d');
+const bcv=document.createElement('canvas');bcv.width=560;bcv.height=300;const bctx=bcv.getContext('2d');
+const fxCv=document.createElement('canvas');let fxCtx=fxCv.getContext('2d');
+
+function blit(cv,c,cx,cy,ent){
+  const rx=Math.round(ent.x),ry=Math.round(ent.y);
+  const g=G.ctx;g.save();g.imageSmoothingEnabled=false;
+  g.drawImage(cv,0,0,cv.width,cv.height,(rx-cx)*S,(ry-cy)*S,cv.width*S,cv.height*S);
+  g.restore();
+}
+function drawDragonEnt(bodyWX,bodyWY,faceLeft,key,st,seat){
+  refreshS();
+  const dir=castFaceT>0?dragon.facing:(faceLeft?-1:1);
+  const hover=(12+st*1.5),sd=EVO_STAGES[st].segDist||4.6;
+  const tx=bodyWX/S+(seat?dir*sd*2:0),ty=bodyWY/S+hover;
+  moveChain(dragon,tx,ty,dir,sd);
+  const tt=state.time,att=state.mouthOpenTimer>0||castFaceT>0;
+  const tgt=att?Math.atan2(Math.sin(dragon.angle),Math.abs(Math.cos(dragon.angle)))*dir:Math.sin(tt*4.5)*0.04*dir;
+  dragon.headTilt+=(tgt-dragon.headTilt)*0.2;
+  state.paletteKey=key;state.activeDragonKey=key;state.evoStage=st;lastDrawT=state.time;
+  const pal=PALETTES[key],rx=Math.round(dragon.x),ry=Math.round(dragon.y);
+  dctx.setTransform(1,0,0,1,0,0);dctx.clearRect(0,0,dcv.width,dcv.height);
+  dctx.save();dctx.translate(240-rx,150-ry);
+  drawDragonBodyAndHead(dctx,dragon,pal,key,st,tt,1.0);
+  dctx.restore();
+  blit(dcv,G.ctx,240,150,{x:rx,y:ry});
+}
+const SPECIES={fire:'xich_giap',thunder:'loi_minh',ice:'huyen_bang',star:'thien_ha',celestial:'cuu_tieu'};
+const BOSS_LOOK={
+  xich_giap:{level:50,col1:'#991b1b',col2:'#f97316',accent:'#fde047'},
+  huyen_bang:{level:750,col1:'#1d4ed8',col2:'#38bdf8',accent:'#e0f2fe'},
+  loi_minh:{level:250,col1:'#3730a3',col2:'#818cf8',accent:'#facc15'},
+  thien_ha:{level:1900,col1:'#1e3a8a',col2:'#60a5fa',accent:'#e879f9'},
+  cuu_tieu:{level:4000,col1:'#b45309',col2:'#fde047',accent:'#34d399'}
+};
+const BOSSENT=new WeakMap();
+function bossEnt(n){
+  let en=BOSSENT.get(n);
+  if(!en){
+    const sp=SPECIES[n.edElem]||'xich_giap',lk=BOSS_LOOK[sp];
+    en={isBoss:true,species:sp,level:lk.level,name:n.edName,x:0,y:0,vx:0,vy:0,facing:-1,angle:Math.PI,headTilt:0,
+        mouthOpenTimer:0,dashTimer:0,segments:[],hp:1,maxHp:1,atk:100,atkMult:1,r:22,col1:lk.col1,col2:lk.col2,accent:lk.accent,
+        hitFlash:0,skillIdx:0,_init:false};
+    for(let i=0;i<MAX_SEGS;i++)en.segments.push({x:0,y:0});
+    BOSSENT.set(n,en);
+  }
+  return en;
+}
+
+/* ---- API cho game ---- */
+function cast(o){
+  if(!ready)return false;
+  refreshS();syncEnemies();
+  const key=o.key,st=o.st;
+  state.paletteKey=key;state.activeDragonKey=key;state.evoStage=st;state.mounted=true;
+  if(!dragon._init||state.time-lastDrawT>0.4){dragon.x=o.ox/S;dragon.y=(o.isPet?o.oy+10:o.oy+55-58)/S+(12+st*1.5);dragon._init=false}
+  ptar.x=G.W.x/S;ptar.y=G.W.y/S-10;
+  let ang=o.aim,dist=null;
+  if(o.target){
+    const ux=o.target.x/S,uy=o.target.y/S;
+    ang=Math.atan2(uy-dragon.y,ux-dragon.x);dist=Math.hypot(ux-dragon.x,uy-dragon.y);
+  }
+  castFaceT=0.9;
+  dragon.angle=ang;dragon.facing=Math.cos(ang)>=0?1:-1;
+  state.atk=Math.max(1,o.A*(K_DMG[key][o.slot]));
+  cds.sk1=cds.sk2=cds.sk3=cds.ult=cds.basic=0;
+  [triggerSkill1,triggerSkill2,triggerSkill3,triggerUltimate][o.slot](ang,dist);
+  applyBack();
+  return true;
+}
+function petBasic(o){
+  if(!ready)return;
+  refreshS();syncEnemies();
+  state.paletteKey=o.key;state.activeDragonKey=o.key;state.evoStage=o.st;state.mounted=true;
+  if(!dragon._init||state.time-lastDrawT>0.4){dragon.x=o.ox/S;dragon.y=(o.oy+10)/S+(12+o.st*1.5);dragon._init=false}
+  const ux=o.target.x/S,uy=o.target.y/S;
+  const ang=Math.atan2(uy-dragon.y,ux-dragon.x),dist=Math.hypot(ux-dragon.x,uy-dragon.y);
+  castFaceT=0.6;dragon.angle=ang;dragon.facing=Math.cos(ang)>=0?1:-1;
+  state.atk=Math.max(1,o.A);cds.basic=0;
+  triggerBasicAttack(ang,dist);
+}
+function bossCast(n,sk){
+  if(!ready)return;
+  refreshS();
+  const en=bossEnt(n);
+  en.x=n.x/S;en.y=n.y/S;en.atk=n.edAtk;en.skillIdx=sk;en.level=n.edLv||en.level;
+  ptar.x=G.W.x/S;ptar.y=G.W.y/S-10;
+  castBossSkill(en,ptar.x-en.x,ptar.y-en.y);
+  if(en.dashTimer>0){n.dashT=Math.round(en.dashTimer*60);n.dashVx=en.vx*S/60;n.dashVy=en.vy*S/60;en.dashTimer=0;en.vx=en.vy=0}
+  /* tiêu đề chiêu hiện trên đầu boss giống game gốc */
+}
+let faceL=false;
+function drawMount(x,y,dirName,key,st){
+  if(!ready)return;
+  if(dirName==='left')faceL=true;else if(dirName==='right')faceL=false;
+  drawDragonEnt(x,y,faceL,key,st,true);
+}
+function drawPet(x,y,faceLeft,key,st){
+  if(!ready)return false;
+  drawDragonEnt(x,y,faceLeft,key,st,false);return true;
+}
+function drawBoss(n,tSec,bob){
+  if(!ready||!SPECIES[n.edElem])return false;
+  refreshS();
+  const en=bossEnt(n),dir=n.face<0?-1:1,hover=0;
+  moveChain(en,n.x/S,(n.y-bob)/S,dir,4.6);
+  ptar.x=G.W.x/S;ptar.y=G.W.y/S-10;
+  en.mouthOpenTimer=n.edActT>0?0.6:0;en.hitFlash=n.flash>0?0.1:0;
+  en.angle=Math.atan2(ptar.y-en.y,ptar.x-en.x);
+  const tg=Math.atan2(Math.sin(en.angle),Math.abs(Math.cos(en.angle)))*dir;
+  en.headTilt+=(tg-en.headTilt)*0.2;
+  const rx=Math.round(en.x),ry=Math.round(en.y);
+  bctx.setTransform(1,0,0,1,0,0);bctx.clearRect(0,0,bcv.width,bcv.height);
+  bctx.save();bctx.translate(280-rx,200-ry);
+  drawEnemy(bctx,en,tSec);
+  bctx.restore();
+  blit(bcv,G.ctx,280,200,{x:rx,y:ry});
+  return true;
+}
+
+function update(dtf){
+  if(!ready)return;
+  refreshS();
+  const dt=Math.min(0.05,dtf/60),pal=PALETTES[state.paletteKey];
+  state.time+=dt;
+  if(castFaceT>0)castFaceT=Math.max(0,castFaceT-dt);
+  if(state.mouthOpenTimer>0)state.mouthOpenTimer=Math.max(0,state.mouthOpenTimer-dt);
+  if(state.fireBreathTimer>0)state.fireBreathTimer=Math.max(0,state.fireBreathTimer-dt);
+  if(state.dashTimer>0)state.dashTimer=Math.max(0,state.dashTimer-dt);
+  if(state.skyFlashTimer>0)state.skyFlashTimer=Math.max(0,state.skyFlashTimer-dt);
+  if(state.ultDimTimer>0)state.ultDimTimer=Math.max(0,state.ultDimTimer-dt);
+  const active=(state.time-lastDrawT)<0.3;
+  if(!active)state.evoStage=0;
+  ptar.x=G.W.x/S;ptar.y=G.W.y/S-10;
+  syncEnemies();
+      // Telegraphed Boss Hazards countdown & detonation via BALANCE.calcDamage() (×BOSS_STAT_MULT)
+      for (let i = state.bossHazards.length - 1; i >= 0; i--) {
+        const h = state.bossHazards[i];
+        if (h.timer > 0) {
+          h.timer -= dt;
+          if (h.timer <= 0) {
+            addShake(0.22, 2.4);
+            if (Math.hypot(ptar.x - h.x, ptar.y - h.y) <= h.r + 8) pxHurt(h.dmg, 1.0);
+          }
+        } else {
+          h.burst -= dt;
+          if (h.burst <= 0) state.bossHazards.splice(i, 1);
+        }
+      }
+
+      // Enemy Projectiles via BALANCE.calcDamage() (Boss Room ×BOSS_STAT_MULT)
+      for (let i = state.enemyShots.length - 1; i >= 0; i--) {
+        const s = state.enemyShots[i];
+        s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+        if (Math.hypot(s.x - ptar.x, s.y - ptar.y) < s.r + 10) {
+          pxHurt(s.dmg, 1.35);
+          state.enemyShots.splice(i, 1);
+          continue;
+        }
+        if (s.life <= 0) state.enemyShots.splice(i, 1);
+      }
+      if (state.evoStage >= 1 && state.activeDragonKey && Math.random() < (0.25 + state.evoStage * 0.14)) {
+        const count = EVO_STAGES[state.evoStage].segs;
+        const srcSegs = state.mounted ? dragon.segments : petDragon.segments;
+        const src = srcSegs[Math.floor(Math.random() * count)];
+        state.embers.push({ x: src.x + (Math.random() - 0.5) * 9, y: src.y - 16, vx: (Math.random() - 0.5) * 18, vy: -18 - Math.random() * 18, life: 0.48, maxLife: 0.48, size: state.evoStage >= 3 ? 2 : 1 });
+      }
+      for (let i = state.embers.length - 1; i >= 0; i--) { const e = state.embers[i]; e.x += e.vx * dt; e.y += e.vy * dt; e.life -= dt; if (e.life <= 0) state.embers.splice(i, 1); }
+
+      if (state.meleeComboTimer > 0) { state.meleeComboTimer -= dt; if (state.meleeComboTimer <= 0) state.meleeCombo = 0; }
+      for (let i = state.meleeSlashes.length - 1; i >= 0; i--) { const sl = state.meleeSlashes[i]; const src = sl.owner || dragon; const off = sl.off != null ? sl.off : 6; sl.x = src.x + Math.cos(sl.angle) * off; sl.y = src.y - 12 + Math.sin(sl.angle) * off * 0.85; sl.life -= dt; if (sl.life <= 0) state.meleeSlashes.splice(i, 1); }
+
+      if (state.fireBreathTimer > 0) {
+        const ang = state.fireBreathAngle != null ? state.fireBreathAngle : dragon.angle;
+        const cos = Math.cos(ang), sin = Math.sin(ang);
+        const mx = dragon.x + cos * 18, my = dragon.y - 14 + sin * 8;
+        const bDist = state.fireBreathDist || 68;
+        const distScale = Math.max(0.45, Math.min(1.65, bDist / 68));
+        for (let k = 0; k < 5; k++) { const sp = ang + (Math.random() - 0.5) * 0.44, spd = (135 + Math.random() * 85) * distScale; state.fireParticles.push({ x: mx, y: my, vx: Math.cos(sp) * spd, vy: Math.sin(sp) * spd, life: 0.36 + Math.random() * 0.22, maxLife: 0.58, r: 3.4 + Math.random() * 2.8, colors: pal.fire }); }
+        state.fireBreathTick = (state.fireBreathTick || 0) - dt;
+        if (state.fireBreathTick <= 0) {
+          state.fireBreathTick = 0.13;
+          const hitSet = new Set();
+          const dmgTick = state.fireBreathDmg || (getBaseAtk() * 0.44);
+          for (let d = 24; d <= bDist + 16; d += 26) {
+            damageEnemiesInCircle(dragon.x + cos * d, dragon.y - 6 + sin * d, 30, dmgTick, { hitSet, kbMult: 0.18 });
+          }
+          damageEnemiesInCircle(dragon.x + cos * bDist, dragon.y - 6 + sin * bDist, 36, dmgTick, { hitSet, kbMult: 0.18 });
+        }
+      }
+      for (let i = state.fireParticles.length - 1; i >= 0; i--) { const p = state.fireParticles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.life <= 0) state.fireParticles.splice(i, 1); }
+      for (let i = state.hitSparks.length - 1; i >= 0; i--) { const sp = state.hitSparks[i]; sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vx *= 0.92; sp.vy *= 0.92; sp.life -= dt; if (sp.life <= 0) state.hitSparks.splice(i, 1); }
+      for (let i = state.explosions.length - 1; i >= 0; i--) { state.explosions[i].life -= dt; if (state.explosions[i].life <= 0) state.explosions.splice(i, 1); }
+      for (let i = state.shockwaves.length - 1; i >= 0; i--) { const sw = state.shockwaves[i]; sw.life -= dt; sw.r = sw.maxR * (1 - sw.life / sw.maxLife); if (sw.life <= 0) state.shockwaves.splice(i, 1); }
+      for (let i = state.meteorTargets.length - 1; i >= 0; i--) { state.meteorTargets[i].life -= dt; if (state.meteorTargets[i].life <= 0) state.meteorTargets.splice(i, 1); }
+      for (let i = state.meteors.length - 1; i >= 0; i--) {
+        const m = state.meteors[i]; m.x += m.vx * dt; m.y += m.vy * dt;
+        if (Math.random() < 0.8) state.fireParticles.push({ x: m.x + 3, y: m.y - 3, vx: 14, vy: -20, life: 0.24, maxLife: 0.24, r: 3.2, colors: m.colors });
+        if (m.y >= m.targetY) { spawnExplosion(m.x, m.y, m.colors, m.r * 3.4); damageEnemiesInCircle(m.x, m.y, 32, m.dmg || 40, { isPet: !!m.isPet }); addShake(0.2, 2.8); state.meteors.splice(i, 1); }
+      }
+      for (let i = state.skyThunders.length - 1; i >= 0; i--) {
+        const th = state.skyThunders[i];
+        if (th.delay > 0) { th.delay -= dt; if (th.delay <= 0) { const lp = th.pts[th.pts.length - 1]; spawnExplosion(lp.x, lp.y, ['#ffffff','#99ffdd','#42d4ff','#128a99','#0d3d4d'], 14); damageEnemiesInCircle(lp.x, lp.y, 28, th.dmg || 40, { isPet: !!th.isPet }); } continue; }
+        th.life -= dt; if (th.life <= 0) state.skyThunders.splice(i, 1);
+      }
+      for (let i = state.chainArcs.length - 1; i >= 0; i--) { const ca = state.chainArcs[i]; if (ca.delay > 0) { ca.delay -= dt; continue; } ca.life -= dt; if (ca.life <= 0) state.chainArcs.splice(i, 1); }
+      for (let i = state.tornadoes.length - 1; i >= 0; i--) {
+        const tn = state.tornadoes[i];
+        if (tn.targetX !== undefined) {
+          const dx = tn.targetX - tn.x, dy = tn.targetY - tn.y, dist = Math.hypot(dx, dy);
+          if (dist > 4) { const step = Math.min(dist, 165 * dt); tn.x += (dx / dist) * step; tn.y += (dy / dist) * step; }
+          else { tn.x = tn.targetX + Math.cos(state.time * 8) * 5; tn.y = tn.targetY + Math.sin(state.time * 8) * 3; }
+        } else {
+          tn.x += tn.vx * dt; tn.y += tn.vy * dt;
+        }
+        tn.life -= dt; tn.tick -= dt;
+        if (tn.tick <= 0) { tn.tick = 0.18; damageEnemiesInCircle(tn.x, tn.y, 30, tn.dmg || 25, { isPet: !!tn.isPet, kbMult: 0.2 }); }
+        if (tn.life <= 0) state.tornadoes.splice(i, 1);
+      }
+      for (let i = state.goldSwords.length - 1; i >= 0; i--) {
+        const sw = state.goldSwords[i]; if (sw.wait > 0) { sw.wait -= dt; continue; }
+        sw.x += sw.vx * dt; sw.y += sw.vy * dt; sw.life -= dt;
+        for (const en of state.enemies) { if (Math.hypot(en.x - sw.x, en.y - sw.y) < en.r + 10) { damageEnemiesInCircle(sw.x, sw.y, 16, sw.dmg || 25, { isPet: !!sw.isPet }); sw.life = 0; break; } }
+        if (sw.life <= 0) state.goldSwords.splice(i, 1);
+      }
+      for (let i = state.goldSeals.length - 1; i >= 0; i--) {
+        const sl = state.goldSeals[i];
+        sl.life -= dt;
+        sl.tick = (sl.tick || 0) - dt;
+        if (sl.tick <= 0 && sl.tickDmg) {
+          sl.tick = 0.20;
+          damageEnemiesInCircle(sl.x, sl.y, sl.r + 12, sl.tickDmg, { isPet: !!sl.isPet, kbMult: 0.14 });
+        }
+        if (sl.life <= 0) state.goldSeals.splice(i, 1);
+      }
+      for (let i = state.voidClaws.length - 1; i >= 0; i--) {
+        const vc = state.voidClaws[i]; if (vc.delay > 0) { vc.delay -= dt; continue; }
+        vc.tick = (vc.tick || 0) - dt;
+        if (vc.tick <= 0) {
+          vc.tick = 0.20;
+          damageEnemiesInCircle(vc.x, vc.y, 26, vc.tickDmg || vc.dmg || 35, { isPet: !!vc.isPet, kbMult: 0.2 });
+        }
+        vc.life -= dt; if (vc.life <= 0) state.voidClaws.splice(i, 1);
+      }
+      for (let i = state.voidHoles.length - 1; i >= 0; i--) {
+        const vh = state.voidHoles[i];
+        if (vh.targetX !== undefined) {
+          const ease = Math.min(1, dt * 6.5);
+          vh.x += (vh.targetX - vh.x) * ease;
+          vh.y += (vh.targetY - vh.y) * ease;
+        } else {
+          vh.x += vh.vx * dt; vh.y += vh.vy * dt; vh.vx *= 0.96; vh.vy *= 0.96;
+        }
+        // Continuous gravity-vortex pull & tick damage while black hole is active!
+        const pullR = vh.mega ? 95 : 46;
+        for (const en of state.enemies) {
+          const dx = vh.x - en.x, dy = vh.y - en.y, d = Math.hypot(dx, dy);
+          if (d > 4 && d < pullR) {
+            const p = (en.isBoss ? 18 : 62) * dt;
+            en.x += (dx / d) * p; en.y += (dy / d) * p;
+          }
+        }
+        vh.tick = (vh.tick || 0) - dt;
+        if (vh.tick <= 0 && vh.tickDmg) {
+          vh.tick = 0.18;
+          damageEnemiesInCircle(vh.x, vh.y, vh.mega ? 85 : 38, vh.tickDmg, { isPet: !!vh.isPet, kbMult: 0 });
+        }
+        vh.life -= dt;
+        if (vh.life <= 0) {
+          spawnExplosion(vh.x, vh.y, vh.colors, vh.mega ? 42 : 22);
+          damageEnemiesInCircle(vh.x, vh.y, vh.mega ? 95 : 44, vh.dmg || 60, { isPet: !!vh.isPet });
+          if (vh.mega) state.shockwaves.push({ x: vh.x, y: vh.y, r: 10, maxR: 210, life: 0.8, maxLife: 0.8, colors: vh.colors });
+          addShake(0.4, vh.mega ? 4.2 : 2.5); state.voidHoles.splice(i, 1);
+        }
+      }
+      for (let i = state.voidEclipses.length - 1; i >= 0; i--) { state.voidEclipses[i].life -= dt; if (state.voidEclipses[i].life <= 0) state.voidEclipses.splice(i, 1); }
+      for (let i = state.voidPillars.length - 1; i >= 0; i--) {
+        const vp = state.voidPillars[i]; if (vp.delay > 0) { vp.delay -= dt; continue; }
+        vp.tick = (vp.tick || 0) - dt;
+        if (vp.tick <= 0) {
+          vp.tick = 0.18;
+          damageEnemiesInCircle(vp.x, vp.y, 28, vp.tickDmg || vp.dmg || 45, { isPet: !!vp.isPet, kbMult: 0.15 });
+        }
+        vp.life -= dt; if (vp.life <= 0) state.voidPillars.splice(i, 1);
+      }
+      for (let i = state.fireWheels.length - 1; i >= 0; i--) {
+        const fw = state.fireWheels[i]; fw.life -= dt;
+        if (fw.orbitTime > 0) {
+          const src = fw.owner || dragon;
+          fw.orbitTime -= dt; fw.ang += dt * 7.5; fw.x = src.x + Math.cos(fw.ang) * 34; fw.y = src.y - 12 + Math.sin(fw.ang) * 24;
+          fw.tick = (fw.tick || 0) - dt;
+          if (fw.tick <= 0) {
+            fw.tick = 0.22;
+            damageEnemiesInCircle(fw.x, fw.y, 16, fw.burnDmg || (fw.dmg * 0.3), { isPet: !!fw.isPet, kbMult: 0.15 });
+          }
+          if (fw.orbitTime <= 0) {
+            if (fw.targetX !== undefined) {
+              const ta = Math.atan2(fw.targetY - fw.y, fw.targetX - fw.x);
+              fw.vx = Math.cos(ta) * 215; fw.vy = Math.sin(ta) * 215;
+            } else {
+              fw.vx = Math.cos(fw.ang) * 195; fw.vy = Math.sin(fw.ang) * 195;
+            }
+          }
+        } else {
+          fw.x += fw.vx * dt; fw.y += fw.vy * dt;
+          if (fw.targetX !== undefined && Math.hypot(fw.targetX - fw.x, fw.targetY - fw.y) < 12) fw.life = 0;
+          for (const en of state.enemies) { if (Math.hypot(en.x - fw.x, en.y - fw.y) < en.r + 9) { fw.life = 0; break; } }
+        }
+        if (Math.random() < 0.65) state.fireParticles.push({ x: fw.x, y: fw.y, vx: 0, vy: -8, life: 0.16, maxLife: 0.16, r: 2.2, colors: fw.colors });
+        if (fw.life <= 0) { spawnExplosion(fw.x, fw.y, fw.colors, 16); damageEnemiesInCircle(fw.x, fw.y, 26, fw.dmg || 40, { isPet: !!fw.isPet }); state.fireWheels.splice(i, 1); }
+      }
+      for (let i = state.windBlades.length - 1; i >= 0; i--) {
+        const wb = state.windBlades[i]; if (wb.delay > 0) { wb.delay -= dt; continue; }
+        wb.x += wb.vx * dt; wb.y += wb.vy * dt; wb.life -= dt;
+        for (const en of state.enemies) { if (Math.hypot(en.x - wb.x, en.y - wb.y) < en.r + 12) { damageEnemiesInCircle(wb.x, wb.y, 18, wb.dmg || 35, { isPet: !!wb.isPet }); wb.life = 0; break; } }
+        if (wb.life <= 0) state.windBlades.splice(i, 1);
+      }
+      for (let i = state.goldBeams.length - 1; i >= 0; i--) {
+        const bm = state.goldBeams[i];
+        const src = bm.owner || dragon;
+        const useAng = bm.lockedAngle != null ? bm.lockedAngle : src.angle;
+        bm.x = src.x + Math.cos(useAng) * 18; bm.y = src.y - 14 + Math.sin(useAng) * 8; bm.angle = useAng;
+        if (bm.charge > 0) { bm.charge -= dt; continue; }
+        bm.tick = (bm.tick || 0) - dt;
+        if (bm.tick <= 0) {
+          bm.tick = 0.12;
+          const maxD = bm.maxDist || 240;
+          const hitSet = new Set();
+          const tickD = bm.tickDmg || ((bm.dmg || 75) * 0.22);
+          for (let d = 24; d <= maxD; d += 24) {
+            damageEnemiesInCircle(bm.x + Math.cos(bm.angle) * d, bm.y + Math.sin(bm.angle) * d, 22, tickD, { isPet: !!bm.isPet, hitSet, kbMult: 0.14 });
+          }
+          const tipX = bm.x + Math.cos(bm.angle) * maxD, tipY = bm.y + Math.sin(bm.angle) * maxD;
+          damageEnemiesInCircle(tipX, tipY, 26, tickD, { isPet: !!bm.isPet, hitSet, kbMult: 0.14 });
+          spawnExplosion(tipX, tipY, bm.colors, 14);
+        }
+        bm.life -= dt; if (bm.life <= 0) state.goldBeams.splice(i, 1);
+      }
+  applyBack();
+}
+
+function hasFx(){
+  if(state.skyFlashTimer>0||state.ultDimTimer>0||state.fireBreathTimer>0)return true;
+  for(const k of POOLS)if(state[k].length)return true;
+  return false;
+}
+function render(){
+  if(!ready||!hasFx())return;
+  refreshS();
+  const z=G.camZ,ox=Math.floor(G.camX/S),oy=Math.floor(G.camY/S);
+  const uw=Math.ceil((G.VW/z)/S)+3,uh=Math.ceil((G.VH/z)/S)+3;
+  if(fxCv.width!==uw||fxCv.height!==uh){fxCv.width=uw;fxCv.height=uh;fxCtx=fxCv.getContext('2d')}
+  ctx=fxCtx;VW=uw;VH=uh;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,uw,uh);
+  const t=state.time,pal=PALETTES[state.paletteKey]||PALETTES.gold;
+  ctx.save();ctx.translate(-ox,-oy);
+      for (const mt of state.meteorTargets) { ctx.save(); ctx.globalAlpha = 0.55; drawPixelRing(ctx, mt.x, mt.y, 12 + Math.sin(t * 25) * 2, mt.colors[2], 22); ctx.restore(); }
+      for (const sw of state.shockwaves) { ctx.save(); ctx.globalAlpha = Math.min(1, (sw.life / sw.maxLife) * 1.6); drawPixelRing(ctx, sw.x, sw.y, sw.r, sw.colors[2], 48); drawPixelRing(ctx, sw.x, sw.y, Math.max(1, sw.r - 3), sw.colors[0], 36); ctx.restore(); }
+      for (const sl of state.goldSeals) {
+        const f = sl.life / sl.maxLife, r = sl.r;
+        drawPixelRing(ctx, sl.x, sl.y, r, sl.colors[2], sl.grand ? 60 : 36); drawPixelRing(ctx, sl.x, sl.y, r - 7, sl.colors[1], sl.grand ? 48 : 28);
+        if (f < 0.72) { const pw = Math.round((sl.grand ? 30 : 16) * Math.sin((f / 0.72) * Math.PI)); if (pw > 0) { px(ctx, sl.x - pw, sl.y - 240, sl.colors[2], pw * 2, 260); px(ctx, sl.x - Math.floor(pw * 0.45), sl.y - 240, sl.colors[0], Math.max(2, Math.floor(pw * 0.9)), 260); } }
+      }
+
+      // Boss Telegraphed Ground Hazards (warning rings under characters)
+      for (const h of state.bossHazards) {
+        if (h.timer > 0) {
+          const prog = 1 - h.timer / h.maxTimer;
+          ctx.save();
+          ctx.globalAlpha = 0.35 + prog * 0.45;
+          drawPixelRing(ctx, h.x, h.y, h.r, h.col, 24);
+          drawPixelRing(ctx, h.x, h.y, Math.max(2, h.r * prog), '#ffffff', 18);
+          ctx.globalAlpha = 0.14 + prog * 0.16;
+          drawPixelCircle(ctx, h.x, h.y, h.r * prog, h.col);
+          ctx.restore();
+          // Falling starfall meteor preview
+          if (h.kind === 'starfall') {
+            const mx = h.x + h.timer * 75, my = h.y - h.timer * 210;
+            drawPixelLine(ctx, mx, my, mx + 14, my - 34, '#c084fc');
+            drawPixelCircle(ctx, mx, my, 5, '#60a5fa');
+            px(ctx, mx - 1, my - 1, '#ffffff', 3, 3);
+          }
+        }
+      }
+
+      // Active Boss Hazard VFX bursts (above characters)
+      for (const h of state.bossHazards) {
+        if (h.timer <= 0 && h.burst > 0) {
+          const f = h.burst / 0.38;
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, f * 1.4);
+          if (h.kind === 'sky_lightning') {
+            let lx = h.x, ly = h.y - 220;
+            for (let s = 1; s <= 7; s++) {
+              const nx = h.x + (s === 7 ? 0 : Math.sin(t * 45 + s * 3 + h.x) * 9);
+              const ny = h.y - 220 + (s / 7) * 220;
+              drawPixelLine(ctx, lx - 2, ly, nx - 2, ny, '#facc15');
+              drawPixelLine(ctx, lx + 2, ly, nx + 2, ny, '#818cf8');
+              drawPixelLine(ctx, lx, ly, nx, ny, '#ffffff');
+              lx = nx; ly = ny;
+            }
+            drawPixelRing(ctx, h.x, h.y, h.r * (1.2 - f * 0.4), '#fde047', 22);
+          } else if (h.kind === 'divine_pillar') {
+            const pw = Math.round(h.r * 0.75 * Math.sin(f * Math.PI));
+            if (pw > 0) {
+              px(ctx, h.x - pw, h.y - 240, '#34d399', pw * 2, 248);
+              px(ctx, h.x - Math.floor(pw * 0.55), h.y - 240, '#fde047', Math.max(2, Math.floor(pw * 1.1)), 248);
+              px(ctx, h.x - 2, h.y - 240, '#ffffff', 4, 248);
+            }
+            drawPixelRing(ctx, h.x, h.y, h.r, '#fef08a', 26);
+          } else if (h.kind === 'ice_nova') {
+            drawPixelRing(ctx, h.x, h.y, h.r, '#7dd3fc', 24);
+            for (let k = 0; k < 6; k++) {
+              const a = (k / 6) * Math.PI * 2;
+              drawPixelLine(ctx, h.x, h.y, h.x + Math.cos(a) * h.r, h.y + Math.sin(a) * h.r * 0.7, '#e0f2fe');
+            }
+          } else {
+            // magma_quake / starfall
+            drawPixelCircle(ctx, h.x, h.y, h.r * (0.4 + (1 - f) * 0.6), h.col);
+            drawPixelCircle(ctx, h.x, h.y, h.r * 0.45 * f, '#ffffff');
+            drawPixelRing(ctx, h.x, h.y, h.r * (1.15 - f * 0.3), '#fef08a', 22);
+          }
+          ctx.restore();
+        }
+      }
+
+      // Styled Boss & Enemy Projectiles
+      for (const s of state.enemyShots) {
+        const ang = Math.atan2(s.vy, s.vx), cos = Math.cos(ang), sin = Math.sin(ang);
+        if (s.kind === 'ice') {
+          // Sharp frost shard spear
+          drawPixelLine(ctx, s.x - cos * 8, s.y - sin * 8, s.x + cos * 8, s.y + sin * 8, '#0284c7');
+          drawPixelLine(ctx, s.x - cos * 5, s.y - sin * 5, s.x + cos * 7, s.y + sin * 7, '#e0f2fe');
+          px(ctx, s.x + cos * 6, s.y + sin * 6, '#ffffff', 2, 2);
+        } else if (s.kind === 'sword') {
+          // Nine-Heavens Celestial Sword
+          drawPixelLine(ctx, s.x - cos * 11, s.y - sin * 11, s.x + cos * 10, s.y + sin * 10, '#059669');
+          drawPixelLine(ctx, s.x - cos * 7, s.y - sin * 7, s.x + cos * 9, s.y + sin * 9, '#fde047');
+          drawPixelLine(ctx, s.x - cos * 3, s.y - sin * 3, s.x + cos * 9, s.y + sin * 9, '#ffffff');
+        } else if (s.kind === 'lightning') {
+          drawPixelLine(ctx, s.x - cos * 8, s.y - sin * 8, s.x, s.y + Math.sin(t * 40 + s.x) * 3, '#818cf8');
+          drawPixelCircle(ctx, s.x, s.y, s.r, '#facc15');
+          px(ctx, s.x - 1, s.y - 1, '#ffffff', 2, 2);
+        } else if (s.kind === 'star') {
+          drawPixelCircle(ctx, s.x, s.y, s.r + 1.2, '#3b0764');
+          drawPixelCircle(ctx, s.x, s.y, s.r, s.col);
+          drawPixelLine(ctx, s.x - 4, s.y, s.x + 4, s.y, '#ffffff');
+          drawPixelLine(ctx, s.x, s.y - 4, s.x, s.y + 4, '#ffffff');
+        } else {
+          // fire / divine orb
+          drawPixelLine(ctx, s.x - cos * 7, s.y - sin * 7, s.x, s.y, s.col);
+          drawPixelCircle(ctx, s.x, s.y, s.r + 1, '#090612');
+          drawPixelCircle(ctx, s.x, s.y, s.r, s.col);
+          px(ctx, s.x - 1, s.y - 1, '#ffffff', 2, 2);
+        }
+      }
+
+      // Dragon VFX
+      for (const e of state.embers) px(ctx, e.x, e.y, e.life > 0.25 ? pal.maneLight : pal.maneMid, e.size, e.size);
+      for (const sl of state.meleeSlashes) {
+        const prog = 1 - sl.life / sl.maxLife, sweepDir = sl.combo === 1 ? -1 : 1, arcSpan = sl.combo === 2 ? 2.15 : 1.55;
+        const startA = sl.angle - sweepDir * (arcSpan * 0.55), curA = startA + sweepDir * arcSpan * Math.min(1, prog * 1.45), tailA = startA + sweepDir * arcSpan * Math.max(0, prog * 1.45 - 0.65);
+        for (let i = 0; i <= 16; i++) {
+          const f = i / 16, a = tailA + (curA - tailA) * f, rOut = sl.r + Math.sin(f * Math.PI) * 3;
+          const ox = sl.x + Math.cos(a) * rOut, oy = sl.y + Math.sin(a) * rOut * 0.78;
+          drawPixelLine(ctx, sl.x + Math.cos(a) * (rOut - 5), sl.y + Math.sin(a) * (rOut - 5) * 0.78, ox, oy, f > 0.6 ? sl.colors[1] : sl.colors[2]);
+          if (f > 0.45) px(ctx, ox, oy, sl.colors[0], 2, 2);
+        }
+        if (prog < 0.75) {
+          const cos = Math.cos(sl.angle), sin = Math.sin(sl.angle), pxL = -sin, pyL = cos;
+          const cx = sl.x + cos * (sl.r * 0.72), cy = sl.y + sin * (sl.r * 0.72) * 0.78, len = (sl.combo === 2 ? 15 : 11) * Math.min(1, prog * 3);
+          for (let k = -1; k <= 1; k++) { const ox = cx + pxL * k * 4.5, oy = cy + pyL * k * 4.5; drawPixelLine(ctx, ox - cos * len * 0.5, oy - sin * len * 0.5, ox + cos * len * 0.5, oy + sin * len * 0.5, sl.colors[2]); drawPixelLine(ctx, ox - cos * len * 0.35, oy - sin * len * 0.35, ox + cos * len * 0.35, oy + sin * len * 0.35, sl.colors[0]); }
+        }
+      }
+      for (const p of state.fireParticles) { const f = p.life / p.maxLife, cIdx = f > 0.78 ? 0 : f > 0.56 ? 1 : f > 0.34 ? 2 : f > 0.16 ? 3 : 4; drawPixelCircle(ctx, p.x, p.y, Math.max(1.2, p.r * (0.4 + f * 0.85)), p.colors[cIdx]); }
+      for (const m of state.meteors) { drawPixelLine(ctx, m.x, m.y, m.x + 18, m.y - 40, m.colors[3]); drawPixelCircle(ctx, m.x, m.y, m.r + 1.5, m.colors[3]); drawPixelCircle(ctx, m.x, m.y, m.r - 0.5, m.colors[1]); px(ctx, m.x - 1, m.y - 1, m.colors[0], 3, 3); }
+      for (const th of state.skyThunders) { if (th.delay > 0) continue; for (let i = 0; i < th.pts.length - 1; i++) { drawPixelLine(ctx, th.pts[i].x - 2, th.pts[i].y, th.pts[i + 1].x - 2, th.pts[i + 1].y, th.colors[2]); drawPixelLine(ctx, th.pts[i].x + 2, th.pts[i].y, th.pts[i + 1].x + 2, th.pts[i + 1].y, th.colors[2]); drawPixelLine(ctx, th.pts[i].x, th.pts[i].y, th.pts[i + 1].x, th.pts[i + 1].y, th.colors[0]); } }
+      for (const ca of state.chainArcs) { if (ca.delay > 0) continue; drawPixelLine(ctx, ca.x0, ca.y0, ca.x1, ca.y1, ca.colors[0]); }
+      for (const tn of state.tornadoes) { ctx.save(); ctx.globalAlpha = Math.min(1, (tn.life / tn.maxLife) * 2.5); for (let dy = -52; dy <= 10; dy += 3) { const norm = (10 - dy) / 62, hw = 4 + norm * 18, sway = Math.sin(t * 22 + dy * 0.2) * 4; px(ctx, tn.x + sway - hw, tn.y + dy, tn.colors[3], hw * 2, 2); px(ctx, tn.x + sway - hw * 0.65, tn.y + dy, tn.colors[1], hw * 1.3, 1); } ctx.restore(); }
+      for (const sw of state.goldSwords) { const cos = Math.cos(sw.angle), sin = Math.sin(sw.angle), pxL = -sin, pyL = cos; if (sw.wait <= 0) drawPixelLine(ctx, sw.x - cos * 18, sw.y - sin * 18, sw.x - cos * 5, sw.y - sin * 5, sw.colors[2]); drawPixelLine(ctx, sw.x - cos * 5, sw.y - sin * 5, sw.x + cos * 14, sw.y + sin * 14, sw.colors[0]); drawPixelLine(ctx, sw.x + pxL, sw.y + pyL, sw.x + cos * 11 + pxL, sw.y + sin * 11 + pyL, sw.colors[1]); }
+      for (const ec of state.voidEclipses) { drawPixelCircle(ctx, ec.x, ec.y, ec.r + 3, ec.colors[2]); drawPixelCircle(ctx, ec.x, ec.y, ec.r - 1, '#080410'); }
+      for (const vc of state.voidClaws) { if (vc.delay > 0) continue; const a = vc.angle + 0.7, cos = Math.cos(a), sin = Math.sin(a), pxL = -sin, pyL = cos; for (let s = -1; s <= 1; s++) { const ox = vc.x + pxL * s * 6, oy = vc.y + pyL * s * 6; drawPixelLine(ctx, ox - cos * 18, oy - sin * 18, ox + cos * 18, oy + sin * 18, vc.colors[2]); drawPixelLine(ctx, ox - cos * 12, oy - sin * 12, ox + cos * 12, oy + sin * 12, vc.colors[0]); } }
+      for (const vh of state.voidHoles) { const r = vh.r + Math.sin(t * 20) * 1.8; drawPixelRing(ctx, vh.x, vh.y, r + 4, vh.colors[2], 28); drawPixelCircle(ctx, vh.x, vh.y, r - 1, '#07040d'); }
+      for (const vp of state.voidPillars) { if (vp.delay > 0) continue; const pw = Math.round(13 * Math.sin((vp.life / vp.maxLife) * Math.PI)); if (pw > 0) { px(ctx, vp.x - pw, vp.y - 240, vp.colors[2], pw * 2, 260); px(ctx, vp.x - 2, vp.y - 240, vp.colors[0], 4, 260); } }
+      for (const fw of state.fireWheels) { drawPixelCircle(ctx, fw.x, fw.y, 6, fw.colors[3]); drawPixelCircle(ctx, fw.x, fw.y, 4.2, fw.colors[2]); px(ctx, fw.x - 1, fw.y - 1, fw.colors[0], 2, 2); }
+      for (const wb of state.windBlades) { if (wb.delay > 0) continue; const cos = Math.cos(wb.angle), sin = Math.sin(wb.angle), pxL = -sin, pyL = cos; for (let k = -10; k <= 10; k++) { const fwd = 6 - (k * k) / 16; px(ctx, wb.x + cos * fwd + pxL * k, wb.y + sin * fwd + pyL * k, wb.colors[2], 2, 2); px(ctx, wb.x + cos * (fwd + 2) + pxL * k, wb.y + sin * (fwd + 2) + pyL * k, wb.colors[0], 1, 1); } }
+      for (const bm of state.goldBeams) {
+        if (bm.charge > 0) { const r = 3 + (1 - bm.charge / 0.22) * 10; drawPixelRing(ctx, bm.x, bm.y, r + 3, bm.colors[2], 20); drawPixelCircle(ctx, bm.x, bm.y, r * 0.6, bm.colors[0]); }
+        else { const cos = Math.cos(bm.angle), sin = Math.sin(bm.angle), pxL = -sin, pyL = cos, bmLen = bm.maxDist || 320, ex = bm.x + cos * bmLen, ey = bm.y + sin * bmLen; for (let off = -6; off <= 6; off++) { drawPixelLine(ctx, bm.x + pxL * off, bm.y + pyL * off, ex + pxL * off, ey + pyL * off, Math.abs(off) <= 1 ? bm.colors[0] : (Math.abs(off) <= 3 ? bm.colors[1] : bm.colors[2])); } drawPixelCircle(ctx, bm.x, bm.y, 9, bm.colors[0]); drawPixelCircle(ctx, ex, ey, 8, bm.colors[1]); drawPixelCircle(ctx, ex, ey, 4, bm.colors[0]); }
+      }
+      for (const ex of state.explosions) { const f = ex.life / ex.maxLife, r = ex.maxR * (1 - f * 0.45); if (f > 0.5) { drawPixelCircle(ctx, ex.x, ex.y, r, ex.colors[2]); drawPixelCircle(ctx, ex.x, ex.y, r * 0.58, ex.colors[0]); } else drawPixelRing(ctx, ex.x, ex.y, r, ex.colors[3], 22); }
+      for (const sp of state.hitSparks) px(ctx, sp.x, sp.y, sp.color || '#ffffff', 2, 2);
+
+  ctx.restore();
+      if (state.ultDimTimer > 0) { ctx.save(); ctx.globalAlpha = Math.min(0.42, state.ultDimTimer * 0.32); ctx.fillStyle = '#060410'; ctx.fillRect(0, 0, VW, VH); ctx.restore(); }
+      if (state.skyFlashTimer > 0) { ctx.save(); ctx.globalAlpha = (state.skyFlashTimer / 0.36) * 0.3; ctx.fillStyle = state.skyFlashColor; ctx.fillRect(0, 0, VW, VH); ctx.restore(); }
+  const g=G.ctx;g.save();g.imageSmoothingEnabled=false;
+  g.drawImage(fxCv,0,0,uw,uh,ox*S,oy*S,uw*S,uh*S);g.restore();
+}
+function clear(){
+  for(const k of POOLS)state[k].length=0;
+  state.fireBreathTimer=0;state.skyFlashTimer=0;state.ultDimTimer=0;state.mouthOpenTimer=0;
+  dragon._init=false;castFaceT=0;
+}
+function bind(h){H=h;ready=true}
+return {cast,petBasic,bossCast,drawMount,drawPet,drawBoss,update,render,clear,bind,ready:()=>ready,dbg:()=>POOLS.filter(k=>state[k].length).map(k=>k+':'+state[k].length).join(' ')+' | '+JSON.stringify(ptar)+' S='+S};
+})({
+  get ctx(){return ctx},get camX(){return camX},get camY(){return camY},get camZ(){return camZ},
+  get VW(){return VW},get VH(){return VH},get W(){return W},get P(){return P},get HSCALE(){return HSCALE},
+  addShake(v){shake=Math.max(shake,v)},
+  hurtPlayer(d){hurtPlayer(d)},
+  get floats(){return floats},
+  rideDragon(){return !!(ride&&rideKind==='edragon')}
+});
 
 /* ===== v16.3: ĐẢO TỔ LONG • 5 KHU RỒNG • 5 BOSS • 4 RỒNG • DÙNG LẠI 100% VFX, CHIÊU THỨC & CHUYỂN ĐỘNG TỪ GAME RỒNG ===== */
 (function(){
@@ -6025,33 +7845,33 @@ window.ED_META=ED_META;
 
 /* ---------- 4 Hệ Rồng & 16 Chiêu Thức Nguyên Bản Từ eastern_dragon_vfx.html ---------- */
 const ED_DRAGONS=[
-  {key:'fire', prefix:'hoa-long',   name:'Hỏa Long',   icon:'🔥', col:'#ff6b3d', col2:'#fde047', desc:'Phun Lửa, Thiên Thạch, Hỏa Luân & Thiên Hỏa Phần Thiên',
+  {key:'fire', prefix:'hoa-long',   name:'Hỏa Long',   icon:'🔥', col:'#ff6b3d', col2:'#fde047', desc:'Long Viêm Tức, Thiên Hỏa Giáng, Hỏa Luân Phượng Vũ & Cửu Thiên Phần Diệt',
    skills:[
-     {id:'fire_breath', name:'Phun Lửa',    ic:'🔥', mult:1.2, cd:150, st:1},
-     {id:'fire_meteor', name:'Thiên Thạch', ic:'☄️', mult:1.4, cd:230, st:2},
-     {id:'fire_wheel',  name:'Hỏa Luân',    ic:'🎡', mult:1.6, cd:270, st:3},
-     {id:'ult_fire',    name:'Thiên Hỏa',   ic:'🌋', mult:2.0, cd:380, st:5}
+     {id:'fire_breath', name:'Long Viêm',    ic:'🔥', mult:1.2, cd:150, st:1},
+     {id:'fire_meteor', name:'Hỏa Giáng',   ic:'🌋', mult:1.4, cd:230, st:2},
+     {id:'fire_wheel',  name:'Phượng Vũ',   ic:'🎡', mult:1.6, cd:270, st:3},
+     {id:'ult_fire',    name:'Phần Diệt',   ic:'☀️', mult:2.0, cd:380, st:5}
    ]},
-  {key:'jade', prefix:'thanh-long', name:'Thanh Long', icon:'🍃', col:'#34d399', col2:'#7dd3fc', desc:'Thiên Lôi, Lốc Xoáy, Phong Nhận & Cửu Thiên Lôi Bạo',
+  {key:'jade', prefix:'thanh-long', name:'Thanh Long', icon:'🍃', col:'#34d399', col2:'#7dd3fc', desc:'Lôi Vân Trận, Long Quyển Phong, Phong Lôi Trảm & Cửu Lôi Diệt Thế',
    skills:[
-     {id:'jade_thunder', name:'Thiên Lôi',  ic:'⚡', mult:1.2, cd:150, st:1},
-     {id:'jade_tornado', name:'Lốc Xoáy',   ic:'🌪️', mult:1.4, cd:230, st:2},
-     {id:'jade_blades',  name:'Phong Nhận', ic:'🍃', mult:1.6, cd:260, st:3},
-     {id:'ult_jade',     name:'Lôi Bạo',    ic:'⛈️', mult:2.0, cd:380, st:5}
+     {id:'jade_thunder', name:'Lôi Vân',    ic:'⚡', mult:1.2, cd:150, st:1},
+     {id:'jade_tornado', name:'Long Quyển',  ic:'🌪️', mult:1.4, cd:230, st:2},
+     {id:'jade_blades',  name:'Phong Lôi',   ic:'🌊', mult:1.6, cd:260, st:3},
+     {id:'ult_jade',     name:'Diệt Thế',    ic:'⛈️', mult:2.0, cd:380, st:5}
    ]},
-  {key:'gold', prefix:'kim-long',   name:'Kim Long',   icon:'✨', col:'#facc15', col2:'#fff7c2', desc:'Kiếm Vũ, Thánh Ấn, Kim Quang Trụ & Thánh Long Giáng Lâm',
+  {key:'gold', prefix:'kim-long',   name:'Kim Long',   icon:'✨', col:'#facc15', col2:'#fff7c2', desc:'Kiếm Vũ Hoàng Kim, Bát Quái Thánh Trận, Kim Quang Pháo & Vạn Pháp Quy Tông',
    skills:[
      {id:'gold_swords', name:'Kiếm Vũ',    ic:'⚔️', mult:1.2, cd:150, st:1},
-     {id:'gold_seal',   name:'Thánh Ấn',   ic:'✴️', mult:1.4, cd:230, st:2},
+     {id:'gold_seal',   name:'Bát Quái',   ic:'☯️', mult:1.4, cd:230, st:2},
      {id:'gold_beam',   name:'Kim Quang',  ic:'🌟', mult:1.6, cd:270, st:3},
-     {id:'ult_gold',    name:'Thánh Long', ic:'👑', mult:2.0, cd:380, st:5}
+     {id:'ult_gold',    name:'Quy Tông',    ic:'👑', mult:2.0, cd:380, st:5}
    ]},
-  {key:'void', prefix:'hac-long',   name:'Hắc Long',   icon:'🌑', col:'#c084fc', col2:'#f472b6', desc:'Hố Đen, Nhật Thực, Trảo Hư Không & Tuyệt Tiên Diệt Thế',
+  {key:'void', prefix:'hac-long',   name:'Hắc Long',   icon:'🌑', col:'#c084fc', col2:'#f472b6', desc:'Hư Không Cầu, U Minh Bạo Tạc, Hư Không Trảm & Hư Không Thôn Phệ',
    skills:[
-     {id:'void_hole',    name:'Hố Đen',    ic:'🕳️', mult:1.2, cd:160, st:1},
-     {id:'void_eclipse', name:'Nhật Thực', ic:'🌑', mult:1.4, cd:230, st:2},
-     {id:'void_claws',   name:'Trảo Không',ic:'爪', mult:1.6, cd:260, st:3},
-     {id:'ult_void',     name:'Tuyệt Tiên',ic:'🌌', mult:2.0, cd:390, st:5}
+     {id:'void_hole',    name:'Hư Cầu',    ic:'🕳️', mult:1.2, cd:160, st:1},
+     {id:'void_eclipse', name:'U Minh',    ic:'🌑', mult:1.4, cd:230, st:2},
+     {id:'void_claws',   name:'Hư Trảm',   ic:'⚡', mult:1.6, cd:260, st:3},
+     {id:'ult_void',     name:'Thôn Phệ',  ic:'🌌', mult:2.0, cd:390, st:5}
    ]}
 ];
 const ED_STAGES=[
@@ -6066,7 +7886,7 @@ const ED_SAVE_KEY=()=>SAVEKEY+'_ed16';
 const ED={
   active:'gold', owned:{gold:1}, blood:0, bone:0, riding:false, atkFxT:0,
   cds:[0,0,0,0], cdMax:[1,1,1,1], petCds:[0,0,0,0,0],
-  lastNewMap:'vuitown',
+  lastNewMap:'',
   // Tổ Long Hoàng Kim bay tuần tra hình số 8 trên Đảo Tổ Long giống hệt eastern_dragon_vfx.html!
   toLong:{x:990,y:520,vx:0,vy:0,facing:1,patrolT:0}
 };
@@ -6143,90 +7963,7 @@ function edCastDragonSkill(slotIdx,originX,originY,aimAng,target,isPet){
     const D=window.__TLD;if(D)D.fire=24;
   }
 
-  switch(sk.id){
-    case 'fire_breath':
-      edDots.push({kind:'breath',fx:'hieu-ung-hoi-tho-rong',x:originX,y:originY,ang:aimAng,len:280,r:80,t:0,dur:46,tick:0,intv:9,dmg:Math.round(dmg*0.36),isPet,follow:isPet?'pet':'player'});
-      break;
-    case 'fire_meteor':
-      edAoes.push({kind:'meteor',warnFx:'hieu-ung-canh-bao-boss',fallFx:'hieu-ung-thien-thach',boomFx:'hieu-ung-no-hoa',own:'p',x:tx,y:ty,r:130,t:0,delay:24,dur:22,done:false,dmg,isPet});
-      break;
-    case 'fire_wheel':
-      edDots.push({kind:'wheel',fx:'hieu-ung-banh-xe-lua',x:originX,y:originY,r:140,t:0,dur:125,tick:0,intv:14,dmg:Math.round(dmg*0.42),isPet,follow:isPet?'pet':'player'});
-      break;
-    case 'ult_fire':
-      for(let k=0;k<6;k++){
-        const ox=tx+(Math.random()-.5)*320, oy=ty+(Math.random()-.5)*220;
-        edAoes.push({kind:'meteor',warnFx:'hieu-ung-canh-bao-boss',fallFx:'hieu-ung-thien-thach',boomFx:'hieu-ung-no-hoa',own:'p',x:ox,y:oy,r:140,t:-k*8,delay:22,dur:22,done:false,dmg:Math.round(dmg*0.65),isPet});
-      }
-      shake=Math.max(shake,10);break;
-
-    case 'jade_thunder':{
-      const tg=target||edNearest(originX,originY,460);
-      const lx=tg?tg.x:tx, ly=tg?tg.y:ty;
-      edAoes.push({kind:'thunder',boomFx:'hieu-ung-thien-loi',own:'p',x:lx,y:ly,r:95,t:0,delay:1,dur:24,done:false,dmg,isPet});
-      const others=edTargets(lx,ly,260).filter(e=>e!==tg).slice(0,3);
-      for(const o of others){
-        edBolts.push({x1:lx,y1:ly-40,x2:o.x,y2:o.y-40,t:0,dur:16,col:'#34d399'});
-        edDealDmg(o,Math.round(dmg*0.72),isPet);
-      }
-      break;
-    }
-    case 'jade_tornado':
-      edDots.push({kind:'tornado',fx:'hieu-ung-loc-xoay',x:originX,y:originY,vx:Math.cos(aimAng)*5.2,vy:Math.sin(aimAng)*5.2,r:100,t:0,dur:95,tick:0,intv:11,dmg:Math.round(dmg*0.36),isPet});
-      break;
-    case 'jade_blades':
-      for(let k=-2;k<=2;k++){
-        const a=aimAng+k*0.17;
-        edProjs.push({own:'p',fx:'hieu-ung-luoi-gio',x:originX,y:originY,vx:Math.cos(a)*15,vy:Math.sin(a)*15,r:36,t:0,dur:34,dmg:Math.round(dmg*0.65),pierce:true,hit:new Set(),isPet});
-      }
-      break;
-    case 'ult_jade':
-      for(let k=0;k<7;k++){
-        const ox=tx+(Math.random()-.5)*340, oy=ty+(Math.random()-.5)*240;
-        edAoes.push({kind:'thunder',warnFx:'hieu-ung-canh-bao-boss',boomFx:'hieu-ung-thien-loi',own:'p',x:ox,y:oy,r:120,t:-k*6,delay:16,dur:22,done:false,dmg:Math.round(dmg*0.62),isPet});
-      }
-      shake=Math.max(shake,9);break;
-
-    case 'gold_swords':
-      for(let k=0;k<4;k++){
-        const a=aimAng+(k-1.5)*0.28;
-        edProjs.push({own:'p',fx:'hieu-ung-kiem-hoang-kim',x:originX,y:originY,vx:Math.cos(a)*14,vy:Math.sin(a)*14,r:34,t:0,dur:42,dmg:Math.round(dmg*0.58),homing:true,isPet});
-      }
-      break;
-    case 'gold_seal':
-      edAoes.push({kind:'seal',warnFx:'hieu-ung-bat-quai-thanh-tran',boomFx:'hieu-ung-song-xung-kich',own:'p',x:tx,y:ty,r:150,t:0,delay:20,dur:26,done:false,dmg,isPet});
-      break;
-    case 'gold_beam':
-      edDots.push({kind:'beam',fx:'hieu-ung-kim-quang-phao',x:originX,y:originY,ang:aimAng,len:390,r:65,t:0,dur:48,tick:0,intv:8,dmg:Math.round(dmg*0.34),isPet,follow:isPet?'pet':'player'});
-      break;
-    case 'ult_gold':
-      edAoes.push({kind:'seal',warnFx:'hieu-ung-bat-quai-thanh-tran',boomFx:'hieu-ung-song-xung-kich',own:'p',x:tx,y:ty,r:215,t:0,delay:20,dur:34,done:false,dmg:Math.round(dmg*1.15),isPet});
-      for(let k=0;k<8;k++){
-        const a=k*Math.PI/4;
-        edProjs.push({own:'p',fx:'hieu-ung-kiem-hoang-kim',x:originX,y:originY,vx:Math.cos(a)*13,vy:Math.sin(a)*13,r:34,t:0,dur:46,dmg:Math.round(dmg*0.48),homing:true,isPet});
-      }
-      shake=Math.max(shake,10);break;
-
-    case 'void_hole':
-      edDots.push({kind:'hole',fx:'hieu-ung-ho-den',x:tx,y:ty,r:140,t:0,dur:95,tick:0,intv:12,dmg:Math.round(dmg*0.36),pull:10,isPet});
-      break;
-    case 'void_eclipse':
-      edAoes.push({kind:'eclipse',warnFx:'hieu-ung-ho-den',boomFx:'hieu-ung-song-xung-kich',own:'p',x:tx,y:ty,r:160,t:0,delay:22,dur:26,done:false,dmg,isPet});
-      break;
-    case 'void_claws':
-      for(let k=-1;k<=1;k++){
-        const a=aimAng+k*0.26;
-        edProjs.push({own:'p',fx:'hieu-ung-mong-vuot-hu-khong',x:originX,y:originY,vx:Math.cos(a)*16,vy:Math.sin(a)*16,r:44,t:0,dur:28,dmg:Math.round(dmg*0.75),pierce:true,hit:new Set(),isPet});
-      }
-      break;
-    case 'ult_void':
-      edAoes.push({kind:'eclipse',warnFx:'hieu-ung-ho-den',boomFx:'hieu-ung-mong-vuot-hu-khong',own:'p',x:tx,y:ty,r:235,t:0,delay:24,dur:32,done:false,dmg:Math.round(dmg*1.25),isPet});
-      for(let k=0;k<5;k++){
-        const a=k*Math.PI*2/5;
-        edAoes.push({kind:'thunder',warnFx:'hieu-ung-ho-den',boomFx:'hieu-ung-thien-loi',own:'p',x:tx+Math.cos(a)*135,y:ty+Math.sin(a)*95,r:95,t:-k*4,delay:20,dur:22,done:false,dmg:Math.round(dmg*0.55),isPet});
-      }
-      shake=Math.max(shake,11);break;
-  }
+  PXD.cast({slot:slotIdx,key:dr.key,st,ox:originX,oy:originY,aim:aimAng,target,isPet,A:edSkillDmg(1.0,st)});
   return true;
 }
 
@@ -6306,24 +8043,22 @@ window.edTickCompanion=function(dt){
     if(!castDone&&ED.petCds[0]<=0){
       ED.petCds[0]=38;D.fire=14;
       const dmg=edSkillDmg(1.0,st);
-      edProjs.push({own:'p',fx:'hieu-ung-cau-lua',x:D.x,y:D.y,vx:Math.cos(ang)*14,vy:Math.sin(ang)*14,r:26,t:0,dur:40,dmg,isPet:true});
+      PXD.petBasic({key:dr.key,st,ox:D.x,oy:D.y,target:tg,A:dmg});
     }
   }
   return true;
 };
 
 window.edDrawMount=function(x,y,T){
-  const key=edDragonSpriteKey(ED.active,edCurStage());
-  const bob=Math.sin(performance.now()/220)*(W.moving?6:4);
-  edDrawSprite(key,(W.atk>0||ED.atkFxT>0)?'attack':'idle',performance.now()/1000,x,y+bob,W.dir==='left',1.0);
+  const bob=Math.sin(performance.now()/220)*(W.moving?4:2.5);
+  PXD.drawMount(x,y-58+bob,W.dir,ED.active,edCurStage());
 };
 
 window.edDrawCompanion=function(T){
   const D=window.__TLD;if(!D||!D.init)return false;
   if(ride&&rideKind==='edragon')return true;
-  const key=edDragonSpriteKey(ED.active,edCurStage());
   const bob=Math.sin(performance.now()/240)*6;
-  return edDrawSprite(key,D.fire>0?'attack':'idle',performance.now()/1000,D.x,D.y+48+bob,Math.cos(D.ang)<0,0.94);
+  return PXD.drawPet(D.x,D.y+10+bob,Math.cos(D.ang)<0,ED.active,edCurStage());
 };
 
 /* ---------- 5 KHU RỒNG & 5 BOSS (TĂNG SÁT THƯƠNG BOSS ~2.2×) ---------- */
@@ -6370,11 +8105,83 @@ const ED_ZONES=[
   }
 ];
 
+/* ---------- v16.4: MAP 2 (THẾ GIỚI MỚI) — ĐẢO RỒNG TÂN GIỚI • 5 KHU SINH VẬT • 5 BOSS RỒNG ----------
+   Dùng lại bản đồ ô gạch, sprite, VFX & chiêu boss của Map 1; chỉ số cân bằng theo dải Lv của Thế Giới Mới (Lv 1 → ~1600),
+   nội suy từ cùng đường cong sức mạnh của các khu Rồng Map 1. Cổng vào: Làng Xà Ngự (góc đông nam) & Thị Trấn Niềm Vui (nam đài phun nước).
+   ED2_MUL: hệ số nhân nhanh HP/ATK quái & boss Map 2 (1 = mặc định, 1.5 = khó hơn 50%...). */
+const ED2_MUL=1;
+const ED2_ISLAND='drg2_island';
+ED_MAPS[ED2_ISLAND]=ED_MAPS['dragon_island'];
+ED_ZONES.push(
+  {
+    id:'drg2_z1', bossMap:'drg2_b1', w2:true, tiles:'drg_z1', bossTiles:'drg_b1', name:'🌿 Tân Khu 1: Xà Cốc U Minh', bossRoomName:'🔴 Phòng Boss: Xích Giáp Giao Long Vương', pearlIdx:0,
+    mobs:[
+      {spr:'thanh-xa-yeu-luyen-khi', skill:'poison', name:'U Minh Thanh Xà (Sơ Kỳ)',  lv:5,  hp:1000, atk:18,  armor:0.10, xp:20, gold:80,  spd:2.3},
+      {spr:'thanh-xa-yeu-truc-co',   skill:'poison', name:'U Minh Thanh Xà (Hậu Kỳ)', lv:30, hp:8400, atk:130, armor:0.10, xp:90, gold:420, spd:2.5}
+    ],
+    boss:{spr:'boss-xich-giap-giao-long', elem:'fire', name:'Xích Giáp Giao Long Vương', lv:60, hp:56000, atk:920, armor:0.40, xp:1100, gold:7300, spd:2.7}
+  },
+  {
+    id:'drg2_z2', bossMap:'drg2_b2', w2:true, tiles:'drg_z2', bossTiles:'drg_b2', name:'🔥 Tân Khu 2: Viêm Long Hỏa Sơn', bossRoomName:'⚡ Phòng Boss: Lôi Minh Long Vương', pearlIdx:1,
+    mobs:[
+      {spr:'hoa-linh-giao-kim-dan',    skill:'fireball', name:'Viêm Linh Giao (Sơ Kỳ)',  lv:100, hp:43000, atk:440, armor:0.10, xp:380, gold:2200, spd:2.6},
+      {spr:'hoa-linh-giao-nguyen-anh', skill:'fireball', name:'Viêm Linh Giao (Hậu Kỳ)', lv:180, hp:85000, atk:760, armor:0.10, xp:750, gold:4200, spd:2.8}
+    ],
+    boss:{spr:'boss-loi-minh-long', elem:'thunder', name:'Lôi Minh Long Vương', lv:250, hp:320000, atk:3500, armor:0.40, xp:6500, gold:35000, spd:2.9}
+  },
+  {
+    id:'drg2_z3', bossMap:'drg2_b3', w2:true, tiles:'drg_z3', bossTiles:'drg_b3', name:'❄️ Tân Khu 3: Băng Phong Vân Lĩnh', bossRoomName:'❄️ Phòng Boss: Huyền Băng Long Vương', pearlIdx:2,
+    mobs:[
+      {spr:'phong-van-thu-hoa-than', skill:'wind', name:'Băng Phong Thú (Sơ Kỳ)',  lv:320, hp:160000, atk:1300, armor:0.10, xp:1600, gold:10000, spd:2.9},
+      {spr:'phong-van-thu-luyen-hu', skill:'wind', name:'Băng Phong Thú (Hậu Kỳ)', lv:500, hp:280000, atk:2000, armor:0.10, xp:2800, gold:20000, spd:3.1}
+    ],
+    boss:{spr:'boss-huyen-bang-long', elem:'ice', name:'Huyền Băng Long Vương', lv:706, hp:1300000, atk:9900, armor:0.40, xp:24000, gold:150000, spd:3.0}
+  },
+  {
+    id:'drg2_z4', bossMap:'drg2_b4', w2:true, tiles:'drg_z4', bossTiles:'drg_b4', name:'🌊 Tân Khu 4: Thâm Hải Long Uyên', bossRoomName:'🌟 Phòng Boss: Thiên Hà Thương Long Vương', pearlIdx:3,
+    mobs:[
+      {spr:'dia-mach-long-quy-hop-the',  skill:'quake', name:'Thâm Hải Long Quy (Sơ Kỳ)',  lv:800, hp:540000, atk:3200, armor:0.10, xp:5600, gold:42000, spd:2.2},
+      {spr:'dia-mach-long-quy-dai-thua', skill:'quake', name:'Thâm Hải Long Quy (Hậu Kỳ)', lv:950, hp:680000, atk:3800, armor:0.10, xp:7500, gold:55000, spd:2.4}
+    ],
+    boss:{spr:'boss-thien-ha-thuong-long', elem:'star', name:'Thiên Hà Thương Long Vương', lv:1100, hp:2300000, atk:15000, armor:0.40, xp:44000, gold:290000, spd:3.1}
+  },
+  {
+    id:'drg2_z5', bossMap:'drg2_b5', w2:true, tiles:'drg_z5', bossTiles:'drg_b5', name:'🌌 Tân Khu 5: Vạn Lôi Thiên Khuyết', bossRoomName:'👑 Phòng Boss: Cửu Tiêu Tiên Long Vương', pearlIdx:4,
+    mobs:[
+      {spr:'loi-kiep-long-anh-do-kiep',   skill:'bolt', name:'Vạn Lôi Long Ảnh (Sơ Kỳ)',  lv:1200, hp:910000,  atk:4800, armor:0.10, xp:10000, gold:78000,  spd:3.1},
+      {spr:'loi-kiep-long-anh-chan-tien', skill:'bolt', name:'Vạn Lôi Long Ảnh (Hậu Kỳ)', lv:1450, hp:1200000, atk:5700, armor:0.10, xp:13000, gold:100000, spd:3.3}
+    ],
+    boss:{spr:'boss-cuu-tieu-tien-long', elem:'celestial', name:'Cửu Tiêu Tiên Long Vương', lv:1600, hp:3800000, atk:22000, armor:0.40, xp:75000, gold:500000, spd:3.2}
+  }
+);
+for(const z of ED_ZONES){
+  if(!z.w2)continue;
+  ED_MAPS[z.id]=ED_MAPS[z.tiles];ED_MAPS[z.bossMap]=ED_MAPS[z.bossTiles];
+  if(ED2_MUL!==1)for(const d of [...z.mobs,z.boss]){d.hp=Math.round(d.hp*ED2_MUL);d.atk=Math.round(d.atk*ED2_MUL)}
+}
+
 const ED_TILE_DRAW=Math.round(16*edCharScale());
-const ED_MAP_IDS=['dragon_island',...ED_ZONES.map(z=>z.id),...ED_ZONES.map(z=>z.bossMap)];
+const ED_MAP_IDS=['dragon_island',ED2_ISLAND,...ED_ZONES.map(z=>z.id),...ED_ZONES.map(z=>z.bossMap)];
 const isEdMap=m=>ED_MAP_IDS.includes(m);
 window.isEdMap=isEdMap;
 const getZoneByMap=m=>ED_ZONES.find(z=>z.id===m||z.bossMap===m);
+const edIsIsland=m=>m==='dragon_island'||m===ED2_ISLAND;
+const edIsW2=m=>m===ED2_ISLAND||!!(getZoneByMap(m)||{}).w2;
+const edNewW=()=>typeof ASC!=='undefined'&&!!ASC.done&&!ADM.old;
+const edAdm=()=>{try{return !!isAdmin()}catch(e){return false}};
+const edW2Equiv=k=>k==='dragon_island'?ED2_ISLAND:String(k).replace(/^drg_/,'drg2_');
+window.edIsW2=edIsW2;
+/* menu Dịch chuyển nhanh: Map 1 chỉ thấy khu Rồng Map 1, Map 2 (Thế Giới Mới) chỉ thấy khu Rồng Tân Giới */
+window.edTrvOk=function(k){
+  if(isEdMap(k)){if(edIsW2(k))return edNewW()||(typeof ASC!=='undefined'&&!!ASC.done)||edAdm();return !edNewW()}
+  return !edNewW();
+};
+window.edTrvMap=k=>(edNewW()&&isEdMap(k)&&!edIsW2(k))?edW2Equiv(k):k;
+const ED2_SRC_MAPS=['xangu','newland','vuitown','vuilake','vuifarm','vuisheep','vuiforest','xatre','mangxa','xavuong'];
+const edW2Ctx=()=>edNewW()||ED2_SRC_MAPS.includes(cur)||edIsW2(cur);
+const edBackTarget=()=>ED.lastNewMap||(typeof ASC!=='undefined'&&ASC.w)||'xangu';
+window.edIslandFor=()=>edW2Ctx()?ED2_ISLAND:'dragon_island';
+const ED2_GATES={xangu:{x:2150,y:1700},vuitown:{x:1600,y:1580}};   // vị trí cổng Đảo Rồng Tân Giới trên Map 2
 
 function regEdMap(id,label){
   const md=ED_MAPS[id];
@@ -6382,12 +8189,17 @@ function regEdMap(id,label){
   MAPN[id]=label;SOL[id]=[];BFLY[id]=[];
 }
 regEdMap('dragon_island','🐉 Đảo Tổ Long');
+regEdMap(ED2_ISLAND,'🐉 Đảo Rồng Tân Giới');
+if(!MAPN.xangu)MAPN.xangu='🐍 Làng Xà Ngự';
+if(!MAPN.newland)MAPN.newland='🌌 Tinh Vân Cổ Giới';
+ACTM.edGoIsland=['gem','Đảo Rồng'];ACTM.edGoIsland2=['gem','Đảo Rồng'];ACTM.edRespawnBoss=['sword','Gọi Boss'];
 for(const z of ED_ZONES){regEdMap(z.id,z.name);regEdMap(z.bossMap,z.bossRoomName)}
 
 // Quay về Khu Mới (Thế Giới Mới) khi người chơi đã ASC.done và đang ở khu Rồng
 window.edBackNewWorld=function(){
   closePanel();
-  const target=ED.lastNewMap||'vuitown';
+  const target=edBackTarget();
+  if(typeof ASC!=='undefined'&&ASC.done){ASC.w=target;try{ascStore()}catch(e){}}
   if(typeof ascTo==='function'){
     const st=target==='xangu'&&typeof XAS!=='undefined'?XAS:target==='newland'&&typeof NLS!=='undefined'?NLS:target==='vuilake'&&typeof LAKE!=='undefined'?{x:LAKE.sx,y:LAKE.sy}:target==='vuifarm'&&typeof FARM!=='undefined'?{x:FARM.sx,y:FARM.sy}:target==='vuisheep'&&typeof VG!=='undefined'?{x:VG.sx,y:VG.sy}:target==='vuiforest'&&typeof HF!=='undefined'?{x:HF.sx,y:HF.sy}:(typeof VUI!=='undefined'?{x:VUI.sx,y:VUI.sy}:{x:1000,y:800});
     ascTo(target,st,MAPN[target]||'🌌 Khu Mới',false);
@@ -6449,12 +8261,15 @@ function fillEdBoss(z){const m=MAPD[z.bossMap];npcs=[mkEdMob(z.boss,m.w*0.68,m.h
 
 const _cmEd=changeMap;
 changeMap=function(n,from){
-  edProjs.length=0;edAoes.length=0;edDots.length=0;edBolts.length=0;
+  edProjs.length=0;edAoes.length=0;edDots.length=0;edBolts.length=0;PXD.clear();
   if(isEdMap(n)){
+    if(edNewW()&&!edIsW2(n))n=edW2Equiv(n);   // đang ở Thế Giới Mới -> luôn vào bản Rồng Map 2
+    else if(edIsW2(n)&&!(typeof ASC!=='undefined'&&ASC.done)&&!edAdm()){toast('🔒 Đảo Rồng Tân Giới chỉ mở ở Thế Giới Mới (Map 2)');return}
     if(['xangu','newland','vuitown','vuilake','vuifarm','vuisheep','vuiforest'].includes(cur))ED.lastNewMap=cur;
+    else if(['xatre','mangxa','xavuong'].includes(cur))ED.lastNewMap='xangu';
     if(cur==='field'&&Array.isArray(npcs)&&npcs.length)stash=npcs;
     cur=n;const m=MAPD[n];
-    if(n==='dragon_island'){
+    if(edIsIsland(n)){
       npcs=[];W.x=m.w*0.5;W.y=m.h*0.78;W.dir='up';
       ED.toLong.x=m.w*0.5;ED.toLong.y=m.h*0.44;
     }else{
@@ -6468,6 +8283,20 @@ changeMap=function(n,from){
     refreshHud();return;
   }
   _cmEd(n,from);
+};
+
+const _rpEd=respawnP;
+respawnP=function(){
+  _rpEd();
+  if(isEdMap(cur)){
+    const m=MAPD[cur];
+    if(edIsIsland(cur)){W.x=m.w*0.5;W.y=m.h*0.78;W.dir='up'}
+    else{
+      const z=getZoneByMap(cur);
+      if(z&&cur===z.bossMap){W.x=m.w*0.24;W.y=m.h*0.54;W.dir='right'}
+      else{W.x=m.w*0.5;W.y=m.h*0.80;W.dir='up'}
+    }
+  }
 };
 
 /* ---------- KỸ NĂNG QUÁI & 5 BOSS DÙNG VFX atlas-effects.png ---------- */
@@ -6488,49 +8317,7 @@ function edCastMobSkill(n,ang){
 function edCastBossSkill(n,ang){
   const sk=n.edSkIdx++%3;
   n.edActT=28;
-  const dmg=Math.round(n.edAtk*1.35);
-  if(n.edElem==='fire'){
-    if(sk===0){
-      for(let k=-2;k<=2;k++)edProjs.push({own:'e',fx:'hieu-ung-cau-lua',x:n.x,y:n.y-55,vx:Math.cos(ang+k*0.22)*9.5,vy:Math.sin(ang+k*0.22)*9.5,r:28,t:0,dur:95,dmg});
-    }else if(sk===1){
-      for(let k=0;k<4;k++)edAoes.push({kind:'meteor',warnFx:'hieu-ung-canh-bao-boss',fallFx:'hieu-ung-thien-thach',boomFx:'hieu-ung-no-hoa',own:'e',x:W.x+(Math.random()-.5)*280,y:W.y+(Math.random()-.5)*200,r:125,t:-k*10,delay:36,dur:22,done:false,dmg:Math.round(dmg*1.15)});
-    }else{
-      n.dashT=24;n.dashVx=Math.cos(ang)*14;n.dashVy=Math.sin(ang)*14;
-      edAoes.push({kind:'seal',warnFx:'hieu-ung-canh-bao-boss',boomFx:'hieu-ung-song-xung-kich',own:'e',x:n.x,y:n.y,r:165,t:0,delay:22,dur:22,done:false,dmg});
-    }
-  }else if(n.edElem==='thunder'){
-    if(sk===0){
-      for(let k=0;k<4;k++)edAoes.push({kind:'thunder',warnFx:'hieu-ung-canh-bao-boss',boomFx:'hieu-ung-thien-loi',own:'e',x:W.x+(Math.random()-.5)*240,y:W.y+(Math.random()-.5)*180,r:108,t:-k*8,delay:32,dur:20,done:false,dmg:Math.round(dmg*1.1)});
-    }else if(sk===1){
-      for(let k=0;k<10;k++){const a=k*Math.PI*2/10;edProjs.push({own:'e',fx:'hieu-ung-dan-quai',x:n.x,y:n.y-55,vx:Math.cos(a)*8.8,vy:Math.sin(a)*8.8,r:26,t:0,dur:100,dmg})}
-    }else{
-      n.dashT=22;n.dashVx=Math.cos(ang)*15;n.dashVy=Math.sin(ang)*15;
-    }
-  }else if(n.edElem==='ice'){
-    if(sk===0){
-      for(let k=0;k<5;k++)edAoes.push({kind:'seal',warnFx:'hieu-ung-canh-bao-boss',boomFx:'hieu-ung-song-xung-kich',own:'e',x:W.x+(Math.random()-.5)*280,y:W.y+(Math.random()-.5)*200,r:112,t:-k*8,delay:34,dur:22,done:false,dmg:Math.round(dmg*1.15)});
-    }else if(sk===1){
-      for(let k=-3;k<=3;k++)edProjs.push({own:'e',fx:'hieu-ung-luoi-gio',x:n.x,y:n.y-55,vx:Math.cos(ang+k*0.18)*10,vy:Math.sin(ang+k*0.18)*10,r:26,t:0,dur:95,dmg});
-    }else{
-      edAoes.push({kind:'eclipse',warnFx:'hieu-ung-canh-bao-boss',boomFx:'hieu-ung-song-xung-kich',own:'e',x:n.x,y:n.y,r:210,t:0,delay:32,dur:24,done:false,dmg:Math.round(dmg*1.2)});
-    }
-  }else if(n.edElem==='star'){
-    if(sk===0){
-      for(let k=-3;k<=3;k++)edProjs.push({own:'e',fx:'hieu-ung-kiem-hoang-kim',x:n.x,y:n.y-60,vx:Math.cos(ang+k*0.2)*10.5,vy:Math.sin(ang+k*0.2)*10.5,r:28,t:0,dur:95,dmg});
-    }else if(sk===1){
-      edAoes.push({kind:'seal',warnFx:'hieu-ung-bat-quai-thanh-tran',boomFx:'hieu-ung-song-xung-kich',own:'e',x:W.x,y:W.y,r:170,t:0,delay:36,dur:24,done:false,dmg:Math.round(dmg*1.25)});
-    }else{
-      n.dashT=24;n.dashVx=Math.cos(ang)*15.5;n.dashVy=Math.sin(ang)*15.5;
-    }
-  }else{
-    if(sk===0){
-      for(let k=0;k<6;k++)edAoes.push({kind:'thunder',warnFx:'hieu-ung-canh-bao-boss',boomFx:'hieu-ung-thien-loi',own:'e',x:W.x+(Math.random()-.5)*340,y:W.y+(Math.random()-.5)*240,r:118,t:-k*7,delay:32,dur:22,done:false,dmg:Math.round(dmg*1.2)});
-    }else if(sk===1){
-      for(let k=0;k<12;k++){const a=k*Math.PI*2/12;edProjs.push({own:'e',fx:'hieu-ung-dan-quai',x:n.x,y:n.y-60,vx:Math.cos(a)*9.8,vy:Math.sin(a)*9.8,r:28,t:0,dur:105,dmg})}
-    }else{
-      edAoes.push({kind:'eclipse',warnFx:'hieu-ung-ho-den',boomFx:'hieu-ung-mong-vuot-hu-khong',own:'e',x:W.x,y:W.y,r:205,t:0,delay:38,dur:26,done:false,dmg:Math.round(dmg*1.35)});
-    }
-  }
+  PXD.bossCast(n,sk);
 }
 
 const _deEd=drawEnemy;
@@ -6542,9 +8329,9 @@ drawEnemy=function(n,z){
     const bob=n.edBoss?Math.sin(tSec*3.4)*7:(moving?Math.abs(Math.sin(tSec*9))*5:Math.sin(tSec*3.2)*2.5);
     ctx.save();
     ctx.globalAlpha=n.hide>0?.25:1;
-    edDrawSprite(n.edSpr,act,tSec,n.x,n.y-bob,n.face<0,1.0);
+    if(!(n.edBoss&&PXD.drawBoss(n,tSec,bob)))edDrawSprite(n.edSpr,act,tSec,n.x,n.y-bob,n.face<0,1.0);
     ctx.restore();
-    const barY=n.y-(n.edBoss?228:140)-bob;
+    const barY=n.y-(n.edBoss?(PXD.ready()?175:228):140)-bob;
     if(n.hide<=0&&(n.hp<n.maxHp||n.aggro||n.edBoss)){
       const bw=n.edBoss?165:96,bx=n.x-bw/2;
       ctx.fillStyle='#000b';ctx.fillRect(bx-2,barY-2,bw+4,12);
@@ -6597,6 +8384,7 @@ killEnemy=function(n){
 };
 
 function edUpdateFx(dt){
+  try{PXD.update(dt)}catch(e){console.error('PXD.update',e)}
   for(let i=0;i<4;i++)ED.cds[i]=Math.max(0,ED.cds[i]-dt);
   if(ED.atkFxT>0)ED.atkFxT=Math.max(0,ED.atkFxT-dt);
   const pad=document.getElementById('edPad');
@@ -6682,7 +8470,7 @@ updateWorld=function(dt){
   if(!isEdMap(cur)||state!=='world')return;
   const m=MAPD[cur];
   // Tổ Long Hoàng Kim bay tuần tra hình số 8 uy nghi trên Đảo Tổ Long (y hệt eastern_dragon_vfx.html!)
-  if(cur==='dragon_island'){
+  if(edIsIsland(cur)){
     const tl=ED.toLong;
     const near=Math.hypot(W.x-tl.x,W.y-tl.y)<280;
     tl.patrolT+=(dt/60)*(near?0.14:0.34);
@@ -6739,11 +8527,12 @@ updateWorld=function(dt){
       if(Math.abs(n.vx)>0.15)n.face=n.vx>=0?1:-1;
     }
   }
-  if(cur==='dragon_island'){
+  if(edIsIsland(cur)){
+    const w2=cur===ED2_ISLAND;
     if(W.y>m.h-105&&Math.abs(W.x-m.w*0.5)<120){
-      if(typeof ASC!=='undefined'&&ASC.done&&!ADM.old)edBackNewWorld();
+      if(w2?(typeof ASC!=='undefined'&&ASC.done):edNewW())edBackNewWorld();
       else changeMap('village');
-    }else if(W.y<125&&Math.abs(W.x-m.w*0.5)<120)changeMap('drg_z1');
+    }else if(W.y<125&&Math.abs(W.x-m.w*0.5)<120)changeMap(w2?'drg2_z1':'drg_z1');
   }else{
     const z=getZoneByMap(cur);
     if(z){
@@ -6800,6 +8589,7 @@ combatOver=function(T){
     ctx.lineTo(b.x2,b.y2);ctx.stroke();
   }
   ctx.restore();
+  try{PXD.render()}catch(e){console.error('PXD.render',e)}
 };
 
 const _liEd=lifeItems;
@@ -6810,10 +8600,13 @@ lifeItems=function(items,T){
     items.push({y:760,d:()=>edDrawPortal(1860,760,'🐉 Đảo Tổ Long','#fde047',T)});
     return;
   }
+  // Map 2: cổng sang Đảo Rồng Tân Giới
+  const p2=ED2_GATES[cur];
+  if(p2){items.push({y:p2.y,d:()=>edDrawPortal(p2.x,p2.y,'🐉 Đảo Rồng Tân Giới','#a78bfa',T)});return}
   if(!isEdMap(cur))return;
   const m=MAPD[cur];
-  if(cur==='dragon_island'){
-    const tl=ED.toLong;
+  if(edIsIsland(cur)){
+    const tl=ED.toLong,w2=cur===ED2_ISLAND;
     items.push({y:tl.y,d:()=>{
       const bob=Math.sin(performance.now()/380)*8;
       edDrawSprite('npc-to-long-hoang-kim','idle',performance.now()/1000,tl.x,tl.y+bob,tl.facing<0,1.0);
@@ -6825,8 +8618,8 @@ lifeItems=function(items,T){
         bubble(tl.x,tl.y-246+bob,msg);
       }
     }});
-    items.push({y:110,d:()=>edDrawPortal(m.w*0.5,115,'⚔ Khu 1: Đầm Lầy Độc Xà','#34d399',T)});
-    items.push({y:m.h-80,d:()=>edDrawPortal(m.w*0.5,m.h-95,(typeof ASC!=='undefined'&&ASC.done&&!ADM.old)?'🌌 Về Khu Mới':'🏘 Về Làng Hoa Sen','#fde047',T)});
+    items.push({y:110,d:()=>edDrawPortal(m.w*0.5,115,w2?'⚔ Tân Khu 1: Xà Cốc U Minh':'⚔ Khu 1: Đầm Lầy Độc Xà','#34d399',T)});
+    items.push({y:m.h-80,d:()=>edDrawPortal(m.w*0.5,m.h-95,(w2?(typeof ASC!=='undefined'&&ASC.done):edNewW())?'🌌 Về '+(MAPN[edBackTarget()]||'Khu Mới'):'🏘 Về Làng Hoa Sen','#fde047',T)});
   }else{
     const z=getZoneByMap(cur);
     if(z&&cur===z.id){
@@ -6856,7 +8649,8 @@ const _caEd=calcAction;
 calcAction=function(){
   const r=_caEd();if(r)return r;
   if(cur==='village'&&Math.hypot(W.x-1860,W.y-760)<130)return{k:'edGoIsland',l:'🐉 Đảo Tổ Long'};
-  if(cur==='dragon_island'&&Math.hypot(W.x-ED.toLong.x,W.y-ED.toLong.y)<220)return{k:'tolong',l:'👑 Tổ Long'};
+  {const p2=ED2_GATES[cur];if(p2&&Math.hypot(W.x-p2.x,W.y-p2.y)<130)return{k:'edGoIsland2',l:'🐉 Đảo Rồng Tân Giới'}}
+  if(edIsIsland(cur)&&Math.hypot(W.x-ED.toLong.x,W.y-ED.toLong.y)<220)return{k:'tolong',l:'👑 Tổ Long'};
   const z=getZoneByMap(cur);
   if(z&&cur===z.bossMap&&!npcs.some(q=>!q.dead))return{k:'edRespawnBoss',l:'👹 Gọi lại Boss'};
   return null;
@@ -6864,6 +8658,7 @@ calcAction=function(){
 const _daEd=doAction;
 doAction=function(){
   if(state==='world'&&actKey==='edGoIsland'){changeMap('dragon_island');return}
+  if(state==='world'&&actKey==='edGoIsland2'){changeMap(ED2_ISLAND);return}
   if(state==='world'&&actKey==='edRespawnBoss'){
     const z=getZoneByMap(cur);if(z){fillEdBoss(z);toast('👹 '+z.boss.name+' đã tái xuất!');return}
   }
@@ -6914,7 +8709,7 @@ function edRenderDragons(){
   const el=document.getElementById('train');
   el.innerHTML='<h2 style="color:#fde047;margin:0">🐉 LONG TỘC • 4 HỆ RỒNG &amp; KỸ NĂNG</h2>'
     +'<div style="color:#e2e8f0;font-size:12px">🩸 Long Huyết: <b>'+ED.blood+'</b> • 🦴 Long Cốt: <b>'+ED.bone+'</b> • ⚡ Sát thương Rồng tính theo chỉ số <b>Kỹ năng (Skill)</b></div>'
-    +'<div class="crow"><button onclick="edToggleRide()" style="border-color:#fde047">'+(ride&&rideKind==='edragon'?'🚶 Xuống Rồng (Tự đánh)':'🐉 Cưỡi Rồng (Dùng kỹ năng)')+'</button><button onclick="trvGo(\'dragon_island\')">🏝 Đảo Tổ Long</button></div>'
+    +'<div class="crow"><button onclick="edToggleRide()" style="border-color:#fde047">'+(ride&&rideKind==='edragon'?'🚶 Xuống Rồng (Tự đánh)':'🐉 Cưỡi Rồng (Dùng kỹ năng)')+'</button><button onclick="trvGo(edIslandFor())">🏝 '+(edW2Ctx()?'Đảo Rồng Tân Giới':'Đảo Tổ Long')+'</button></div>'
     +'<div style="width:min(560px,94%);display:flex;flex-direction:column;gap:6px">'+rows+'</div>'
     +'<button style="margin-top:6px" onclick="closePanel()">Đóng</button>';
 }
@@ -6944,6 +8739,7 @@ addEventListener('keydown',e=>{
 const _svEd=save;save=function(){_svEd.apply(this,arguments);edSave()};
 const _lsEd=loadSave;loadSave=function(){const r=_lsEd.apply(this,arguments);edLoad();return r};
 edLoad();
+PXD.bind({deal:edDealDmg,targets:edTargets});
 window.__ED=ED;window.__ED_ZONES=ED_ZONES;
 })();
 
