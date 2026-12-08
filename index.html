@@ -5718,4 +5718,195 @@ function gwSpin(){
  document.querySelectorAll('#train button').forEach(b=>{b.disabled=true});
  setTimeout(()=>{gwBusy=false;gwMsg='Lượt '+gwHit.length+': '+msg;
   if(evtOpen&&evtTab==='gw')renderGW();else toast('💎 Quay Gem: '+msg.replace(/<[^>]+>/g,''))},3500)}
+
+/* ===== v14: TỔ LONG HOÀNG KIM — Chúc Phúc mỗi 1 giờ • Long Châu đổi hiệu ứng • Rồng đồng hành =====
+   (đưa từ game Rồng Phương Đông sang; Chỉ số chiến đấu: Giáp/Xuyên giáp/Bạo kích/ST bạo/Hồi máu đã có sẵn ở v13)
+   Chỉnh nhanh: TL_BLESS_DUR / TL_BLESS_CD / PEARLS / PEARL_DROP / DRG_* bên dưới. */
+(function(){
+const TL_BLESS_DUR=30*60e3,TL_BLESS_CD=60*60e3,TL_BLESS_ATK=1.5,TL_BLESS_EXP=2;
+const PEARLS=[
+ {n:'Long Châu Hạ phẩm',  c:'#9bd0ff',atk:1,   exp:1.5, dur:10*60e3,l:'EXP ×1.5 (10 phút)'},
+ {n:'Long Châu Trung phẩm',c:'#7ff0b0',atk:1.25,exp:1.5, dur:10*60e3,l:'Sát thương ×1.25 • EXP ×1.5 (10 phút)'},
+ {n:'Long Châu Thượng phẩm',c:'#ffd966',atk:1.5, exp:1.75,dur:10*60e3,l:'Sát thương ×1.5 • EXP ×1.75 (10 phút)'},
+ {n:'Long Châu Cực phẩm', c:'#ff9a6a',atk:1.75,exp:2,   dur:10*60e3,l:'Sát thương ×1.75 • EXP ×2 (10 phút)'},
+ {n:'Long Châu Tiên phẩm',c:'#ff7ae0',atk:2,   exp:3,   dur:15*60e3,l:'Sát thương ×2 • EXP ×3 (15 phút)'}];
+const PEARL_DROP={field:.05,village:.07,cave:.14};/* tỉ lệ rơi Long Châu khi hạ quái */
+const DRG_RANGE=420,DRG_CD=80,DRG_ASSIST=360;/* tầm săn, hồi đòn (khung), thời gian đánh phụ (khung ~6s) */
+const MODES=[{id:'aggr',e:'⚔️',l:'Chủ động',d:'Rồng tự tìm và tấn công quái xung quanh'},
+ {id:'assist',e:'🛡️',l:'Đánh phụ',d:'Rồng chỉ ra đòn khi bạn đánh quái hoặc bị đánh'},
+ {id:'follow',e:'🕊️',l:'Chỉ đi theo',d:'Rồng chỉ bay bên cạnh, không tấn công'}];
+const LINES=['“Mỗi một canh giờ, ta có thể ban Chúc Phúc: sát thương ×1.5 và EXP ×2 suốt 30 phút.”',
+ '“Long Châu rơi từ quái. Cảnh giới càng cao, phẩm càng cao. Đem đến đây, ta luyện hóa thành Long Lực cho ngươi.”',
+ '“Rồng đồng hành không chỉ là bạn đường. Chủ Động thì tự săn quái, Đánh Phụ chỉ ra đòn khi ngươi giao tranh.”',
+ '“Đừng chỉ mải tăng Công. Quái giáp dày cần Xuyên Giáp, mỗi đại cảnh giới còn cộng thêm Bạo Kích.”',
+ '“Thoát chiến mười lăm giây, linh khí tự hội tụ chữa lành thương thế mà không cần đan dược.”'];
+const TLX=1000,TLY=400;
+const DEF={cd:0,bl:0,pe:0,pA:1,pE:1,pn:'',pr:[0,0,0,0,0],got:false,out:false,mode:'aggr',line:0};
+const TL=Object.assign({},DEF,{pr:[0,0,0,0,0]});
+const KEY=()=>SAVEKEY+'_tl';
+function tlLoad(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY()))}catch(e){}
+ Object.assign(TL,DEF,{pr:[0,0,0,0,0]});
+ if(d&&typeof d==='object'){for(const k of ['cd','bl','pe']){const v=+d[k];TL[k]=v>0?v:0}for(const k of ['pA','pE']){const v=+d[k];TL[k]=v>=1?v:1}
+  TL.pn=String(d.pn||'');TL.got=!!d.got;TL.out=!!(d.out&&d.got);TL.mode=MODES.some(m=>m.id===d.mode)?d.mode:'aggr';TL.line=d.line|0;
+  if(Array.isArray(d.pr))TL.pr=[0,1,2,3,4].map(i=>Math.max(0,Math.floor(+d.pr[i]||0)))}
+ D.init=false}
+function tlSave(){if(!curUser)return;try{localStorage.setItem(KEY(),JSON.stringify(TL))}catch(e){}}
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return(h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(r).padStart(2,'0')};
+const bOn=()=>Date.now()<TL.bl,pOn=()=>Date.now()<TL.pe;
+const tlAtk=()=>(bOn()?TL_BLESS_ATK:1)*(pOn()?TL.pA:1);
+const tlExp=()=>(bOn()?TL_BLESS_EXP:1)*(pOn()?TL.pE:1);
+
+/* ---------- gắn vào hệ thống cũ (cuối file nên bọc lại bản mới nhất) ---------- */
+const _he=hurtEnemy;hurtEnemy=function(n,d){
+ if(n&&!n.peer&&!n.dead&&cur!=='arena'){const m=tlAtk();if(m!==1)d=d*m}
+ _he(n,d);
+ if(n&&!n.peer&&!D.own&&TL.out&&TL.mode==='assist'&&!n.dummy){D.assT=DRG_ASSIST;D.assTgt=n}};
+const _hp=hurtPlayer;hurtPlayer=function(d){const hp0=P.hp;_hp(d);
+ if(TL.out&&TL.mode==='assist'&&P.hp<hp0){const t=nearestPve(W.x,W.y,DRG_RANGE);if(t){D.assT=DRG_ASSIST;D.assTgt=t}}};
+const _xk=xpKill;xpKill=function(m,x,y){return _xk((m||1)*tlExp(),x,y)};
+const _ke=killEnemy;killEnemy=function(n){const was=n.dead;_ke(n);if(!was&&n.dead)pearlDrop(n)};
+const _sv=save;save=function(){_sv.apply(this,arguments);tlSave()};
+const _ls=loadSave;loadSave=function(){const r=_ls.apply(this,arguments);tlLoad();return r};
+const _ca=calcAction;calcAction=function(){const r=_ca();if(r)return r;
+ if(cur==='village'&&Math.hypot(W.x-TLX,W.y-TLY)<150)return{k:'tolong',l:'Tổ Long'};return null};
+const _da=doAction;doAction=function(){if(state==='world'&&actKey==='tolong'){tlOpen();return}_da.apply(this,arguments)};
+ACTM.tolong=['paw','Tổ Long'];
+const _uw=updateWorld;updateWorld=function(dt){_uw(dt);try{tick(dt)}catch(e){}};
+const _li=lifeItems;lifeItems=function(items,T){_li(items,T);
+ if(cur==='village')items.push({y:TLY,d:()=>drawNpc(T)});
+ if(TL.out&&D.init&&cur!=='arena'&&!P.vanish)items.push({y:99999,d:()=>drawDragon(T)})};
+
+/* ---------- Long Châu rơi ---------- */
+function pearlDrop(n){const p=n.cave?PEARL_DROP.cave:n.vil?PEARL_DROP.village:PEARL_DROP.field;if(Math.random()>=p)return;
+ const T=Math.min(4,Math.floor(realmK()*5/LT_RLM.length)),t=Math.max(0,Math.random()<.35?T-1:T);
+ TL.pr[t]++;tlSave();
+ try{floats.push({x:n.x,y:n.y-345,txt:'🔮 +1 '+PEARLS[t].n,c:PEARLS[t].c,life:260})}catch(e){}}
+
+/* ---------- Rồng đồng hành ---------- */
+const NSEG=12,GAP=21;
+const D={init:false,x:0,y:0,ang:0,seg:[],cd:0,tgt:null,assT:0,assTgt:null,own:0,fire:0,fx:[],ring:[],scan:0,side:-1};
+function nearestPve(x,y,r){let b=null,bd=r;for(const n of curNpcs()){if(n.peer||n.dummy||n.dead||n.hide>0||!(n.hp>0))continue;const d=Math.hypot(n.x-x,(n.y-60)-y);if(d<bd){bd=d;b=n}}return b}
+function dragonInit(){D.x=W.x-70;D.y=W.y-130;D.seg=[];for(let i=0;i<NSEG;i++)D.seg.push({x:D.x-i*GAP,y:D.y});D.init=true;D.tgt=null;D.assT=0;D.assTgt=null;D.fx=[];D.ring=[]}
+function tick(dt){
+ if(!TL.out||!TL.got||cur==='arena'){D.init=false;return}
+ if(!D.init)dragonInit();
+ if(W.moving)D.side=(W.dir==='left')?1:(W.dir==='right')?-1:D.side;
+ const T=performance.now()/16;
+ let ax=W.x+D.side*85,ay=W.y-135+Math.sin(T*.07)*9;
+ const tg=D.tgt;
+ if(tg&&!tg.dead&&tg.hp>0){const dx=tg.x-W.x,dy=(tg.y-60)-(W.y-100),d=Math.hypot(dx,dy)||1,k=Math.min(.45,160/d);ax=W.x+dx*k+D.side*30;ay=W.y-135+dy*k*.5+Math.sin(T*.07)*9}
+ if(Math.hypot(ax-D.x,ay-D.y)>800){D.x=ax;D.y=ay;D.seg.forEach((s,i)=>{s.x=D.x-i*GAP;s.y=D.y})}
+ const k=Math.min(1,.07*dt),px=D.x,py=D.y;D.x+=(ax-D.x)*k;D.y+=(ay-D.y)*k;
+ if(Math.hypot(D.x-px,D.y-py)>.3){const a=Math.atan2(D.y-py,D.x-px);let da=a-D.ang;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;D.ang+=da*Math.min(1,.12*dt)}
+ D.seg[0].x=D.x;D.seg[0].y=D.y;
+ for(let i=1;i<NSEG;i++){const a=D.seg[i-1],b=D.seg[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;if(d>GAP){b.x=a.x+dx/d*GAP;b.y=a.y+dy/d*GAP}}
+ D.cd=Math.max(0,D.cd-dt);D.fire=Math.max(0,D.fire-dt);
+ for(const f of D.fx){f.t+=dt;if(!f.done&&f.t>=f.dur){f.done=true;D.ring.push({x:f.tx,y:f.ty,t:0});
+   const n=f.n;if(n&&!n.dead&&n.hp>0){D.own=1;try{hurtEnemy(n,f.d)}finally{D.own=0}}}}
+ D.fx=D.fx.filter(f=>f.t<f.dur+2);for(const r of D.ring)r.t+=dt;D.ring=D.ring.filter(r=>r.t<16);
+ if(P.dead>0||TL.mode==='follow'){D.tgt=null;return}
+ if(D.assT>0){D.assT-=dt;if(D.assT<=0)D.assTgt=null}
+ D.scan-=dt;
+ if(TL.mode==='aggr'){if(D.scan<=0||!D.tgt||D.tgt.dead||!(D.tgt.hp>0)){D.scan=18;D.tgt=nearestPve(W.x,W.y-60,DRG_RANGE)}}
+ else{const a=D.assTgt;D.tgt=(D.assT>0&&a&&!a.dead&&a.hp>0&&Math.hypot(a.x-W.x,a.y-W.y)<DRG_RANGE+200)?a:null}
+ const t=D.tgt;
+ if(t&&D.cd<=0&&!t.dead&&t.hp>0&&t.hide<=0){
+  D.cd=DRG_CD;D.fire=18;const s=D.seg[0],mx=s.x+Math.cos(D.ang)*30,my=s.y+Math.sin(D.ang)*30;
+  const dmg=Math.round(26+(pts.atk+pts.sword)*ATK_PT*.45+xtLvNow()*.35);
+  D.fx.push({sx:mx,sy:my,tx:t.x,ty:t.y-70,t:0,dur:16,n:t,d:dmg})}}
+function drawDragon(T){
+ const s=D.seg;if(!s.length)return;
+ ctx.save();
+ ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(D.x,W.y+8,38,11,0,0,7);ctx.fill();
+ for(let i=NSEG-1;i>=0;i--){const r=Math.max(4,18-i*1.15),sg=s[i],w=Math.sin(T*.12-i*.7)*2;
+  ctx.fillStyle='hsl('+(36+i*1.4)+',88%,'+(52-i*.8)+'%)';ctx.beginPath();ctx.arc(sg.x,sg.y+w,r,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,246,190,.55)';ctx.beginPath();ctx.arc(sg.x,sg.y+w+r*.28,r*.62,0,7);ctx.fill();
+  if(i>0&&i%2===0){ctx.fillStyle='#b4620e';ctx.beginPath();ctx.moveTo(sg.x-5,sg.y+w-r+2);ctx.lineTo(sg.x,sg.y+w-r-9);ctx.lineTo(sg.x+5,sg.y+w-r+2);ctx.fill()}}
+ /* đuôi xoắn lửa */
+ const tl=s[NSEG-1];ctx.fillStyle='#ff9a2e';ctx.beginPath();ctx.moveTo(tl.x,tl.y-5);ctx.quadraticCurveTo(tl.x-26,tl.y-2+Math.sin(T*.2)*5,tl.x-34,tl.y+7);ctx.quadraticCurveTo(tl.x-14,tl.y+3,tl.x,tl.y+5);ctx.fill();
+ /* đầu */
+ ctx.save();ctx.translate(D.x,D.y);ctx.rotate(D.ang);if(Math.cos(D.ang)<0)ctx.scale(1,-1);
+ ctx.strokeStyle='#ffe27a';ctx.lineWidth=2.4;ctx.lineCap='round';
+ for(const sg of [-1,1]){ctx.beginPath();ctx.moveTo(22,sg*3);ctx.bezierCurveTo(40,sg*(10+Math.sin(T*.15)*3),56,sg*(4+Math.cos(T*.13)*5),70,sg*(14+Math.sin(T*.1)*4));ctx.stroke()}
+ ctx.fillStyle='#fff0b0';for(const sg of [-1]){ctx.beginPath();ctx.moveTo(-2,-11);ctx.lineTo(-28,-27);ctx.lineTo(-10,-5);ctx.fill();ctx.beginPath();ctx.moveTo(6,-12);ctx.lineTo(-14,-34);ctx.lineTo(-2,-8);ctx.fill()}
+ ctx.fillStyle='#e0961a';ctx.beginPath();ctx.ellipse(8,7,20,6.5,0,0,7);ctx.fill();
+ ctx.fillStyle='#f6c23a';ctx.beginPath();ctx.ellipse(10,0,25,13,0,0,7);ctx.fill();
+ ctx.fillStyle='#ffe9a0';ctx.beginPath();ctx.ellipse(18,3,12,5,0,0,7);ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(8,-5,4.4,0,7);ctx.fill();ctx.fillStyle='#c01010';ctx.beginPath();ctx.arc(9,-5,2.4,0,7);ctx.fill();
+ ctx.fillStyle='#8a4a08';ctx.beginPath();ctx.arc(31,-3,1.8,0,7);ctx.fill();
+ if(D.fire>0){const a=D.fire/18,g=ctx.createRadialGradient(34,3,1,34,3,22);g.addColorStop(0,'rgba(255,250,200,'+a+')');g.addColorStop(.5,'rgba(255,150,30,'+a*.8+')');g.addColorStop(1,'rgba(255,90,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(34,3,22,0,7);ctx.fill()}
+ ctx.restore();
+ /* đạn lửa + va chạm */
+ for(const f of D.fx){const p=Math.min(1,f.t/f.dur),x=f.sx+(f.tx-f.sx)*p,y=f.sy+(f.ty-f.sy)*p-Math.sin(p*3.14)*22;
+  if(f.done)continue;
+  for(let j=5;j>=1;j--){const q=Math.max(0,p-j*.04),qx=f.sx+(f.tx-f.sx)*q,qy=f.sy+(f.ty-f.sy)*q-Math.sin(q*3.14)*22;ctx.fillStyle='rgba(255,'+(110+j*22)+',40,'+(.5-j*.07)+')';ctx.beginPath();ctx.arc(qx,qy,13-j*1.6,0,7);ctx.fill()}
+  const g=ctx.createRadialGradient(x,y,1,x,y,19);g.addColorStop(0,'#fffbd0');g.addColorStop(.45,'#ffb02e');g.addColorStop(1,'rgba(255,80,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,19,0,7);ctx.fill()}
+ for(const r of D.ring){const p=r.t/16;ctx.strokeStyle='rgba(255,190,60,'+(1-p)+')';ctx.lineWidth=5*(1-p)+1;ctx.beginPath();ctx.arc(r.x,r.y,12+p*46,0,7);ctx.stroke()}
+ ctx.restore()}
+
+/* ---------- NPC Tổ Long Hoàng Kim (Làng Hoa Sen) ---------- */
+function drawNpc(T){const x=TLX,y=TLY;
+ ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(x,y,38,11,0,0,7);ctx.fill();
+ const g=ctx.createRadialGradient(x,y-50,6,x,y-50,150);g.addColorStop(0,'rgba(255,214,90,.42)');g.addColorStop(1,'rgba(255,214,90,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-50,150,0,7);ctx.fill();
+ for(let i=0;i<6;i++){const a=T*.025+i*1.05,r=62+Math.sin(T*.05+i)*8;ctx.fillStyle='rgba(255,236,150,'+(.55+.35*Math.sin(T*.08+i*2))+')';ctx.beginPath();ctx.arc(x+Math.cos(a)*r,y-50+Math.sin(a)*r*.55,3.2,0,7);ctx.fill()}
+ person(x,y,'#b8860b','#fff1b0',T,1,false,1.25);
+ ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.moveTo(x-16,y-122);ctx.lineTo(x-22,y-146);ctx.lineTo(x-8,y-130);ctx.lineTo(x,y-152);ctx.lineTo(x+8,y-130);ctx.lineTo(x+22,y-146);ctx.lineTo(x+16,y-122);ctx.fill();
+ ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#ffe27a';ctx.strokeText('👑 Tổ Long Hoàng Kim',x,y-166);ctx.fillText('👑 Tổ Long Hoàng Kim',x,y-166);
+ if(Math.hypot(W.x-x,W.y-y)<340&&(Date.now()>=TL.cd||!TL.got))bubble(x,y-182,!TL.got?'Hậu bối, nhận Rồng con nào!':'Chúc Phúc đã sẵn sàng!')}
+
+/* ---------- giao diện: bảng Tổ Long ---------- */
+let tab='bless',tmr=0;
+const $e=id=>document.getElementById(id);
+const orb=c=>'<span style="display:inline-block;width:30px;height:30px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,'+c+' 55%,#0007);box-shadow:0 0 10px '+c+'88"></span>';
+const tbtn=(id,l)=>'<button onclick="tlTab(\''+id+'\')" style="'+(tab===id?'border-color:#ffe27a;color:#ffe27a':'')+'">'+l+'</button>';
+function render(){
+ const say=!TL.got?'“Hữu duyên thiên lý! Hãy nhận Rồng Hoàng Kim con của ta làm bạn đồng hành, rồi xin Chúc Phúc trước khi xuất hành.”':LINES[TL.line%LINES.length];
+ let b='';
+ if(tab==='bless'){const cdL=TL.cd-Date.now(),ready=cdL<=0;
+  b='<div class="row"><div style="flex:1"><b style="color:#ffe27a">🙏 Chúc Phúc Tổ Long</b><br><small style="color:#c1c9df">Sát thương ×'+TL_BLESS_ATK+' • EXP ×'+TL_BLESS_EXP+' trong 30 phút. Mỗi 1 giờ nhận một lần.</small><br>'
+   +'<small style="color:#6fe58a;font-weight:800">'+(bOn()?'Đang hiệu lực: <span data-tlt="'+TL.bl+'" data-pre="còn "></span>':'Chưa có hiệu lực')+'</small></div></div>'
+   +'<div class="crow"><button onclick="tlBless()" '+(ready?'':'disabled')+' style="border-color:#ffe27a">'+(ready?'🙏 Nhận Chúc Phúc':'⏳ Hồi: <span data-tlt="'+TL.cd+'"></span>')+'</button></div>'}
+ else if(tab==='pearl'){
+  b='<div style="color:#c4c9dc;font-size:12px;text-align:center;width:min(420px,92%)">Đổi 1 Long Châu để nhận hiệu ứng gia trì. Dùng viên mới sẽ thay hiệu ứng Long Châu đang có (không chồng với Chúc Phúc, hai loại nhân với nhau).<br>Long Châu rơi khi hạ quái, ở Hang Lucifer rơi nhiều hơn. Cảnh giới càng cao, phẩm càng cao.</div>'
+   +(pOn()?'<div style="color:#7fe0ff;font-weight:800;font-size:13px">🔮 '+TL.pn+': <span data-tlt="'+TL.pe+'" data-pre="còn "></span></div>':'')
+   +PEARLS.map((p,i)=>'<div class="row">'+orb(p.c)+'<div style="flex:1"><b style="color:'+p.c+'">'+p.n+'</b> ×'+TL.pr[i]+'<br><small style="color:#c1c9df">'+p.l+'</small></div><button '+(TL.pr[i]>0?'':'disabled')+' onclick="tlPearl('+i+')">Dùng</button></div>').join('')}
+ else{
+  if(!TL.got)b='<div class="row"><div style="font-size:34px">🐉</div><div style="flex:1"><b style="color:#ffe27a">Rồng Hoàng Kim con</b><br><small style="color:#c1c9df">Bay theo bạn và tự phun lửa theo chế độ đã chọn. Quà tặng miễn phí của Tổ Long.</small></div></div><div class="crow"><button onclick="tlGet()" style="border-color:#ffe27a">🎁 Nhận Rồng con</button></div>';
+  else b='<div class="row"><div style="font-size:34px">🐉</div><div style="flex:1"><b style="color:#ffe27a">Rồng Hoàng Kim</b><br><small style="color:#c1c9df">'+(TL.out?'Đang bay cùng bạn':'Đang nghỉ trong linh giới')+'</small></div><button onclick="tlOut()" style="border-color:#ffe27a">'+(TL.out?'Cất rồng':'Triệu hồi')+'</button></div>'
+   +'<div style="font-weight:800;color:#ffe6a8">Chế độ chiến đấu</div>'
+   +MODES.map(m=>'<div class="row" onclick="tlMode(\''+m.id+'\')" style="cursor:pointer;'+(TL.mode===m.id?'border-color:#ffe27a;background:#4a3d12':'')+'"><div style="font-size:24px">'+m.e+'</div><div style="flex:1"><b>'+m.l+'</b><br><small style="color:#c1c9df">'+m.d+'</small></div>'+(TL.mode===m.id?'<span style="color:#6fe58a;font-weight:800">✔</span>':'')+'</div>').join('')}
+ $e('train').innerHTML='<h2 style="color:#ffe27a;margin:0">🐉 TỔ LONG HOÀNG KIM</h2><div style="color:#c4c9dc;font-size:13px;text-align:center;width:min(420px,92%)">'+say+'</div>'
+  +'<div class="crow">'+tbtn('bless','🙏 Chúc Phúc')+tbtn('pearl','🔮 Long Châu')+tbtn('dragon','🐉 Rồng')+'</div>'+b+'<button style="margin-top:6px" onclick="tlClose()">Đóng</button>';
+ clearInterval(tmr);tmr=setInterval(tPanel,1000);tPanel()}
+function tPanel(){const p=$e('train');if(!p||p.style.display==='none'||!p.querySelector('h2')||p.querySelector('h2').textContent.indexOf('TỔ LONG')<0){clearInterval(tmr);tmr=0;return}
+ let re=false;p.querySelectorAll('[data-tlt]').forEach(e=>{const l=+e.dataset.tlt-Date.now();if(l<=0)re=true;else e.textContent=(e.dataset.pre||'')+fmt(l)});if(re)render()}
+window.tlOpen=function(){if(state!=='world')return;TL.line=(TL.line+1)%LINES.length;tab=TL.got?tab:'dragon';if(!TL.got)tab='dragon';render();openPanel('train')};
+window.tlClose=function(){clearInterval(tmr);tmr=0;closePanel()};
+window.tlTab=function(t){tab=t;render()};
+window.tlGet=function(){if(TL.got)return;TL.got=true;TL.out=true;TL.line=0;D.init=false;tlSave();toast('🐉 Nhận Rồng Hoàng Kim con!');render()};
+window.tlOut=function(){TL.out=!TL.out;D.init=false;tlSave();render();hudUpd()};
+window.tlMode=function(id){if(!MODES.some(m=>m.id===id))return;TL.mode=id;D.tgt=null;D.assT=0;D.assTgt=null;tlSave();render();hudUpd()};
+window.tlCycle=function(){const i=MODES.findIndex(m=>m.id===TL.mode);TL.mode=MODES[(i+1)%MODES.length].id;D.tgt=null;D.assT=0;D.assTgt=null;tlSave();hudUpd();const m=MODES.find(m=>m.id===TL.mode);toast('🐉 Rồng: '+m.e+' '+m.l)};
+window.tlBless=function(){if(Date.now()<TL.cd){render();return}
+ TL.bl=Date.now()+TL_BLESS_DUR;TL.cd=Date.now()+TL_BLESS_CD;tlSave();
+ try{floats.push({x:W.x,y:W.y-230,txt:'🙏 CHÚC PHÚC TỔ LONG!',c:'#ffe27a',life:160});shake=6}catch(e){}
+ toast('🙏 Sát thương ×'+TL_BLESS_ATK+' & EXP ×'+TL_BLESS_EXP+' trong 30 phút!');render();hudUpd()};
+window.tlPearl=function(i){const p=PEARLS[i];if(!p||TL.pr[i]<1){render();return}
+ TL.pr[i]--;TL.pe=Date.now()+p.dur;TL.pA=p.atk;TL.pE=p.exp;TL.pn=p.n;tlSave();
+ try{floats.push({x:W.x,y:W.y-230,txt:'🔮 '+p.n,c:p.c,life:160})}catch(e){}
+ toast('🔮 '+p.n+': '+p.l);render();hudUpd()};
+
+/* ---------- HUD hiệu ứng ---------- */
+{const st=document.createElement('style');st.textContent='#tlHud{position:absolute;left:10px;top:62px;z-index:7;display:none;flex-direction:column;gap:3px;align-items:flex-start;pointer-events:none}@media(orientation:portrait){#tlHud{top:122px}}#tlHud .tp{font-size:11px;font-weight:800;padding:2px 9px;border-radius:10px;color:#1b1400;text-shadow:none;display:none;box-shadow:0 1px 3px #0008}#tlHud #tlP1{background:#ffd24a;border:1px solid #fff3b0}#tlHud #tlP2{background:#7fd6ff;border:1px solid #d8f4ff}#tlHud #tlDM{pointer-events:auto;display:none;font-size:11px;font-weight:800;padding:3px 10px;border-radius:12px;border:1px solid #ffe27a;background:#2a2010e6;color:#ffe27a;min-width:0;cursor:pointer}';document.head.appendChild(st);
+ const h=document.createElement('div');h.id='tlHud';h.innerHTML='<div class="tp" id="tlP1"></div><div class="tp" id="tlP2"></div><button id="tlDM" onclick="tlCycle()"></button>';$e('game').appendChild(h)}
+function hudUpd(){const h=$e('tlHud');if(!h)return;const inW=state==='world',now=Date.now(),a=bOn(),b=pOn();
+ h.style.display=inW&&(a||b||TL.out)?'flex':'none';if(!inW)return;
+ const p1=$e('tlP1'),p2=$e('tlP2'),dm=$e('tlDM');
+ p1.style.display=a?'block':'none';if(a)p1.textContent='🙏 Chúc Phúc ST×'+TL_BLESS_ATK+' • EXP×'+TL_BLESS_EXP+' · '+fmt(TL.bl-now);
+ p2.style.display=b?'block':'none';if(b)p2.textContent='🔮 '+TL.pn.replace('Long Châu ','LC ')+' '+(TL.pA>1?'ST×'+TL.pA+' • ':'')+'EXP×'+TL.pE+' · '+fmt(TL.pe-now);
+ dm.style.display=TL.out?'block':'none';if(TL.out){const m=MODES.find(m=>m.id===TL.mode);dm.textContent='🐉 '+m.e+' '+m.l}}
+setInterval(hudUpd,500);
+window.__TL=TL;window.__TLD=D;/* tiện kiểm tra */
+tlLoad();
+})();
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
