@@ -5909,4 +5909,42 @@ setInterval(hudUpd,500);
 window.__TL=TL;window.__TLD=D;/* tiện kiểm tra */
 tlLoad();
 })();
+
+/* ===== v15: DỊCH CHUYỂN NHANH giữa các bản đồ (nút 🌀 góc phải trên hoặc phím M) =====
+   Chỉnh nhanh: TRV_MAPS (danh sách điểm đến), TRV_CD (thời gian chờ giữa 2 lần dịch chuyển, giây). */
+(function(){
+const TRV_MAPS=['field','village','beach','casino','dojo','shrine','ice','cave','forge'];
+const TRV_CD=5;
+let last=0;
+const $e=id=>document.getElementById(id);
+const mapName=k=>(typeof MAPN!=='undefined'&&MAPN[k])||k;
+const here=()=>TRV_MAPS.includes(cur);
+function why(){
+ if(state!=='world')return'';
+ if(P.dead>0)return'Bạn đang bị hạ gục';
+ if(F||BF)return'Hãy thu cần câu trước';
+ if(!here())return'Không thể dịch chuyển ở khu vực này';
+ const w=Math.ceil(TRV_CD-(Date.now()-last)/1000);if(w>0)return'Chờ '+w+'s nữa mới dịch chuyển tiếp được';
+ return''}
+function render(){
+ const m=why(),cd=Math.ceil(TRV_CD-(Date.now()-last)/1000);
+ $e('train').innerHTML='<h2 style="color:#9fe8ff;margin:0">🌀 DỊCH CHUYỂN NHANH</h2><div style="color:#c4c9dc;font-size:13px;text-align:center;width:min(420px,92%)">Chọn bản đồ muốn đến. Miễn phí, chờ '+TRV_CD+' giây giữa hai lần.'+(m?'<br><b style="color:#ff9a8a">'+m+'</b>':'')+'</div>'
+  +'<div style="width:min(420px,92%);display:flex;flex-direction:column;gap:6px">'
+  +TRV_MAPS.map(k=>{const cur_=cur===k;return '<div class="row"><div style="flex:1"><b>'+mapName(k)+'</b>'+(cur_?'<br><small style="color:#6fe58a">Bạn đang ở đây</small>':'')+'</div><button '+(cur_||(m&&cd>0)||!here()?'disabled':'')+' onclick="trvGo(\''+k+'\')">Đến</button></div>'}).join('')+'</div>'
+  +'<button style="margin-top:6px" onclick="closePanel()">Đóng</button>'}
+window.trvOpen=function(){if(state!=='world')return;render();openPanel('train')};
+window.trvGo=function(k){
+ if(!TRV_MAPS.includes(k)||k===cur)return;
+ const m=why();if(m){render();toast(m);return}
+ const s0=stash,from=cur;
+ closePanel();
+ changeMap(k);
+ if(cur===from){toast('Không thể dịch chuyển tới đó lúc này');return}
+ if(cur!=='field'&&Array.isArray(s0)&&s0.length&&(!Array.isArray(stash)||!stash.length))stash=s0;/* giữ quái Đồng Cỏ đã cất */
+ last=Date.now();P.cbt=0;P.inv=Math.max(P.inv||0,60);
+ try{floats.push({x:W.x,y:W.y-250,txt:'🌀 Dịch chuyển',c:'#9fe8ff',life:90})}catch(e){}};
+{const st=document.createElement('style');st.textContent='#ftBtn{display:none;position:absolute;right:10px;top:62px;z-index:8;width:44px;height:44px;min-width:0;padding:0;border-radius:50%;align-items:center;justify-content:center;font-size:22px;border:2px solid #9fe8ff;background:radial-gradient(circle at 35% 28%,#3e7fa0,#14284a 72%);color:#fff;box-shadow:0 3px 0 #080d1b;cursor:pointer}.w #ftBtn{display:flex}#game.bf #ftBtn{display:none!important}@media(orientation:portrait){#ftBtn{top:122px}}';document.head.appendChild(st);
+ const b=document.createElement('button');b.id='ftBtn';b.title='Dịch chuyển nhanh (M)';b.textContent='🌀';b.onclick=()=>trvOpen();$e('game').appendChild(b)}
+addEventListener('keydown',e=>{if(e.repeat||state!=='world')return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;if(e.key.toLowerCase()==='m')trvOpen()});
+})();
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
