@@ -6141,13 +6141,16 @@ const getZoneByMap=m=>ED_ZONES.find(z=>z.id===m||z.bossMap===m);
 MAPD.dragon_island={w:1800,h:1300};
 MAPN.dragon_island='🐉 Đảo Tổ Long';
 SOL.dragon_island=[];
+BFLY.dragon_island=[];
 for(const z of ED_ZONES){
   MAPD[z.id]={w:2200,h:1500};
   MAPN[z.id]=z.name;
   SOL[z.id]=[];
+  BFLY[z.id]=[];
   MAPD[z.bossMap]={w:1800,h:1200};
   MAPN[z.bossMap]=z.bossRoomName;
   SOL[z.bossMap]=[];
+  BFLY[z.bossMap]=[];
 }
 
 /* ---------- Vẽ nền bản đồ Đảo Tổ Long, 5 Khu Rồng & 5 Phòng Boss ---------- */
