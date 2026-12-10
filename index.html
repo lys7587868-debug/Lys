@@ -486,10 +486,10 @@ joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',jo
 const MAPD={field:{w:2400,h:1800},village:{w:2000,h:1500},ice:{w:2000,h:1500},cave:{w:2000,h:1500}},TREE={x:700,y:1100};
 const SPOTS=[[1700,1250],[1900,800],[500,650],[1500,1550],[1000,1300]];
 const SHOPS={
- weapon:{em:'⚔',name:'Tiệm Vũ Khí',list:[{n:'Thiết Kiếm',s:'atk',v:3,t:0,p:5000},{n:'Thanh Phong Kiếm',s:'atk',v:7,t:1,p:50000},{n:'Tử Điện Kiếm',s:'atk',v:12,t:2,p:500000},{n:'Thiên Long Kiếm',s:'atk',v:20,t:3,p:5000000}]},
- armor:{em:'🛡',name:'Tiệm Giáp',list:[{n:'Giáp Vải',s:'def',v:3,t:0,p:5000},{n:'Giáp Hộ Thân',s:'def',v:7,t:1,p:50000},{n:'Huyền Quy Giáp',s:'def',v:12,t:2,p:500000},{n:'Kim Thiền Giáp',s:'def',v:20,t:3,p:5000000}]},
- charm:{em:'🧿',name:'Tiệm Linh Phù',list:[{n:'Hộ Phù',s:'rage',v:3,t:0,p:5000},{n:'Ngọc Bội',s:'rage',v:7,t:1,p:50000},{n:'Linh Châu',s:'rage',v:12,t:2,p:500000},{n:'Nộ Long Phù',s:'rage',v:20,t:3,p:5000000}]},
- general:{em:'🏯',name:'Chợ Tướng',list:[{g:0,n:'Tiên Tử',p:50000},{g:1,n:'Đạo Sĩ',p:200000},{g:2,n:'Tiên Nhân',p:1000000},{g:4,n:'Tín Đồ Lucifer',p:10000000},{g:5,n:'Arza',p:50000000}]}};
+ weapon:{em:'⚔',name:'Tiệm Vũ Khí',list:[{n:'Thiết Kiếm',s:'atk',v:3,t:0,p:2500},{n:'Thanh Phong Kiếm',s:'atk',v:7,t:1,p:25000},{n:'Tử Điện Kiếm',s:'atk',v:12,t:2,p:250000},{n:'Thiên Long Kiếm',s:'atk',v:20,t:3,p:2500000}]},
+ armor:{em:'🛡',name:'Tiệm Giáp',list:[{n:'Giáp Vải',s:'def',v:3,t:0,p:2500},{n:'Giáp Hộ Thân',s:'def',v:7,t:1,p:25000},{n:'Huyền Quy Giáp',s:'def',v:12,t:2,p:250000},{n:'Kim Thiền Giáp',s:'def',v:20,t:3,p:2500000}]},
+ charm:{em:'🧿',name:'Tiệm Linh Phù',list:[{n:'Hộ Phù',s:'rage',v:3,t:0,p:2500},{n:'Ngọc Bội',s:'rage',v:7,t:1,p:25000},{n:'Linh Châu',s:'rage',v:12,t:2,p:250000},{n:'Nộ Long Phù',s:'rage',v:20,t:3,p:2500000}]},
+ general:{em:'🏯',name:'Chợ Tướng',list:[{g:0,n:'Tiên Tử',p:25000},{g:1,n:'Đạo Sĩ',p:100000},{g:2,n:'Tiên Nhân',p:500000},{g:4,n:'Tín Đồ Lucifer',p:5000000},{g:5,n:'Arza',p:25000000}]}};
 const STALLS=[{key:'weapon',x:540,y:700,col:'#c0392b'},{key:'armor',x:1000,y:600,col:'#2e86c1'},{key:'charm',x:1460,y:700,col:'#8e44ad'},{key:'general',x:1450,y:1060,col:'#d4ac0d'}];
 const HOUSES=[[250,330,300,220,'#8a3b2f'],[1750,330,300,220,'#2f5f8a'],[260,1150,280,200,'#6b4a8a'],[1740,1150,280,200,'#8a6a2f']];
 const SOL={field:[{c:1,x:700,y:1100,r:75}],village:[...HOUSES.map(([x,y,w,h])=>({x1:x-w/2,x2:x+w/2,y1:y-h*.55,y2:y})),...STALLS.map(s=>({x1:s.x-125,x2:s.x+125,y1:s.y-60,y2:s.y})),{c:1,x:1000,y:860,r:85},{x1:400,x2:640,y1:890,y2:1030}]};
@@ -1529,6 +1529,7 @@ function enemySkill(n){
   else if(T===2)aoes.push({x:W.x,y:W.y,r:100,delay:72,dur:16,dmg:120,ticks:1,tk:0,kind:'sun',own:'e',t:0});
   else{n.hide=110;vfx.push({x:n.x,y:n.y-60,t:0,dur:40,k:'out'})}}
 function enemyUpdate(n,dt){if(n.peer)return;if(n.dummy){dummyUpdate(n,dt);return}
+  if(n.ed){n.flash=Math.max(0,n.flash-dt);if(n.stun>0)n.stun-=dt;return}   /* quái & 5 boss ED: AI riêng (đánh thường + chiêu) xử lý, không bắn hoa tím nữa */
   n.flash=Math.max(0,n.flash-dt);
   const dx=W.x-n.x,dy=W.y-n.y,d=Math.hypot(dx,dy)||1,alive=P.dead<=0;
   if(n.hide>0){n.hide-=dt;const sp=4.2*dt;moveE(n,dx/d*sp,dy/d*sp);
@@ -3354,11 +3355,11 @@ function drawErza(n,z){const T=performance.now()/16,x=n.x,y=n.y,hv=EZ_HV+Math.si
   ctx.fillStyle='#aeb6c8';ctx.fillRect(x-24,by-110,48,70);ctx.fillStyle='#8a93a8';ctx.fillRect(x-24,by-70,48,10);ctx.fillStyle='#4a5470';ctx.fillRect(x-22,by-40,18,34);ctx.fillRect(x+4,by-40,18,34);
   ctx.fillStyle='#f3d5b5';ctx.beginPath();ctx.arc(x,by-134,20,0,7);ctx.fill();ctx.fillStyle='#c0262d';ctx.beginPath();ctx.arc(x,by-142,22,Math.PI,0);ctx.fill();ctx.fillRect(x-22,by-142,8,46)}
  if(n.flash>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,255,255,'+(Math.min(8,n.flash)*.045)+')';ctx.beginPath();ctx.ellipse(x,y-hv-85,48,98,0,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
- const bw=260,bx=x-bw/2,by2=y-hv-h-24,r=Math.max(0,n.hp/n.maxHp);
- ctx.fillStyle='#000b';ctx.fillRect(bx-3,by2-3,bw+6,22);ctx.fillStyle=n.ph>=3?'#ff3b3b':n.ph===2?'#ff9a3c':'#c06bff';ctx.fillRect(bx,by2,bw*r,16);
- ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#fff';const tx=Math.ceil(n.hp)+' / '+n.maxHp;ctx.strokeText(tx,x,by2+13);ctx.fillText(tx,x,by2+13);
- ctx.fillStyle='#ffd9ff';ctx.font='bold 16px system-ui';ctx.strokeText('⚔ Erza',x,by2-8);ctx.fillText('⚔ Erza',x,by2-8);
  ctx.restore()}
+
+
+
+
 {const _de=drawEnemy;drawEnemy=function(n,z){if(n&&n.ezb){drawErza(n,z);return}_de(n,z)}}
 {const _coE=combatOver;combatOver=function(T){_coE(T);if(cur!=='sword')return;
  for(const z of EZ.t){if(z.vis)continue;const p=Math.min(1,z.t/z.delay),a=.25+.25*Math.sin(z.t*.5);ctx.save();ctx.fillStyle='rgba(255,60,80,'+(a*.6)+')';ctx.strokeStyle='rgba(255,90,110,'+(.5+a)+')';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(z.x,z.y,z.R*(.4+.6*p),z.R*.72*(.4+.6*p),0,0,7);ctx.fill();ctx.stroke();ctx.restore()}
@@ -3373,7 +3374,7 @@ function drawErza(n,z){const T=performance.now()/16,x=n.x,y=n.y,hv=EZ_HV+Math.si
 
 /* ===== BỜ BIỂN + CẦN CÂU BIỂN ===== */
 var BF=null;var camSm=0;let rodOwn=false;
-const ROD_P=500000,BTIER=['Cá nhỏ','Rác','Cá sông hồ','Cá khổng lồ'];
+const ROD_P=250000,BTIER=['Cá nhỏ','Rác','Cá sông hồ','Cá khổng lồ'];
 const BFISH=[{k:'b1a',n:'Cá cơm',e:'🐟',p:25,tier:0,c:'#cfe3f5'},{k:'b1b',n:'Cá mòi',e:'🐟',p:30,tier:0,c:'#b9d4ee'},{k:'b1c',n:'Cá nục',e:'🐠',p:35,tier:0,c:'#ffb46b'},{k:'b1d',n:'Cá thu nhỏ',e:'🐟',p:45,tier:0,c:'#9fc6e8'},
  {k:'b2a',n:'Giày rách',e:'👢',p:2,tier:1,c:'#9a8a6a'},{k:'b2b',n:'Lon rỉ',e:'🥫',p:3,tier:1,c:'#b0a090'},{k:'b2c',n:'Xương cá',e:'🦴',p:3,tier:1,c:'#e6e0d0'},{k:'b2d',n:'Chai nhựa',e:'🧴',p:4,tier:1,c:'#8fd0e0'},{k:'b2e',n:'Rong rêu',e:'🌿',p:5,tier:1,c:'#6cc46a'},{k:'b2f',n:'Tất thối',e:'🧦',p:2,tier:1,c:'#c9a0a0'},
  {k:'b3a',n:'Cá chép',e:'🐟',p:180,tier:2,c:'#ffb02e'},{k:'b3b',n:'Rùa',e:'🐢',p:260,tier:2,c:'#6fbf73'},{k:'b3c',n:'Cá lóc',e:'🐟',p:220,tier:2,c:'#7aa05a'},{k:'b3d',n:'Cá trê',e:'🐟',p:200,tier:2,c:'#8a8a9a'},
@@ -3761,13 +3762,13 @@ function angelTick(dt){if(state!=='world')return;
  if(ANG.cool<=0&&P.dead<=0&&Math.hypot(W.x-ANG.ox,(W.y-ANG.oy)*1.25)<52)angelBack()}
 {const _cuA=combatUpdate;combatUpdate=function(dt){_cuA(dt);angelTick(dt)}}
 function angelPanel(msg){
- const hasSw=bag.some(i=>i.n==='Bạch Thiên Long Kiếm'),oks=[angMat>=200,hasSw,gold>=2000000000,!!wingOwn],ok=oks.every(Boolean);
+ const hasSw=bag.some(i=>i.n==='Bạch Thiên Long Kiếm'),oks=[angMat>=200,hasSw,gold>=1000000000,!!wingOwn],ok=oks.every(Boolean);
  const row=(t,y)=>`<div style="color:${y?'#6fe58a':'#ff8a8a'};font-weight:800">${y?'✅':'❌'} ${t}</div>`;
- $('train').innerHTML=`<h2 style="color:#bfe9ff;margin:0">👼 THIÊN THẦN</h2><div style="font-size:54px">👼</div><div style="color:#c4c9dc;text-align:center;width:min(380px,92%);line-height:1.6">Ngươi đã tìm thấy lối ẩn. Hãy đưa ta những thứ sau, ta sẽ trao <b style="color:#ffd966">Thiên Thần Kiếm</b>:</div>${row('200 ✨ Vật chất thiên thần (bạn có '+angMat+')',oks[0])}${row('1 Bạch Thiên Long Kiếm',oks[1])}${row(ltHtml(2000000000,14)+' (bạn có '+ltHtml(gold,14)+')',oks[2])}${row('1 Cánh Thiên Thần',oks[3])}${msg?'<div style="color:#ffd966;font-weight:800">'+msg+'</div>':''}<button onclick="angelTrade()" ${ok?'':'disabled'}>Đổi Thiên Thần Kiếm</button><button onclick="angelLeave()">☁ Rời Thiên Đường</button><button onclick="closePanel()">Đóng</button>`}
+ $('train').innerHTML=`<h2 style="color:#bfe9ff;margin:0">👼 THIÊN THẦN</h2><div style="font-size:54px">👼</div><div style="color:#c4c9dc;text-align:center;width:min(380px,92%);line-height:1.6">Ngươi đã tìm thấy lối ẩn. Hãy đưa ta những thứ sau, ta sẽ trao <b style="color:#ffd966">Thiên Thần Kiếm</b>:</div>${row('200 ✨ Vật chất thiên thần (bạn có '+angMat+')',oks[0])}${row('1 Bạch Thiên Long Kiếm',oks[1])}${row(ltHtml(1000000000,14)+' (bạn có '+ltHtml(gold,14)+')',oks[2])}${row('1 Cánh Thiên Thần',oks[3])}${msg?'<div style="color:#ffd966;font-weight:800">'+msg+'</div>':''}<button onclick="angelTrade()" ${ok?'':'disabled'}>Đổi Thiên Thần Kiếm</button><button onclick="angelLeave()">☁ Rời Thiên Đường</button><button onclick="closePanel()">Đóng</button>`}
 function angelTrade(){
- if(angMat<200||gold<2000000000||!wingOwn)return angelPanel('Chưa đủ vật phẩm');
+ if(angMat<200||gold<1000000000||!wingOwn)return angelPanel('Chưa đủ vật phẩm');
  let i=bag.findIndex(b=>b.n==='Bạch Thiên Long Kiếm'&&!b.eq);if(i<0)i=bag.findIndex(b=>b.n==='Bạch Thiên Long Kiếm');if(i<0)return angelPanel('Chưa đủ vật phẩm');
- bag.splice(i,1);angMat-=200;gold-=2000000000;wingOwn=false;wingOn=false;
+ bag.splice(i,1);angMat-=200;gold-=1000000000;wingOwn=false;wingOn=false;
  bag.push({n:'Thiên Thần Kiếm',s:'atk',t:5,v:70});save();refreshHud();
  floats.push({x:W.x,y:W.y-230,txt:'✨ Nhận Thiên Thần Kiếm!',c:'#ffe27a',life:200});toast('✨ Nhận Thiên Thần Kiếm! Vào Túi đồ để trang bị');
  angelPanel('🎉 Đổi thành công! Thiên Thần Kiếm đã vào Túi đồ.')}
@@ -4473,11 +4474,11 @@ function drawAkaza(n,z){const T=performance.now()/16,x=n.x,y=n.y,h=230;ctx.save(
  if(im.complete&&im.naturalHeight){const w=im.naturalWidth/im.naturalHeight*h;ctx.drawImage(im,x-w/2+off,y-h+10,w,h)}
  else{const bx=x+off;ctx.fillStyle='#2a3270';ctx.fillRect(bx-24,y-100,48,90);ctx.fillStyle='#8fe6ff';ctx.fillRect(bx-24,y-70,48,6);ctx.fillStyle='#f3d5b5';ctx.beginPath();ctx.arc(bx,y-122,22,0,7);ctx.fill();ctx.fillStyle='#ff9ad0';ctx.beginPath();ctx.arc(bx,y-128,23,Math.PI,0);ctx.fill();ctx.fillRect(bx-23,y-128,8,18)}
  if(n.flash>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,255,255,'+(Math.min(8,n.flash)*.045)+')';ctx.beginPath();ctx.ellipse(x,y-h/2,50,h/2,0,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
- const bw=300,bx2=x-bw/2,by2=y-h-24,r=Math.max(0,n.hp/n.maxHp);
- ctx.fillStyle='#000b';ctx.fillRect(bx2-3,by2-3,bw+6,22);ctx.fillStyle='#4fd0ff';ctx.fillRect(bx2,by2,bw*r,16);
- ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#fff';const tx=Math.ceil(n.hp).toLocaleString('vi-VN')+' / '+n.maxHp.toLocaleString('vi-VN');ctx.strokeText(tx,x,by2+13);ctx.fillText(tx,x,by2+13);
- ctx.fillStyle='#9fe8ff';ctx.font='bold 16px system-ui';ctx.strokeText('👹 Akaza  🛡'+AKZ_DEF,x,by2-8);ctx.fillText('👹 Akaza  🛡'+AKZ_DEF,x,by2-8);
  ctx.restore()}
+
+
+
+
 {const _dAk=drawEnemy;drawEnemy=function(n,z){if(n&&n.akz){drawAkaza(n,z);return}_dAk(n,z)}}
 function akzHex(g,x,y,r,rot,seed,gm){if(!gm){g.beginPath();for(let k=0;k<6;k++){const a=rot+k*Math.PI/3,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;k?g.lineTo(px,py):g.moveTo(px,py)}g.closePath();g.stroke();return}
  g.beginPath();for(let k=0;k<4;k++){const a1=akzH(seed,k)*6.283,a2=akzH(seed,k+9)*6.283,r1=r*.6*akzH(seed,k+3),r2=r*.6*akzH(seed,k+5);g.moveTo(x+Math.cos(a1)*r1,y+Math.sin(a1)*r1);g.lineTo(x+Math.cos(a2)*r2,y+Math.sin(a2)*r2)}g.stroke()}
@@ -4907,7 +4908,7 @@ function glUpdate(n,dt){n.flash=Math.max(0,n.flash-dt);n.t+=dt;glDef(n);
 function mxEnd(n){n.st='idle';n.stT=0;n.hit=false;n.cdA=40}
 function mxUpdate(n,dt){n.flash=Math.max(0,n.flash-dt);n.t+=dt;const A=n.v===2?BX_ATK:MX_ATK;glDef(n);n.mv=Math.max(0,(n.mv||0)-dt);
  const dx=W.x-n.x,dy=W.y-n.y,d=Math.hypot(dx,dy)||1,alive=P.dead<=0;
- if(!alive){n.hp=Math.min(n.maxHp,n.hp+n.maxHp/900*dt);n.dp=n.hp;n.st='idle';n.stT=0;return}
+ if(!alive){n.st='idle';n.stT=0;return}
  n.face=dx>0?1:-1;
  if(n.st==='smash'){n.stT+=dt;if(n.stT>=28&&!n.hit){n.hit=true;shake=Math.max(shake,10);if(Math.hypot(dx,dy*1.2)<240){hurtPlayer(A);xtStun(20)}}if(n.stT>=50)mxEnd(n);return}
  if(n.st==='venom'){n.stT+=dt;while(n.vn<3&&n.stT>=20+n.vn*14){n.vn++;const a0=Math.atan2(W.y-n.y,W.x-n.x);for(let i=-2;i<=2;i++){const a=a0+i*.17;XTS.Pj.push({dmg:Math.round(A*.8),x:n.x+n.face*60,y:n.y,vx:Math.cos(a)*11,vy:Math.sin(a)*11,t:0,life:80})}}if(n.stT>=75)mxEnd(n);return}
@@ -4975,9 +4976,9 @@ function drawMx(n,z){const T=performance.now()/16,x=n.x,y=n.y,sw=Math.sin(T*.05)
   ctx.strokeStyle='#d02a3a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bx,y-194);ctx.lineTo(bx,y-176+Math.sin(T*.3)*4);ctx.stroke();
   ctx.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const q=ctx.createRadialGradient(bx+Math.sin(T*.04+i*2)*50,y-14,2,bx+Math.sin(T*.04+i*2)*50,y-14,50);q.addColorStop(0,'rgba(120,255,150,.35)');q.addColorStop(1,'rgba(120,255,150,0)');ctx.fillStyle=q;ctx.beginPath();ctx.arc(bx+Math.sin(T*.04+i*2)*50,y-14,50,0,7);ctx.fill()}ctx.globalCompositeOperation='source-over'}
  if(n.flash>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,255,255,'+(Math.min(8,n.flash)*.045)+')';ctx.beginPath();ctx.ellipse(x,y-h/2,70,h/2,0,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
- const bw=300,bx2=x-bw/2,by2=y-h-80,r=Math.max(0,n.hp/n.maxHp);ctx.fillStyle='#000b';ctx.fillRect(bx2-3,by2-3,bw+6,22);ctx.fillStyle='#5fe07a';ctx.fillRect(bx2,by2,bw*r,16);
- ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#fff';const tx=Math.ceil(n.hp).toLocaleString('vi-VN')+' / '+n.maxHp.toLocaleString('vi-VN');ctx.strokeText(tx,x,by2+13);ctx.fillText(tx,x,by2+13);
- ctx.fillStyle='#b6ff9a';ctx.font='bold 16px system-ui';const nm=n.v===2?'🐍 Bạch Xà Vương  🛡'+BX_DEF:'🐍 Mãng Xà  🛡'+MX_DEF;ctx.strokeText(nm,x,by2-8);ctx.fillText(nm,x,by2-8);ctx.restore()}
+ ctx.restore()}
+
+
 function drawGl(n,z){const h=170,x=n.x,y=n.y,bob=Math.sin(n.t*.08)*3;ctx.save();
  ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(x,y,46,14,0,0,7);ctx.fill();
  ctx.save();ctx.translate(x,y+bob);if(n.face>0)ctx.scale(-1,1);
@@ -5711,7 +5712,7 @@ function huUpdate(n,dt){n.flash=Math.max(0,n.flash-dt);n.t+=dt;glDef(n);n.mv=Mat
   if(p>=1){n.alt=0;n.hide=0;n.st='roar';n.intro=1;n.stT=0;n.hit=false;shake=Math.max(shake,24);xtBurst(n.x,n.y,70,'#9ff7e0','#ffffff');floats.push({x:n.x,y:n.y-340,txt:'🦌 HƯƠU TINH!',c:'#9ff7e0',life:170})}return}
  const dx=W.x-n.x,dy=W.y-n.y,d=Math.hypot(dx,dy)||1,alive=P.dead<=0;
  if(n.intro){n.stT+=dt;n.face=dx>0?1:-1;if(n.stT>=52){n.intro=0;huEnd(n)}return}
- if(!alive||d>1700){n.hp=Math.min(n.maxHp,n.hp+n.maxHp/900*dt);n.dp=n.hp;n.st='idle';n.stT=0;return}
+ if(!alive||d>1700){if(alive){n.hp=Math.min(n.maxHp,n.hp+n.maxHp/900*dt);n.dp=n.hp}n.st='idle';n.stT=0;return}
  if(n.st!=='dash')n.face=dx>0?1:-1;
  if(n.st==='swing'){n.stT+=dt;if(n.stT>=26&&!n.hit){n.hit=true;shake=Math.max(shake,12);if(Math.hypot(dx,dy*1.2)<290){hurtPlayer(A);xtStun(22)}}if(n.stT>=52)huEnd(n);return}
  if(n.st==='spin'){n.stT+=dt;if(n.stT>=32&&!n.hit){n.hit=true;shake=Math.max(shake,16);if(Math.hypot(dx,dy*1.2)<400){hurtPlayer(Math.round(A*1.2));xtStun(26)}}if(n.stT>=72)huEnd(n);return}
@@ -5757,9 +5758,9 @@ function drawHu(n){const T=performance.now()/16,x=n.x,y=n.y,alt=n.alt||0,sc=1.15
  else{ctx.fillStyle='#1c1618';ctx.strokeStyle='#050304';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,-120,56,86,0,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(18,-210,24,30,0,0,7);ctx.fill();ctx.stroke();ctx.strokeStyle='#cfc7b0';ctx.lineWidth=5;for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(18+s*8,-232);ctx.lineTo(18+s*36,-290);ctx.moveTo(18+s*24,-262);ctx.lineTo(18+s*52,-262);ctx.stroke()}ctx.fillStyle='#ff3a3a';ctx.beginPath();ctx.arc(30,-214,5,0,7);ctx.fill()}
  ctx.restore();
  if(n.flash>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,255,255,'+(Math.min(8,n.flash)*.045)+')';ctx.beginPath();ctx.ellipse(x,y-alt-130,80,130,0,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
- const bw=320,bx=x-bw/2,by=y-alt-HU_H*sc-30,rt=Math.max(0,n.hp/n.maxHp);ctx.fillStyle='#000b';ctx.fillRect(bx-3,by-3,bw+6,22);ctx.fillStyle='#4fd8c0';ctx.fillRect(bx,by,bw*rt,16);
- ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#fff';const tx=Math.ceil(n.hp).toLocaleString('vi-VN')+' / '+n.maxHp.toLocaleString('vi-VN');ctx.strokeText(tx,x,by+13);ctx.fillText(tx,x,by+13);
- ctx.fillStyle='#9ff7e0';ctx.font='bold 16px system-ui';const nm='🦌 Hươu Tinh  🛡'+HU_DEF;ctx.strokeText(nm,x,by-8);ctx.fillText(nm,x,by-8);ctx.restore()}
+ ctx.restore()}
+
+
 {const _dH=drawEnemy;drawEnemy=function(n,z){if(n&&n.hu){drawHu(n,z);return}_dH(n,z)}}
 function drawHuZone(j){const t=j.t,r=j.r;ctx.save();ctx.translate(j.x,j.y);
  if(t<46){const p=t/46;ctx.strokeStyle='rgba(120,255,225,'+(.35+.4*p)+')';ctx.fillStyle='rgba(120,255,225,'+.14*p+')';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(0,0,r,r*.6,0,0,7);ctx.fill();ctx.stroke()}
@@ -6168,13 +6169,14 @@ function render(){
   b='<div style="color:#c4c9dc;font-size:12px;text-align:center;width:min(420px,92%)">Đổi 1 Long Châu để nhận hiệu ứng gia trì. Dùng cùng phẩm sẽ cộng dồn thời gian. Phẩm thấp hơn sẽ bị đè và chỉ có hiệu lực khi phẩm cao hơn hết thời gian (nhân với Chúc Phúc Tổ Long).<br>Long Châu rơi khi hạ quái, ở Hang Lucifer rơi nhiều hơn. Cảnh giới càng cao, phẩm càng cao.</div>'
    +actH
    +PEARLS.map((p,i)=>'<div class="row">'+orb(p.c,i)+'<div style="flex:1"><b style="color:'+p.c+'">'+p.n+'</b> ×'+TL.pr[i]+'<br><small style="color:#c1c9df">'+p.l+'</small></div><button '+(TL.pr[i]>0?'':'disabled')+' onclick="tlPearl('+i+')">Dùng</button></div>').join('')}
+ else if(tab==='egg'){b=window.edEggHtml?window.edEggHtml():''}
  else{
   if(!TL.got)b='<div class="row"><div style="font-size:34px">🐉</div><div style="flex:1"><b style="color:#ffe27a">Rồng Hoàng Kim con</b><br><small style="color:#c1c9df">Bay theo bạn và tự phun lửa theo chế độ đã chọn. Quà tặng miễn phí của Tổ Long.</small></div></div><div class="crow"><button onclick="tlGet()" style="border-color:#ffe27a">🎁 Nhận Rồng con</button></div>';
   else b='<div class="row"><div style="font-size:34px">🐉</div><div style="flex:1"><b style="color:#ffe27a">Rồng Hoàng Kim</b><br><small style="color:#c1c9df">'+(TL.out?'Đang bay cùng bạn':'Đang nghỉ trong linh giới')+'</small></div><button onclick="tlOut()" style="border-color:#ffe27a">'+(TL.out?'Cất rồng':'Triệu hồi')+'</button></div>'
    +'<div style="font-weight:800;color:#ffe6a8">Chế độ chiến đấu</div>'
    +MODES.map(m=>'<div class="row" onclick="tlMode(\''+m.id+'\')" style="cursor:pointer;'+(TL.mode===m.id?'border-color:#ffe27a;background:#4a3d12':'')+'"><div style="font-size:24px">'+m.e+'</div><div style="flex:1"><b>'+m.l+'</b><br><small style="color:#c1c9df">'+m.d+'</small></div>'+(TL.mode===m.id?'<span style="color:#6fe58a;font-weight:800">✔</span>':'')+'</div>').join('')}
  $e('train').innerHTML='<h2 style="color:#ffe27a;margin:0">🐉 TỔ LONG HOÀNG KIM</h2><div style="color:#c4c9dc;font-size:13px;text-align:center;width:min(420px,92%)">'+say+'</div>'
-  +'<div class="crow">'+tbtn('bless','🙏 Chúc Phúc')+tbtn('pearl',diIco('long-chau-tien-pham',16)+' Long Châu')+tbtn('dragon','🐉 Rồng')+'</div>'+b+'<button style="margin-top:6px" onclick="tlClose()">Đóng</button>';
+  +'<div class="crow">'+tbtn('bless','🙏 Chúc Phúc')+tbtn('pearl',diIco('long-chau-tien-pham',16)+' Long Châu')+tbtn('dragon','🐉 Rồng')+tbtn('egg','🥚 Trứng Rồng')+'</div>'+b+'<button style="margin-top:6px" onclick="tlClose()">Đóng</button>';
  clearInterval(tmr);tmr=setInterval(tPanel,1000);tPanel()}
 function tPanel(){const p=$e('train');if(!p||p.style.display==='none'||!p.querySelector('h2')||p.querySelector('h2').textContent.indexOf('TỔ LONG')<0){clearInterval(tmr);tmr=0;return}
  let re=false;p.querySelectorAll('[data-tlt]').forEach(e=>{const l=+e.dataset.tlt-Date.now();if(l<=0)re=true;else e.textContent=(e.dataset.pre||'')+fmt(l)});if(re)render()}
@@ -7205,7 +7207,6 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
         // Subtle elemental ground aura underneath the Boss Dragon
         c.save();
         c.globalAlpha = 0.42;
-        drawPixelRing(c, ix, iy + 3, 24 + Math.sin(t * 6) * 2, bPal.maneMid, 28);
         c.globalAlpha = 0.65;
         if (en.species === 'xich_giap') {
           for (let k = 0; k < 4; k++) { const a = t * 2.2 + k * 1.57; px(c, ix + Math.cos(a) * 24, iy - 6 - ((t * 22 + k * 9) % 18), '#fde047', 2, 2); }
@@ -7214,10 +7215,7 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
         } else if (en.species === 'loi_minh') {
           for (let k = 0; k < 2; k++) { const a = t * 5 + k * 3.14; drawPixelLine(c, ix + Math.cos(a) * 18, iy - 12, ix + Math.cos(a + 0.5) * 28, iy - 18 + Math.sin(t * 30 + k) * 4, '#fef08a'); }
         } else if (en.species === 'thien_ha') {
-          drawPixelRing(c, ix, iy + 3, 30, '#c084fc', 24);
           for (let k = 0; k < 5; k++) { const a = t * 1.8 + k * 1.25; px(c, ix + Math.cos(a) * 28, iy - 10 + Math.sin(a) * 12, '#ffffff', 2, 2); }
-        } else {
-          for (let r = 0; r < 9; r++) { const a = t * 1.2 + (r / 9) * Math.PI * 2; drawPixelLine(c, ix + Math.cos(a) * 22, iy + 3 + Math.sin(a) * 11, ix + Math.cos(a) * 29, iy + 3 + Math.sin(a) * 14, r % 2 ? '#fef9c3' : '#34d399'); }
         }
         c.restore();
 
@@ -7235,7 +7233,6 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
         // Stronger realm variant (tierVariant === 1) gets a pulsing spirit aura ring!
         if (en.tierVariant === 1) {
           c.save(); c.globalAlpha = 0.48;
-          drawPixelRing(c, ix, iy + 2, en.r + 4 + Math.sin(t * 7) * 1.2, acc, 18);
           c.restore();
         }
 
@@ -8345,24 +8342,24 @@ const ED_DRAGONS=[
 ];
 const ED_STAGES=[
   {st:1, name:'Ấu Long',    giai:'Sơ giai',        ltTier:0, ltQty:50,  costGold:50,          blood:0,  bone:0,  pearl:-1},  // 50 Hạ phẩm
-  {st:2, name:'Thiếu Long', giai:'Trung giai',     ltTier:1, ltQty:100, costGold:10000,       blood:6,  bone:4,  pearl:0},   // 100 Trung phẩm
-  {st:3, name:'Thành Long', giai:'Cao giai',       ltTier:2, ltQty:200, costGold:2000000,     blood:12, bone:8,  pearl:1},   // 200 Thượng phẩm
-  {st:4, name:'Cổ Long',    giai:'Địa/Thiên giai', ltTier:3, ltQty:400, costGold:400000000,   blood:24, bone:16, pearl:2},   // 400 Cực phẩm
-  {st:5, name:'Thần Long',  giai:'Thần giai',      ltTier:4, ltQty:800, costGold:80000000000, blood:48, bone:32, pearl:3}    // 800 Tiên phẩm
+  {st:2, name:'Thiếu Long', giai:'Trung giai',     ltTier:1, ltQty:100, costGold:10000,       blood:12, bone:8,   pearl:0},   // 100 Trung phẩm
+  {st:3, name:'Thành Long', giai:'Cao giai',       ltTier:2, ltQty:200, costGold:2000000,     blood:24, bone:16, pearl:1},   // 200 Thượng phẩm
+  {st:4, name:'Cổ Long',    giai:'Địa/Thiên giai', ltTier:3, ltQty:400, costGold:400000000,   blood:48, bone:32, pearl:2},   // 400 Cực phẩm
+  {st:5, name:'Thần Long',  giai:'Thần giai',      ltTier:4, ltQty:800, costGold:80000000000, blood:96, bone:64, pearl:3}    // 800 Tiên phẩm
 ];
 
 const ED_SAVE_KEY=()=>SAVEKEY+'_ed16';
 const ED={
-  active:'gold', owned:{gold:1}, blood:0, bone:0, riding:false, atkFxT:0,
+  active:'gold', owned:{gold:1}, eggPicked:false, blood:0, bone:0, riding:false, atkFxT:0,
   cds:[0,0,0,0], cdMax:[1,1,1,1], petCds:[0,0,0,0,0],
   lastNewMap:'',
   // Tổ Long Hoàng Kim bay tuần tra hình số 8 trên Đảo Tổ Long giống hệt eastern_dragon_vfx.html!
   toLong:{x:990,y:520,vx:0,vy:0,facing:1,patrolT:0}
 };
-function edSave(){if(!curUser)return;try{localStorage.setItem(ED_SAVE_KEY(),JSON.stringify({active:ED.active,owned:ED.owned,blood:ED.blood,bone:ED.bone,riding:ED.riding}))}catch(e){}}
+function edSave(){if(!curUser)return;try{localStorage.setItem(ED_SAVE_KEY(),JSON.stringify({active:ED.active,owned:ED.owned,eggPicked:ED.eggPicked,blood:ED.blood,bone:ED.bone,riding:ED.riding}))}catch(e){}}
 function edLoad(){
   let d=null;try{d=JSON.parse(localStorage.getItem(ED_SAVE_KEY()))}catch(e){}
-  ED.active='gold';ED.owned={gold:1};ED.blood=0;ED.bone=0;ED.riding=false;
+  ED.active='gold';ED.owned={gold:1};ED.eggPicked=false;ED.blood=0;ED.bone=0;ED.riding=false;
   if(d&&typeof d==='object'){
     if(d.owned&&typeof d.owned==='object'){
       ED.owned={};
@@ -8371,6 +8368,8 @@ function edLoad(){
     }
     if(ED.owned[d.active])ED.active=d.active;else ED.active=Object.keys(ED.owned)[0];
     ED.blood=Math.max(0,d.blood|0);ED.bone=Math.max(0,d.bone|0);ED.riding=!!d.riding;
+    /* người chơi cũ đã có nhiều rồng / đã tiến hóa thì coi như đã chọn trứng đầu tiên */
+    ED.eggPicked=!!d.eggPicked||Object.keys(ED.owned).length>1||Object.values(ED.owned).some(v=>v>1);
   }
 }
 function edCurDragon(){return ED_DRAGONS.find(x=>x.key===ED.active)||ED_DRAGONS[2]}
@@ -8918,7 +8917,7 @@ killEnemy=function(n){
     if(n.edBoss){
       try{bossAdd()}catch(e){}
       const TL=window.__TL;
-      if(TL&&Array.isArray(TL.pr)){TL.pr[n.edPearl]=(TL.pr[n.edPearl]||0)+1;floats.push({x:n.x,y:n.y-245,txt:'+1 Long Châu!',c:'#fde047',life:220,di:DI_PEARLS[n.edPearl]||DI_PEARLS[0]})}
+      if(TL&&Array.isArray(TL.pr)&&Math.random()<0.3){TL.pr[n.edPearl]=(TL.pr[n.edPearl]||0)+1;floats.push({x:n.x,y:n.y-245,txt:'+1 Long Châu!',c:'#fde047',life:220,di:DI_PEARLS[n.edPearl]||DI_PEARLS[0]})}
     }else{
       const z=getZoneByMap(n.edZone);
       if(z){
@@ -9246,16 +9245,44 @@ doAction=function(){
 
 window.edOpenDragons=function(){if(state!=='world')return;edRenderDragons();openPanel('train')};
 window.edSelectDragon=function(k){
-  if(!ED.owned[k])return;ED.active=k;edSave();edRenderDragons();
-  const dr=ED_DRAGONS.find(x=>x.key===k);toast('🐉 Đã chọn '+dr.icon+' '+dr.name+' (Bậc '+ED.owned[k]+')!');
+  if(!ED.eggPicked||!ED.owned[k])return;ED.active=k;edSave();
+  const dr=ED_DRAGONS.find(x=>x.key===k);toast('🥚 Đã đổi sang '+dr.icon+' '+dr.name+' (Bậc '+ED.owned[k]+')!');
+  if(window.tlTab)window.tlTab('egg');
 };
+/* Lần đầu gặp Tổ Long: chọn miễn phí 1 trong 4 trứng rồng */
+window.edEggPick=function(k){
+  if(ED.eggPicked)return;
+  const dr=ED_DRAGONS.find(x=>x.key===k);if(!dr)return;
+  ED.owned={};ED.owned[k]=1;ED.active=k;ED.eggPicked=true;
+  edSave();save();refreshHud();
+  toast('🥚 Tổ Long ban cho bạn trứng '+dr.icon+' '+dr.name+'!');
+  if(window.tlTab)window.tlTab('egg');
+};
+/* Từ lần sau: phải trao đổi với Tổ Long mới có thêm trứng rồng loại khác */
 window.edBuyDragon=function(k){
-  if(ED.owned[k])return;
+  if(!ED.eggPicked||ED.owned[k])return;
   const costG=100000000,costB=15,costC=10;   // 100 Cực phẩm (1 Tiên phẩm) + 15 Long Huyết + 10 Long Cốt
-  if(gold<costG||ED.blood<costB||ED.bone<costC){toast('🔒 Cần '+ltTxt(costG)+', '+costB+' Long Huyết & '+costC+' Long Cốt!');return}
+  if(gold<costG||ED.blood<costB||ED.bone<costC){toast('🔒 Cần '+ltTxt(costG)+', '+costB+' Long Huyết & '+costC+' Long Cốt để trao đổi!');return}
   gold-=costG;ED.blood-=costB;ED.bone-=costC;ED.owned[k]=1;ED.active=k;
-  edSave();save();refreshHud();edRenderDragons();
-  const dr=ED_DRAGONS.find(x=>x.key===k);toast('🎉 Đã triệu hồi '+dr.icon+' '+dr.name+' Bậc 1!');
+  edSave();save();refreshHud();
+  const dr=ED_DRAGONS.find(x=>x.key===k);toast('🎉 Trao đổi thành công trứng '+dr.icon+' '+dr.name+' Bậc 1!');
+  if(window.tlTab)window.tlTab('egg');
+};
+window.edEggHtml=function(){
+  const iB=diIco('long-huyet',16), iC=diIco('long-cot',16);
+  const head=!ED.eggPicked
+    ?'<div style=\"color:#fde047;font-weight:800;text-align:center\">🎁 Lần đầu gặp ta, ngươi được chọn MIỄN PHÍ 1 trong 4 trứng rồng!</div>'
+    :'<div style=\"color:#c4c9dc;font-size:12px;text-align:center;width:min(420px,92%)\">Muốn đổi sang loại trứng rồng khác, ngươi phải trao đổi: '+ltIco(3,13)+' <b style=\"color:'+LT_C[3]+'\">100 Cực phẩm</b> + 15 '+iB+' + 10 '+iC+'. Trứng đã có thì đổi qua lại miễn phí.</div>';
+  const rows=ED_DRAGONS.map(dr=>{
+    const st=ED.owned[dr.key]||0, isAct=ED.active===dr.key;
+    let btn;
+    if(!ED.eggPicked)btn='<button onclick=\"edEggPick(\''+dr.key+'\')\" style=\"border-color:#fde047\">🥚 Chọn</button>';
+    else if(isAct)btn='<button disabled style=\"border-color:#6fe58a;color:#6fe58a\">Đang dùng</button>';
+    else if(st)btn='<button onclick=\"edSelectDragon(\''+dr.key+'\')\">Đổi sang</button>';
+    else btn='<button onclick=\"edBuyDragon(\''+dr.key+'\')\" style=\"border-color:#fde047\">Trao đổi</button>';
+    return '<div class=\"row\" style=\"'+(isAct&&ED.eggPicked?'border-color:#fde047;background:#3a3012':'')+'\"><div style=\"font-size:28px\">'+dr.icon+'</div><div style=\"flex:1\"><b style=\"color:'+dr.col+'\">'+dr.name+(st?' • Bậc '+st:'')+'</b><br><small style=\"color:#c1c9df\">'+dr.desc+'</small></div>'+btn+'</div>';
+  }).join('');
+  return head+'<div style=\"color:#e2e8f0;font-size:12px\">'+diIco('long-huyet',20,true)+' Long Huyết: <b>'+ED.blood+'</b> • '+diIco('long-cot',20,true)+' Long Cốt: <b>'+ED.bone+'</b></div><div style=\"width:min(560px,94%);display:flex;flex-direction:column;gap:6px\">'+rows+'</div>';
 };
 window.edEvolveDragon=function(k){
   const curSt=ED.owned[k]||0;if(curSt<1||curSt>=5)return;
@@ -9269,6 +9296,15 @@ window.edEvolveDragon=function(k){
   ED.owned[k]=next.st;edSave();save();refreshHud();edRenderDragons();
   const dr=ED_DRAGONS.find(x=>x.key===k);toast('✨ '+dr.name+' tiến hóa lên Bậc '+next.st+' ('+next.name+')!');
 };
+window.edRecall=function(){
+  const TL=window.__TL,D=window.__TLD;if(!TL||!TL.got)return;
+  if(TL.out||(ride&&rideKind==='edragon')){
+    if(ride&&rideKind==='edragon'){ride=false;ED.riding=false}
+    TL.out=false;toast('🌀 Đã thu hồi rồng vào Long Giới');
+  }else{TL.out=true;toast('🐉 Rồng xuất hiện bên cạnh bạn!')}
+  if(D)D.init=false;
+  edSave();save();edRenderDragons();
+};
 window.edToggleRide=function(){
   if(ride&&rideKind==='edragon'){ride=false;ED.riding=false;toast('🚶 Xuống rồng! Rồng tự bay & thi triển kỹ năng')}
   else{ride=true;rideKind='edragon';wingOn=false;ED.riding=true;if(window.__TL){window.__TL.got=true;window.__TL.out=true}toast('🐉 Đang cưỡi '+edCurDragon().name+' — dùng 4 nút kỹ năng Rồng (phím 1–4)!')}
@@ -9279,17 +9315,16 @@ function edRenderDragons(){
   const iB=diIco('long-huyet',16), iC=diIco('long-cot',16);
   const rows=ED_DRAGONS.map(dr=>{
     const st=ED.owned[dr.key]||0, isAct=ED.active===dr.key;
-    if(!st){
-      return '<div class="row"><div style="font-size:28px">'+dr.icon+'</div><div style="flex:1"><b style="color:'+dr.col+'">'+dr.name+'</b><br><small style="color:#c1c9df">'+dr.desc+' • Mở khóa: '+ltIco(3,13)+' <b style="color:'+LT_C[3]+'">100 Cực phẩm</b> + 15 '+iB+' + 10 '+iC+'</small></div><button onclick="edBuyDragon(\''+dr.key+'\')">Triệu hồi</button></div>';
-    }
+    if(!st)return '';   /* chưa có trứng loại này: đổi ở Tổ Long */
     const stInfo=ED_STAGES[st-1], nxt=st<5?ED_STAGES[st]:null;
     const reqTxt=nxt?('Tiến hóa Bậc '+nxt.st+': '+ltIco(nxt.ltTier,13)+' <b style="color:'+LT_C[nxt.ltTier]+'">'+nxt.ltQty+' '+LT_N[nxt.ltTier]+'</b>, '+nxt.blood+' '+iB+', '+nxt.bone+' '+iC+', 1 '+diIco(DI_PEARLS[nxt.pearl],18)+' LC '+pNames[nxt.pearl]):'👑 Đã đạt Thần giai (Tối đa)';
-    return '<div class="row" style="'+(isAct?'border-color:#fde047;background:#3a3012':'')+'"><div style="font-size:28px">'+dr.icon+'</div><div style="flex:1"><b style="color:'+dr.col+'">'+dr.name+' • Bậc '+st+' ('+stInfo.name+')</b><br><small style="color:#c1c9df">'+reqTxt+'</small></div><div style="display:flex;gap:5px">'+(isAct?'<button disabled style="border-color:#6fe58a;color:#6fe58a">Đang dùng</button>':'<button onclick="edSelectDragon(\''+dr.key+'\')">Chọn</button>')+(nxt?'<button onclick="edEvolveDragon(\''+dr.key+'\')" style="border-color:#fde047">⬆ Tiến hóa</button>':'')+'</div></div>';
+    return '<div class="row" style="'+(isAct?'border-color:#fde047;background:#3a3012':'')+'"><div style="font-size:28px">'+dr.icon+'</div><div style="flex:1"><b style="color:'+dr.col+'">'+dr.name+' • Bậc '+st+' ('+stInfo.name+')</b><br><small style="color:#c1c9df">'+reqTxt+'</small></div><div style="display:flex;gap:5px">'+(isAct?'<button disabled style="border-color:#6fe58a;color:#6fe58a">Đang dùng</button>':'')+(nxt?'<button onclick="edEvolveDragon(\''+dr.key+'\')" style="border-color:#fde047">⬆ Tiến hóa</button>':'')+'</div></div>';
   }).join('');
   const el=document.getElementById('train');
   el.innerHTML='<h2 style="color:#fde047;margin:0">🐉 LONG TỘC • 4 HỆ RỒNG &amp; KỸ NĂNG</h2>'
-    +'<div style="color:#e2e8f0;font-size:12px">'+diIco('long-huyet',20,true)+' Long Huyết: <b>'+ED.blood+'</b> • '+diIco('long-cot',20,true)+' Long Cốt: <b>'+ED.bone+'</b> • ⚡ Sát thương Rồng tính theo chỉ số <b>Kỹ năng (Skill)</b></div>'
+    +'<div style="color:#e2e8f0;font-size:12px">'+diIco('long-huyet',20,true)+' Long Huyết: <b>'+ED.blood+'</b> • '+diIco('long-cot',20,true)+' Long Cốt: <b>'+ED.bone+'</b> • ⚡ Sát thương Rồng tính theo <b>Sát thương thú</b></div><div style="color:#9aa4be;font-size:11px">🥚 Muốn đổi trứng rồng? Hãy nói chuyện với <b>Tổ Long</b> ở Đảo Tổ Long.</div>'
     +'<div class="crow"><button onclick="edToggleRide()" style="border-color:#fde047">'+(ride&&rideKind==='edragon'?'🚶 Xuống Rồng (Tự đánh)':'🐉 Cưỡi Rồng (Dùng kỹ năng)')+'</button><button onclick="trvGo(edIslandFor())">🏝 '+(edW2Ctx()?'Đảo Rồng Tân Giới':'Đảo Tổ Long')+'</button></div>'
+    +(window.__TL&&window.__TL.got?'<div class="crow"><button onclick="edRecall()" style="border-color:#7fe0ff">'+((window.__TL.out||(ride&&rideKind==='edragon'))?'🌀 Thu hồi rồng vào Long Giới':'🐉 Triệu hồi rồng ra khỏi Long Giới')+'</button></div>':'')
     +'<div style="width:min(560px,94%);display:flex;flex-direction:column;gap:6px">'+rows+'</div>'
     +'<button style="margin-top:6px" onclick="closePanel()">Đóng</button>';
 }
@@ -9383,9 +9418,12 @@ window.__ED=ED;window.__ED_ZONES=ED_ZONES;window.__EDAIM=EDAIM;
       const hud=E('bossHud');if(!hud)return;
       let b=null,z=null;
       if(state==='world'&&window.__ED_ZONES){z=window.__ED_ZONES.find(q=>q.id===cur||q.bossMap===cur);if(z&&cur===z.bossMap)b=npcs.find(q=>q&&q.edBoss&&!q.dead)||null}
+      let o=null;
+      if(!b&&state==='world'){o=curNpcs().find(q=>q&&(q.ezb||q.akz||q.mx||q.hu)&&!q.dead&&!(q.hide>0));b=o||null}
       if(!b){hud.style.display='none';return}
       hud.style.display='block';
-      E('bhInfo').textContent='👑 '+b.edName+' • '+REALM[(z.pearlIdx||0)%5]+' • Lv.'+b.edLv;
+      E('bhInfo').textContent=!o?'👑 '+b.edName+' • '+REALM[(z.pearlIdx||0)%5]+' • Lv.'+b.edLv
+        :o.ezb?'👑 Erza':'👑 '+(o.akz?'Akaza':o.hu?'Hươu Tinh':o.v===2?'Bạch Xà Vương':'Mãng Xà')+' • 🛡'+tnBossDef(o);
       E('bhFill').style.width=(Math.max(0,Math.min(1,b.hp/b.maxHp))*100)+'%';
       E('bhTx').textContent=f(b.hp)+' / '+f(b.maxHp);
     }catch(e){}
@@ -9424,5 +9462,14 @@ const b=document.createElement('button');b.id='swModeBtn';document.getElementByI
 const sync=()=>{const w=swordItem(),show=state==='world'&&ride&&w&&['Hỏa Long Kiếm','Bạch Thiên Long Kiếm','Gươm Vạn Kiếp','Hỏa Thần Kiếm','Thiên Thần Kiếm'].includes(w.n);const d=show?'flex':'none';if(b.style.display!==d)b.style.display=d;
  const h='<span style="font-size:16px">🗡</span>'+(swFly?'Bay theo':'Đang ẩn');if(b._h!==h){b._h=h;b.innerHTML=h}};
 b.onclick=()=>{swFly=!swFly;try{localStorage.setItem('thdd_swfly',swFly?'1':'0')}catch(e){}padKey=null;setPad();toast(swFly?'🗡 Vũ khí bay theo — dùng được kỹ năng vũ khí':'🗡 Đã ẩn vũ khí');sync()};setInterval(sync,150)}
+</script>
+<script>
+/* Boss hạ người chơi -> hồi 5% máu tối đa mỗi giây đến khi đầy */
+{const heal=new Set();
+const _pd=playerDie;playerDie=function(){for(const n of curNpcs())if(n&&(n.edBoss||n.ezb||n.akz||n.mx||n.hu)&&!n.dead)heal.add(n);_pd()};
+setInterval(()=>{if(document.hidden)return;for(const n of heal){
+ if(n.dead||n.hp>=n.maxHp){heal.delete(n);continue}
+ if(n.akz){if(n.ghost||AKZ.role==='c'){heal.delete(n);continue}if(akzMates()){if(P.dead<=0)heal.delete(n);continue}}
+ const add=Math.min(n.maxHp-n.hp,n.maxHp*.05);n.hp+=add;if(n.dp!==undefined)n.dp+=add}},1000)}
 </script>
 </body></html>
