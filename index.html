@@ -951,7 +951,7 @@ function renderProfile(){
  +`<div class="row" style="flex-direction:column;align-items:stretch;gap:7px"><div style="color:#f5dfaa;font-weight:800;font-size:13px">📊 Bảng chỉ số tu luyện</div><div class="stGrid">${stCells}</div></div>`
  +R('🦸 Tướng sở hữu',own)+skinRow(R)+R('🐾 Linh thú &amp; Cánh',pfMountTxt())+R('🗡 Kiếm đang cầm',sw?sw.n:'Tay không')+R('📜 Bảo thuật đang đeo',(typeof btEquipped==='function'&&btEquipped())?'📜 Côn Bằng Bảo Thuật (Lv '+(pts.art||0)+')':((typeof btOwn==='function'&&btOwn())?'Đã sở hữu (chưa đeo)':'Chưa có'))+R('🎒 Số món đồ',bag.length)+R('🐟 Số cá',nf)+R('🎰 Lượt chơi casino',cPlays)+R('🏅 Huy hiệu',bdOwn?'Bạc Thủ <button style="min-width:0;padding:5px 10px;font-size:12px" onclick="toggleBadge()">'+(bdWear?'Tháo':'Đeo')+'</button>':'Chưa có ('+cPlays+'/50 lượt)')
  +camViewRow()+accRows(R)
- +'<div class="crow" style="margin-top:8px"><button onclick="setPfTab('guide')" style="border-color:#7dd3fc;color:#bae6fd">📖 Hướng dẫn chơi</button><button onclick="renderLB()">🏆 Bảng xếp hạng</button><button onclick="closePanel()">Đóng</button></div>'}
+ +'<div class="crow" style="margin-top:8px"><button onclick="setPfTab(\'guide\')" style="border-color:#7dd3fc;color:#bae6fd">📖 Hướng dẫn chơi</button><button onclick="renderLB()">🏆 Bảng xếp hạng</button><button onclick="closePanel()">Đóng</button></div>'}
 function openBag(){if(state!=='world')return;renderBag();openPanel('train')}
 /* ===== TÚI ĐỒ dạng lưới thẻ (kiểu Genshin) ===== */
 var bagSelK=null,bagSelEq=false,bagFil='all',BAGVIS=[];
@@ -4209,7 +4209,7 @@ function hvPlay(win,done){
  raf=requestAnimationFrame(frame)}
 
 /* ===== TỰ KIỂM TRA BẢN CẬP NHẬT ===== */
-const BUILD='b1210-v5fix';
+const BUILD='b1210-v5fix2';
 function showUpd(){if($('updBar'))return;const d=document.createElement('div');d.id='updBar';d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:200;background:#14281a;border:2px solid #6fe58a;color:#bff5c9;padding:10px 16px;border-radius:12px;font-weight:800;text-align:center;box-shadow:0 0 18px #6fe58a88';d.innerHTML='🔄 Có bản cập nhật mới! <button style="margin-left:8px">Cập nhật ngay</button>';d.querySelector('button').onclick=function(){this.textContent='⏳ Đang cập nhật...';this.disabled=true;if(typeof window.__cleanReload==='function')window.__cleanReload();else location.reload()};document.body.appendChild(d)}
 async function chkUpdate(){if(location.protocol!=='http:'&&location.protocol!=='https:')return;try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();if(t.length<50000||!t.includes('</html>'))return;const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)showUpd()}catch(e){}}
 setTimeout(chkUpdate,6000);setInterval(chkUpdate,180000);
@@ -6312,7 +6312,7 @@ function renderAch(){
   $('train').innerHTML='<h2 style="color:#f7e2b0;margin:0">🏅 THÀNH TỰU ('+doneN+'/'+ALL.length+')</h2>'
   +'<div style="color:#ff8ad0;font-weight:800;font-size:16px;display:flex;align-items:center;gap:12px"><span>'+gemIco(18)+' Đá quý: '+gems+'</span><span style="color:#c4c9dc;font-size:12.5px">👹 Boss: '+bossKills+' • ⚔ Quái: '+mobKills.toLocaleString('vi-VN')+'</span></div>'
   +'<div style="width:min(420px,90%);height:8px;border-radius:6px;background:#0f1530;overflow:hidden"><div style="height:100%;width:'+Math.round(doneN/ALL.length*100)+'%;background:linear-gradient(90deg,#6fe58a,#fde047)"></div></div>'
-  +'<div class="crow">'+tabs.map(([k,l])=>'<button class="cb'+(achTab===k?' on':'')+'" style="padding:7px 11px;font-size:12.5px" onclick="setAchTab(''+k+'')">'+l+'</button>').join('')+'</div>'
+  +'<div class="crow">'+tabs.map(([k,l])=>`<button class="cb${achTab===k?' on':''}" style="padding:7px 11px;font-size:12.5px" onclick="setAchTab('${k}')">${l}</button>`).join('')+'</div>'
   +'<div style="width:min(580px,95%);display:flex;flex-direction:column;gap:6px;max-height:56vh;overflow:auto">'
   +list.map(x=>row(...x)).join('')
   +'</div><div class="crow"><button onclick="closePanel()">Đóng</button></div>'}
