@@ -1101,11 +1101,37 @@ function mkGround(name){if(name==='beach')return mkBeachGround();if(name==='shri
   g.strokeStyle='#00000055';g.lineWidth=100;g.strokeRect(0,0,w,h);
  }
  return c2}
+let _flyCheck=false;
+const _EMPTY_SOL=[];
+const RIDE_SWORDS=['Hỏa Long Kiếm','Bạch Thiên Long Kiếm','Gươm Vạn Kiếp','Hỏa Thần Kiếm','Thiên Thần Kiếm'];
+const isRideSword=w=>!!(w&&RIDE_SWORDS.includes(w.n));
+const isDragonFly=()=>!!(ride&&rideKind==='edragon');
+const isFlyingMount=()=>!!(wingOn||isDragonFly()||(typeof btActive==='function'&&btActive()));
+function isWaterPt(x,y){
+ if(typeof isBmMap==='function'&&isBmMap(cur))return true;
+ if(cur==='vuilake')return typeof lkWater==='function'&&lkWater(x,y)&&!(typeof lkBridge==='function'&&lkBridge(x,y));
+ if(cur==='beach')return y<790;
+ if(cur==='field')return y>272&&y<408&&(x<1128||x>1272);
+ if(cur==='village')return x>400&&x<640&&y>890&&y<1030;
+ if(cur==='xangu'&&typeof XAP!=='undefined')return ((x-XAP.x)/XAP.rx)**2+((y-XAP.y)/XAP.ry)**2<1;
+ if(cur==='vuifarm'&&typeof FPOND!=='undefined')return ((x-FPOND.x)/FPOND.rx)**2+((y-FPOND.y)/FPOND.ry)**2<1;
+ if(cur==='vuisheep'&&typeof VPOND!=='undefined')return ((x-VPOND.x)/VPOND.rx)**2+((y-VPOND.y)/VPOND.ry)**2<1;
+ return false;
+}
+function canLandHere(){
+ if(typeof seaAfloat==='function'&&seaAfloat()){
+  if(typeof seaBoat==='function'&&seaBoat())return true;
+  toast('🌊 Đang giữa biển/hồ! Phải có thuyền mới hạ cánh được — hãy bay vào bờ hoặc mua thuyền.');return false;
+ }
+ if(isWaterPt(W.x,W.y)){toast('🌊 Đang bay trên mặt nước! Hãy bay vào bờ trước khi hạ cánh.');return false}
+ if(!free(W.x,W.y)){toast('🏠 Đang bay trên vật cản! Hãy bay ra chỗ trống trước khi hạ cánh.');return false}
+ return true;
+}
 function blockedPt(x,y){
  const m=MAPD[cur];if(x<40||(x>m.w-40&&!(cur==='shrine'&&y>650&&y<850)))return true;
- if(cur==='field'){if(y<110||y>m.h-40)return true;if(y>272&&y<408&&(x<1128||x>1272))return true}
- else if(cur==='ice'){if(y<130||y>m.h-40||x<60||x>m.w-60)return true;for(const k of iceBlocks)if(!k.gone&&Math.hypot(x-k.x,y-k.y)<k.r)return true}else if(cur==='cave'){if(y<130||y>m.h-60||x<90||x>m.w-90)return true}else{if((y<120&&!(cur==='shrine'&&Math.abs(x-1000)<125&&y>30))||y>m.h-30)return true;if(y>1400&&(x<890||x>1110))return true}
- for(const s of SOL[cur]){if(s.c){if(Math.hypot(x-s.x,y-s.y)<s.r)return true}else if(x>s.x1&&x<s.x2&&y>s.y1&&y<s.y2)return true}
+ if(cur==='field'){if(y<110||y>m.h-40)return true;if(!_flyCheck&&y>272&&y<408&&(x<1128||x>1272))return true}
+ else if(cur==='ice'){if(y<130||y>m.h-40||x<60||x>m.w-60)return true;if(!_flyCheck)for(const k of iceBlocks)if(!k.gone&&Math.hypot(x-k.x,y-k.y)<k.r)return true}else if(cur==='cave'){if(y<130||y>m.h-60||x<90||x>m.w-90)return true}else{if((y<120&&!(cur==='shrine'&&Math.abs(x-1000)<125&&y>30))||y>m.h-30)return true;if(y>1400&&(x<890||x>1110))return true}
+ if(!_flyCheck)for(const s of SOL[cur]){if(s.c){if(Math.hypot(x-s.x,y-s.y)<s.r)return true}else if(x>s.x1&&x<s.x2&&y>s.y1&&y<s.y2)return true}
  return false}
 function free(x,y){return !blockedPt(x,y)&&!blockedPt(x-16,y)&&!blockedPt(x+16,y)&&!blockedPt(x,y-6)}
 function spawnNpc(type){if(cur!=='field')return;const taken=npcs.map(n=>n.sp),o=SPOTS.map((_,i)=>i).filter(i=>!taken.includes(i)&&Math.hypot(SPOTS[i][0]-W.x,SPOTS[i][1]-W.y)>400);if(!o.length)return;const i=o[Math.floor(Math.random()*o.length)];npcs.push(mkEnemy(type,SPOTS[i][0],SPOTS[i][1],i))}
@@ -1156,7 +1182,7 @@ function doAction(){if(state!=='world')return;if(actKey==='bfFish')bfStart();els
 function punch(){if(punchCd>0)return;punchCd=24;W.atk=12;W.dir=TREE.x<W.x-80?'left':TREE.x>W.x+80?'right':'up';waves.push({x:W.x,y:W.y-70,tx:TREE.x,ty:TREE.y-70})}
 function updateWorld(dt){const JV=(P.stun>0||P.dash||P.rdash||P.rain||P.hdr||P.hspin||P.tdr||TNS.d||TNS.p||P.dead>0||bfLock())?{x:0,y:0}:joyV;
  updateFish(dt);bfUpdate(dt);const l=Math.hypot(JV.x,JV.y);W.moving=l>.15;
- if(W.moving){const sp=7*dt*(1+Math.min(.4,pts.spd*.02))*(typeof pBuffSpdMul==='function'?pBuffSpdMul():1)*(P.hide>0?1.3:1)*(ride?1.45:1)*(wingOn?1.25:1)*(typeof btSpdMul==='function'?btSpdMul():1)*(typeof seaSpd==='function'?seaSpd():1)*(typeof isBmMap==='function'&&isBmMap(cur)&&window.__BMN&&window.__BMN.moveMul?window.__BMN.moveMul():1),nx=W.x+JV.x*sp,ny=W.y+JV.y*sp;const FR=wingOn?freeFly:free;if(FR(nx,W.y))W.x=nx;if(FR(W.x,ny))W.y=ny;W.anim+=dt;
+ if(W.moving){const sp=7*dt*(1+Math.min(.4,pts.spd*.02))*(typeof pBuffSpdMul==='function'?pBuffSpdMul():1)*(P.hide>0?1.3:1)*(ride?1.45:1)*(wingOn?1.25:1)*(typeof btSpdMul==='function'?btSpdMul():1)*(typeof seaSpd==='function'?seaSpd():1)*(typeof isBmMap==='function'&&isBmMap(cur)&&window.__BMN&&window.__BMN.moveMul?window.__BMN.moveMul():1),nx=W.x+JV.x*sp,ny=W.y+JV.y*sp;const FR=isFlyingMount()?freeFly:free;if(FR(nx,W.y))W.x=nx;if(FR(W.x,ny))W.y=ny;W.anim+=dt;
   W.dir=Math.abs(JV.x)>Math.abs(JV.y)?(JV.x<0?'left':'right'):(JV.y<0?'up':'down')}else W.anim=0;
  W.atk=Math.max(0,(W.atk||0)-dt);punchCd=Math.max(0,punchCd-dt);treeShake=Math.max(0,treeShake-dt);fade=Math.max(0,fade-dt);
  if(cur==='field'&&W.y<235){changeMap('village');return}
@@ -1229,9 +1255,10 @@ function drawWorld(){
  if(cur==='beach')drawSeaFx(T);if(cur==='field'){ctx.strokeStyle='#ffffffaa';ctx.lineWidth=3;for(let i=0;i<10;i++){const x=(i*260+T*1.2)%2400,y=300+(i*37)%90;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+40,y);ctx.stroke()}}
  const _nList=curNpcs(true),_nX0=cx-260,_nX1=cx+vw+260,_nY0=cy-280,_nY1=cy+vh+260;
  const items=drawWorld._it||(drawWorld._it=[]);items.length=0;
- for(let i=0;i<_nList.length;i++){const n=_nList[i];if(!n.bmBoss&&(n.x<_nX0||n.x>_nX1||n.y<_nY0||n.y>_nY1))continue;items.push({y:n.y,d:()=>{n.peer?drawPeer(n,T,z):drawEnemy(n,z)}})}
+ for(let i=0;i<_nList.length;i++){const n=_nList[i];if(!n.bmBoss&&(n.x<_nX0||n.x>_nX1||n.y<_nY0||n.y>_nY1))continue;const _ny=n.y+(n.peer&&(n.wg||(n.mount&&n.mk==='edragon'))?600:0);items.push({y:_ny,d:()=>{n.peer?drawPeer(n,T,z):drawEnemy(n,z)}})}
+ const _pFlyZ=(flyH>20||(ride&&rideKind==='edragon')||(typeof BT!=='undefined'&&BT&&BT.form==='peng'))?600:0;
  items.push(
- {y:W.y+(flyH>20?600:0),d:()=>{if(!P.vanish&&!(ride&&rideKind==='edragon')){ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(W.x,W.y,30,9,0,0,7);ctx.fill()}ctx.globalAlpha=P.vanish?0:P.hide>0?.35:(P.dead>0?.4:1);const _btOn=typeof btActive==='function'&&btActive();const _of=!_btOn&&ride&&!P.vanish&&hlkOn()?(vkOn()?3:htkOn()?4:ttkOn()?5:tlkOn()?2:1):0;orbSword(_of,W.x,W.y,T,0);if(ride&&!_btOn&&!P.vanish)drawMount(W.x,W.y,T);ctx.save();if(dogHide())ctx.globalAlpha=0;if(ride&&!_btOn)ctx.translate(0,-rideHt(rideKind));ctx.translate(0,-flyH);if(!_btOn&&hlkOn()&&!ride&&!P.vanish)drawRideSword(W.x,W.y,ttkOn()?ttkH(W):W.dir,T,W.moving,vkOn()?3:htkOn()?4:ttkOn()?5:tlkOn());if(!_btOn&&wingOn&&W.dir!=='up')drawWings(W.x,W.y,W.dir,T,W.moving);const _lm=!_btOn&&liemOn()&&lead!==5&&!ride&&!P.vanish;if(_lm&&!LQ.out)drawLiem(W.x,W.y,W.dir,0,W.anim,W.moving,W.atk);
+ {y:W.y+_pFlyZ,d:()=>{if(!P.vanish&&!(ride&&rideKind==='edragon')){ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(W.x,W.y,30,9,0,0,7);ctx.fill()}ctx.globalAlpha=P.vanish?0:P.hide>0?.35:(P.dead>0?.4:1);const _btOn=typeof btActive==='function'&&btActive();const _of=!_btOn&&ride&&!P.vanish&&hlkOn()?(vkOn()?3:htkOn()?4:ttkOn()?5:tlkOn()?2:1):0;orbSword(_of,W.x,W.y,T,0);if(ride&&!_btOn&&!P.vanish)drawMount(W.x,W.y,T);ctx.save();if(dogHide())ctx.globalAlpha=0;if(ride&&!_btOn)ctx.translate(0,-rideHt(rideKind));ctx.translate(0,-flyH);if(!_btOn&&hlkOn()&&!ride&&!P.vanish)drawRideSword(W.x,W.y,ttkOn()?ttkH(W):W.dir,T,W.moving,vkOn()?3:htkOn()?4:ttkOn()?5:tlkOn());if(!_btOn&&wingOn&&W.dir!=='up')drawWings(W.x,W.y,W.dir,T,W.moving);const _lm=!_btOn&&liemOn()&&lead!==5&&!ride&&!P.vanish;if(_lm&&!LQ.out)drawLiem(W.x,W.y,W.dir,0,W.anim,W.moving,W.atk);
   const _pDir=(ride&&rideKind==='edragon'&&edRideLockPose)?(W.dir==='down'?(typeof joyV==='object'&&joyV&&Math.abs(joyV.x)>0.15?(edLastRideDir=joyV.x<0?'left':'right'):edLastRideDir):(edLastRideDir=W.dir)):W.dir;
   if(false){const im=sprites[lead],h=150,w=im.naturalWidth/im.naturalHeight*h,bob=W.moving?Math.abs(Math.sin(W.anim*.25))*5:0,fl=((W.dir==='left'||W.dir==='right')?(lastL=W.dir==='left'):lastL)===(lead===4)?-1:1;ctx.save();ctx.translate(W.x+(W.atk>0?({left:-14,right:14}[W.dir]||0):0),W.y-bob);ctx.scale(fl,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
   else if(typeof btActive==='function'&&btActive()){btDrawForm(W.x,W.y,T)}else if(lead===6&&tnReady()){drawTNSkin(W.x,W.y,_pDir,!!(W.moving&&!TNS.p&&!(ride||hlkOn()||wingOn||flyH>5)),W.anim,W.atk>0?({left:-14,right:14}[_pDir]||0):0,TNA>0)}else if(HERO.naturalHeight||SHEETS[lead]){const row=_pDir,col=(W.moving&&!(ride||hlkOn()||wingOn||flyH>5))?Math.floor(W.anim/6)%4:0,lx=W.atk>0?({left:-14,right:14}[_pDir]||0):0;heroDraw(lead,col,row,W.x-65+lx,W.y-146)}if(_lm&&!LQ.out)drawLiem(W.x,W.y,W.dir,1,W.anim,W.moving,W.atk);if(!_btOn&&wingOn&&W.dir==='up')drawWings(W.x,W.y,W.dir,T,W.moving);ctx.restore();orbSword(_of,W.x,W.y,T,1);ctx.globalAlpha=1}});
@@ -1239,7 +1266,7 @@ function drawWorld(){
   items.push({y:170,d:()=>{ctx.fillStyle='#5a3a1a';ctx.fillRect(1090,60,16,110);ctx.fillRect(1294,60,16,110);ctx.fillRect(1070,50,260,22);ctx.font='bold 22px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#ffe6a8';ctx.strokeText('🏘 LÀNG',1200,118);ctx.fillText('🏘 LÀNG',1200,118)}})}
  else if(cur==='village'){HOUSES.forEach(h=>items.push({y:h[1],d:()=>drawHouse(...h)}));STALLS.forEach(s=>items.push({y:s.y,d:()=>drawStall(s,T)}));items.push({y:860,d:()=>drawFountain(1000,860,T)});items.push({y:200,d:()=>{ctx.fillStyle='#5a3a1a';ctx.fillRect(992,170,16,50);ctx.fillRect(930,150,140,32);ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#bfe9ff';ctx.strokeText('🏖 Bờ Biển ▲',1000,174);ctx.fillText('🏖 Bờ Biển ▲',1000,174)}});items.push({y:760,d:()=>{ctx.fillStyle='#5a3a1a';ctx.fillRect(90,690,14,80);ctx.fillRect(60,668,160,34);ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#ffe6a8';ctx.strokeText('🎰 Casino ◀',140,693);ctx.fillText('🎰 Casino ◀',140,693)}});
   items.push({y:1485,d:()=>{ctx.fillStyle='#5a3a1a';ctx.fillRect(870,1380,16,110);ctx.fillRect(1114,1380,16,110);ctx.fillRect(850,1370,300,20);ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#ffe6a8';ctx.strokeText('🌉 Ra cầu',1000,1412);ctx.fillText('🌉 Ra cầu',1000,1412)}})}
- lifeItems(items,T);items.push({y:W.y-1+(flyH>20?600:0),d:()=>drawPlayerBack(T)});items.push({y:W.y+1+(flyH>20?600:0),d:()=>drawPlayerFront(T)});if(F)items.push({y:W.y+1,d:drawFishing});if(BF)items.push({y:W.y+1,d:drawBF});if(cur==='field')items.push({y:1690,d:drawGate});if(cur==='field')items.push({y:1000,d:()=>{ctx.fillStyle='#5a3a1a';ctx.fillRect(2276,930,14,80);ctx.fillRect(2200,908,170,34);ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#bfe9ff';ctx.strokeText('✨ Đền ▶',2285,933);ctx.fillText('✨ Đền ▶',2285,933)}});if(cur==='ice')iceItems(items,T);if(cur==='cave')caveItems(items,T);if(cur==='casino')casinoItems(items,T);if(cur==='beach')beachItems(items,T);if(cur==='shrine')shrineItems(items,T);if(cur==='dojo')dojoItems(items,T);if(cur==='forge')forgeItems(items,T);if(cur==='arena')arenaItems(items,T);tnItems(items,T);items.sort((a,b)=>a.y-b.y).forEach(i=>i.d());lifeOver(T);if(cur==='ice')iceOver(T);combatOver(T);
+ lifeItems(items,T);items.push({y:W.y-1+_pFlyZ,d:()=>drawPlayerBack(T)});items.push({y:W.y+1+_pFlyZ,d:()=>drawPlayerFront(T)});if(F)items.push({y:W.y+1,d:drawFishing});if(BF)items.push({y:W.y+1,d:drawBF});if(cur==='field')items.push({y:1690,d:drawGate});if(cur==='field')items.push({y:1000,d:()=>{ctx.fillStyle='#5a3a1a';ctx.fillRect(2276,930,14,80);ctx.fillRect(2200,908,170,34);ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#bfe9ff';ctx.strokeText('✨ Đền ▶',2285,933);ctx.fillText('✨ Đền ▶',2285,933)}});if(cur==='ice')iceItems(items,T);if(cur==='cave')caveItems(items,T);if(cur==='casino')casinoItems(items,T);if(cur==='beach')beachItems(items,T);if(cur==='shrine')shrineItems(items,T);if(cur==='dojo')dojoItems(items,T);if(cur==='forge')forgeItems(items,T);if(cur==='arena')arenaItems(items,T);tnItems(items,T);items.sort((a,b)=>a.y-b.y).forEach(i=>i.d());lifeOver(T);if(cur==='ice')iceOver(T);combatOver(T);
  for(const w of waves){const g=ctx.createRadialGradient(w.x,w.y,2,w.x,w.y,40);g.addColorStop(0,'#fff');g.addColorStop(.4,'#ffd966');g.addColorStop(1,'#ffb02e00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(w.x,w.y,40,0,7);ctx.fill()}
  {const vx1=cx-80,vx2=cx+vw+80,vy1=cy-80,vy2=cy+vh+80,liteMode=typeof LITE!=='undefined'&&LITE;
   for(const c of coins){if(c.x<vx1||c.x>vx2||c.y<vy1||c.y>vy2)continue;ctx.globalAlpha=Math.min(1,c.life/30);if(c.e){ctx.font=`${24/z}px system-ui`;ctx.textAlign='center';ctx.fillText(c.e,c.x,c.y)}else{ctx.fillStyle=c.c;const rr=c.r*2.2;if(liteMode&&rr<=7){ctx.fillRect(c.x-rr,c.y-rr,rr*2,rr*2)}else{ctx.beginPath();ctx.arc(c.x,c.y,rr,0,7);ctx.fill()}}}ctx.globalAlpha=1;
@@ -1434,7 +1461,7 @@ function pfMountTxt(){
  if(pets.fox)L.push('🦊 Cáo 9 Đuôi'+(ride&&rideKind==='fox'?' (đang cưỡi)':''));
  if(pets.tire)L.push('🛞 Lốp Xe'+(ride&&rideKind==='tire'?' (đang cưỡi)':''));
  if(pets.dog)L.push('🤖 Chó Robot'+(ride&&rideKind==='dog'?' (đang cưỡi)':''));
- if(ride&&rideKind==='edragon')L.push('🐉 Rồng Cưỡi (đang cưỡi)');
+ if(ride&&rideKind==='edragon')L.push('🐉 Rồng Cưỡi (sinh vật bay • đi trên biển/nước)');
  if(wingOn)L.push('🪽 Cánh Thiên Thần (đang bay)');
  return L.length?L.join(' • '):'Chưa có';
 }
@@ -1453,7 +1480,7 @@ function renderGuideHtml(){
    +card('🦸 Kho Tướng, Trang Bị &amp; Bảo Thuật','<ul>'
    +'<li>Mở <b>Tướng</b> trên thanh menu để đổi tướng xuất chiến (⭐). Mở thêm tướng tại <b>Chợ Tướng</b>, hạ Boss hoặc nhập <b>Giftcode</b> trong mục Sự kiện.</li>'
    +'<li>Mở <b>Túi đồ</b> để trang bị Kiếm, Giáp, Linh Phù và ô <b>📜 Bảo Thuật riêng biệt</b> (đeo không làm tháo Vũ khí).</li>'
-   +'<li><b>Bảo Thuật Biến Hình (phím T):</b> Cộng điểm riêng tại cột <b>📜 Bảo thuật</b> (tối đa 9.500 điểm). Khi biến hình thay toàn bộ Đòn thường &amp; 3 Kỹ năng tướng; tự động nhảy xuống thú cưỡi (Rồng &amp; Chó Robot chuyển sang đi theo hỗ trợ), hết biến hình tự cưỡi lại!</li></ul>');
+   +'<li><b>Bảo Thuật Biến Hình (phím T):</b> Cộng điểm riêng tại cột <b>📜 Bảo thuật</b> (tối đa 9.500 điểm). Khi biến hình thay toàn bộ Đòn thường &amp; 3 Kỹ năng tướng và lập tức <b>đá xuống khỏi mọi thú cưỡi &amp; vật phẩm cưỡi</b> (Cáo, Lốp Xe, Cánh, Kiếm cưỡi, Thuyền; riêng Rồng &amp; Chó Robot chuyển sang đi theo hỗ trợ).</li></ul>');
  }else if(gdSec==='pill'){
   c=card('🧪 Đan Dược, Bùa Chú &amp; Hương Buff (5 Phẩm Giai)','<ul>'
    +'<li>Chia 5 phẩm: <b style="color:#9fb8a8">Hạ</b> → <b style="color:#6fa8f0">Trung</b> → <b style="color:#c08cff">Thượng</b> → <b style="color:#ffb02e">Cực</b> → <b style="color:#7ff0e0">Tiên phẩm</b>. Xem, sử dụng và bán trực tiếp tại <b>🎒 Túi Đồ → tab 🧪 Đan &amp; Bùa</b> (bấm phím <b>H</b> để uống nhanh Hồi Huyết Đan).</li>'
@@ -1634,7 +1661,7 @@ function renderBag(){
   else if(sel.kind==='ts'){nm='Đá Thời Gian';col='#e6b3ff';sub='Vật phẩm đặc biệt · x'+sel.c;desc='Gắn vào tướng: hào quang 7 sắc + giảm 2s hồi chiêu mọi chiêu. Mỗi tướng chỉ dùng 1 lần, dùng xong đá biến mất.';btns='<button onclick="tsUse()" style="border-color:#e6b3ff">Dùng</button>'}
   else if(sel.kind==='hl'){nm='Hồ Lô của Đại Thánh';col='#ffd36a';sub='Vật phẩm trang bị';desc=`Hồi ${hlHealVal().toLocaleString('vi-VN')} máu (35% máu tối đa, tối thiểu ${HL_HEAL.toLocaleString('vi-VN')}) • ${HL_MAX} lần/trận • hồi 1 lần sau ${HL_CD/1000}s`;btns=`<button onclick="hlToggle()" style="${ASC.hlOn?'border-color:#ffd966;color:#ffd966':''}">${ASC.hlOn?'✔ Đã trang bị':'Trang bị'}</button>`}
   else if(sel.kind==='pill'){const d=sel.d,pt=sel.pt,sp=pillSellPriceLt(sel.id,sel.t);nm=d.n;col=pt.c;sub=PILL_CAT_NM[d.cat]+' · '+pt.k+' ('+'★'.repeat(pt.stars)+') · x'+sel.c;desc=d.desc(sel.t);btns=`<button onclick="usePill('${sel.id}',${sel.t})" style="border-color:${pt.c};color:${pt.c}">✨ Sử dụng</button><button onclick="sellPill('${sel.id}',${sel.t},false)">Bán 1 (${ltHtml(sp,12,2)})</button>`+(sel.c>1?`<button onclick="sellPill('${sel.id}',${sel.t},true)">Bán hết x${sel.c}</button>`:'')}
-  else if(sel.kind==='art'){const on=btEquipped();nm='Côn Bằng Bảo Thuật';col='#fde047';sub='Trang bị Bảo Thuật (Biến Hình) • Ô riêng biệt';desc=`Hóa thân 🐋 Thái Côn ⇄ 🦅 Thái Bằng (30s • hồi 45s), thay thế đòn thường & 3 kỹ năng tướng. Sức mạnh tính theo cột <b>📜 Bảo thuật</b> (hiện Lv ${pts.art||0} → +${((pts.art||0)*18).toLocaleString('vi-VN')} ST nền). Khi đang cưỡi Rồng/Chó Robot, tự nhảy xuống và chuyển thú sang đi theo; hết biến hình tự cưỡi lại!`;btns=`<button onclick="btToggleEquip()" style="${on?'border-color:#fde047;color:#fde047':''}">${on?'✔ Đang đeo · Tháo':'Trang bị Bảo Thuật'}</button>`}
+  else if(sel.kind==='art'){const on=btEquipped();nm='Côn Bằng Bảo Thuật';col='#fde047';sub='Trang bị Bảo Thuật (Biến Hình) • Ô riêng biệt';desc=`Hóa thân 🐋 Thái Côn ⇄ 🦅 Thái Bằng (30s • hồi 45s), thay thế đòn thường & 3 kỹ năng tướng. Sức mạnh tính theo cột <b>📜 Bảo thuật</b> (hiện Lv ${pts.art||0} → +${((pts.art||0)*18).toLocaleString('vi-VN')} ST nền). Khi biến hình sẽ lập tức đá xuống khỏi mọi thú cưỡi &amp; vật phẩm cưỡi (Cáo, Lốp Xe, Cánh, Kiếm cưỡi, Thuyền; Rồng &amp; Chó Robot chuyển sang đi theo hỗ trợ)!`;btns=`<button onclick="btToggleEquip()" style="${on?'border-color:#fde047;color:#fde047':''}">${on?'✔ Đang đeo · Tháo':'Trang bị Bảo Thuật'}</button>`}
   else{const f=sel.f;nm=f.n;col=f.c;sub='Đồ câu được · x'+sel.c;desc='Giá '+ltHtml(f.p,12)+' / món';btns=`<button onclick="sellFish('${f.k}')">Bán hết ${ltHtml(f.p*sel.c,13)}</button>`}
   det=`<div class="bgD">${bagTile(sel,0,false,true)}<div class="bgDi"><div class="n" style="color:${col}">${nm}</div><div class="t">${sub}</div><div class="d">${desc}</div><div class="bgB">${btns}</div></div></div>`}
  $('train').innerHTML=`<div class="bgW"><div class="bgH"><h2>🎒 TÚI ĐỒ</h2><small>${bag.length+pillTotalCount()} món</small><button onclick="closePanel()">✕ Đóng</button></div>`
@@ -2131,7 +2158,7 @@ let fish={},F=null,drops=[],smashes=[],nearBlock=null,iceBlocks=[];
 const FISH=[{k:'trich',n:'Cá trích',e:'🐟',p:20,w:35,c:'#d6dbe6'},{k:'reu',n:'Rêu',e:'🌿',p:10,w:25,c:'#6cc46a'},{k:'hoi',n:'Cá hồi',e:'🍣',p:60,w:22,c:'#ff9a7a'},{k:'nham',n:'Cá nhám',e:'🦈',p:200,w:10,c:'#8fc6ff'},{k:'ngoc',n:'Ngọc',e:'🔮',p:400,w:8,c:'#c77dff'}];
 const DROPC=['#ffd54a','#4aa8ff','#b46bff','#ff2a2a'];
 const snow=Array.from({length:150},()=>({x:Math.random()*900,y:Math.random()*500,vy:1+Math.random()*2.2,vx:-.5+Math.random()*.3,r:1+Math.random()*2.6,p:Math.random()*99}));
-function canFish(){return(cur==='field'&&W.y>=402&&W.y<480)||(cur==='village'&&Math.hypot(W.x-520,W.y-960)<200)}
+function canFish(){return(cur==='field'&&W.y>=402&&W.y<480)||(cur==='village'&&Math.hypot(W.x-520,W.y-960)<200&&!isWaterPt(W.x,W.y))}
 function startFish(){
   if(F||!canFish())return;
   let bx,by;if(cur==='field'){bx=W.x+(Math.random()-.5)*80;by=335+Math.random()*30;W.dir='up'}else{bx=520+(Math.random()-.5)*110;by=960+(Math.random()-.5)*50;W.dir=Math.abs(bx-W.x)>Math.abs(by-W.y)?(bx<W.x?'left':'right'):(by<W.y?'up':'down')}
@@ -2260,10 +2287,10 @@ const SW_STAT={iron:{r:150,d:18,c:.95},wind:{r:165,d:22,c:.95},volt:{r:175,d:28,
 const skB=()=>pts.skill*5*ATK_PT;
 const cdMul=()=>{const w=swordItem();return 1-Math.min(.6,Math.min(.5,bonus('rage')*.6+pts.rage*.02+(w&&w.n==='Kiếm Của Satan'?.15:0))+pBuffCdAdd())};
 function swordItem(){return bag.find(i=>i.eq&&i.s==='atk'&&!(i.n==='Liềm Linh Hồn'&&lead===5))||null}
-function hlkOn(){if(ride&&!swFly)return false;const w=swordItem();return !!(w&&(w.n==='Hỏa Long Kiếm'||w.n==='Bạch Thiên Long Kiếm'||w.n==='Gươm Vạn Kiếp'||w.n==='Hỏa Thần Kiếm'||w.n==='Thiên Thần Kiếm'))}
-function htkOn(){if(ride&&!swFly)return false;const w=swordItem();return !!(w&&w.n==='Hỏa Thần Kiếm')}
-function tlkOn(){if(ride&&!swFly)return false;const w=swordItem();return !!(w&&w.n==='Bạch Thiên Long Kiếm')}
-function equip(i){const it=bag[i];if(!it||it.s!=='atk')return;if(it.n==='Liềm Linh Hồn'&&lead===5){toast('⚔ Ezra đang cầm kiếm nên không cầm Liềm được!');return}const was=it.eq;bag.forEach(b=>b.eq=false);it.eq=!was;if(it.eq&&(it.n==='Hỏa Long Kiếm'||it.n==='Bạch Thiên Long Kiếm'||it.n==='Gươm Vạn Kiếp'||it.n==='Hỏa Thần Kiếm'||it.n==='Thiên Thần Kiếm')){ride=false;wingOn=false;toast('🐉 Bạn đang cưỡi '+it.n+'!')}save();renderBag();refreshHud()}
+function hlkOn(){if(typeof btActive==='function'&&btActive())return false;if(ride&&!swFly)return false;return isRideSword(swordItem())}
+function htkOn(){if(typeof btActive==='function'&&btActive())return false;if(ride&&!swFly)return false;const w=swordItem();return !!(w&&w.n==='Hỏa Thần Kiếm')}
+function tlkOn(){if(typeof btActive==='function'&&btActive())return false;if(ride&&!swFly)return false;const w=swordItem();return !!(w&&w.n==='Bạch Thiên Long Kiếm')}
+function equip(i){const it=bag[i];if(!it||it.s!=='atk')return;if(it.n==='Liềm Linh Hồn'&&lead===5){toast('⚔ Ezra đang cầm kiếm nên không cầm Liềm được!');return}if(!it.eq&&isRideSword(it)&&typeof btActive==='function'&&btActive()){toast('📜 Đang biến hình Côn Bằng — hủy biến hình trước khi cưỡi kiếm!');return}const was=it.eq;bag.forEach(b=>b.eq=false);it.eq=!was;if(it.eq&&isRideSword(it)){if(isWaterPt(W.x,W.y)&&isDragonFly()){toast('🐉 Đã trang bị '+it.n+' (giữ cưỡi Rồng vì đang bay trên mặt nước)!')}else{ride=false;wingOn=false;toast('🐉 Bạn đang cưỡi '+it.n+'!')}}save();renderBag();refreshHud()}
 const canAct=()=>P.dead<=0&&P.stun<=0&&!P.dash&&!P.rdash&&!P.rain&&!P.hdr&&!P.hspin&&!P.tdr&&!P.tspin&&!TNS.d&&!TNS.p&&arenaCan();
 let camBack=0,camP={x:0,y:0},camZk=1,rsl=[],rtrails=[],playerName='';
 function angd(a,b){return Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))}
@@ -2450,13 +2477,13 @@ if((NET.tk+=dt)>6){NET.tk=0;netStat();netSend({t:'pos',as:AR.slot,st:P.stun>0,x:
     W.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
     if(D.ph==='run'){
       if(d<=64||D.t>45){D.ph='hit';D.t=0;if(!tg)P.dash=null}
-      else{const st=Math.min(d,17*dt),nx=W.x+dx/d*st,ny=W.y+dy/d*st;if(free(nx,ny)){W.x=nx;W.y=ny;for(let k=0;k<3;k++)coins.push({x:W.x,y:W.y-60+(Math.random()-.5)*50,vx:0,vy:0,g:0,life:16,c:'#cfe8ff',r:6})}else P.dash=null}
+      else{const st=Math.min(d,17*dt),nx=W.x+dx/d*st,ny=W.y+dy/d*st,FR=isFlyingMount()?freeFly:free;if(FR(nx,ny)){W.x=nx;W.y=ny;for(let k=0;k<3;k++)coins.push({x:W.x,y:W.y-60+(Math.random()-.5)*50,vx:0,vy:0,g:0,life:16,c:'#cfe8ff',r:6})}else P.dash=null}
     }else{
       if(!tg)P.dash=null;else{W.atk=8;const k=Math.floor(D.t/13);while(D.hits<3&&D.hits<=k){D.hits++;hurtEnemy(tg,25+(pts.skill*5*ATK_PT));shake=6;for(let q=0;q<14;q++)coins.push({x:tg.x,y:tg.y-60,vx:(Math.random()-.5)*12,vy:(Math.random()-.5)*12,g:0,life:18,c:'#fff',r:3})}
         if(D.hits>=3&&D.t>=40){tg.stun=60;floats.push({x:tg.x,y:tg.y-175,txt:'Choáng!',c:'#ffe08a',life:70});P.dash=null}}}}
   camBack=Math.max(0,camBack-dt);
   if(P.rdash){const D=P.rdash;D.t+=dt;P.inv=Math.max(P.inv,3);const st=Math.min(26*dt,D.dist-D.m),nx=W.x+Math.cos(D.a)*st,ny=W.y+Math.sin(D.a)*st;
-    if(st<=0||!free(nx,ny)){P.rdash=null;P.inv=Math.max(P.inv,15)}
+    const _rFR=isFlyingMount()?freeFly:free;if(st<=0||!_rFR(nx,ny)){P.rdash=null;P.inv=Math.max(P.inv,15)}
     else{rtrails.push({x1:W.x,y1:W.y-60,x2:nx,y2:ny-60,t:0,dur:40});W.x=nx;W.y=ny;D.m+=st;W.atk=6;
       for(const n of curNpcs()){if(n.dead||n.hide>0||D.hit.has(n))continue;if(Math.hypot(n.x-W.x,n.y-W.y)<75){D.hit.add(n);hurtEnemy(n,95+(pts.sword*ATK_PT));shake=9;for(let k=0;k<18;k++)coins.push({x:n.x,y:n.y-60,vx:(Math.random()-.5)*13,vy:(Math.random()-.5)*13,g:0,life:20,c:'#ff2a3a',r:4})}}
       if(Math.random()<.7)coins.push({x:W.x,y:W.y-60+(Math.random()-.5)*50,vx:0,vy:0,g:0,life:14,c:'#ff2a2a',r:5});
@@ -2710,9 +2737,9 @@ function renderPets(){
   <div class="row"><div style="width:56px">${dogIcon(52)}</div><div style="flex:1"><b style="color:#ff9ad5">Chó Robot</b><br><small style="color:#c1c9df">Dắt đi bộ hoặc cưỡi: pháo plasma, máy bay, hợp thể robot • ${pets.dog?'Đã sở hữu':'Nhập giftcode để nhận'}</small></div>${pets.dog?`<div style="display:flex;flex-direction:column;gap:6px"><button onclick="toggleDogWalk()" style="${dogWalking()?'border-color:#ffd966':''}">${dogWalking()?'Cất':'Dắt đi'}</button><button onclick="toggleDogRide()" style="${dogRiding()?'border-color:#ffd966':''}">${dogRiding()?'Xuống':'Cưỡi'}</button></div>`:'<button disabled>🔒</button>'}</div>
   <div class="row"><div style="width:56px">${wingIcon(56)}</div><div style="flex:1"><b style="color:#bfe9ff">Cánh Thiên Thần</b><br><small style="color:#c1c9df">Bay lượn, vượt chướng ngại, +25% tốc độ • ${wingOwn?'Đã sở hữu':'Thử vận may hoặc đổi 120 vật chất ở 🎁 Sự kiện'}</small></div>${wingOwn?`<button onclick="toggleWing()" style="${wingOn?'border-color:#ffd966':''}">${wingOn?'Tháo':'Đeo'}</button>`:'<button disabled>🔒</button>'}</div>
   <button style="margin-top:8px" onclick="closePanel()">Đóng</button>`}
-function toggleWing(){if(!wingOwn)return;wingOn=!wingOn;if(wingOn)ride=false;save();renderPets();floats.push({x:W.x,y:W.y-220,txt:wingOn?'Đôi cánh bung ra!':'Hạ cánh',c:'#bfe9ff',life:80})}
-function toggleRide(){if(!pets.fox)return;if(ride&&rideKind==='fox')ride=false;else{ride=true;rideKind='fox';wingOn=false}save();renderPets();floats.push({x:W.x,y:W.y-220,txt:ride?'🦊 Cưỡi Cáo 9 Đuôi!':'Xuống thú cưỡi',c:'#ffd9a0',life:80})}
-function toggleTire(){if(!pets.tire)return;if(ride&&rideKind==='tire')ride=false;else{ride=true;rideKind='tire';wingOn=false}save();renderPets();floats.push({x:W.x,y:W.y-230,txt:ride?'🛞 Cưỡi Lốp Xe!':'Xuống thú cưỡi',c:'#d9dde8',life:80})}
+function toggleWing(){if(!wingOwn)return;if(wingOn&&!canLandHere())return;if(!wingOn&&typeof seaAfloat==='function'&&seaAfloat()&&!(typeof seaBoat==='function'&&seaBoat())&&ride&&rideKind==='edragon'){toast('🌊 Đang giữa biển/hồ mà chưa có thuyền! Hãy bay vào bờ trước khi đổi sang Cánh.');return}wingOn=!wingOn;if(wingOn){if(ride&&rideKind==='edragon'&&window.__ED)window.__ED.riding=false;ride=false}save();renderPets();floats.push({x:W.x,y:W.y-220,txt:wingOn?'Đôi cánh bung ra!':'Hạ cánh',c:'#bfe9ff',life:80})}
+function toggleRide(){if(!pets.fox)return;if(ride&&rideKind==='fox')ride=false;else{if(typeof seaAfloat==='function'&&seaAfloat()){toast('🌊 Không thể cưỡi thú trên bộ khi đang ở trên mặt nước!');return}if(isFlyingMount()&&!canLandHere())return;if(ride&&rideKind==='edragon'&&window.__ED)window.__ED.riding=false;ride=true;rideKind='fox';wingOn=false}save();renderPets();floats.push({x:W.x,y:W.y-220,txt:ride?'🦊 Cưỡi Cáo 9 Đuôi!':'Xuống thú cưỡi',c:'#ffd9a0',life:80})}
+function toggleTire(){if(!pets.tire)return;if(ride&&rideKind==='tire')ride=false;else{if(typeof seaAfloat==='function'&&seaAfloat()){toast('🌊 Không thể cưỡi Lốp Xe khi đang ở trên mặt nước!');return}if(isFlyingMount()&&!canLandHere())return;if(ride&&rideKind==='edragon'&&window.__ED)window.__ED.riding=false;ride=true;rideKind='tire';wingOn=false}save();renderPets();floats.push({x:W.x,y:W.y-230,txt:ride?'🛞 Cưỡi Lốp Xe!':'Xuống thú cưỡi',c:'#d9dde8',life:80})}
 const drawMount=(x,y,T)=>rideKind==='edragon'&&window.edDrawMount?window.edDrawMount(x,y,T):rideKind==='dog'?drawDogMount(x,y,T):rideKind==='tire'?drawTire(x,y,W.anim*.22*((W.dir==='left'||W.dir==='up')?-1:1),W.moving,W.anim):drawFoxMount(x,y,T);
 const tireIcon=z=>`<svg width="${z}" height="${z}" viewBox="-50 -50 100 100"><circle r="46" fill="#161616"/><circle r="34" fill="#2a2a2a" stroke="#3a3a3a" stroke-width="3"/><circle r="22" fill="#b9bfce"/><g stroke="#5d6372" stroke-width="5"><path d="M0 0V-20M0 0L19 -6M0 0L12 16M0 0L-12 16M0 0L-19 -6"/></g><circle r="6" fill="#454b5a"/></svg>`;
 function drawTire(x,y,rot,mv,an){const R=42,cy=y-R-(mv?Math.abs(Math.sin(an*.3))*2.5:0);ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(x,y,38,10,0,0,7);ctx.fill();
@@ -3031,7 +3058,7 @@ function fxScan(send){const B=[];for(const k of FXK)for(const o of fxArr(k)){if(
 function fxSend(k,o){let j;try{j=JSON.stringify(o,(a,v)=>(a==='follow'||a==='hit'||a==='tg')?undefined:typeof v==='number'?Math.round(v*10)/10:v)}catch(e){return}if(!j||j.length>1700)return;netSend({t:'fx',k,map:cur,o:JSON.parse(j)})}
 function fxRecv(o){if(o.map!==cur||!FXK.includes(o.k)||!o.o||typeof o.o!=='object')return;const a=fxArr(o.k);if(a.length>300)return;const q=o.o;q.g=1;NET.sent.add(q);a.push(q)}
 function drawPeer(n,T,z){const x=n.x,y=n.y,fy=n.fs?17:n.wg?58+Math.sin(T*.04+n.x)*5:0,off=(n.mount?(n.mk==='dog'?58:rideHt(n.mk)):0)+fy;
-  ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(x,y,30,9,0,0,7);ctx.fill();
+  if(!(n.mount&&n.mk==='edragon')){ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(x,y,30,9,0,0,7);ctx.fill()}
   if(n.hl){ctx.save();const g=ctx.createLinearGradient(0,y-200,0,y);g.addColorStop(0,'rgba(150,255,180,0)');g.addColorStop(1,'rgba(150,255,180,.75)');ctx.fillStyle=g;ctx.fillRect(x-42,y-200,84,200);ctx.restore()}
   if(n.gl){const g=ctx.createRadialGradient(x,y-70,4,x,y-70,90);g.addColorStop(0,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-70,90,0,7);ctx.fill()}
   if(n.hd)spiral(x,y-60,45,T*.2,3,'#b78cff',3,.7);
@@ -3118,7 +3145,7 @@ function slGo(){if(SL.busy)return;if(gold<200){toast('Không đủ linh thạch!
   if(n>=26){clearInterval(CAS.t);CAS.t=null;SL.busy=false;SL.r=res;SL.ok=win;SL.msg=win?'🎉 777! Nhận 500 Hạ phẩm!':'Trượt rồi, mất 200 Hạ phẩm';renderSlot()}},70)}
 /* ===== ĐỀN THIÊN THẦN + CÁNH ===== */
 const RB=['#ff9f43','#ffe14d','#4cd964','#35d0ff','#4d7cff','#b266ff'],LK={t:-1,fired:false,orbs:[],win:false};
-function freeFly(x,y){const sv=SOL[cur];SOL[cur]=[];const r=free(x,y);SOL[cur]=sv;return r}
+function freeFly(x,y){const sv=SOL[cur];SOL[cur]=_EMPTY_SOL;_flyCheck=true;try{return free(x,y)}finally{_flyCheck=false;SOL[cur]=sv}}
 function flyUpdate(dt){if(ride&&rideKind==='tire'&&W.moving&&Math.random()<.35*dt)coins.push({x:W.x+(Math.random()-.5)*20,y:W.y-4,vx:(Math.random()-.5)*2,vy:-.6,g:.02,life:18,c:'#b9a98a',r:3});flyH+=((wingOn?64+Math.sin(performance.now()/260)*7:0)-flyH)*Math.min(1,.12*dt);if(wingOn&&W.moving&&Math.random()<.5*dt)coins.push({x:W.x+(Math.random()-.5)*30,y:W.y-flyH-70+Math.random()*30,vx:(Math.random()-.5)*2,vy:.5,g:.05,life:26,c:Math.random()<.5?'#fff':'#bfe9ff',r:3})}
 function drawWings(x,y,dir,T,mv){const fl=Math.sin(T*(mv?.34:.15))*(mv?.4:.22),side=dir==='left'||dir==='right',ss=side?[dir==='left'?1:-1]:[-1,1],sc=side?.8:1,ay=y-92;
  ctx.save();ctx.shadowColor='rgba(180,220,255,.9)';ctx.shadowBlur=14;
@@ -3179,7 +3206,7 @@ drawWings=function(x,y,dir,T,mv){
   for(const row of WPATHS){const g=ctx.createLinearGradient(0,0,row.L,0);g.addColorStop(0,'#ffffff');g.addColorStop(1,row.c);ctx.fillStyle=g;ctx.strokeStyle='rgba(140,185,235,.85)';ctx.lineWidth=1.3;for(const p of row.ps){ctx.fill(p);ctx.stroke(p)}}
   ctx.restore()}
  ctx.restore()};
-flyUpdate=function(dt){const tg=wingOn?58+Math.sin(performance.now()/520)*5:(hlkOn()&&!ride?17+Math.sin(performance.now()/380)*2:0);flyH+=(tg-flyH)*Math.min(1,.1*dt);
+flyUpdate=function(dt){const _bt=typeof btActive==='function'&&btActive();if(_bt){flyH=0;return}const tg=wingOn?58+Math.sin(performance.now()/520)*5:(hlkOn()&&!ride?17+Math.sin(performance.now()/380)*2:0);flyH+=(tg-flyH)*Math.min(1,.1*dt);
  if(wingOn&&W.moving&&Math.random()<.2*dt)coins.push({x:W.x+(Math.random()-.5)*30,y:W.y-flyH-60+Math.random()*30,vx:(Math.random()-.5)*1.2,vy:.5,g:.04,life:30,c:Math.random()<.5?'#fff':'#bfe9ff',r:2.5})};
 
 /* ================= HỎA LONG KIẾM ================= */
@@ -3905,7 +3932,7 @@ function drawTradeFx(T){const now=performance.now();
 
 /* ================= GƯƠM VẠN KIẾP ================= */
 const VK={rings:[],fx:[],sw:[]};
-function vkOn(){if(ride&&!swFly)return false;const w=swordItem();return !!(w&&w.n==='Gươm Vạn Kiếp')}
+function vkOn(){if(typeof btActive==='function'&&btActive())return false;if(ride&&!swFly)return false;const w=swordItem();return !!(w&&w.n==='Gươm Vạn Kiếp')}
 function vkBlade(len,wd,T,glow){
  ctx.save();ctx.shadowColor='#b98cff';ctx.shadowBlur=glow===undefined?14:glow;
  const g=ctx.createLinearGradient(0,-wd/2,0,wd/2);g.addColorStop(0,'#f2fdff');g.addColorStop(.5,'#a9b9ff');g.addColorStop(1,'#6a4fd0');
@@ -4493,7 +4520,7 @@ const BFISH=[{k:'b1a',n:'Cá cơm',e:'🐟',p:25,tier:0,c:'#cfe3f5'},{k:'b1b',n:
  {k:'b3a',n:'Cá chép',e:'🐟',p:180,tier:2,c:'#ffb02e'},{k:'b3b',n:'Rùa',e:'🐢',p:260,tier:2,c:'#6fbf73'},{k:'b3c',n:'Cá lóc',e:'🐟',p:220,tier:2,c:'#7aa05a'},{k:'b3d',n:'Cá trê',e:'🐟',p:200,tier:2,c:'#8a8a9a'},
  {k:'b4a',n:'Cá mập trắng',e:'🦈',p:3000,tier:3,c:'#9fd0ff'},{k:'b4b',n:'Cá voi xanh',e:'🐋',p:8000,tier:3,c:'#5fa8ff'},{k:'b4c',n:'Cá đuối khổng lồ',e:'🐟',p:4500,tier:3,c:'#7fb8d8'},{k:'b4d',n:'Mực khổng lồ',e:'🦑',p:5000,tier:3,c:'#ff8aa0'}];
 const BFC=[{a:.00018,sg:.010,gi:[90,170],gr:.0085},{a:.00012,sg:.006,gi:[90,170],gr:.011},{a:.00028,sg:.014,gi:[70,140],gr:.0052},{a:.0005,sg:.021,gi:[60,110],gr:.0028}];
-const canBeachFish=()=>(cur==='beach'&&W.y<900)||(cur==='vuilake'&&W.y<1980&&W.y>=1875),bfLock=()=>BF&&(BF.ph==='cast'||BF.ph==='bite'||BF.ph==='fight'||BF.ph==='win'||BF.ph==='lose');
+const canBeachFish=()=>(cur==='beach'&&W.y<900&&W.y>=780)||(cur==='vuilake'&&W.y<1980&&W.y>=1875),bfLock=()=>BF&&(BF.ph==='cast'||BF.ph==='bite'||BF.ph==='fight'||BF.ph==='win'||BF.ph==='lose');
 function bfRoll(){const r=Math.random();return r<.10?3:r<.45?0:r<.67?1:2}
 function bfSplash(x,y,n){for(let i=0;i<(n||16);i++)coins.push({x,y,vx:(Math.random()-.5)*6,vy:-Math.random()*6,g:.35,life:30,c:i%2?'#fff':'#bfe9ff',r:2+Math.random()*2})}
 function bfStart(){if(BF||!rodOwn||!canBeachFish())return;W.dir='up';const tier=bfRoll(),L=BFISH.filter(f=>f.tier===tier),fi=L[Math.floor(Math.random()*L.length)],bx=W.x+(Math.random()-.5)*260,by=Math.max(150,W.y-(480+Math.random()*180));
@@ -4584,7 +4611,7 @@ $('bfJerk').addEventListener('pointerdown',e=>{e.preventDefault();bfJerk()});
 addEventListener('keydown',e=>{if(e.code==='Space'&&BF&&BF.ph==='fight'){e.preventDefault();bfJerk()}});
 /* ================= THIÊN THẦN KIẾM (code: BayKiem) ================= */
 const TT={q:[],vc:[],tp:false,realm:null,pend:false,cd4:0,hostSeen:0};
-function ttkOn(){if(ride&&!swFly)return false;const w=swordItem();return !!(w&&w.n==='Thiên Thần Kiếm')}
+function ttkOn(){if(typeof btActive==='function'&&btActive())return false;if(ride&&!swFly)return false;const w=swordItem();return !!(w&&w.n==='Thiên Thần Kiếm')}
 function ttkH(o){if(o.dir==='left'||o.dir==='right')o.h=o.dir;return o.h||'right'}
 function drawTtkSword(x,y,dir,T,mv){
  const f=dir==='left'?-1:1;ctx.save();
@@ -5171,7 +5198,7 @@ try{['bS1','bS2','bS3'].forEach((id,i)=>{const el=$(id);if(!el)return;
   el.addEventListener('pointerup',()=>{if(!DAIM.on)return;DAIM.on=false;dogSkill(0,DAIM.moved?{dx:DAIM.dx,dy:DAIM.dy}:null)});
   el.addEventListener('pointercancel',()=>{DAIM.on=false})}})}catch(e){}
 function toggleDogWalk(){if(!pets.dog)return;pets.dogW=!pets.dogW;if(pets.dogW){if(dogRiding())ride=false;DG.x=W.x-50;DG.y=W.y+12;DG.map=cur}save();renderPets();floats.push({x:W.x,y:W.y-220,txt:pets.dogW?'Chó Robot đi theo bạn':'Cất Chó Robot',c:'#ff9ad5',life:80})}
-function toggleDogRide(){if(!pets.dog)return;if(dogRiding())ride=false;else{ride=true;rideKind='dog';wingOn=false;pets.dogW=false}save();renderPets();floats.push({x:W.x,y:W.y-230,txt:dogRiding()?'Cưỡi Chó Robot!':'Xuống thú cưỡi',c:'#ff9ad5',life:80})}
+function toggleDogRide(){if(!pets.dog)return;if(dogRiding())ride=false;else{if(typeof seaAfloat==='function'&&seaAfloat()){toast('🌊 Không thể cưỡi Chó Robot khi đang ở trên mặt nước!');return}if(isFlyingMount()&&!canLandHere())return;if(ride&&rideKind==='edragon'&&window.__ED)window.__ED.riding=false;ride=true;rideKind='dog';wingOn=false;pets.dogW=false}save();renderPets();floats.push({x:W.x,y:W.y-230,txt:dogRiding()?'Cưỡi Chó Robot!':'Xuống thú cưỡi',c:'#ff9ad5',life:80})}
 
 let speed=1,_pfFrames=0,_pfWork=0,_totalFrames=0,_panelHold=0;function loop(t){if(document.hidden||(typeof SEAX!=='undefined'&&SEAX.ov&&SEAX.ov.style.display==='block')){last=t;requestAnimationFrame(loop);return}const _pf0=performance.now();let dt=Math.min(2,(t-last)/16.67||1);last=t;const modalOpen=state==='select'&&inWorld;if(modalOpen){if(++_panelHold%15===0){padUpdate();draw()}}else{_panelHold=0;update(dt*speed);padUpdate();draw()}_pfFrames++;_totalFrames++;_pfWork+=(performance.now()-_pf0);requestAnimationFrame(loop)}try{initIcons()}catch(e){}try{initOA()}catch(e){}try{initPad()}catch(e){}try{initChat()}catch(e){}if(accBoot()){try{loadSave()}catch(e){}P.hp=P.maxHp=1000+(pts.hp||0)*HP_PT;try{lifeInit()}catch(e){}toWorld();fit();requestAnimationFrame(loop);if(newAccGuide){newAccGuide=false;save(true);setTimeout(()=>{if(state==='world')openWelcomeGuide()},320)}}
 (function(){
@@ -5910,7 +5937,7 @@ const XAP={x:900,y:1620,rx:170,ry:95},XAV=[
  {x:1050,y:1130,c:'#7a3b2e',n:'Bà Lụa',L:['Xà Vương xuất hiện ở đầm lầy phía bắc rồi...','Đêm nào cũng nghe tiếng rít ngoài bìa rừng tre.']},
  {x:1580,y:1130,c:'#2e5a7a',n:'Lão Tiều',L:['Tượng Xà Thần giữa làng này đã canh giữ chúng ta ba trăm năm.','Nhưng đôi mắt nó gần đây đỏ rực lên... chẳng lành.']},
  {x:1300,y:700,c:'#4a7a2e',n:'Cậu Bé Tre',L:['Anh ơi! Anh có phải người Đại Thánh nói sẽ tới cứu làng không?','Em tin anh! Làng Xà Ngự trông cậy vào anh đó!']}];
-{const _bpX=blockedPt;blockedPt=function(x,y){if(cur==='xangu'){if(x<230||x>2370||y<270||y>1900)return true;for(const h of XAH)if(x>h.x-h.w/2+10&&x<h.x+h.w/2-10&&y>h.y-40&&y<h.y+10)return true;
+{const _bpX=blockedPt;blockedPt=function(x,y){if(cur==='xangu'){if(x<230||x>2370||y<270||y>1900)return true;if(_flyCheck)return false;for(const h of XAH)if(x>h.x-h.w/2+10&&x<h.x+h.w/2-10&&y>h.y-40&&y<h.y+10)return true;
  if(Math.hypot(x-XAC.x,(y-XAC.y)*1.2)<62)return true;if(((x-XAP.x)/XAP.rx)**2+((y-XAP.y)/XAP.ry)**2<1)return true;for(const v of XAV)if(Math.hypot(x-v.x,y-v.y)<22)return true;return false}return _bpX(x,y)}}
 function mkXaGround(){const w=2600,h=2000,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),R=rng(8128);
  const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#173a2c');bg.addColorStop(1,'#1f4a38');g.fillStyle=bg;g.fillRect(0,0,w,h);
@@ -6258,7 +6285,8 @@ function vstrPos(s,T){const t=(Math.sin(T*.0016*s.sp*10+s.ph*9)+1)/2;return{x:s.
  if(cur==='vuitown'){
   if(x<200||x>4440||y<260||y>2200)return true;
   if(x>2990){if(x<3120){if(Math.abs(y-1200)>=95)return true}else{if(y<780||y>1620)return true;
-   for(const e of EST)if(Math.hypot(x-e.x,(y-e.y)*1.6)<70)return true;if(Math.hypot(x-EROD.x,(y-EROD.y)*1.6)<40)return true;if(x>4070&&x<4330&&y<1010)return true}}
+   if(!_flyCheck){for(const e of EST)if(Math.hypot(x-e.x,(y-e.y)*1.6)<70)return true;if(Math.hypot(x-EROD.x,(y-EROD.y)*1.6)<40)return true;if(x>4070&&x<4330&&y<1010)return true}}}
+  if(_flyCheck)return false;
   for(const b of VBLK)if(x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])return true;
   if(Math.hypot(x-VPL.x,(y-VPL.y)*2.2)<118)return true;                              // đài phun nước
   for(const a of VANG)if(Math.hypot(x-a.x,y-a.y)<26)return true;
@@ -6496,7 +6524,7 @@ setInterval(()=>{try{if(!EG.init&&curUser){EG.init=true;if(egSeen()){EG.hide=fal
 const LAKE={w:3200,h:2600,sx:1600,sy:2500},LKR={x:1300,y:2070};let lkFrom=800;
 MAPD.vuilake={w:LAKE.w,h:LAKE.h};BFLY.vuilake=[];SOL.vuilake=[];MAPN.vuilake='🌊 Hồ Niềm Vui';
 const lkWater=(x,y)=>y>=330&&y<1900,lkBridge=(x,y)=>x>=1522&&x<=1678&&y>=316&&y<=1914;
-{const _bpK=blockedPt;blockedPt=function(x,y){if(cur==='vuilake'){if(x<80||x>3120||y<20||y>2570)return true;if(lkWater(x,y)&&!lkBridge(x,y))return true;if(Math.hypot(x-LKR.x,y-LKR.y)<24)return true;return false}return _bpK(x,y)}}
+{const _bpK=blockedPt;blockedPt=function(x,y){if(cur==='vuilake'){if(x<80||x>3120||y<20||y>2570)return true;if(lkWater(x,y)&&!lkBridge(x,y))return true;if(!_flyCheck&&Math.hypot(x-LKR.x,y-LKR.y)<24)return true;return false}return _bpK(x,y)}}
 {const _mgK=mkGround;mkGround=function(n){if(n!=='vuilake')return _mgK(n);
  const c=document.createElement('canvas');c.width=LAKE.w;c.height=LAKE.h;const g=c.getContext('2d'),R=rng(8484);
  const bg=g.createLinearGradient(0,0,0,LAKE.h);bg.addColorStop(0,'#2f6a45');bg.addColorStop(1,'#3b7a50');g.fillStyle=bg;g.fillRect(0,0,LAKE.w,LAKE.h);
@@ -6546,6 +6574,7 @@ MAPD.vuifarm={w:FARM.w,h:FARM.h};BFLY.vuifarm=[];SOL.vuifarm=[];MAPN.vuifarm='�
 const cuuImg=new Image();cuuImg.src='cuu.png';const CU_W=456,CU_H=274;
 {const _bpF=blockedPt;blockedPt=function(x,y){if(cur==='vuifarm'){
  if(x<110||x>3090||y<150||y>2200)return true;if(y>2170&&(x<1480||x>1720))return true;
+ if(_flyCheck)return false;
  if(x>FBARN.x1&&x<FBARN.x2&&y>FBARN.y1&&y<FBARN.y2)return true;
  for(const h of FHAY)if(Math.hypot(x-h[0],(y-h[1])*1.3)<58)return true;
  if(((x-FPOND.x)/FPOND.rx)**2+((y-FPOND.y)/FPOND.ry)**2<1)return true;return false}return _bpF(x,y)}}
@@ -6675,6 +6704,7 @@ const VHAY=[[1000,1900],[2150,1900],[2600,1950]],VPOND={x:1200,y:800,rx:200,ry:9
 MAPD.vuisheep={w:VG.w,h:VG.h};BFLY.vuisheep=[];SOL.vuisheep=[];MAPN.vuisheep='🐑 Làng Cừu Vui Vẻ';
 {const _bpV=blockedPt;blockedPt=function(x,y){if(cur==='vuisheep'){
  if(x<110||x>3090||y<150||y>2200)return true;if(y>2170&&(x<1480||x>1720))return true;
+ if(_flyCheck)return false;
  for(const h of VHOUSE)if(x>h[0]&&x<h[2]&&y>h[1]&&y<h[3])return true;
  if(x>1540&&x<1660&&y>330&&y<480)return true;
  for(const h of VHAY)if(Math.hypot(x-h[0],(y-h[1])*1.3)<58)return true;
@@ -10510,15 +10540,15 @@ window.edEvolveDragon=function(k){
 window.edRecall=function(){
   const TL=window.__TL,D=window.__TLD;if(!TL||!TL.got)return;
   if(TL.out||(ride&&rideKind==='edragon')){
-    if(ride&&rideKind==='edragon'){ride=false;ED.riding=false}
+    if(ride&&rideKind==='edragon'){if(!canLandHere())return;ride=false;ED.riding=false}
     TL.out=false;toast('🌀 Đã thu hồi rồng vào Long Giới');
   }else{TL.out=true;toast('🐉 Rồng xuất hiện bên cạnh bạn!')}
   if(D)D.init=false;
   edSave();save();edRenderDragons();
 };
 window.edToggleRide=function(){
-  if(ride&&rideKind==='edragon'){ride=false;ED.riding=false;toast('🚶 Xuống rồng! Rồng tự bay & thi triển kỹ năng')}
-  else{ride=true;rideKind='edragon';wingOn=false;ED.riding=true;if(window.__TL){window.__TL.got=true;window.__TL.out=true}toast('🐉 Đang cưỡi '+edCurDragon().name+' — dùng 4 nút kỹ năng Rồng (phím 1–4)!')}
+  if(ride&&rideKind==='edragon'){if(!canLandHere())return;ride=false;ED.riding=false;toast('🚶 Xuống rồng! Rồng tự bay & thi triển kỹ năng')}
+  else{ride=true;rideKind='edragon';wingOn=false;ED.riding=true;if(window.__TL){window.__TL.got=true;window.__TL.out=true}toast('🐉 Đang cưỡi '+edCurDragon().name+' (Sinh vật bay: vượt địa hình & đi trên biển/nước) — dùng 4 kỹ năng Rồng (phím 1–4)!')}
   edSave();save();edRenderDragons();
 };
 function edRenderDragons(){
@@ -10533,7 +10563,7 @@ function edRenderDragons(){
   }).join('');
   const el=document.getElementById('train');
   el.innerHTML='<h2 style="color:#fde047;margin:0">🐉 LONG TỘC • 4 HỆ RỒNG &amp; KỸ NĂNG</h2>'
-    +'<div style="color:#e2e8f0;font-size:12px">'+diIco('long-huyet',20,true)+' Long Huyết: <b>'+ED.blood+'</b> • '+diIco('long-cot',20,true)+' Long Cốt: <b>'+ED.bone+'</b> • ⚡ Sát thương Rồng tính theo <b>Sát thương thú</b></div><div style="color:#9aa4be;font-size:11px">🥚 Muốn đổi trứng rồng? Hãy nói chuyện với <b>Tổ Long</b> ở Đảo Tổ Long.</div>'
+    +'<div style="color:#e2e8f0;font-size:12px">'+diIco('long-huyet',20,true)+' Long Huyết: <b>'+ED.blood+'</b> • '+diIco('long-cot',20,true)+' Long Cốt: <b>'+ED.bone+'</b> • ⚡ Sát thương Rồng tính theo <b>Sát thương thú</b> • 🪽 <b>Sinh vật bay</b> (vượt chướng ngại &amp; đi trên mọi biển/nước)</div><div style="color:#9aa4be;font-size:11px">🥚 Muốn đổi trứng rồng? Hãy nói chuyện với <b>Tổ Long</b> ở Đảo Tổ Long.</div>'
     +'<div class="crow"><button onclick="edToggleRide()" style="border-color:#fde047">'+(ride&&rideKind==='edragon'?'🚶 Xuống Rồng (Tự đánh)':'🐉 Cưỡi Rồng (Dùng kỹ năng)')+'</button><button onclick="trvGo(edIslandFor())">🏝 '+(edW2Ctx()?'Đảo Rồng Tân Giới':'Đảo Tổ Long')+'</button></div>'
     +(window.__TL&&window.__TL.got?'<div class="crow"><button onclick="edRecall()" style="border-color:#7fe0ff">'+((window.__TL.out||(ride&&rideKind==='edragon'))?'🌀 Thu hồi rồng vào Long Giới':'🐉 Triệu hồi rồng ra khỏi Long Giới')+'</button></div>':'')
     +'<div style="width:min(560px,94%);display:flex;flex-direction:column;gap:6px">'+rows+'</div>'
@@ -11225,11 +11255,12 @@ const SEA_LT_ZONE=[null,{r:.40,q:[18,42],e:[35,65]},{r:.42,q:[28,60],e:[50,90]},
 const SEAX={hz:[{kind:'whirlpool',x:700,y:900,r:140,pull:2.3,vx:.6,vy:.35,x0:240,x1:1380,ph:0},
  {kind:'waterspout',x:2400,y:700,r:110,pull:2.9,vx:-.9,vy:.5,x0:1860,x1:2900,ph:1.8},
  {kind:'whirlpool',x:2300,y:1500,r:130,pull:2.3,vx:.5,vy:-.45,x0:1860,x1:2900,ph:3.1}],
- wakes:[],wt:0,dirN:1,pt:0,busy:false,fr:null,ov:null,ready:false,pend:false,warned:{},saveY:1100,prev:[]};
+ wakes:[],wt:0,dirN:1,pt:0,busy:false,fr:null,ov:null,ready:false,pend:false,warned:{},saveY:1100,prev:[],grace:0};
 function seaD(){if(!ASC.sea)ASC.sea={own:[],eq:''};if(!Array.isArray(ASC.sea.own))ASC.sea.own=[];return ASC.sea}
 function seaBoat(){const s=seaD();return s.eq&&s.own.includes(s.eq)?SEA_BOATS.find(b=>b.id===s.eq)||null:null}
-function seaDragon(){return !!(ride&&rideKind==='edragon')||!!(typeof btActive==='function'&&btActive()&&typeof BT!=='undefined'&&BT.savedMount&&BT.savedMount.ride&&BT.savedMount.rideKind==='edragon')}
+function seaDragon(){return !!(ride&&rideKind==='edragon')}
 function seaVeh(){
+ if(typeof btActive==='function'&&btActive()){const isP=typeof BT!=='undefined'&&BT&&BT.form==='peng';return{k:'kunpeng',spd:isP?0.48:0.38,res:0.70,col:isP?'#facc15':'#38bdf8'}}
  if(seaDragon()){let st=1;try{st=edCurStage()}catch(e){}const b=SEA_BOATS[Math.max(0,Math.min(4,st-1))];return{k:'dragon',st:st,spd:b.spd,res:b.res,col:b.wakeCol}}
  const b=seaBoat();return b?{k:'boat',b:b,spd:b.spd,res:b.res,col:b.wakeCol}:null}
 function seaAfloat(){return (typeof isBmMap==='function'&&isBmMap(cur))||(cur==='vuilake'&&lkWater(W.x,W.y)&&!lkBridge(W.x,W.y))}
@@ -11278,8 +11309,8 @@ function seaEquip(id){const s=seaD();if(!s.own.includes(id))return;s.eq=id;ascSt
 /* ---------- hooks vào thế giới ---------- */
 {const _bp=blockedPt;blockedPt=function(x,y){
  if(cur==='vuilake'){
-  if(Math.abs(x-SEA_NPC.x)<150&&y>SEA_NPC.y-62&&y<SEA_NPC.y+18)return true;
-  if(lkWater(x,y)&&!lkBridge(x,y)&&x>=80&&x<=3190&&y>=335&&y<1895&&seaVeh())return false}
+  if(!_flyCheck&&Math.abs(x-SEA_NPC.x)<150&&y>SEA_NPC.y-62&&y<SEA_NPC.y+18)return true;
+  if(lkWater(x,y)&&!lkBridge(x,y)&&x>=80&&x<=3190&&seaVeh())return false}
  return _bp(x,y)}}
 {const _ca=calcAction;calcAction=function(){
  if(cur==='vuilake'&&!F&&!BF&&state==='world'){
@@ -11298,7 +11329,7 @@ function seaEquip(id){const s=seaD();if(!s.own.includes(id))return;s.eq=id;ascSt
   ctx.restore();akzLabel('➡ RA BIỂN BẮC MINH',3010,1010);ctx.save();ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#fef08a';ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.strokeText('Lv.4001–6000 • cần thuyền hoặc rồng',3010,1038);ctx.fillText('Lv.4001–6000 • cần thuyền hoặc rồng',3010,1038);ctx.restore()}});
  if(seaAfloat()){const v=seaVeh();if(v){
   items.push({y:0,d:()=>{for(const w of SEAX.wakes){ctx.save();ctx.globalAlpha=Math.max(0,w.life/w.max)*.55;ctx.strokeStyle=w.col;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(w.x,w.y,w.r,w.r*.38,0,0,7);ctx.stroke();ctx.restore()}}});
-  if(v.k==='boat')items.push({y:W.y-2,d:()=>{ctx.save();ctx.globalAlpha=P.vanish?0:P.hide>0?.35:1;seaDrawBoat(ctx,W.x,W.y+12,SEAX.dirN,t,v.b,2.4,W.moving);ctx.restore()}})}}
+  if(v.k==='boat'&&!(typeof btActive==='function'&&btActive()))items.push({y:W.y-2,d:()=>{ctx.save();ctx.globalAlpha=P.vanish?0:P.hide>0?.35:1;seaDrawBoat(ctx,W.x,W.y+12,SEAX.dirN,t,v.b,2.4,W.moving);ctx.restore()}})}}
 }}
 {const _lu=lifeUpdate;lifeUpdate=function(dt){_lu(dt);try{seaTick(dt)}catch(e){}}}
 function seaTick(dt){
@@ -11308,11 +11339,13 @@ function seaTick(dt){
  for(let i=SEAX.wakes.length-1;i>=0;i--){const w=SEAX.wakes[i];w.life-=dt/60;w.r=8+(1-w.life/w.max)*26;if(w.life<=0)SEAX.wakes.splice(i,1)}
  if(P.dead>0)return;
  const af=seaAfloat(),v=af?seaVeh():null;
- if(af&&!v){ /* đang ở giữa nước mà không có thuyền/rồng -> đưa về bờ nam */
+ if(af&&!v){ /* đang ở giữa nước mà không có thuyền/rồng -> chờ hết grace rồi đưa về bờ nam */
+  if(SEAX.grace>0){SEAX.grace-=dt;return}
   W.x=LAKE.sx;W.y=LAKE.sy-300;toast('🌊 Không có thuyền hoặc rồng — bạn được đưa về bờ!');return}
+ if(v)SEAX.grace=0;
  if(!af)return;
  if(ride&&rideKind!=='edragon'){ride=false;toast('⛵ Đã xuống thú cưỡi để lên thuyền')}
- if(W.moving){SEAX.wt-=dt;if(SEAX.wt<=0){SEAX.wt=4;SEAX.wakes.push({x:W.x-SEAX.dirN*34,y:W.y+14,r:8,life:.55,max:.55,col:v.col})}}
+ if(W.moving){SEAX.wt-=dt;if(SEAX.wt<=0){SEAX.wt=4;if(SEAX.wakes.length<24)SEAX.wakes.push({x:W.x-SEAX.dirN*34,y:W.y+14,r:8,life:.55,max:.55,col:v.col})}}
  for(const hz of SEAX.hz){const dx=hz.x-W.x,dy=hz.y-W.y,d=Math.hypot(dx,dy);
   if(d<hz.r*1.45&&d>8){const pf=1-(d/(hz.r*1.45))*.4,k=hz.pull*pf*(1-v.res)*dt,nx=W.x+dx/d*k,ny=W.y+dy/d*k;if(free(nx,W.y))W.x=nx;if(free(W.x,ny))W.y=ny}}
  if(W.x>3105)seaEnter()}
@@ -14466,11 +14499,14 @@ function tick(dtFrames){
   }
   if(_getGameState()!=='world')return;
   const v=seaVeh();
-  if(!v&&P.dead<=0&&!isAdmin()){seaLeave();toast('🌊 Không có thuyền hoặc rồng — bạn được đưa về Hồ Niềm Vui!');return}
+  if(!v&&P.dead<=0&&!isAdmin()){
+    if(SEAX.grace>0){SEAX.grace-=dtFrames}
+    else{seaLeave();toast('🌊 Không có thuyền hoặc rồng — bạn được đưa về Hồ Niềm Vui!');return}
+  }else if(v){SEAX.grace=0}
   CFG.res=v?v.res:0;
   if(W.dir==='left')SEAX.dirN=-1;else if(W.dir==='right')SEAX.dirN=1;
   for(let i=SEAX.wakes.length-1;i>=0;i--){const w=SEAX.wakes[i];w.life-=dt;w.r=8+(1-w.life/w.max)*26;if(w.life<=0)SEAX.wakes.splice(i,1)}
-  if(W.moving&&P.dead<=0&&v){SEAX.wt-=dtFrames;if(SEAX.wt<=0){SEAX.wt=4;SEAX.wakes.push({x:W.x-SEAX.dirN*34,y:W.y+14,r:8,life:.55,max:.55,col:v.col})}}
+  if(W.moving&&P.dead<=0&&v){SEAX.wt-=dtFrames;if(SEAX.wt<=0){SEAX.wt=4;if(SEAX.wakes.length<24)SEAX.wakes.push({x:W.x-SEAX.dirN*34,y:W.y+14,r:8,life:.55,max:.55,col:v.col})}}
 
   state.t+=dt;
   state.shake=Math.max(0,state.shake-dt*24);
@@ -15132,13 +15168,13 @@ function seaEnter(){
  SEAX.busy=true;SEAX.saveY=Math.max(420,Math.min(1800,W.y));
  if(xtLvNow()<4000)toast('⚠ Vùng biển Bắc Minh dành cho Lv 4001–6500 — rất nguy hiểm!');
  BMN.loadSavedFromStore();
- xgFade('Thuyền rẽ sóng ra khơi... Bắc Minh Hải Vực mênh mông hiện ra trước mắt!',()=>{
+ xgFade(seaDragon()?'Rồng tung cánh lướt sóng ra khơi... Bắc Minh Hải Vực mênh mông hiện ra trước mắt!':'Thuyền rẽ sóng ra khơi... Bắc Minh Hải Vực mênh mông hiện ra trước mắt!',()=>{
   BMN.enterZone(1,'south');
  },()=>{SEAX.busy=false;state='world';BMN.syncWidget(true);refreshHud()})}
 function seaLeave(){
  if(SEAX.leaving)return;SEAX.leaving=true;
  BMN.onLeaveSea();
- xgFade('Bạn rời Bắc Minh Hải Vực, thuyền xuôi theo dòng về lại Hồ Niềm Vui...',()=>{
+ xgFade(seaDragon()?'Rồng vỗ cánh rời Bắc Minh Hải Vực, bay về lại Hồ Niềm Vui...':'Bạn rời Bắc Minh Hải Vực, thuyền xuôi theo dòng về lại Hồ Niềm Vui...',()=>{
   cur='vuilake';W.x=3010;W.y=SEAX.saveY||1100;W.dir='left';SEAX.dirN=-1;save();refreshHud();BMN.syncWidget(true);
  },()=>{state='world';SEAX.leaving=false;BMN.syncWidget(true)})}
 function seaKill(d){
@@ -15185,7 +15221,7 @@ updateWorld=function(dt){
  let r;
  if(D.t>0){const keep=joyV,zero={x:0,y:0},map=cur;joyV=zero;r=base(dt);if(joyV===zero)joyV=keep;
   if(cur!==map)D.t=0;
-  else{const s=SP*Math.min(dt,D.t),FR=wingOn?freeFly:free,nx=W.x+D.x*s,ny=W.y+D.y*s;
+  else{const s=SP*Math.min(dt,D.t),FR=isFlyingMount()?freeFly:free,nx=W.x+D.x*s,ny=W.y+D.y*s;
    if(FR(nx,W.y))W.x=nx;if(FR(W.x,ny))W.y=ny;D.t-=dt;
    for(let k=0;k<3;k++)coins.push({x:W.x+(Math.random()-.5)*24,y:W.y-50+(Math.random()-.5)*50,vx:0,vy:0,g:0,life:14,c:k?'#7dd3fc':'#ffffff'})}}
  else r=base(dt);
@@ -15257,55 +15293,67 @@ function btHurt(n,dmg){
   ARTHIT=1;
   try{hurtEnemy(n,Math.max(1,Math.round(dmg)))}finally{ARTHIT=0}
 }
+function btSnapSafeLand(){
+  if(typeof seaAfloat==='function'&&seaAfloat()){
+    if(typeof seaBoat==='function'&&seaBoat())return ' • Đứng trên '+(seaBoat().n||'thuyền');
+    if(typeof SEAX!=='undefined'){SEAX.grace=210}
+    return ' • ⚠ Giữa biển/hồ không có thuyền — bấm 🐲 Cưỡi Rồng trong 3 giây kẻo trôi về bờ!';
+  }
+  if(free(W.x,W.y)&&!(typeof isWaterPt==='function'&&isWaterPt(W.x,W.y)))return '';
+  for(let r=24;r<=900;r+=24){
+    for(let k=0;k<16;k++){
+      const a=k*Math.PI/8, nx=W.x+Math.cos(a)*r, ny=W.y+Math.sin(a)*r;
+      if(free(nx,ny)&&!(typeof isWaterPt==='function'&&isWaterPt(nx,ny))){W.x=nx;W.y=ny;return ' • Đã đưa về vị trí đứng an toàn!'}
+    }
+  }
+  return '';
+}
 function btSaveAndDismount(){
-  const TL=window.__TL, ED=window.__ED;
+  const TL=window.__TL, ED=window.__ED, kicked=[];
   const wasRide=!!ride, wasKind=rideKind, wasWing=!!wingOn;
-  BT.savedMount={
-    ride:wasRide, rideKind:wasKind, wingOn:wasWing,
-    edRiding:!!(ED&&ED.riding), tlOut:!!(TL&&TL.out), dogW:!!pets.dogW
-  };
-  let msg='';
+  BT.savedMount=null;
+  BT.restoreOnRespawn=false;
   if(wasRide&&wasKind==='edragon'){
     ride=false;
     if(ED)ED.riding=false;
     if(TL){TL.got=true;TL.out=true}
-    msg=' • Nhảy xuống Rồng — Rồng chuyển sang bay đi theo!';
+    try{const _D=window.__TLD;if(_D)_D.init=false}catch(e){}
+    kicked.push('🐉 Rồng (chuyển sang đi theo)');
   }else if(wasRide&&wasKind==='dog'){
     ride=false;
+    if(typeof DGR!=='undefined'){DGR.robot=false;DGR.xf=null;DGR.dash=null}
     pets.dogW=true;
     if(typeof DG!=='undefined'){DG.x=W.x-50;DG.y=W.y+12;DG.map=cur}
-    msg=' • Nhảy xuống Chó Robot — Chó Robot chuyển sang đi theo!';
+    kicked.push('🤖 Chó Robot (chuyển sang đi theo)');
   }else if(wasRide){
     ride=false;
-    msg=' • Tạm nhảy xuống thú cưỡi!';
+    kicked.push(wasKind==='fox'?'🦊 Cáo 9 Đuôi':wasKind==='tire'?'🛞 Lốp Xe':'thú cưỡi');
   }
-  if(wasWing){wingOn=false}
+  if(wasWing){
+    wingOn=false;
+    kicked.push('🪽 Cánh Thiên Thần');
+  }
+  const sw=typeof swordItem==='function'?swordItem():null;
+  if(isRideSword(sw)){
+    sw.eq=false;
+    P.hspin=null;
+    try{if(P.hdr)hlkFinish(true)}catch(e){}
+    try{if(typeof tlkAbort==='function')tlkAbort()}catch(e){}
+    try{if(typeof ttkAbort==='function')ttkAbort()}catch(e){}
+    kicked.push('🗡 '+sw.n);
+  }
+  if(typeof seaAfloat==='function'&&seaAfloat()&&!wasRide&&typeof seaBoat==='function'&&seaBoat()){
+    kicked.push('⛵ '+seaBoat().n);
+  }
+  try{flyH=0}catch(e){}
+  try{if(typeof SEAX!=='undefined')SEAX.grace=0}catch(e){}
   try{if(window.__edSave)window.__edSave()}catch(e){}
-  return msg;
+  try{if(kicked.length)save()}catch(e){}
+  return kicked.length?(' • Bị đá xuống khỏi: '+kicked.join(', ')):'';
 }
 function btRestoreMount(){
-  const sm=BT.savedMount;BT.savedMount=null;
-  if(!sm)return '';
-  const TL=window.__TL, ED=window.__ED;
-  let msg='';
-  if(sm.ride){
-    if(sm.rideKind==='edragon'){
-      ride=true;rideKind='edragon';wingOn=false;
-      if(ED)ED.riding=true;
-      if(TL){TL.got=true;TL.out=true}
-      msg=' • Đã cưỡi lại Rồng!';
-    }else if(sm.rideKind==='dog'&&pets.dog){
-      ride=true;rideKind='dog';wingOn=false;pets.dogW=false;
-      msg=' • Đã cưỡi lại Chó Robot!';
-    }else if((sm.rideKind==='fox'&&pets.fox)||(sm.rideKind==='tire'&&pets.tire)){
-      ride=true;rideKind=sm.rideKind;wingOn=false;
-      msg=' • Đã cưỡi lại thú cưỡi!';
-    }
-  }else if(sm.wingOn&&wingOwn){
-    wingOn=true;msg=' • Đã bật lại Cánh Thiên Thần!';
-  }
-  try{if(window.__edSave)window.__edSave()}catch(e){}
-  return msg;
+  BT.savedMount=null;
+  return btSnapSafeLand();
 }
 function btToggleOrStart(){
   if(state!=='world'||P.dead>0||!btEquipped())return;
@@ -15333,8 +15381,7 @@ function btEnd(byTimeout){
   BT.cd=BT.cdMax=(admNoCd&&isAdmin())?0:Math.max(900,Math.round(2700*cdMul()));
   BT.waves.push({x:W.x,y:W.y-40,r:10,mr:110,t:0,dur:20,c:'#cbd5e1'});
   let mMsg='';
-  if(P.dead>0){BT.restoreOnRespawn=true}
-  else mMsg=btRestoreMount();
+  if(P.dead<=0)mMsg=btRestoreMount();
   padKey=null;setPad();refreshHud();
   toast((byTimeout?'⏳ Hết thời gian Côn Bằng Bảo Thuật':'✖ Đã hủy Côn Bằng Bảo Thuật')+mMsg);
 }
@@ -15469,7 +15516,7 @@ function btUpdate(dt){
     BT.sub-=dt;
     if(BT.sub<=0&&BT.subTgt){
       const tg=BT.subTgt;BT.subTgt=null;
-      const FR=wingOn?freeFly:free;
+      const FR=isFlyingMount()?freeFly:free;
       if(FR(tg.x,tg.y)){W.x=tg.x;W.y=tg.y}
       BT.waves.push({x:W.x,y:W.y-30,r:18,mr:180,t:0,dur:26,c:'#38bdf8'});
       shake=Math.max(shake,11);
@@ -15478,7 +15525,7 @@ function btUpdate(dt){
   }
   if(BT.dash){
     const d=BT.dash;d.t-=dt;
-    const FR=wingOn?freeFly:free, nx=W.x+d.vx*dt, ny=W.y+d.vy*dt;
+    const FR=isFlyingMount()?freeFly:free, nx=W.x+d.vx*dt, ny=W.y+d.vy*dt;
     if(FR(nx,W.y))W.x=nx;if(FR(W.x,ny))W.y=ny;
     for(const n of curNpcs()){
       if(!n||n.dead||n.hide>0||d.hit.has(n))continue;
@@ -15615,7 +15662,7 @@ function btDrawOver(){
   respawnP=function(){_rp.apply(this,arguments);if(BT.restoreOnRespawn){BT.restoreOnRespawn=false;const m=btRestoreMount();if(m)toast('✨ Hồi sinh'+m);padKey=null;setPad();refreshHud()}};
   if(typeof castHlk==='function'){const _ch=castHlk;castHlk=function(){if(BT.form&&state==='world')return;return _ch.apply(this,arguments)}}
   if(typeof changeMap==='function'){const _cm=changeMap;changeMap=function(){BT.shots=[];BT.aoes=[];BT.waves=[];BT.sub=0;BT.subTgt=null;BT.dash=null;return _cm.apply(this,arguments)}}
-  const guardMount=(fn)=>function(){if(BT.form){toast('📜 Đang biến hình Côn Bằng — hủy biến hình trước khi đổi thú cưỡi/cánh!');return}return fn.apply(this,arguments)};
+  const guardMount=(fn)=>function(){if(BT.form){toast('📜 Đang biến hình Côn Bằng — hủy biến hình trước khi dùng thú cưỡi/vật phẩm cưỡi!');return}return fn.apply(this,arguments)};
   if(typeof window.edToggleRide==='function')window.edToggleRide=guardMount(window.edToggleRide);
   if(typeof toggleRide==='function')toggleRide=guardMount(toggleRide);
   if(typeof toggleTire==='function')toggleTire=guardMount(toggleTire);
