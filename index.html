@@ -180,7 +180,7 @@ input:focus{outline:none;border-color:#f5dfaa!important;box-shadow:0 0 0 2px rgb
 #toast{background:rgba(12,17,36,.92);border:1px solid rgba(245,223,170,.65);color:#fff2cc;box-shadow:0 6px 22px rgba(0,0,0,.55);backdrop-filter:blur(4px)}
 #chat{contain:layout style}
 #chatLog div{background:rgba(9,13,28,.76);border:1px solid rgba(255,255,255,.08)}
-.gfx-low #profile,.gfx-low #shop,.gfx-low #train,.gfx-low #select,.gfx-low #trade,.gfx-low #toast{backdrop-filter:none!important}
+.gfx-low #profile,.gfx-low #shop,.gfx-low #train,.gfx-low #select,.gfx-low #trade,.gfx-low #toast,.gfx-low #bmWidget{backdrop-filter:none!important}
 @media(max-width:740px) and (orientation:landscape){#menuTop{left:265px;gap:5px}#menuTop .ib{width:38px;height:38px}}
 </style><style id="hudCompact">
 /* ===== HUD gọn: nhỏ hơn, không che tầm nhìn bản đồ ===== */
@@ -292,7 +292,6 @@ html #edBtn{top:38px!important;right:46px!important;width:34px!important;height:
 #bmHead{display:flex;align-items:center;justify-content:space-between;gap:5px;cursor:pointer}
 #bmZName{font-size:10px;font-weight:900;color:#7dd3fc;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bmTog{font-size:11px;color:#fde047;font-weight:900;flex:none}
-#bmMiniCv{display:block;width:100%;height:auto;border-radius:6px;border:1px solid rgba(56,189,248,.4);margin-top:4px;background:#041026;image-rendering:pixelated}
 #bmOffRow{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;font-size:9.5px;font-weight:800;justify-content:space-between}
 .bmOp{padding:1px 4px;border-radius:5px;background:rgba(15,23,42,.9);border:1px solid rgba(148,163,184,.35);color:#cbd5e1}
 .bmOp.ok{border-color:#4ade80;color:#86efac;background:rgba(20,83,45,.55)}
@@ -306,9 +305,9 @@ html #edBtn{top:38px!important;right:46px!important;width:34px!important;height:
 #bmDangerAlert{position:absolute;left:50%;top:148px;transform:translateX(-50%);z-index:7;background:rgba(127,29,29,.92);border:1.5px solid #fde047;border-radius:999px;padding:4px 12px;font:900 11.5px/1.3 system-ui,sans-serif;color:#fef08a;display:none;pointer-events:none;white-space:nowrap;box-shadow:0 3px 14px rgba(0,0,0,.6)}
 #bmDangerAlert.show{display:block}
 @media(orientation:portrait){
-  #bmWidget{top:186px;right:8px;width:148px}
-  #bmChargeHud{top:156px}
-  #bmDangerAlert{top:198px}
+  #bmChargeHud{top:146px}
+  #bmDangerAlert{top:190px;max-width:92vw;white-space:normal;text-align:center;font-size:10.5px}
+  #bmWidget{top:234px;right:8px;width:148px}
 }
 /* ===== v9: Tối ưu hiển thị vật phẩm rơi (Bảng nhặt đồ tự gộp #lootFeed) ===== */
 #lootFeed{position:absolute;left:8px;top:76px;z-index:7;display:none;flex-direction:column;gap:4px;max-width:min(275px,54vw);pointer-events:none;contain:layout style}
@@ -347,7 +346,7 @@ html #edBtn{top:38px!important;right:46px!important;width:34px!important;height:
  <div class="hudside enemy" style="text-align:right"><div class="who" id="ename">Đối thủ</div><div class="bar"><div class="fill" id="ehp"></div></div><div class="ragebar"><div class="ragefill" id="erage"></div></div><div class="who" id="eragetxt">Nộ: 0 / 700</div></div>
 </div>
 <div id="profile" onclick="openProfile()"><div id="av"><img id="avImg"></div><div><div id="pfRow1"><div id="avName" style="font-weight:800;font-size:14px;color:#f7e2b0;white-space:nowrap"></div><div class="pfBar pfHp"><i id="pfHpFill"></i><b id="pfHpTx"></b></div><div class="pfBar pfXp"><i id="pfXpFill"></i><b id="pfXpTx"></b></div></div><div style="display:flex;gap:10px;align-items:center"><span id="avLv" style="font-size:12px;color:#c4c9dc"></span><span id="avGold" style="font-weight:800;font-size:15px;color:#ffd966"></span><span id="avTT" title="Mở Tiên Thạch & Linh Thạch" onclick="event.stopPropagation();openLTDirect()"></span><span id="avGem" title="Mở Tiệm Đá Quý" onclick="event.stopPropagation();openGemShop()" style="font-weight:800;font-size:15px;color:#ff8ad0;display:inline-flex;align-items:center;gap:3px"></span></div></div></div><div id="gemBuffHud"></div><div id="lootFeed"></div>
-<div id="bossHud"><div id="bhInfo"></div><div id="bhBar"><div id="bhFill"></div><div id="bhTx"></div></div></div><div id="bmChargeHud"><div id="bmChargeTx"></div><div id="bmChargeBar"><div id="bmChargeFill"></div></div></div><div id="bmDangerAlert"></div><div id="bmWidget"><div id="bmHead" onclick="bmToggleMini()"><span id="bmZName">🗺 KHU 1</span><span id="bmTog">▾</span></div><div id="bmBody"><canvas id="bmMiniCv" width="144" height="92"></canvas><div id="bmOffRow"></div><div id="bmStat"></div><button id="bmExitBtn" onclick="seaLeave()">⬅ Về Hồ Niềm Vui</button></div></div>
+<div id="bossHud"><div id="bhInfo"></div><div id="bhBar"><div id="bhFill"></div><div id="bhTx"></div></div></div><div id="bmChargeHud"><div id="bmChargeTx"></div><div id="bmChargeBar"><div id="bmChargeFill"></div></div></div><div id="bmDangerAlert"></div><div id="bmWidget"><div id="bmHead" onclick="bmToggleMini()"><span id="bmZName">🗺 KHU 1</span><span id="bmTog">▾</span></div><div id="bmBody"><div id="bmOffRow"></div><div id="bmStat"></div><button id="bmExitBtn" onclick="seaLeave()">⬅ Về Hồ Niềm Vui</button></div></div>
 <div id="shop"></div><div id="train"></div><button id="fixObito" onclick="document.getElementById('obitoFile').click()">📁 Nạp file nhân vật</button><input id="obitoFile" type="file" accept="image/*,video/*" multiple hidden>
 <div id="joy"><div id="knob"></div></div>
 <button id="actBtn" style="display:none" onclick="doAction()"></button>
@@ -534,13 +533,26 @@ function lfRemove(it){
 }
 function lfRenderRow(it){
   if(!it.el)return;
-  let tx='';
-  if(it.ltVal>0)tx='+'+ltHtml(it.ltVal,13,2);
-  else if(it.numVal>0)tx='+'+lfFmtN(it.numVal)+' '+(it.unit||'');
-  else tx=it.txt||'';
-  const subH=it.sub?('<span class="lfSub">'+it.sub+'</span>'):'';
-  const cntH=(it.hits>1&&!it.hideCnt)?('<span class="lfCnt">×'+it.hits+'</span>'):'';
-  it.el.innerHTML='<span class="lfIco">'+(it.ico||'✨')+'</span><span class="lfBody"><span class="lfTxt">'+tx+'</span>'+subH+'</span>'+cntH;
+  if(!it._txt){
+    it.el.innerHTML='<span class="lfIco"></span><span class="lfBody"><span class="lfTxt"></span><span class="lfSub"></span></span><span class="lfCnt"></span>';
+    it._ico=it.el.children[0];
+    it._txt=it.el.children[1].children[0];
+    it._sub=it.el.children[1].children[1];
+    it._cnt=it.el.children[2];
+  }
+  const icoStr=it.ico||'✨';
+  if(it._icoK!==icoStr){it._icoK=icoStr;it._ico.innerHTML=icoStr}
+  if(it.ltVal>0){
+    const tx='+'+ltHtml(it.ltVal,13,2);
+    if(it._txtK!==tx){it._txtK=tx;it._txt.innerHTML=tx}
+  }else{
+    const tx=it.numVal>0?('+'+lfFmtN(it.numVal)+' '+(it.unit||'')):(it.txt||'');
+    if(it._txtK!==tx){it._txtK=tx;it._txt.textContent=tx}
+  }
+  const subTx=it.sub||'';
+  if(it._subK!==subTx){it._subK=subTx;it._sub.textContent=subTx;it._sub.style.display=subTx?'':'none'}
+  const cntTx=(it.hits>1&&!it.hideCnt)?('×'+it.hits):'';
+  if(it._cntK!==cntTx){it._cntK=cntTx;it._cnt.textContent=cntTx;it._cnt.style.display=cntTx?'':'none'}
 }
 function lootPush(o){
   try{
@@ -556,7 +568,10 @@ function lootPush(o){
       if(o.sub!==undefined)it.sub=o.sub;
       if(o.rare&&!it.rare){it.rare=true;it.el.classList.add('rare')}
       lfRenderRow(it);
-      it.el.classList.remove('lfPop');void it.el.offsetWidth;it.el.classList.add('lfPop');
+      if(!it._popRaf){
+        it.el.classList.remove('lfPop');
+        it._popRaf=requestAnimationFrame(()=>{it._popRaf=0;if(it.el&&!it.fading)it.el.classList.add('lfPop')});
+      }
       clearTimeout(it.tm);it.tm=setTimeout(()=>{it.fading=true;lfRemove(it)},dur);
       return;
     }
@@ -567,7 +582,7 @@ function lootPush(o){
     const el=document.createElement('div');
     el.className='lfRow'+(o.rare?' rare':'');
     el.style.setProperty('--lc',o.col||'#fde047');
-    it={key,ico:o.ico||'✨',txt:o.txt||'',sub:o.sub||'',col:o.col||'#fde047',ltVal:o.ltVal||0,numVal:o.numVal||0,unit:o.unit||'',rare:!!o.rare,hideCnt:!!o.hideCnt,hits:1,el,fading:false,tm:0};
+    it={key,ico:o.ico||'✨',txt:o.txt||'',sub:o.sub||'',col:o.col||'#fde047',ltVal:o.ltVal||0,numVal:o.numVal||0,unit:o.unit||'',rare:!!o.rare,hideCnt:!!o.hideCnt,hits:1,el,fading:false,tm:0,_popRaf:0};
     lfRenderRow(it);
     host.appendChild(el);
     LF_ITEMS.push(it);
@@ -757,6 +772,7 @@ function pillSellPriceLt(id,t){
  return t===4?(d.tt*4*LT_V[4]):Math.max(10,Math.round((d.lt[t]||100)*0.4));
 }
 function pbGet(bKey){
+ if(typeof cur==='string'&&cur==='arena')return null;
  const b=pBuffs&&pBuffs[bKey];if(!b)return null;
  if((b.end||0)<=Date.now()){delete pBuffs[bKey];return null}
  if(bKey==='shd'&&(b.shd||0)<=0){delete pBuffs[bKey];return null}
@@ -931,24 +947,20 @@ const HERO=new Image();HERO.src='sheet_tiennhan.png';
 const SHEETS={0:'sheet_tientu.png',1:'sheet_daosi.png',2:'sheet_tiennhan.png',3:'sheet_obito.png',4:'sheet_tindo.png',5:'sheet_arza.png'};
 const SH={};
 function sheetGet(t){const f=SHEETS[t];if(!f)return null;let s=SH[t];if(!s){s=SH[t]={t:t,img:new Image(),cv:null};s.img.onload=()=>sheetBake(s);s.img.src=f}return s.cv}
-function sheetBake(s){try{const im=s.img,w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);s.cv=c;return;const d=x.getImageData(0,0,w,h),p=d.data;
-const dark=(i)=>p[i+3]>200&&p[i]<60&&p[i+1]<60&&p[i+2]<60;
-for(let y=0;y<h;y++){let n=0;for(let xx=0;xx<w;xx++)if(dark((y*w+xx)*4))n++;if(n>w*.45)for(let k=-1;k<=1;k++){const yy=y+k;if(yy>=0&&yy<h)for(let xx=0;xx<w;xx++)p[(yy*w+xx)*4+3]=0}}
-for(let xx=0;xx<w;xx++){let n=0;for(let y=0;y<h;y++)if(dark((y*w+xx)*4))n++;if(n>h*.45)for(let k=-1;k<=1;k++){const x2=xx+k;if(x2>=0&&x2<w)for(let y=0;y<h;y++)p[(y*w+x2)*4+3]=0}}
-x.putImageData(d,0,0);s.cv=c}catch(e){}}
+function sheetBake(s){try{if(s.img&&s.img.naturalWidth>0)s.cv=s.img}catch(e){}}
 /* hàng ngang trong sheet: [hàng, lật?] — mỗi sheet quay một hướng khác nhau */
 function heroSel(t,dir){if(dir==='down')return[0,0];if(dir==='up')return[1,0];const m={L:[2,0],R:[3,0]};return dir==='left'?m.L:m.R}
 /* sheet pixel (130x146 mỗi khung, 4 hàng: xuống, lên, trái, phải) */
 const HSCALE=0.78; /* chỉnh độ lớn nhân vật: nhỏ hơn = giảm số này */
 function heroDraw(t,col,dir,x,y){const cv=sheetGet(t);const dw=130*HSCALE,dh=146*HSCALE;x=x+65-dw/2;y=y+146-dh;
  if(cv){const sel=heroSel(t,dir),row=sel[0];
-  {const fw=cv.width/4,fh=cv.height/4;ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,col*fw,row*fh,fw,fh,x,y,dw,dh)}
+  {const fw=(cv.naturalWidth||cv.width)/4,fh=(cv.naturalHeight||cv.height)/4;ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,col*fw,row*fh,fw,fh,x,y,dw,dh)}
   ctx.imageSmoothingEnabled=true}
  else if(HERO.complete&&HERO.naturalWidth>0){const row={down:0,up:1,left:2,right:3}[dir]||0;ctx.imageSmoothingEnabled=false;ctx.drawImage(HERO,col*130,row*146,130,146,x,y,dw,dh);ctx.imageSmoothingEnabled=true}}
 const TN_SPR=new Image();TN_SPR.src='tieunhan.png';let tnOwn=false,skin=0;
 const tnReady=()=>TN_SPR.complete&&TN_SPR.naturalHeight>0;
 let TNA=0;const TNS={d:null,p:null,h:null,pits:[],imp:[],rg:[],tr:[]}; /* Tiểu Nhãn: thời gian hiệu ứng chiêu 1 (hàng 6 của sheet) */
-function drawTNSkin(x,y,dir,mv,an,lx,aura){aura=false;const tw=TN_SPR.naturalWidth/4,th=TN_SPR.naturalHeight/6,S=150*HSCALE/th,side=dir==='left'||dir==='right',row=aura?5:side?(dir==='left'?3:4):dir==='up'?2:mv?1:0,fr=aura?Math.floor(performance.now()/110)%4:mv?Math.floor((an||0)/6)%4:(dir==='down'?Math.floor(performance.now()/200)%4:0);
+function drawTNSkin(x,y,dir,mv,an,lx){const tw=TN_SPR.naturalWidth/4,th=TN_SPR.naturalHeight/6,S=150*HSCALE/th,side=dir==='left'||dir==='right',row=side?(dir==='left'?3:4):dir==='up'?2:mv?1:0,fr=mv?Math.floor((an||0)/6)%4:(dir==='down'?Math.floor(performance.now()/200)%4:0);
  ctx.save();ctx.translate(x+(lx||0),0);ctx.drawImage(TN_SPR,fr*tw,row*th,tw,th,-tw*S/2,y-th*S+10,tw*S,th*S);ctx.restore()}
 function setSkin(n){if(n===1&&!tnOwn)return;skin=n;save();renderProfile();toast(n===1?'👁 Đã đổi ngoại hình: Tiểu Nhãn':'Đã đổi ngoại hình: Mặc định')}
 function skinRow(R){return ''}
@@ -1144,7 +1156,7 @@ function doAction(){if(state!=='world')return;if(actKey==='bfFish')bfStart();els
 function punch(){if(punchCd>0)return;punchCd=24;W.atk=12;W.dir=TREE.x<W.x-80?'left':TREE.x>W.x+80?'right':'up';waves.push({x:W.x,y:W.y-70,tx:TREE.x,ty:TREE.y-70})}
 function updateWorld(dt){const JV=(P.stun>0||P.dash||P.rdash||P.rain||P.hdr||P.hspin||P.tdr||TNS.d||TNS.p||P.dead>0||bfLock())?{x:0,y:0}:joyV;
  updateFish(dt);bfUpdate(dt);const l=Math.hypot(JV.x,JV.y);W.moving=l>.15;
- if(W.moving){const sp=7*dt*(1+Math.min(.4,pts.spd*.02))*(typeof pBuffSpdMul==='function'?pBuffSpdMul():1)*(P.hide>0?1.3:1)*(ride?1.45:1)*(wingOn?1.25:1)*(typeof btSpdMul==='function'?btSpdMul():1)*(typeof seaSpd==='function'?seaSpd():1),nx=W.x+JV.x*sp,ny=W.y+JV.y*sp;const FR=wingOn?freeFly:free;if(FR(nx,W.y))W.x=nx;if(FR(W.x,ny))W.y=ny;W.anim+=dt;
+ if(W.moving){const sp=7*dt*(1+Math.min(.4,pts.spd*.02))*(typeof pBuffSpdMul==='function'?pBuffSpdMul():1)*(P.hide>0?1.3:1)*(ride?1.45:1)*(wingOn?1.25:1)*(typeof btSpdMul==='function'?btSpdMul():1)*(typeof seaSpd==='function'?seaSpd():1)*(typeof isBmMap==='function'&&isBmMap(cur)&&window.__BMN&&window.__BMN.moveMul?window.__BMN.moveMul():1),nx=W.x+JV.x*sp,ny=W.y+JV.y*sp;const FR=wingOn?freeFly:free;if(FR(nx,W.y))W.x=nx;if(FR(W.x,ny))W.y=ny;W.anim+=dt;
   W.dir=Math.abs(JV.x)>Math.abs(JV.y)?(JV.x<0?'left':'right'):(JV.y<0?'up':'down')}else W.anim=0;
  W.atk=Math.max(0,(W.atk||0)-dt);punchCd=Math.max(0,punchCd-dt);treeShake=Math.max(0,treeShake-dt);fade=Math.max(0,fade-dt);
  if(cur==='field'&&W.y<235){changeMap('village');return}
@@ -7577,6 +7589,7 @@ const BOSS_W=1e6,BOSS_H=1e6,BOSS_STAT_MULT=1;
     function drawPixelCircle(c, cx, cy, r, color) {
       c.fillStyle = color;
       const ix = Math.round(cx), iy = Math.round(cy), ir = Math.round(r);
+      if (!isFinite(ir + ix + iy) || ir > 600) return;
       if (ir <= 0) { c.fillRect(ix, iy, 1, 1); return; }
       const r2 = ir * ir + ir * 0.4;
       for (let dy = -ir; dy <= ir; dy++) {
@@ -7595,7 +7608,10 @@ const BOSS_W=1e6,BOSS_H=1e6,BOSS_STAT_MULT=1;
       const dx = Math.abs(ix1 - ix0), sx = ix0 < ix1 ? 1 : -1;
       const dy = -Math.abs(iy1 - iy0), sy = iy0 < iy1 ? 1 : -1;
       let err = dx + dy;
-      while (true) {
+      if (!isFinite(ix0 + iy0 + ix1 + iy1)) return;
+      let _guard = dx - dy + 4;
+      if (_guard > 4000) return;
+      while (_guard-- > 0) {
         c.fillRect(ix0, iy0, 1, 1);
         if (ix0 === ix1 && iy0 === iy1) break;
         const e2 = 2 * err;
@@ -10730,8 +10746,8 @@ b.onclick=()=>{swFly=!swFly;try{localStorage.setItem('thdd_swfly',swFly?'1':'0')
 /* Boss hạ người chơi -> hồi 5% máu tối đa mỗi giây đến khi đầy hoặc bị gây sát thương */
 {const heal=new Map();
 const _pd=playerDie;playerDie=function(){for(const n of curNpcs())if(n&&(n.edBoss||n.ezb||n.akz||n.mx||n.hu)&&!n.dead)heal.set(n,n.hp);_pd()};
-setInterval(()=>{if(document.hidden)return;for(const [n,last] of heal){
- if(n.dead||n.hp>=n.maxHp||(P.dead<=0&&n.hp<last-.5)){heal.delete(n);continue}
+setInterval(()=>{if(document.hidden)return;const act=curNpcs();for(const [n,last] of heal){
+ if(n.dead||n.hp>=n.maxHp||(P.dead<=0&&n.hp<last-.5)||!act.includes(n)){heal.delete(n);continue}
  heal.set(n,n.hp);
  if(n.akz){if(n.ghost||AKZ.role==='c'){heal.delete(n);continue}if(akzMates()){if(P.dead<=0)heal.delete(n);continue}}
  const add=Math.min(n.maxHp-n.hp,n.maxHp*.05);n.hp+=add;if(n.dp!==undefined)n.dp=Math.min(n.maxHp,n.dp+add);heal.set(n,n.hp)}},1000)}
@@ -11252,8 +11268,8 @@ function seaShopRender(){
   });
  h+='</div><button onclick="closePanel()">Đóng</button>';
  el.innerHTML=h;
- SEA_BOATS.forEach((b,i)=>{const cv=$('seaPv'+i);if(cv)SEAX.prev.push({c:cv.getContext('2d'),b:b})});
- SEAX.pt=setInterval(()=>{const t=performance.now()/1000;for(const p of SEAX.prev){const c=p.c,g=c.createLinearGradient(0,0,0,72);g.addColorStop(0,'#071d3f');g.addColorStop(1,'#0d3b66');c.fillStyle=g;c.fillRect(0,0,112,72);seaDrawBoat(c,54,52,1,t,p.b,.86,true)}},60)}
+ SEA_BOATS.forEach((b,i)=>{const cv=$('seaPv'+i);if(cv){const cc=cv.getContext('2d'),g=cc.createLinearGradient(0,0,0,72);g.addColorStop(0,'#071d3f');g.addColorStop(1,'#0d3b66');SEAX.prev.push({c:cc,b:b,g:g})}});
+ SEAX.pt=setInterval(()=>{if(document.hidden||$('train').style.display==='none')return;const t=performance.now()/1000;for(const p of SEAX.prev){const c=p.c;c.fillStyle=p.g;c.fillRect(0,0,112,72);seaDrawBoat(c,54,52,1,t,p.b,.86,true)}},60)}
 function seaBuy(id){const b=SEA_BOATS.find(q=>q.id===id),s=seaD();if(!b||s.own.includes(id)||gold<b.p)return;
  gold-=b.p;s.own.push(id);s.eq=id;ascStore();save();refreshHud();toast('🎉 Đã sở hữu '+b.n+'! Ra bến hồ lái thử ngay.');seaShopRender()}
 function seaEquip(id){const s=seaD();if(!s.own.includes(id))return;s.eq=id;ascStore();save();const b=SEA_BOATS.find(q=>q.id===id);toast('⛵ Đã chọn '+b.n);seaShopRender()}
@@ -11305,7 +11321,12 @@ function seaTick(dt){
 {const _tr=window.edToggleRide;if(_tr)window.edToggleRide=function(){
  if(ride&&rideKind==='edragon'&&seaAfloat()){
   if(!seaBoat()){toast('🌊 Đang giữa nước! Phải có thuyền mới xuống rồng được — hãy bay vào đảo/đất liền hoặc mua thuyền.');return}
-  _tr.apply(this,arguments);toast('⛵ Xuống rồng, lên '+seaBoat().n);return}
+  try{_tr.apply(this,arguments)}catch(e){console.error(e);ride=false;try{ED.riding=false}catch(_){}}
+  /* xuống rồng giữa biển: reset rồng đồng hành + thuyền để không bị kẹt/đứng game */
+  try{const _D=window.__TLD;if(_D){_D.init=false;_D.tgt=null;_D.assTgt=null;_D.assT=0;_D.fx=[];_D.ring=[]}}catch(_){}
+  try{flyH=0}catch(_){}
+  try{SEAX.wakes.length=0;SEAX.wt=0}catch(_){}
+  {const _b=seaBoat();toast('⛵ Xuống rồng, lên '+(_b?_b.n:'thuyền'))}return}
  _tr.apply(this,arguments)}}
 {const _rc=window.edRecall;if(_rc)window.edRecall=function(){
  if(ride&&rideKind==='edragon'&&seaAfloat()&&!seaBoat()){toast('🌊 Đang giữa nước! Phải có thuyền mới thu hồi rồng được.');return}
@@ -11450,7 +11471,10 @@ function drawPixelLine(c, x0, y0, x1, y1, color) {
   const dx = Math.abs(ix1 - ix0), sx = ix0 < ix1 ? 1 : -1;
   const dy = -Math.abs(iy1 - iy0), sy = iy0 < iy1 ? 1 : -1;
   let err = dx + dy;
-  while (true) {
+  if (!isFinite(ix0 + iy0 + ix1 + iy1)) return;
+  let _guard = dx - dy + 4;
+  if (_guard > 4000) return;
+  while (_guard-- > 0) {
     c.fillRect(ix0, iy0, 1, 1);
     if (ix0 === ix1 && iy0 === iy1) break;
     const e2 = 2 * err;
@@ -13186,13 +13210,13 @@ const state={
   frameCount:0,targetMob:null
 };
 const CFG={res:0};
-const player={x:MAP_W/2,y:MAP_H-140,hp:100000,maxHp:100000,vortexDmgTick:0,debuffs:{slow:0,freeze:0,poison:0,bleed:0,burn:0,shock:0,stun:0,vortex:0}};
+const player={x:MAP_W/2,y:MAP_H-140,hp:100000,maxHp:100000,vortexDmgTick:0,dotTick:0,debuffs:{slow:0,root:0,freeze:0,poison:0,bleed:0,burn:0,shock:0,stun:0,vortex:0}};
 const boss={
   x:MAP_W/2,y:MAP_H/2-40,vx:0,vy:0,facing:-1,swimAngle:Math.PI,flightAngle:Math.PI,bankTilt:0,kunSegs:null,pengSegs:null,
   form:'kun',level:6500,hp:150000000,maxHp:150000000,
   atk:64000,atkMult:1.5,armor:0.45,dead:true,respawnTimer:0,
   healing:false,healTick:0,enraged:false,enragePulseCd:9.0,
-  hitFlash:0,mouthOpenTimer:0,dashTimer:0,dashChain:0,
+  hitFlash:0,mouthOpenTimer:0,dashTimer:0,dashChain:0,dashHitCd:0,
   submergeTimer:0,submergeTarget:null,charging:null,
   transformedAt50:false,triggeredUlt20:false,
   skillIdx:0,comboStep:0,aiCd:1.8,orbitDir:1,orbitFlipCd:3.5,afterimages:[],
@@ -13220,13 +13244,27 @@ function applyDebuff(type,dur){
   dur=dur*(1-res);
   if(dur<0.08)return;
   player.debuffs[type]=Math.max(player.debuffs[type]||0,dur);
-  if(type==='stun'||type==='freeze')P.stun=Math.max(P.stun,Math.round(dur*30));
+  if(type==='stun'||type==='freeze')P.stun=Math.max(P.stun,Math.round(dur*60));
 }
-function clearDebuffs(){player.debuffs={}}
+function clearDebuffs(){player.debuffs={};player.dotTick=0}
+function moveMul(){
+  if(player.debuffs.root>0)return 0;
+  if(player.debuffs.slow>0)return 0.62;
+  return 1;
+}
+function cancelBossCharge(){
+  if(!boss.charging)return;
+  if(boss.charging.kind==='transform50'&&boss.form!=='peng')boss.transformedAt50=false;
+  else if(boss.charging.kind==='apocalypse')boss.triggeredUlt20=false;
+  boss.charging=null;
+  const ch=bmDom('bmChargeHud'),da=bmDom('bmDangerAlert');
+  if(ch)ch.classList.remove('show');
+  if(da)da.classList.remove('show');
+}
 function hurtPlayer(rawDmg,debuff){
   if(P.dead>0||P.hide>0||P.inv>0||(admGod&&isAdmin()))return;
   const d=Math.max(1,Math.round(rawDmg));
-  if(debuff)applyDebuff(debuff,debuff==='freeze'?1.1:debuff==='stun'?0.9:2.5);
+  if(debuff)applyDebuff(debuff,debuff==='freeze'?1.1:debuff==='stun'?0.9:debuff==='root'?1.25:2.5);
   _hurtMainPlayer(d);
 }
 function getPearl4(){const TL=window.__TL;return(TL&&Array.isArray(TL.pr))?(TL.pr[4]|0):0}
@@ -13245,6 +13283,11 @@ function loadSavedFromStore(){
   try{
     const b=seaD().bm;
     if(b&&b.o)for(const k of ['m1','m2','m3','m4'])state.offerings[k]=Math.max(state.offerings[k]|0,(b.o[k]|0));
+    if(b&&b.ba&&!state.bossActive){
+      state.bossActive=true;
+      resetBossInCenter();
+      spawnKunpengSeaPhenomena();
+    }
   }catch(e){}
 }
 function buildZoneData(zId) {
@@ -13362,7 +13405,7 @@ function createMobFromSpec(zone, spec, isElite, x, y) {
     hitFlash: 0, atkCd: 1.0 + Math.random(),
     skillCd: (isElite ? 3.0 : 4.5) + Math.random() * 2.0,
     castTimer: 0, castMax: 0.55, pendingSkill: null,
-    dashTimer: 0, dashVx: 0, dashVy: 0,
+    dashTimer: 0, dashVx: 0, dashVy: 0, dashHitCd: 0,
     phase: Math.random() * 6.28,
     dead: false, respawnTimer: 0,
     killHealing: false, healTick: 0
@@ -13391,7 +13434,7 @@ function executeMobSkill(m, dx, dy) {
     callout('🦄 Độc Lân Đạp Hải · Bích Độc Trận!', '#34d399');
     state.shockwaves.push({ x: m.x, y: m.y - 6, r: 12, maxR: 115, life: 0.5, maxLife: 0.5, colors: ['#ffffff', '#a3e635', '#14b8a6'] });
     m.dashVx = Math.cos(ang) * 290; m.dashVy = Math.sin(ang) * 290;
-    m.dashTimer = 0.28;
+    m.dashTimer = 0.28; m.dashHitCd = 0;
     for (let i = 0; i < 3; i++) {
       const a = (i / 3) * Math.PI * 2 + Math.random();
       const d = i === 0 ? 0 : 76;
@@ -13466,7 +13509,7 @@ function executeMobSkill(m, dx, dy) {
   } else if (m.kind === 'shark') {
     callout('🦈 Kiếm Xỉ Xung Kích!', '#60a5fa');
     m.dashVx = Math.cos(ang) * 340; m.dashVy = Math.sin(ang) * 340;
-    m.dashTimer = 0.42;
+    m.dashTimer = 0.42; m.dashHitCd = 0;
     state.slashes.push({ x: m.x, y: m.y - 6, ang, reach: 54, colors: ['#ffffff', '#bae6fd', '#3b82f6'], life: 0.24, maxLife: 0.24 });
     spawnParticles(m.x, m.y, 14, ['#ffffff', '#bae6fd', '#38bdf8'], 90);
   } else if (m.kind === 'water_fiend') {
@@ -13542,7 +13585,7 @@ function resetBossInCenter() {
   boss.hp = boss.maxHp; boss.form = 'kun'; boss.atkMult = 1.5;
   boss.transformedAt50 = false; boss.triggeredUlt20 = false; boss.charging = null;
   boss.x = MAP_W / 2; boss.y = MAP_H / 2 - 40; boss.vx = 0; boss.vy = 0;
-  boss.submergeTimer = 0; boss.dashTimer = 0; boss.dashChain = 0; boss.aiCd = 2.0;
+  boss.submergeTimer = 0; boss.dashTimer = 0; boss.dashChain = 0; boss.dashHitCd = 0; boss.aiCd = 2.0;
   initKunSegs(boss, 1.45); initPengSegs(boss, 1.45);
   for (const k in boss.cds) boss.cds[k] = 0;
 }
@@ -13632,7 +13675,7 @@ function castKunpengSkill(en, dx, dy, key) {
   } else if (key === 'peng_s2') {
     en.cds.peng_s2 = KUNPENG_CDS.peng_s2;
     title = '⚡ Cửu Thiên Lôi Bão! (⚡ Tê Liệt AoE)';
-    en.dashChain = 2; en.dashTimer = 0.42;
+    en.dashChain = 2; en.dashTimer = 0.42; en.dashHitCd = 0;
     const dashAng = baseA + (Math.random() < 0.5 ? 0.24 : -0.24);
     en.vx = Math.cos(dashAng) * 465; en.vy = Math.sin(dashAng) * 365;
     for (let i = 0; i < 7; i++) {
@@ -14316,17 +14359,18 @@ function enterZone(zId,side){
   zId=Math.max(1,Math.min(5,zId|0||1));
   // Nếu rời Khu 5 mà Boss chưa chết -> GIỮ NGUYÊN bossActive=true, xóa trạng thái kẹt, bật hồi máu 5%/s (SỬA LỖI ĐỨNG YÊN!)
   if(state.zoneId===5&&zId!==5&&!boss.dead&&state.bossActive){
-    boss.hitFlash=0;boss.charging=null;boss.submergeTimer=0;boss.dashTimer=0;boss.vx=0;boss.vy=0;
+    boss.hitFlash=0;cancelBossCharge();boss.submergeTimer=0;boss.dashTimer=0;boss.dashHitCd=0;boss.vx=0;boss.vy=0;
     boss.healing=true;boss.healTick=0;
-    bmDom('bmChargeHud').classList.remove('show');bmDom('bmDangerAlert').classList.remove('show');
   }
   state.zoneId=zId;
   cur='bm_z'+zId;
   state.transitionCd=0.85;
   state.targetMob=null;
+  clearDebuffs();
   state.enemyShots.length=0;state.bossHazards.length=0;state.bossTele.length=0;state.mobTeleLines.length=0;
   state.slashes.length=0;state.shockwaves.length=0;state.pillarsVfx.length=0;state.seaLightnings.length=0;
   bolts.length=0;aoes.length=0;
+  if(typeof BT!=='undefined'&&BT){BT.shots=[];BT.aoes=[];BT.waves=[];BT.sub=0;BT.subTgt=null;BT.dash=null}
   W.x=(MAP_W/2)*BM_SC;
   W.y=(side==='north'?128:(MAP_H-128))*BM_SC;
   W.dir=side==='north'?'down':'up';
@@ -14438,7 +14482,23 @@ function tick(dtFrames){
   // Đồng bộ tọa độ & máu người chơi từ game chính -> hệ tọa độ Bắc Minh
   player.x=W.x/BM_SC;player.y=W.y/BM_SC;player.hp=P.hp;player.maxHp=P.maxHp;
   const pxBefore=player.x,pyBefore=player.y;
-  for(const k in player.debuffs)if(player.debuffs[k]>0)player.debuffs[k]=Math.max(0,player.debuffs[k]-dt);
+  let hasDot=0;
+  for(const k in player.debuffs){
+    if(player.debuffs[k]>0){
+      player.debuffs[k]=Math.max(0,player.debuffs[k]-dt);
+      if(player.debuffs[k]>0&&(k==='burn'||k==='bleed'||k==='poison'||k==='shock'))hasDot++;
+    }
+  }
+  if(hasDot&&P.dead<=0){
+    player.dotTick=(player.dotTick||0)+dt;
+    if(player.dotTick>=1.0){
+      player.dotTick-=1.0;
+      if(P.inv<=0&&!(admGod&&isAdmin())){
+        const dotD=Math.max(1,Math.round(P.maxHp*0.015*Math.min(2,hasDot)));
+        _hurtMainPlayer(dotD);
+      }
+    }
+  }else player.dotTick=0;
 
   // Chuyển khu khi đi tới rìa Bắc / rìa Nam
   const z=ZONES[state.zoneId];
@@ -14500,9 +14560,10 @@ function tick(dtFrames){
     } else if (m.dashTimer > 0) {
       // Quái đang lướt chiêu (vd Ma Kình)
       m.dashTimer -= dt;
+      if (m.dashHitCd > 0) m.dashHitCd -= dt;
       m.vx = m.dashVx; m.vy = m.dashVy;
       if (Math.random() < 0.5) spawnParticles(m.x, m.y, 2, ['#ffffff', m.col], 40);
-      if (distP < m.r + 18) hurtPlayer(Math.round(m.atk * 1.25), 'bleed');
+      if (m.dashHitCd <= 0 && distP < m.r + 18) { m.dashHitCd = 0.38; hurtPlayer(Math.round(m.atk * 1.25), 'bleed'); }
     } else if (m.castTimer > 0) {
       // Quái đang gồng chiêu thức
       m.vx *= 0.8; m.vy *= 0.8;
@@ -14585,6 +14646,11 @@ function tick(dtFrames){
   } else {
     boss.hitFlash = Math.max(0, boss.hitFlash - dt);
     boss.mouthOpenTimer = Math.max(0, boss.mouthOpenTimer - dt);
+    for (const k in boss.cds) if (boss.cds[k] > 0) boss.cds[k] = Math.max(0, boss.cds[k] - dt);
+    for (let i = boss.afterimages.length - 1; i >= 0; i--) {
+      boss.afterimages[i].life -= dt;
+      if (boss.afterimages[i].life <= 0) boss.afterimages.splice(i, 1);
+    }
     const distP = Math.hypot(player.x - boss.x, player.y - boss.y);
     const chHud = bmDom('bmChargeHud'), dAlert = bmDom('bmDangerAlert');
 
@@ -14649,13 +14715,14 @@ function tick(dtFrames){
         }
       } else if (boss.dashTimer > 0) {
         boss.dashTimer -= dt;
+        if (boss.dashHitCd > 0) boss.dashHitCd -= dt;
         boss.x = Math.max(76, Math.min(MAP_W - 76, boss.x + boss.vx * dt));
         boss.y = Math.max(92, Math.min(MAP_H - 68, boss.y + boss.vy * dt));
         boss.facing = boss.vx >= 0 ? 1 : -1;
-        boss.afterimages.push({ x: boss.x, y: boss.y, form: boss.form, life: 0.25, maxLife: 0.25 });
-        if (Math.hypot(player.x - boss.x, player.y - boss.y) < 52) hurtPlayer(Math.round(getEffectiveAtk(boss) * 1.2), 'stun');
+        if (boss.afterimages.length < 18) boss.afterimages.push({ x: boss.x, y: boss.y, form: boss.form, life: 0.25, maxLife: 0.25 });
+        if (boss.dashHitCd <= 0 && Math.hypot(player.x - boss.x, player.y - boss.y) < 52) { boss.dashHitCd = 0.38; hurtPlayer(Math.round(getEffectiveAtk(boss) * 1.2), 'stun'); }
         if (boss.dashTimer <= 0 && boss.dashChain > 0) {
-          boss.dashChain--;
+          boss.dashChain--; boss.dashHitCd = 0;
           const a2 = Math.atan2(player.y - boss.y, player.x - boss.x);
           boss.dashTimer = 0.4; boss.vx = Math.cos(a2) * 475; boss.vy = Math.sin(a2) * 375;
           state.shockwaves.push({ x: boss.x, y: boss.y - 18, r: 12, maxR: 92, life: 0.36, maxLife: 0.36, colors: ['#ffffff', '#fef08a', '#facc15'] });
@@ -14816,7 +14883,7 @@ function tick(dtFrames){
 
   syncProxies();
   state.frameCount++;
-  if((state.frameCount&3)===0)drawMinimap();
+  
   if((state.frameCount&15)===0)syncWidget(false);
 }
 
@@ -14828,8 +14895,8 @@ function drawBg(c,cx,cy,vw,vh){
   if(!bg){bg=c.createLinearGradient(0,0,0,MAP_H);bg.addColorStop(0,z.bgTop);bg.addColorStop(0.5,z.bgMid);bg.addColorStop(1,z.bgBot);z._bgGrad=bg}
   c.fillStyle=bg;c.fillRect(bx-10,by-10,bw+20,bh+20);
   if(z.nextZone){
-    const ng=c.createLinearGradient(0,0,0,75);
-    ng.addColorStop(0,ZONES[z.nextZone].accent+'66');ng.addColorStop(1,'rgba(0,0,0,0)');
+    let ng=z._ngGrad;
+    if(!ng){ng=c.createLinearGradient(0,0,0,75);ng.addColorStop(0,ZONES[z.nextZone].accent+'66');ng.addColorStop(1,'rgba(0,0,0,0)');z._ngGrad=ng}
     c.fillStyle=ng;c.fillRect(0,0,MAP_W,75);
     c.font='bold 11px system-ui';c.textAlign='center';
     const lbl='⬆ RÌA BẮC: LÊN '+ZONES[z.nextZone].name.toUpperCase()+' ('+ZONES[z.nextZone].lvRange+') ⬆';
@@ -14837,8 +14904,8 @@ function drawBg(c,cx,cy,vw,vh){
     c.fillStyle='#000';c.fillText(lbl,tx+1,py+1);c.fillStyle='#fef08a';c.fillText(lbl,tx,py);
   }
   {
-    const sg=c.createLinearGradient(0,MAP_H-75,0,MAP_H);
-    sg.addColorStop(0,'rgba(0,0,0,0)');sg.addColorStop(1,(z.prevZone?ZONES[z.prevZone].accent:'#38bdf8')+'55');
+    let sg=z._sgGrad;
+    if(!sg){sg=c.createLinearGradient(0,MAP_H-75,0,MAP_H);sg.addColorStop(0,'rgba(0,0,0,0)');sg.addColorStop(1,(z.prevZone?ZONES[z.prevZone].accent:'#38bdf8')+'55');z._sgGrad=sg}
     c.fillStyle=sg;c.fillRect(0,MAP_H-75,MAP_W,75);
     c.font='bold 10.5px system-ui';c.textAlign='center';
     const lbl=z.prevZone?('⬇ RÌA NAM: QUAY VỀ '+ZONES[z.prevZone].name.toUpperCase()+' ⬇'):'⬇ RÌA NAM: VỀ LẠI HỒ NIỀM VUI ⬇';
@@ -14976,23 +15043,7 @@ function drawOver(c,cx,cy,vw,vh){
   if(fl>0.01){c.save();c.globalAlpha=fl;c.fillStyle=state.flashCol;c.fillRect(cx,cy,vw,vh);c.restore()}
 }
 
-function drawMinimap(){
-  const wEl=bmDom('bmWidget');if(!wEl||wEl.classList.contains('min')||wEl.style.display==='none')return;
-  const cv=bmDom('bmMiniCv');if(!cv)return;
-  const mc=cv._c||(cv._c=cv.getContext('2d')),z=ZONES[state.zoneId],zd=curData();
-  const mw=cv.width,mh=cv.height,sx=mw/MAP_W,sy=mh/MAP_H;
-  mc.fillStyle=z.bgBot;mc.fillRect(0,0,mw,mh);
-  if(z.nextZone){mc.fillStyle=ZONES[z.nextZone].accent+'aa';mc.fillRect(0,0,mw,4)}
-  mc.fillStyle=(z.prevZone?ZONES[z.prevZone].accent:'#38bdf8')+'88';mc.fillRect(0,mh-4,mw,4);
-  mc.fillStyle='#475569aa';for(const cl of zd.cliffs)mc.fillRect(cl.x*sx-2.5,cl.y*sy-2.5,5,5);
-  mc.fillStyle='#64748b88';for(const isl of zd.islands){mc.beginPath();mc.ellipse(isl.x*sx,isl.y*sy,Math.max(2,isl.rx*sx),Math.max(1.5,isl.ry*sy),0,0,Math.PI*2);mc.fill()}
-  mc.fillStyle=z.accent+'88';for(const fi of zd.floatingIslands){mc.beginPath();mc.ellipse(fi.x*sx,fi.y*sy,3,2,0,0,Math.PI*2);mc.fill()}
-  if(state.zoneId===4){mc.fillStyle=state.bossActive?'#38bdf8':'#4ade80';mc.fillRect(ALTAR.x*sx-4,ALTAR.y*sy-3,8,6)}
-  for(const m of zd.mobs){if(m.dead)continue;mc.fillStyle=m.returning?'#38bdf8':(m.isElite?'#facc15':'#ef4444');mc.beginPath();mc.arc(m.x*sx,m.y*sy,m.isElite?3.2:1.6,0,Math.PI*2);mc.fill()}
-  if(state.zoneId===5&&state.bossActive&&!boss.dead){mc.fillStyle=boss.form==='peng'?'#facc15':'#38bdf8';mc.beginPath();mc.arc(boss.x*sx,boss.y*sy,4.2,0,Math.PI*2);mc.fill()}
-  for(const it of zd.lootDrops){const r=2.6+Math.sin(state.t*7)*0.8;mc.fillStyle=it.col||'#facc15';mc.beginPath();mc.arc(it.x*sx,it.y*sy,r+1,0,Math.PI*2);mc.fill();mc.fillStyle='#ffffff';mc.beginPath();mc.arc(it.x*sx,it.y*sy,r*0.55,0,Math.PI*2);mc.fill()}
-  mc.fillStyle='#ffffff';mc.beginPath();mc.arc(player.x*sx,player.y*sy,2.8,0,Math.PI*2);mc.fill();
-}
+function drawMinimap(){}
 
 let _wKey='';
 function syncWidget(force){
@@ -15029,11 +15080,13 @@ function hudTarget(){
 
 function onPlayerDie(){
   if(!isBmMap(cur))return;
-  if(state.zoneId===5&&state.bossActive&&!boss.dead){boss.healing=true;boss.healTick=0;boss.charging=null;bmDom('bmChargeHud').classList.remove('show');bmDom('bmDangerAlert').classList.remove('show')}
+  clearDebuffs();
+  if(state.zoneId===5&&state.bossActive&&!boss.dead){boss.healing=true;boss.healTick=0;cancelBossCharge()}
   for(const m of curData().mobs)if(!m.dead&&m.isElite&&m.hp<m.maxHp){m.killHealing=true;m.healTick=0}
 }
 function onRespawn(){
   if(!isBmMap(cur))return false;
+  clearDebuffs();
   W.x=(MAP_W/2)*BM_SC;W.y=(MAP_H-135)*BM_SC;W.dir='up';
   player.x=W.x/BM_SC;player.y=W.y/BM_SC;
   return true;
@@ -15041,18 +15094,19 @@ function onRespawn(){
 function nearAltar(){return cur==='bm_z4'&&state.zoneId===4&&Math.hypot(player.x-ALTAR.x,player.y-ALTAR.y)<170}
 function onLeaveSea(){
   // Giữ nguyên bossActive nếu Côn Bằng chưa chết, xóa kẹt trạng thái & bật hồi máu 5%/s!
+  clearDebuffs();
   if(state.bossActive&&!boss.dead){
-    boss.hitFlash=0;boss.charging=null;boss.submergeTimer=0;boss.dashTimer=0;boss.vx=0;boss.vy=0;
+    boss.hitFlash=0;cancelBossCharge();boss.submergeTimer=0;boss.dashTimer=0;boss.dashHitCd=0;boss.vx=0;boss.vy=0;
     boss.healing=true;boss.healTick=0;
   }
-  bmDom('bmChargeHud').classList.remove('show');bmDom('bmDangerAlert').classList.remove('show');
+  if(typeof BT!=='undefined'&&BT){BT.shots=[];BT.aoes=[];BT.waves=[];BT.sub=0;BT.subTgt=null;BT.dash=null}
   syncSavedToStore();syncWidget(true);
 }
 
 return{
   MAP_W,MAP_H,state,boss,enterZone,hit,tick,drawBg,pushItems,drawEnemyNode,drawOver,
   getNpcs:()=>_proxyList,performSacrifice,nearAltar,hudTarget,onPlayerDie,onRespawn,
-  onLeaveSea,loadSavedFromStore,syncWidget,clearDebuffs
+  onLeaveSea,loadSavedFromStore,syncWidget,clearDebuffs,moveMul
 };
 })(()=>state,d=>hurtPlayer(d));
 window.__BMN=BMN;
@@ -15451,7 +15505,7 @@ function btUpdate(dt){
           if(!n||n.dead||n.hide>0)continue;
           const dist=Math.hypot(n.x-a.x,n.y-a.y);
           if(dist<=a.r+28){
-            if(a.k==='vortex'&&dist>20){const dx=a.x-n.x,dy=a.y-n.y;moveE(n,dx/dist*28,dy/dist*28)}
+            if(a.k==='vortex'&&dist>20){const dx=a.x-n.x,dy=a.y-n.y;if(n.bmMob&&window.__BMN){n.bmMob.x=Math.max(110,Math.min(window.__BMN.MAP_W-110,n.bmMob.x+(dx/dist*28)/BM_SC));n.bmMob.y=Math.max(80,Math.min(window.__BMN.MAP_H-80,n.bmMob.y+(dy/dist*28)/BM_SC))}else moveE(n,dx/dist*28,dy/dist*28)}
             btHurt(n,a.dmg);
           }
         }
@@ -15573,35 +15627,55 @@ function btDrawOver(){
 html #select{z-index:9!important}
 @media (orientation:portrait){html #bossHud{margin-top:10px!important}}
 </style>
-<script>/* v12: dời nút khỏi bảng FPS và thanh máu boss */
-setInterval(function(){
- function box(i){var e=document.getElementById(i);return e&&e.getBoundingClientRect()}
- var obs=[box('perfMon'),box('bossHud')].map(function(r){return r||{}});
- var t=document.getElementById('train'),f=box('perfMon');
- if(t){if(f&&f.height&&innerWidth<innerHeight){t.style.setProperty('padding-top',(f.bottom+6)+'px','important');t.style.boxSizing='border-box'}else t.style.removeProperty('padding-top')}
- var h=document.querySelector('#train .bgH');if(h)h.style.paddingRight=(f&&f.height&&innerWidth>innerHeight)?(f.width+16)+'px':'';
- [['menuTop'],['ftBtn','edBtn','edRideBtn']].forEach(function(g){
-  var els=g.map(function(i){return document.getElementById(i)}).filter(function(e){return e&&e.offsetWidth});
-  var dy=0,moved=true;
-  for(var n=0;n<3&&moved;n++){moved=false;els.forEach(function(e){var b=e.getBoundingClientRect(),y=b.top-(e._dy||0)+dy;
-   obs.slice(0,g[0]==='menuTop'?1:2).forEach(function(r){if(b.left<r.right&&b.right>r.left&&y<r.bottom+3&&y+b.height>r.top){var d=r.bottom+3-y;dy+=d;y+=d;moved=true}})})}
-  els.forEach(function(e){e._dy=dy;e.style.translate=dy?'0 '+dy+'px':''});
- });
-},250);
+<script>/* v12+v15: dời nút khỏi bảng FPS và thanh máu boss (chỉ chạy lại khi thay đổi trạng thái/kích thước) */
+(function(){
+ var _k12='';
+ function run12(force){
+  if(document.hidden)return;
+  var pEl=document.getElementById('perfMon'),bEl=document.getElementById('bossHud'),t=document.getElementById('train');
+  var key=innerWidth+'|'+innerHeight+'|'+(pEl&&pEl.style.display!=='none'?1:0)+'|'+(bEl&&bEl.style.display!=='none'?1:0)+'|'+(t&&t.style.display!=='none'?1:0);
+  if(!force&&key===_k12)return;
+  _k12=key;
+  function box(e){return e&&e.getBoundingClientRect()}
+  var f=box(pEl),obs=[f,box(bEl)].map(function(r){return r||{}});
+  if(t){if(f&&f.height&&innerWidth<innerHeight){t.style.setProperty('padding-top',(f.bottom+6)+'px','important');t.style.boxSizing='border-box'}else t.style.removeProperty('padding-top')}
+  var h=document.querySelector('#train .bgH');if(h)h.style.paddingRight=(f&&f.height&&innerWidth>innerHeight)?(f.width+16)+'px':'';
+  [['menuTop'],['ftBtn','edBtn','edRideBtn']].forEach(function(g){
+   var els=g.map(function(i){return document.getElementById(i)}).filter(function(e){return e&&e.offsetWidth});
+   var dy=0,moved=true;
+   for(var n=0;n<3&&moved;n++){moved=false;els.forEach(function(e){var b=e.getBoundingClientRect(),y=b.top-(e._dy||0)+dy;
+    obs.slice(0,g[0]==='menuTop'?1:2).forEach(function(r){if(b.left<r.right&&b.right>r.left&&y<r.bottom+3&&y+b.height>r.top){var d=r.bottom+3-y;dy+=d;y+=d;moved=true}})})}
+   els.forEach(function(e){e._dy=dy;e.style.translate=dy?'0 '+dy+'px':''});
+  });
+ }
+ setInterval(function(){run12(false)},400);
+ addEventListener('resize',function(){run12(true)});
+ addEventListener('orientationchange',function(){setTimeout(function(){run12(true)},200)});
+})();
 </script>
-<script>/* v13: màn ngang - thu nhỏ khung nhân vật, đưa menu lên cùng hàng */
-setInterval(function(){
- var p=document.getElementById('profile'),m=document.getElementById('menuTop');
- if(!p||!m||!p.offsetWidth||!m.offsetWidth)return;
- function set(e,k,v){v?e.style.setProperty(k,v,'important'):e.style.removeProperty(k)}
- if(innerWidth<=innerHeight){set(p,'transform','');set(m,'left','');set(m,'top','');return}
- var o=m.offsetParent.getBoundingClientRect(),limit=o.right-6;
- ['perfMon','edBtn','ftBtn'].forEach(function(i){var e=document.getElementById(i),r=e&&e.getBoundingClientRect();
-  if(r&&r.width&&r.top<o.top+46&&r.left>o.left+o.width/2)limit=Math.min(limit,r.left-6)});
- var k=Math.max(.45,Math.min(.58,(limit-o.left-p.offsetLeft-8-m.offsetWidth)/p.offsetWidth));
- set(p,'transform','scale('+k.toFixed(3)+')');
- var x=Math.min(p.offsetLeft+p.offsetWidth*k+8,limit-o.left-m.offsetWidth);
- set(m,'left',x+'px');set(m,'top','7px');
-},250);
+<script>/* v13+v15: màn ngang - thu nhỏ khung nhân vật, đưa menu lên cùng hàng (cache chống reflow liên tục) */
+(function(){
+ var _k13='';
+ function run13(force){
+  if(document.hidden)return;
+  var p=document.getElementById('profile'),m=document.getElementById('menuTop');
+  if(!p||!m||p.style.display==='none'||!p.offsetWidth||!m.offsetWidth)return;
+  var key=innerWidth+'|'+innerHeight+'|'+p.offsetWidth+'|'+m.offsetWidth;
+  if(!force&&key===_k13)return;
+  _k13=key;
+  function set(e,k,v){v?e.style.setProperty(k,v,'important'):e.style.removeProperty(k)}
+  if(innerWidth<=innerHeight){set(p,'transform','');set(m,'left','');set(m,'top','');return}
+  var o=m.offsetParent.getBoundingClientRect(),limit=o.right-6;
+  ['perfMon','edBtn','ftBtn'].forEach(function(i){var e=document.getElementById(i),r=e&&e.getBoundingClientRect();
+   if(r&&r.width&&r.top<o.top+46&&r.left>o.left+o.width/2)limit=Math.min(limit,r.left-6)});
+  var k=Math.max(.45,Math.min(.58,(limit-o.left-p.offsetLeft-8-m.offsetWidth)/p.offsetWidth));
+  set(p,'transform','scale('+k.toFixed(3)+')');
+  var x=Math.min(p.offsetLeft+p.offsetWidth*k+8,limit-o.left-m.offsetWidth);
+  set(m,'left',x+'px');set(m,'top','7px');
+ }
+ setInterval(function(){run13(false)},400);
+ addEventListener('resize',function(){run13(true)});
+ addEventListener('orientationchange',function(){setTimeout(function(){run13(true)},200)});
+})();
 </script>
 </body></html>
