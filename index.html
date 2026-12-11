@@ -15589,4 +15589,19 @@ setInterval(function(){
  });
 },250);
 </script>
+<script>/* v13: màn ngang - thu nhỏ khung nhân vật, đưa menu lên cùng hàng */
+setInterval(function(){
+ var p=document.getElementById('profile'),m=document.getElementById('menuTop');
+ if(!p||!m||!p.offsetWidth||!m.offsetWidth)return;
+ function set(e,k,v){v?e.style.setProperty(k,v,'important'):e.style.removeProperty(k)}
+ if(innerWidth<=innerHeight){set(p,'transform','');set(m,'left','');set(m,'top','');return}
+ var o=m.offsetParent.getBoundingClientRect(),limit=o.right-6;
+ ['perfMon','edBtn','ftBtn'].forEach(function(i){var e=document.getElementById(i),r=e&&e.getBoundingClientRect();
+  if(r&&r.width&&r.top<o.top+46&&r.left>o.left+o.width/2)limit=Math.min(limit,r.left-6)});
+ var k=Math.max(.45,Math.min(.58,(limit-o.left-p.offsetLeft-8-m.offsetWidth)/p.offsetWidth));
+ set(p,'transform','scale('+k.toFixed(3)+')');
+ var x=Math.min(p.offsetLeft+p.offsetWidth*k+8,limit-o.left-m.offsetWidth);
+ set(m,'left',x+'px');set(m,'top','7px');
+},250);
+</script>
 </body></html>
