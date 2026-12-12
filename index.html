@@ -471,6 +471,7 @@ window.drawMobHpBar=function(c,x,y,hp,maxHp,w,h,fillCol){
  c.restore();
 };
 function ltRealmName(lv){const k=ltRealmIdx(lv),r=LT_RLM[k];if(k===0)return r[0]+' Tầng '+lv;const sub=Math.min(3,Math.floor((lv-r[1])/(r[2]-r[1]+1)*4));return r[0]+' '+(k>=9?LT_ST_TIEN:LT_ST_HA)[sub]}
+function ltMajorRealmName(lv){const k=ltRealmIdx(lv),r=LT_RLM[k];return r?r[0]:''}
 /* Rơi linh thạch theo bảng cân bằng v13: phẩm/tỉ lệ/số lượng theo đại cảnh giới của người chơi. mult: quái thường x1, Tinh Anh x2,5, Thủ Lĩnh x10. sure=true: chắc chắn rơi (boss/rương), số lượng nhân tỉ lệ rơi để giữ đúng kỳ vọng. Trả về số Hạ phẩm. */
 function ltRoll(mult,sure,ml){const r=LT_RLM[ltRealmIdx(ml>0?ml:ltLv())],q0=r[5]+Math.floor(Math.random()*(r[6]-r[5]+1));let q;if(sure)q=Math.max(1,Math.round(q0*mult*r[4]));else{if(Math.random()>=r[4])return 0;q=Math.max(1,Math.round(q0*mult))}return q*LT_V[r[3]]}
 function ltSplit(n){n=Math.max(0,Math.floor(+n||0));const a=[0,0,0,0,0];for(let i=4;i>=0;i--){a[i]=Math.floor(n/LT_V[i]);n-=a[i]*LT_V[i]}return a}
@@ -3964,11 +3965,25 @@ function hlkPad(){const on=state==='world'&&hlkOn();const gm=$('game');if(gm._hk
 {const _pu=padUpdate;padUpdate=function(){_pu();hlkPad()}}
 function bindHlk(i){const el=$('kS'+(i+1));
  el.innerHTML=`<div class="lb">${['Long Hỏa','Hóa Long','Long Trảm'][i]}</div><div class="cdv"></div>`;
- if(i===2){el.addEventListener('pointerdown',e=>{e.preventDefault();castHlk(2,null)});return}
- el.addEventListener('pointerdown',e=>{e.preventDefault();if(window.__PHS&&!window.__PHS.isArtActive()&&!(typeof BT!=='undefined'&&BT.form)&&window.__PHS.isHoldingNewWeapon()){castHlk(i,null);return}el.setPointerCapture(e.pointerId);if(!hlkOn()||P.hcd[i]>0||!canAct())return;HAIM.on=true;HAIM.i=i;HAIM.sx=e.clientX;HAIM.sy=e.clientY;HAIM.dx=HAIM.dy=0;HAIM.moved=false});
- el.addEventListener('pointermove',e=>{if(!HAIM.on||HAIM.i!==i)return;HAIM.dx=e.clientX-HAIM.sx;HAIM.dy=e.clientY-HAIM.sy;if(Math.hypot(HAIM.dx,HAIM.dy)>10)HAIM.moved=true});
- el.addEventListener('pointerup',()=>{if(HAIM.on&&HAIM.i===i){HAIM.on=false;castHlk(i,HAIM.moved?{dx:HAIM.dx,dy:HAIM.dy,moved:true}:null)}});
- el.addEventListener('pointercancel',()=>{HAIM.on=false})}
+ el.addEventListener('pointerdown',e=>{e.preventDefault();
+  const isNwp=!!(window.__PHS&&!window.__PHS.isArtActive()&&!(typeof BT!=='undefined'&&BT.form)&&window.__PHS.isHoldingNewWeapon());
+  if(isNwp){
+   if(!arenaCan()){arenaDeny();return}
+   if(!canAct()||window.__PHS.getSkillCd(i)>0)return;
+   try{el.setPointerCapture(e.pointerId)}catch(_){}
+   AIM.on=true;AIM.phs=true;AIM.i=i;AIM.sx=e.clientX;AIM.sy=e.clientY;AIM.dx=AIM.dy=0;AIM.moved=false;return;
+  }
+  if(i===2){castHlk(2,null);return}
+  try{el.setPointerCapture(e.pointerId)}catch(_){}
+  if(!hlkOn()||P.hcd[i]>0||!canAct())return;HAIM.on=true;HAIM.i=i;HAIM.sx=e.clientX;HAIM.sy=e.clientY;HAIM.dx=HAIM.dy=0;HAIM.moved=false});
+ el.addEventListener('pointermove',e=>{
+  if(AIM.on&&AIM.phs&&AIM.i===i){AIM.dx=e.clientX-AIM.sx;AIM.dy=e.clientY-AIM.sy;if(Math.hypot(AIM.dx,AIM.dy)>10)AIM.moved=true;return}
+  if(!HAIM.on||HAIM.i!==i)return;HAIM.dx=e.clientX-HAIM.sx;HAIM.dy=e.clientY-HAIM.sy;if(Math.hypot(HAIM.dx,HAIM.dy)>10)HAIM.moved=true});
+ el.addEventListener('pointerup',()=>{
+  if(AIM.on&&AIM.phs&&AIM.i===i){const mv=!!AIM.moved,dx=AIM.dx,dy=AIM.dy;AIM.on=false;AIM.phs=false;AIM.moved=false;
+   if(window.__PHS){const pt=mv?window.__PHS.resolveAim(i,dx,dy):null;window.__PHS.castSkill(i,pt)}return}
+  if(HAIM.on&&HAIM.i===i){HAIM.on=false;castHlk(i,HAIM.moved?{dx:HAIM.dx,dy:HAIM.dy,moved:true}:null)}});
+ el.addEventListener('pointercancel',()=>{if(AIM.on&&AIM.phs&&AIM.i===i){AIM.on=false;AIM.phs=false;AIM.moved=false}HAIM.on=false})}
 bindHlk(0);bindHlk(1);bindHlk(2);
 
 /* ============ BẠCH THIÊN LONG KIẾM (gift code ẩn) ============ */
@@ -5126,7 +5141,7 @@ function swordGo(n){
 const EZ={p:[],t:[],c:[],rs:0};
 const EZN={phi:'🗡 Phi Kiếm!',ring:'🌀 Vạn Kiếm Trận!',swarm:'⚔ Vạn Kiếm Quy Tông!',four:'⚔ Tứ Kiếm!',fire:'🔥 Hỏa Luân Trảm!',circle:'✨ Ma Pháp Trận Liên Kiếm!',dash:'💨 Phi Thân Giáp!'};
 const EZ_HV=46;
-function mkErza(){return{ezb:true,type:5,x:1000,y:560,hx:1000,hy:560,sp:-1,vil:0,t:0,hp:8900000,maxHp:8900000,red:0.40,cd:0,scd:0,stun:0,hide:0,aggro:true,flash:0,face:1,wind:0,rush:0,sd:1,dead:false,st:'idle',stT:90,sc:null,ph:1,last:''}}
+function mkErza(){return{ezb:true,type:5,x:1000,y:560,hx:1000,hy:560,sp:-1,vil:0,t:0,hp:4800000,maxHp:4800000,red:0.28,cd:0,scd:0,stun:0,hide:0,aggro:true,flash:0,face:1,wind:0,rush:0,sd:1,dead:false,st:'idle',stT:90,sc:null,ph:1,last:''}}
 const ezDmg=(b,n)=>Math.round(b*24*(1+.3*(n.ph-1)));
 const ezC=n=>({x:n.x,y:n.y-EZ_HV-90});
 function ezPick(n){const L=['phi','ring','swarm','four','fire','circle','dash'];if(n.ph>=2)L.push('dash','swarm','four');if(n.ph>=3)L.push('swarm','fire','circle','phi');
@@ -6864,9 +6879,9 @@ ACTM.xaTalk=['gem','Trò chuyện'];
 /* ================= RỪNG TRE GIULANG + BOSS MÃNG XÀ (thêm vào Làng Xà Ngự) ================= */
 /* ---- CHỈNH CHỈ SỐ Ở ĐÂY ---- */
 const GL_ATK=120,GL_HP=8000,GL_DEF=20,GL_BITE=180;      // Giulang: ném tre / máu / thủ / chiêu hàm cạp
-const MX_ATK=5000,MX_HP=6400000,MX_DEF=25;
+const MX_ATK=3200,MX_HP=3200000,MX_DEF=18;
 const MX_LV_CAP=706,XV_LV=900,XV_GAIN=300,MX_GAIN=100,HL_HEAL=5700,HL_MAX=3,HL_CD=30000;   // Lv tối đa khi đánh Mãng Xà / Lv thưởng Xà Vương / điểm mỗi lần hạ Mãng Xà / hồ lô
-const BX_ATK=18500,BX_HP=32500000,BX_DEF=28;   // Bạch Xà Vương (45-80s ngang cấp)
+const BX_ATK=10500,BX_HP=16000000,BX_DEF=20;   // Bạch Xà Vương (45-80s ngang cấp)
 const bxImg=new Image();bxImg.src='bachxa.png';                  // Mãng Xà (tự đặt, sửa thoải mái)
 const XT={w:3400,h:1500,sx:3250,sy:750},XTS={t:0,boss:null,rs:0,rs2:0,J:[],Pj:[]};
 const glImg=new Image();glImg.src='giulang.png';const mxImg=new Image();mxImg.src='mangxa.png';
@@ -7877,7 +7892,7 @@ function vgTalk(v){const nm=pnm(),done=!!ASC.hu;
 /* ================= RỪNG THẦN + ĐỀN THỜ CỔ + BOSS HƯƠU TINH =================
    Cổng rào phía tây Làng Cừu -> đi dọc lối mòn quanh co -> tới đền thờ cổ -> Hươu Tinh từ rừng bay ra.
    Hươu Tinh: máu HU_HP • thủ HU_DEF • sát thương HU_ATK    Ảnh: huou.png (8 cột x 5 hàng) để cạnh index.html */
-const HU_HP=370000000,HU_DEF=22,HU_ATK=95000,HU_GOLD=100000;
+const HU_HP=135000000,HU_DEF=18,HU_ATK=38000,HU_GOLD=100000;
 const HF={w:5400,h:1800,sx:200,sy:900,Pj:[],J:[],boss:null};
 const HP=[[150,900],[900,900],[1500,620],[2300,620],[2950,1150],[3600,1200],[4050,800],[4500,900]],HW=170,HC={x:4750,y:900,rx:560,ry:380},HS=[5000,560,5300,800],HSTAT=[[4560,690],[4560,1110]];
 const huImg=new Image();huImg.src='huou.png';const HU_W=338,HU_H=272;
@@ -11034,39 +11049,39 @@ const ED_ZONES=[
       {spr:'thanh-xa-yeu-luyen-khi', skill:'poison', name:'Thanh Xà Yêu (Luyện Khí)', lv:8,  hp:2100,   atk:30,  armor:0.10, xp:30,   gold:15,  spd:2.3},
       {spr:'thanh-xa-yeu-truc-co',   skill:'poison', name:'Thanh Xà Yêu (Trúc Cơ)',   lv:32, hp:10500,  atk:145, armor:0.10, xp:95,   gold:60,  spd:2.5}
     ],
-    boss:{spr:'boss-xich-giap-giao-long', elem:'fire', name:'Xích Giáp Giao Long', lv:50, hp:250000, atk:900, armor:0.40, xp:900, gold:300, spd:2.7}
+    boss:{spr:'boss-xich-giap-giao-long', elem:'fire', name:'Xích Giáp Giao Long', lv:50, hp:250000, atk:850, armor:0.25, xp:900, gold:300, spd:2.7}
   },
   {
     id:'drg_z2', bossMap:'drg_b2', name:'🔥 Khu 2: Hỏa Cốc Nham Thạch', bossRoomName:'⚡ Phòng Boss: Lôi Minh Long', pearlIdx:1,
     mobs:[
-      {spr:'hoa-linh-giao-kim-dan',    skill:'fireball', name:'Hỏa Linh Giao (Kết Đan)',    lv:85,  hp:54000,   atk:440, armor:0.10, xp:320,  gold:400,  spd:2.6},
-      {spr:'hoa-linh-giao-nguyen-anh', skill:'fireball', name:'Hỏa Linh Giao (Nguyên Anh)', lv:180, hp:135000,  atk:880, armor:0.10, xp:750,  gold:1200, spd:2.8}
+      {spr:'hoa-linh-giao-kim-dan',    skill:'fireball', name:'Hỏa Linh Giao (Kết Đan)',    lv:85,  hp:48000,   atk:420, armor:0.10, xp:320,  gold:400,  spd:2.6},
+      {spr:'hoa-linh-giao-nguyen-anh', skill:'fireball', name:'Hỏa Linh Giao (Nguyên Anh)', lv:180, hp:125000,  atk:850, armor:0.10, xp:750,  gold:1200, spd:2.8}
     ],
-    boss:{spr:'boss-loi-minh-long', elem:'thunder', name:'Lôi Minh Long', lv:250, hp:8900000, atk:5400, armor:0.40, xp:6500, gold:10000, spd:2.9}
+    boss:{spr:'boss-loi-minh-long', elem:'thunder', name:'Lôi Minh Long', lv:250, hp:4500000, atk:3800, armor:0.28, xp:6500, gold:10000, spd:2.9}
   },
   {
     id:'drg_z3', bossMap:'drg_b3', name:'❄️ Khu 3: Phong Vân Thiên Đảo', bossRoomName:'❄️ Phòng Boss: Huyền Băng Long', pearlIdx:2,
     mobs:[
-      {spr:'phong-van-thu-hoa-than', skill:'wind', name:'Phong Vân Thú (Hóa Thần)', lv:350, hp:300000, atk:1650, armor:0.10, xp:1800, gold:40000,  spd:2.9},
-      {spr:'phong-van-thu-luyen-hu', skill:'wind', name:'Phong Vân Thú (Luyện Hư)', lv:600, hp:620000, atk:2850, armor:0.10, xp:3500, gold:120000, spd:3.1}
+      {spr:'phong-van-thu-hoa-than', skill:'wind', name:'Phong Vân Thú (Hóa Thần)', lv:350, hp:260000, atk:1500, armor:0.10, xp:1800, gold:40000,  spd:2.9},
+      {spr:'phong-van-thu-luyen-hu', skill:'wind', name:'Phong Vân Thú (Luyện Hư)', lv:600, hp:540000, atk:2600, armor:0.10, xp:3500, gold:120000, spd:3.1}
     ],
-    boss:{spr:'boss-huyen-bang-long', elem:'ice', name:'Huyền Băng Long', lv:750, hp:37500000, atk:18500, armor:0.40, xp:26000, gold:800000, spd:3.0}
+    boss:{spr:'boss-huyen-bang-long', elem:'ice', name:'Huyền Băng Long', lv:750, hp:18000000, atk:11000, armor:0.30, xp:26000, gold:800000, spd:3.0}
   },
   {
     id:'drg_z4', bossMap:'drg_b4', name:'🌊 Khu 4: Long Cung Hải Vực', bossRoomName:'🌟 Phòng Boss: Thiên Hà Thương Long', pearlIdx:3,
     mobs:[
-      {spr:'dia-mach-long-quy-hop-the',  skill:'quake', name:'Địa Mạch Long Quy (Hợp Thể)',  lv:950,  hp:1250000, atk:4600, armor:0.10, xp:7500,  gold:4000000,  spd:2.2},
-      {spr:'dia-mach-long-quy-dai-thua', skill:'quake', name:'Địa Mạch Long Quy (Đại Thừa)', lv:1500, hp:2200000, atk:7100, armor:0.10, xp:14000, gold:12000000, spd:2.4}
+      {spr:'dia-mach-long-quy-hop-the',  skill:'quake', name:'Địa Mạch Long Quy (Hợp Thể)',  lv:950,  hp:950000, atk:3800, armor:0.10, xp:7500,  gold:4000000,  spd:2.2},
+      {spr:'dia-mach-long-quy-dai-thua', skill:'quake', name:'Địa Mạch Long Quy (Đại Thừa)', lv:1500, hp:1750000, atk:5800, armor:0.10, xp:14000, gold:12000000, spd:2.4}
     ],
-    boss:{spr:'boss-thien-ha-thuong-long', elem:'star', name:'Thiên Hà Thương Long', lv:1900, hp:140000000, atk:48000, armor:0.40, xp:95000, gold:80000000, spd:3.1}
+    boss:{spr:'boss-thien-ha-thuong-long', elem:'star', name:'Thiên Hà Thương Long', lv:1900, hp:48000000, atk:22000, armor:0.32, xp:95000, gold:80000000, spd:3.1}
   },
   {
     id:'drg_z5', bossMap:'drg_b5', name:'🌌 Khu 5: Cửu Thiên Lôi Vực', bossRoomName:'👑 Phòng Boss: Cửu Tiêu Tiên Long', pearlIdx:4,
     mobs:[
-      {spr:'loi-kiep-long-anh-do-kiep',   skill:'bolt', name:'Lôi Kiếp Long Ảnh (Độ Kiếp)',   lv:2300, hp:4600000, atk:13000, armor:0.10, xp:28000, gold:400000000,  spd:3.1},
-      {spr:'loi-kiep-long-anh-chan-tien', skill:'bolt', name:'Lôi Kiếp Long Ảnh (Chân Tiên)', lv:3400, hp:8200000, atk:21000, armor:0.10, xp:52000, gold:1200000000, spd:3.3}
+      {spr:'loi-kiep-long-anh-do-kiep',   skill:'bolt', name:'Lôi Kiếp Long Ảnh (Độ Kiếp)',   lv:2300, hp:2800000, atk:9500, armor:0.10, xp:28000, gold:400000000,  spd:3.1},
+      {spr:'loi-kiep-long-anh-chan-tien', skill:'bolt', name:'Lôi Kiếp Long Ảnh (Chân Tiên)', lv:3400, hp:4200000, atk:14000, armor:0.10, xp:52000, gold:1200000000, spd:3.3}
     ],
-    boss:{spr:'boss-cuu-tieu-tien-long', elem:'celestial', name:'Cửu Tiêu Tiên Long', lv:4000, hp:375000000, atk:90000, armor:0.40, xp:320000, gold:6000000000, spd:3.2}
+    boss:{spr:'boss-cuu-tieu-tien-long', elem:'celestial', name:'Cửu Tiêu Tiên Long', lv:4000, hp:125000000, atk:36000, armor:0.34, xp:320000, gold:6000000000, spd:3.2}
   }
 ];
 
@@ -11083,39 +11098,39 @@ ED_ZONES.push(
       {spr:'thanh-xa-yeu-luyen-khi', skill:'poison', name:'U Minh Thanh Xà (Luyện Khí)', lv:8,  hp:2100,  atk:30,  armor:0.10, xp:30, gold:15, spd:2.3},
       {spr:'thanh-xa-yeu-truc-co',   skill:'poison', name:'U Minh Thanh Xà (Trúc Cơ)',   lv:32, hp:10500, atk:145, armor:0.10, xp:95, gold:60, spd:2.5}
     ],
-    boss:{spr:'boss-xich-giap-giao-long', elem:'fire', name:'Xích Giáp Giao Long Vương', lv:50, hp:250000, atk:900, armor:0.40, xp:900, gold:300, spd:2.7}
+    boss:{spr:'boss-xich-giap-giao-long', elem:'fire', name:'Xích Giáp Giao Long Vương', lv:50, hp:250000, atk:850, armor:0.25, xp:900, gold:300, spd:2.7}
   },
   {
     id:'drg2_z2', bossMap:'drg2_b2', w2:true, tiles:'drg_z2', bossTiles:'drg_b2', name:'🔥 Tân Khu 2: Viêm Long Hỏa Sơn', bossRoomName:'⚡ Phòng Boss: Lôi Minh Long Vương', pearlIdx:1,
     mobs:[
-      {spr:'hoa-linh-giao-kim-dan',    skill:'fireball', name:'Viêm Linh Giao (Kết Đan)',    lv:85,  hp:54000,  atk:440, armor:0.10, xp:320, gold:400,  spd:2.6},
-      {spr:'hoa-linh-giao-nguyen-anh', skill:'fireball', name:'Viêm Linh Giao (Nguyên Anh)', lv:180, hp:135000, atk:880, armor:0.10, xp:750, gold:1200, spd:2.8}
+      {spr:'hoa-linh-giao-kim-dan',    skill:'fireball', name:'Viêm Linh Giao (Kết Đan)',    lv:85,  hp:48000,  atk:420, armor:0.10, xp:320, gold:400,  spd:2.6},
+      {spr:'hoa-linh-giao-nguyen-anh', skill:'fireball', name:'Viêm Linh Giao (Nguyên Anh)', lv:180, hp:125000, atk:850, armor:0.10, xp:750, gold:1200, spd:2.8}
     ],
-    boss:{spr:'boss-loi-minh-long', elem:'thunder', name:'Lôi Minh Long Vương', lv:250, hp:8900000, atk:5400, armor:0.40, xp:6500, gold:10000, spd:2.9}
+    boss:{spr:'boss-loi-minh-long', elem:'thunder', name:'Lôi Minh Long Vương', lv:250, hp:4500000, atk:3800, armor:0.28, xp:6500, gold:10000, spd:2.9}
   },
   {
     id:'drg2_z3', bossMap:'drg2_b3', w2:true, tiles:'drg_z3', bossTiles:'drg_b3', name:'❄️ Tân Khu 3: Băng Phong Vân Lĩnh', bossRoomName:'❄️ Phòng Boss: Huyền Băng Long Vương', pearlIdx:2,
     mobs:[
-      {spr:'phong-van-thu-hoa-than', skill:'wind', name:'Băng Phong Thú (Hóa Thần)', lv:350, hp:300000, atk:1650, armor:0.10, xp:1800, gold:40000,  spd:2.9},
-      {spr:'phong-van-thu-luyen-hu', skill:'wind', name:'Băng Phong Thú (Luyện Hư)', lv:600, hp:620000, atk:2850, armor:0.10, xp:3500, gold:120000, spd:3.1}
+      {spr:'phong-van-thu-hoa-than', skill:'wind', name:'Băng Phong Thú (Hóa Thần)', lv:350, hp:260000, atk:1500, armor:0.10, xp:1800, gold:40000,  spd:2.9},
+      {spr:'phong-van-thu-luyen-hu', skill:'wind', name:'Băng Phong Thú (Luyện Hư)', lv:600, hp:540000, atk:2600, armor:0.10, xp:3500, gold:120000, spd:3.1}
     ],
-    boss:{spr:'boss-huyen-bang-long', elem:'ice', name:'Huyền Băng Long Vương', lv:750, hp:37500000, atk:18500, armor:0.40, xp:26000, gold:800000, spd:3.0}
+    boss:{spr:'boss-huyen-bang-long', elem:'ice', name:'Huyền Băng Long Vương', lv:750, hp:18000000, atk:11000, armor:0.30, xp:26000, gold:800000, spd:3.0}
   },
   {
     id:'drg2_z4', bossMap:'drg2_b4', w2:true, tiles:'drg_z4', bossTiles:'drg_b4', name:'🌊 Tân Khu 4: Thâm Hải Long Uyên', bossRoomName:'🌟 Phòng Boss: Thiên Hà Thương Long Vương', pearlIdx:3,
     mobs:[
-      {spr:'dia-mach-long-quy-hop-the',  skill:'quake', name:'Thâm Hải Long Quy (Hợp Thể)',  lv:950,  hp:1250000, atk:4600, armor:0.10, xp:7500,  gold:4000000,  spd:2.2},
-      {spr:'dia-mach-long-quy-dai-thua', skill:'quake', name:'Thâm Hải Long Quy (Đại Thừa)', lv:1500, hp:2200000, atk:7100, armor:0.10, xp:14000, gold:12000000, spd:2.4}
+      {spr:'dia-mach-long-quy-hop-the',  skill:'quake', name:'Thâm Hải Long Quy (Hợp Thể)',  lv:950,  hp:950000, atk:3800, armor:0.10, xp:7500,  gold:4000000,  spd:2.2},
+      {spr:'dia-mach-long-quy-dai-thua', skill:'quake', name:'Thâm Hải Long Quy (Đại Thừa)', lv:1500, hp:1750000, atk:5800, armor:0.10, xp:14000, gold:12000000, spd:2.4}
     ],
-    boss:{spr:'boss-thien-ha-thuong-long', elem:'star', name:'Thiên Hà Thương Long Vương', lv:1900, hp:140000000, atk:48000, armor:0.40, xp:95000, gold:80000000, spd:3.1}
+    boss:{spr:'boss-thien-ha-thuong-long', elem:'star', name:'Thiên Hà Thương Long Vương', lv:1900, hp:48000000, atk:22000, armor:0.32, xp:95000, gold:80000000, spd:3.1}
   },
   {
     id:'drg2_z5', bossMap:'drg2_b5', w2:true, tiles:'drg_z5', bossTiles:'drg_b5', name:'🌌 Tân Khu 5: Vạn Lôi Thiên Khuyết', bossRoomName:'👑 Phòng Boss: Cửu Tiêu Tiên Long Vương', pearlIdx:4,
     mobs:[
-      {spr:'loi-kiep-long-anh-do-kiep',   skill:'bolt', name:'Vạn Lôi Long Ảnh (Độ Kiếp)',   lv:2300, hp:4600000, atk:13000, armor:0.10, xp:28000, gold:400000000,  spd:3.1},
-      {spr:'loi-kiep-long-anh-chan-tien', skill:'bolt', name:'Vạn Lôi Long Ảnh (Chân Tiên)', lv:3400, hp:8200000, atk:21000, armor:0.10, xp:52000, gold:1200000000, spd:3.3}
+      {spr:'loi-kiep-long-anh-do-kiep',   skill:'bolt', name:'Vạn Lôi Long Ảnh (Độ Kiếp)',   lv:2300, hp:2800000, atk:9500, armor:0.10, xp:28000, gold:400000000,  spd:3.1},
+      {spr:'loi-kiep-long-anh-chan-tien', skill:'bolt', name:'Vạn Lôi Long Ảnh (Chân Tiên)', lv:3400, hp:4200000, atk:14000, armor:0.10, xp:52000, gold:1200000000, spd:3.3}
     ],
-    boss:{spr:'boss-cuu-tieu-tien-long', elem:'celestial', name:'Cửu Tiêu Tiên Long Vương', lv:4000, hp:375000000, atk:90000, armor:0.40, xp:320000, gold:6000000000, spd:3.2}
+    boss:{spr:'boss-cuu-tieu-tien-long', elem:'celestial', name:'Cửu Tiêu Tiên Long Vương', lv:4000, hp:125000000, atk:36000, armor:0.34, xp:320000, gold:6000000000, spd:3.2}
   }
 );
 for(const z of ED_ZONES){
@@ -11981,11 +11996,10 @@ window.__ED=ED;window.__ED_ZONES=ED_ZONES;window.__EDAIM=EDAIM;
       if(!b&&state==='world'&&typeof isPhsMap==='function'&&isPhsMap(cur)&&window.__PHS&&window.__PHS.hudTarget){bmB=window.__PHS.hudTarget();if(bmB)b=bmB}
       if(!b&&state==='world'){o=curNpcs().find(q=>q&&(q.ezb||q.akz||q.mx||q.hu)&&!q.dead&&!(q.hide>0));b=o||null}
       if(!b){if(_bhK!==''){_bhK='';hud.style.display='none'}return}
-      const eLv=bmB?bmB.lv:(!o?b.edLv:enemyLvOf(o)),df=typeof realmDiff==='function'?realmDiff(eLv):0;
-      const rTag=df<0?(' • ⚠ Áp chế '+(df*10)+'% ST / +'+(-df*10)+'% nhận'):df>0?(' • ✨ Áp đảo +'+(df*10)+'% ST / -'+(df*10)+'% nhận'):'';
-      const _rlm=typeof ltRealmName==='function'?' • '+ltRealmName(eLv):'';
-      const inf=(bmB?bmB.info:(!o?'👑 '+b.edName+' • Lv.'+b.edLv+_rlm+' • 🛡'+Math.round((b.edArmor||0.15)*100)+'%'
-        :o.ezb?'👑 Erza • Lv.250'+_rlm:'👑 '+(o.akz?'Akaza • Lv.9999':o.hu?'Hươu Tinh • Lv.4000':o.v===2?'Bạch Xà Vương • Lv.706':'Mãng Xà • Lv.201')+_rlm+' • 🛡'+tnBossDef(o)))+rTag;
+      const eLv=bmB?bmB.lv:(!o?b.edLv:enemyLvOf(o));
+      const _rlm=typeof ltMajorRealmName==='function'?' • '+ltMajorRealmName(eLv):'';
+      const inf=bmB?bmB.info:(!o?'👑 '+b.edName+' • Lv.'+b.edLv+_rlm+' • 🛡'+Math.round((b.edArmor||0.15)*100)+'%'
+        :o.ezb?'👑 Erza • Lv.250'+_rlm+' • 🛡28%':'👑 '+(o.akz?'Akaza • Lv.9999':o.hu?'Hươu Tinh • Lv.4000':o.v===2?'Bạch Xà Vương • Lv.706':'Mãng Xà • Lv.201')+_rlm+' • 🛡'+tnBossDef(o));
       const bk=inf+'|'+Math.ceil(b.hp)+'|'+Math.ceil(b.maxHp);
       if(_bhK===bk)return;_bhK=bk;
       hud.style.display='block';
@@ -12659,11 +12673,11 @@ const ZONES = {
     matId: 'm1', matName: '💠 Hải Hồn Châu', matCol: '#2dd4bf',
     nextZone: 2, prevZone: null,
     mobs: [
-      { kind: 'sea_serpent', name: 'Hải Xà Độc Lân', lvMin: 5050, lvMax: 5420, hp: 9200000, atk: 27500, armor: 0.10, spd: 95, r: 13, col: '#34d399', col2: '#065f46', ranged: true },
-      { kind: 'crab', name: 'Cự Giải Thiết Giáp', lvMin: 5100, lvMax: 5480, hp: 11200000, atk: 30500, armor: 0.12, spd: 72, r: 15, col: '#fb7185', col2: '#881337', ranged: false },
-      { kind: 'jellyfish', name: 'Thủy Mẫu U Linh', lvMin: 5001, lvMax: 5350, hp: 8400000, atk: 28800, armor: 0.10, spd: 78, r: 13, col: '#5eead4', col2: '#0f766e', ranged: true }
+      { kind: 'sea_serpent', name: 'Hải Xà Độc Lân', lvMin: 5050, lvMax: 5420, hp: 8500000, atk: 25500, armor: 0.10, spd: 95, r: 13, col: '#34d399', col2: '#065f46', ranged: true },
+      { kind: 'crab', name: 'Cự Giải Thiết Giáp', lvMin: 5100, lvMax: 5480, hp: 10500000, atk: 28000, armor: 0.12, spd: 72, r: 15, col: '#fb7185', col2: '#881337', ranged: false },
+      { kind: 'jellyfish', name: 'Thủy Mẫu U Linh', lvMin: 5001, lvMax: 5350, hp: 8000000, atk: 26500, armor: 0.10, spd: 78, r: 13, col: '#5eead4', col2: '#0f766e', ranged: true }
     ],
-    elite: { kind: 'elite_qilin', name: '👑 Độc Lân Thủy Vương', lv: 5500, hp: 180000000, atk: 56000, armor: 0.20, spd: 105, r: 26, col: '#2dd4bf', col2: '#064e3b', ranged: true, scale: 1.55 }
+    elite: { kind: 'elite_qilin', name: '👑 Độc Lân Thủy Vương', lv: 5500, hp: 145000000, atk: 46000, armor: 0.20, spd: 105, r: 26, col: '#2dd4bf', col2: '#064e3b', ranged: true, scale: 1.55 }
   },
   2: {
     id: 2, name: 'Khu 2: Hắc Thủy Trầm Uyên', shortName: 'KHU 2 • TRẦM UYÊN', lvRange: 'Lv.5501–6000',
@@ -12672,11 +12686,11 @@ const ZONES = {
     matId: 'm2', matName: '🔱 Trầm Uyên Lân Giáp', matCol: '#38bdf8',
     nextZone: 3, prevZone: 1,
     mobs: [
-      { kind: 'water_fiend', name: 'Thủy Quái Xương Trắng', lvMin: 5550, lvMax: 5920, hp: 14300000, atk: 37200, armor: 0.10, spd: 86, r: 14, col: '#7dd3fc', col2: '#0c4a6e', ranged: false },
-      { kind: 'shark', name: 'Ma Kình Răng Kiếm', lvMin: 5600, lvMax: 5980, hp: 16400000, atk: 41500, armor: 0.10, spd: 112, r: 16, col: '#60a5fa', col2: '#1e3a8a', ranged: false },
-      { kind: 'octopus', name: 'Quỷ Bạch Tuộc Hắc Ám', lvMin: 5501, lvMax: 5880, hp: 17600000, atk: 38500, armor: 0.12, spd: 76, r: 16, col: '#818cf8', col2: '#312e81', ranged: true }
+      { kind: 'water_fiend', name: 'Thủy Quái Xương Trắng', lvMin: 5550, lvMax: 5920, hp: 12500000, atk: 33000, armor: 0.10, spd: 86, r: 14, col: '#7dd3fc', col2: '#0c4a6e', ranged: false },
+      { kind: 'shark', name: 'Ma Kình Răng Kiếm', lvMin: 5600, lvMax: 5980, hp: 14500000, atk: 36500, armor: 0.10, spd: 112, r: 16, col: '#60a5fa', col2: '#1e3a8a', ranged: false },
+      { kind: 'octopus', name: 'Quỷ Bạch Tuộc Hắc Ám', lvMin: 5501, lvMax: 5880, hp: 15500000, atk: 34500, armor: 0.12, spd: 76, r: 16, col: '#818cf8', col2: '#312e81', ranged: true }
     ],
-    elite: { kind: 'elite_kraken', name: '👑 Thâm Uyên Chương Ngư Vương', lv: 6000, hp: 185000000, atk: 72000, armor: 0.25, spd: 86, r: 28, col: '#38bdf8', col2: '#1e1b4b', ranged: true, scale: 1.55 }
+    elite: { kind: 'elite_kraken', name: '👑 Thâm Uyên Chương Ngư Vương', lv: 6000, hp: 195000000, atk: 58000, armor: 0.24, spd: 86, r: 28, col: '#38bdf8', col2: '#1e1b4b', ranged: true, scale: 1.55 }
   },
   3: {
     id: 3, name: 'Khu 3: Lôi Bạo Hải Vực', shortName: 'KHU 3 • LÔI BẠO', lvRange: 'Lv.6001–6500',
@@ -12685,11 +12699,11 @@ const ZONES = {
     matId: 'm3', matName: '⚡ Bắc Minh Lôi Cốt', matCol: '#e879f9',
     nextZone: 4, prevZone: 2,
     mobs: [
-      { kind: 'thunder_eel', name: 'Lôi Điện Hải Mãng', lvMin: 6050, lvMax: 6400, hp: 21600000, atk: 51000, armor: 0.10, spd: 102, r: 14, col: '#c084fc', col2: '#4c1d95', ranged: true },
-      { kind: 'yaksha', name: 'Hải Dạ Xoa Lôi Kích', lvMin: 6100, lvMax: 6480, hp: 24200000, atk: 56000, armor: 0.10, spd: 92, r: 14, col: '#a855f7', col2: '#3b0764', ranged: false },
-      { kind: 'ice_turtle', name: 'Băng Tinh Quy Vương', lvMin: 6001, lvMax: 6380, hp: 27500000, atk: 48000, armor: 0.15, spd: 64, r: 17, col: '#67e8f9', col2: '#155e75', ranged: true }
+      { kind: 'thunder_eel', name: 'Lôi Điện Hải Mãng', lvMin: 6050, lvMax: 6400, hp: 18500000, atk: 44000, armor: 0.10, spd: 102, r: 14, col: '#c084fc', col2: '#4c1d95', ranged: true },
+      { kind: 'yaksha', name: 'Hải Dạ Xoa Lôi Kích', lvMin: 6100, lvMax: 6480, hp: 21000000, atk: 48500, armor: 0.10, spd: 92, r: 14, col: '#a855f7', col2: '#3b0764', ranged: false },
+      { kind: 'ice_turtle', name: 'Băng Tinh Quy Vương', lvMin: 6001, lvMax: 6380, hp: 23500000, atk: 45000, armor: 0.15, spd: 64, r: 17, col: '#67e8f9', col2: '#155e75', ranged: true }
     ],
-    elite: { kind: 'elite_thunder_demon', name: '👑 Lôi Đình Thủy Ma', lv: 6500, hp: 190000000, atk: 90000, armor: 0.30, spd: 98, r: 27, col: '#e879f9', col2: '#3b0764', ranged: true, scale: 1.55 }
+    elite: { kind: 'elite_thunder_demon', name: '👑 Lôi Đình Thủy Ma', lv: 6500, hp: 250000000, atk: 70000, armor: 0.28, spd: 98, r: 27, col: '#e879f9', col2: '#3b0764', ranged: true, scale: 1.55 }
   },
   4: {
     id: 4, name: 'Khu 4: Long Uyên Cấm Hải', shortName: 'KHU 4 • LONG UYÊN', lvRange: 'Lv.6501–7000',
@@ -12698,11 +12712,11 @@ const ZONES = {
     matId: 'm4', matName: '🐉 Giao Long Nội Đan', matCol: '#fb923c',
     nextZone: 5, prevZone: 3, hasAltar: true,
     mobs: [
-      { kind: 'jiaolong', name: 'Hắc Thủy Giao Long', lvMin: 6550, lvMax: 6900, hp: 35000000, atk: 66000, armor: 0.12, spd: 96, r: 17, col: '#38bdf8', col2: '#1e3a8a', ranged: true },
-      { kind: 'dragon_guard', name: 'Thái Cổ Hải Long Vệ', lvMin: 6600, lvMax: 6950, hp: 40500000, atk: 72000, armor: 0.15, spd: 86, r: 15, col: '#f97316', col2: '#7c2d12', ranged: false },
-      { kind: 'blood_serpent', name: 'Huyết Sát Giao Xà', lvMin: 6501, lvMax: 6850, hp: 32200000, atk: 69000, armor: 0.10, spd: 112, r: 14, col: '#f43f5e', col2: '#881337', ranged: true }
+      { kind: 'jiaolong', name: 'Hắc Thủy Giao Long', lvMin: 6550, lvMax: 6900, hp: 29000000, atk: 57000, armor: 0.12, spd: 96, r: 17, col: '#38bdf8', col2: '#1e3a8a', ranged: true },
+      { kind: 'dragon_guard', name: 'Thái Cổ Hải Long Vệ', lvMin: 6600, lvMax: 6950, hp: 34000000, atk: 62000, armor: 0.15, spd: 86, r: 15, col: '#f97316', col2: '#7c2d12', ranged: false },
+      { kind: 'blood_serpent', name: 'Huyết Sát Giao Xà', lvMin: 6501, lvMax: 6850, hp: 28000000, atk: 59000, armor: 0.10, spd: 112, r: 14, col: '#f43f5e', col2: '#881337', ranged: true }
     ],
-    elite: { kind: 'elite_jiaolong', name: '👑 Thái Cổ Giao Long Vương', lv: 7000, hp: 195000000, atk: 110000, armor: 0.35, spd: 112, r: 30, col: '#facc15', col2: '#0c4a6e', ranged: true, scale: 1.42 }
+    elite: { kind: 'elite_jiaolong', name: '👑 Thái Cổ Giao Long Vương', lv: 7000, hp: 320000000, atk: 82000, armor: 0.32, spd: 112, r: 30, col: '#facc15', col2: '#0c4a6e', ranged: true, scale: 1.42 }
   },
   5: {
     id: 5, name: 'Trung Tâm Bắc Minh • Côn Bằng Thánh Địa', shortName: 'KHU 5 • TRUNG TÂM', lvRange: 'Boss Lv.7500',
@@ -14516,8 +14530,8 @@ const CFG={res:0};
 const player={x:MAP_W/2,y:MAP_H-140,hp:100000,maxHp:100000,vortexDmgTick:0,dotTick:0,debuffs:{slow:0,root:0,freeze:0,poison:0,bleed:0,burn:0,shock:0,stun:0,vortex:0}};
 const boss={
   x:MAP_W/2,y:MAP_H/2-40,vx:0,vy:0,facing:-1,swimAngle:Math.PI,flightAngle:Math.PI,bankTilt:0,kunSegs:null,pengSegs:null,
-  form:'kun',level:7500,hp:530000000,maxHp:530000000,
-  atk:78000,atkMult:1.5,armor:0.45,dead:true,respawnTimer:0,
+  form:'kun',level:7500,hp:520000000,maxHp:520000000,
+  atk:88000,atkMult:1.4,armor:0.38,dead:true,respawnTimer:0,
   healing:false,healTick:0,enraged:false,enragePulseCd:9.0,
   hitFlash:0,mouthOpenTimer:0,dashTimer:0,dashChain:0,dashHitCd:0,
   submergeTimer:0,submergeTarget:null,charging:null,
@@ -16400,16 +16414,15 @@ function syncWidget(force){
 
 function hudTarget(){
   if(state.zoneId===5&&state.bossActive&&!boss.dead){
-    const isP=boss.form==='peng',ph=boss.enraged?'🔥 CUỒNG BẠO':(isP?'Thái Bằng':'Thái Côn');
-    const rlm=typeof ltRealmName==='function'?' • '+ltRealmName(boss.level):'';
-    return{hp:boss.hp,maxHp:boss.maxHp,lv:boss.level,info:'👑 Bắc Minh Côn Bằng • Lv.7500'+rlm+' • 🛡45% • '+ph+(boss.healing?' • 💚 Hồi máu':'')};
+    const rlm=typeof ltMajorRealmName==='function'?' • '+ltMajorRealmName(boss.level):'';
+    return{hp:boss.hp,maxHp:boss.maxHp,lv:boss.level,info:'👑 Bắc Minh Côn Bằng • Lv.7500'+rlm+' • 🛡'+Math.round((boss.armor||0.38)*100)+'%'+(boss.healing?' • 💚':'')};
   }
   const zd=curData();
   const el=zd&&zd.mobs?zd.mobs.find(m=>m&&m.isElite&&!m.dead&&(Math.hypot(player.x-m.x,player.y-m.y)<660||m.hp<m.maxHp)):null;
   if(el){
     const nm=String(el.name||'').replace(/^👑\s*/u,'');
-    const rlm=typeof ltRealmName==='function'?' • '+ltRealmName(el.lv):'';
-    return{hp:el.hp,maxHp:el.maxHp,lv:el.lv,info:'👑 '+nm+' • Lv.'+el.lv+rlm+' • Tinh Anh • 🛡'+Math.round((el.armor||0.2)*100)+'%'+(el.killHealing?' • 💚 Hồi máu':'')};
+    const rlm=typeof ltMajorRealmName==='function'?' • '+ltMajorRealmName(el.lv):'';
+    return{hp:el.hp,maxHp:el.maxHp,lv:el.lv,info:'👑 '+nm+' • Lv.'+el.lv+rlm+' • Tinh Anh • 🛡'+Math.round((el.armor||0.2)*100)+'%'+(el.killHealing?' • 💚':'')};
   }
   return null;
 }
@@ -24028,16 +24041,15 @@ function drawBangHoaLongVuVFX(c, dr, t) {
     getCds:()=>({atk:P.cdAtk||0,s1:P.cd1||0,s2:P.cd2||0,s3:P.cd3||0}),
     hudTarget:()=>{
       if(state.curZone===3&&B&&B.alive){
-        const isF=B.form==='fire';
-        const rlm=typeof ltRealmName==='function'?' • '+ltRealmName(B.lv||5500):'';
-        return{hp:B.hp,maxHp:B.maxHp,lv:B.lv||5500,info:'👑 Băng Hỏa Phượng Hoàng • Lv.'+(B.lv||5500)+rlm+' • 🛡'+Math.round((B.armor||0.32)*100)+'% • '+(isF?'🔥 Hỏa Phượng':'❄️ Băng Phượng')+(B.healing?' • 💚 Hồi máu':'')};
+        const rlm=typeof ltMajorRealmName==='function'?' • '+ltMajorRealmName(B.lv||5500):'';
+        return{hp:B.hp,maxHp:B.maxHp,lv:B.lv||5500,info:'👑 Băng Hỏa Phượng Hoàng • Lv.'+(B.lv||5500)+rlm+' • 🛡'+Math.round((B.armor||0.32)*100)+'%'+(B.healing?' • 💚':'')};
       }
       if(state.curZone===1||state.curZone===2){
         const el=state.mobs&&state.mobs.find(m=>m&&m.isElite&&m.alive&&(Math.hypot(P.x-m.x,P.y-m.y)<720||m.hp<m.maxHp));
         if(el){
           const nm=String(el.name||'').replace(/^👑\s*/u,'');
-          const rlm=typeof ltRealmName==='function'?' • '+ltRealmName(el.lv):'';
-          return{hp:el.hp,maxHp:el.maxHp,lv:el.lv,info:'👑 '+nm+' • Lv.'+el.lv+rlm+' • Tinh Anh • 🛡'+Math.round((el.armor||0.18)*100)+'%'+(el.killHealing?' • 💚 Hồi máu':'')};
+          const rlm=typeof ltMajorRealmName==='function'?' • '+ltMajorRealmName(el.lv):'';
+          return{hp:el.hp,maxHp:el.maxHp,lv:el.lv,info:'👑 '+nm+' • Lv.'+el.lv+rlm+' • Tinh Anh • 🛡'+Math.round((el.armor||0.18)*100)+'%'+(el.killHealing?' • 💚':'')};
         }
       }
       return null;
@@ -24793,11 +24805,11 @@ const PHS_TOWN_PORTAL={x:3920,y:1200};
 html #bossHud{
   position:absolute!important;
   left:50%!important;
-  top:64px!important;
+  top:58px!important;
   transform:translateX(-50%)!important;
-  width:min(460px,calc(100vw - 32px))!important;
-  min-width:260px!important;
-  max-width:480px!important;
+  width:min(360px,calc(100vw - 32px))!important;
+  min-width:220px!important;
+  max-width:380px!important;
   z-index:12!important;
   pointer-events:none!important;
   text-align:center!important;
@@ -24808,42 +24820,48 @@ html #bossHud{
 html #bhInfo{
   display:inline-block!important;
   max-width:100%!important;
-  font:800 11.5px/1.35 system-ui,sans-serif!important;
+  font:700 10.5px/1.25 system-ui,sans-serif!important;
   color:#e0f2fe!important;
-  text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.9)!important;
-  white-space:normal!important;
-  overflow:visible!important;
-  text-overflow:unset!important;
-  word-break:break-word!important;
-  margin-bottom:4px!important;
-  padding:3px 11px!important;
-  background:rgba(11,24,58,.90)!important;
-  border:1px solid rgba(96,165,250,.65)!important;
-  border-radius:8px!important;
-  box-shadow:0 2px 10px rgba(0,0,0,.45)!important;
+  text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.9)!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  margin-bottom:3px!important;
+  padding:2px 9px!important;
+  background:rgba(11,24,58,.88)!important;
+  border:1px solid rgba(96,165,250,.6)!important;
+  border-radius:7px!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.42)!important;
 }
 html #bhBar{
   position:relative!important;
   width:100%!important;
-  height:20px!important;
-  border-radius:10px!important;
+  height:15px!important;
+  border-radius:8px!important;
   background:rgba(26,5,5,.86)!important;
-  border:2px solid #ef4444!important;
+  border:1.5px solid #ef4444!important;
   overflow:hidden!important;
-  box-shadow:0 2px 10px rgba(0,0,0,.5)!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.45)!important;
 }
 html #bhTx{
-  font:800 11.5px/16px system-ui,sans-serif!important;
+  font:800 10px/12px system-ui,sans-serif!important;
 }
 @media (max-width: 768px), (orientation: portrait){
   html #bossHud{
-    top:178px!important;
-    width:min(360px,calc(100vw - 24px))!important;
-    min-width:220px!important;
+    top:164px!important;
+    width:min(300px,calc(100vw - 24px))!important;
+    min-width:200px!important;
   }
   html #bhInfo{
-    font-size:10.5px!important;
-    padding:2px 8px!important;
+    font-size:9.5px!important;
+    padding:1.5px 7px!important;
+  }
+  html #bhBar{
+    height:14px!important;
+  }
+  html #bhTx{
+    font-size:9.5px!important;
+    line-height:11px!important;
   }
 }
 /* Clean multi-line weapon description inside Bag detail bar */
