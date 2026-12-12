@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e4628">
 <link rel="icon" href="icon-192.png">
@@ -40,9 +40,9 @@ button:active{transform:translateY(2px);box-shadow:none}button.skill{border-colo
 #knob{position:absolute;left:32px;top:32px;width:60px;height:60px;border-radius:50%;background:#f5dfaacc;box-shadow:0 2px 6px #0008}
 @media(orientation:landscape) and (max-height:620px){#app{padding:6px}#bottom{padding-top:6px}.card{min-height:150px!important}.card img{height:70px!important}#select h2{font-size:18px}#select .sub{margin-bottom:6px}#select{justify-content:flex-start}#hint{font-size:12px!important}button{padding:8px 12px}}
 canvas{image-rendering:auto}
-html,body{height:100%;overflow:hidden;margin:0}header{display:none!important}#app{padding:0!important;width:100vw!important;max-width:none}
-#game{position:fixed!important;inset:0;width:100vw;height:100dvh;border:0!important;border-radius:0!important}
-#game canvas{width:100vw;height:100dvh}
+html,body{width:100%;height:100%;overflow:hidden;margin:0;padding:0;background:#090d1c}header{display:none!important}#app{padding:0!important;width:100%!important;height:100%!important;max-width:none}
+#game{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;border:0!important;border-radius:0!important}
+#game canvas{display:block;width:100%!important;height:100%!important}
 #bottom{position:absolute!important;left:0;right:0;bottom:0;padding:8px!important;z-index:8;pointer-events:none;flex-direction:row!important;align-items:flex-end!important;justify-content:flex-end!important}
 #bottom button{pointer-events:auto}#bottom .controls{margin-left:auto;width:auto!important;flex-wrap:nowrap!important}
 #hint{position:absolute;left:112px;bottom:10px;max-width:calc(100% - 340px);background:#000a;padding:5px 10px;border-radius:10px;width:auto!important;order:0!important}
@@ -1283,7 +1283,7 @@ function updateWorld(dt){const JV=(P.stun>0||P.dash||P.rdash||P.rain||P.hdr||P.h
  if(cur==='ice'&&W.y<165){changeMap('field','ice');return}
   if(cur==='ice'&&W.y>1418&&Math.abs(W.x-1000)<170){changeMap('cave');return}
   if(cur==='cave'&&W.y<165){changeMap('ice','cave');return}
- lifeUpdate(dt);iceUpdate(dt);flyUpdate(dt);shrineUpdate(dt);combatUpdate(dt);arenaTick(dt);const a=calcAction(),key=a?a.k:'';if(key!==actKey){actKey=key;const b=$('actBtn');b.style.display=a?'':'none';if(a)setActBtn(a.k)}
+ lifeUpdate(dt);iceUpdate(dt);flyUpdate(dt);shrineUpdate(dt);combatUpdate(dt);arenaTick(dt);const a=calcAction(),key=a?a.k:'';if(key!==actKey){actKey=key;const b=$('actBtn');b.style.display=a?'':'none';if(a)setActBtn(a.k)}else if(!a){const b=$('actBtn');if(b&&b.style.display!=='none')b.style.display='none'}
  npcCool=Math.max(0,npcCool-dt);
  for(const n of curNpcs())n.t+=dt;
  respawns=respawns.filter(r=>{if(r.vil){if(cur!=='village')return true;r.t-=dt;if(r.t<=0){spawnObito();return false}return true}if(r.cave){if(cur!=='cave')return true;r.t-=dt;if(r.t<=0){spawnCave();return false}return true}if(cur!=='field')return true;r.t-=dt;if(r.t<=0){spawnNpc(r.type);return false}return true});
@@ -2021,28 +2021,28 @@ function pfMountTxt(){
  return L.length?L.join(' • '):'Chưa có';
 }
 function renderGuideHtml(){
- const pills=[['basic','🎮 Điều khiển'],['pill','🧪 Đan Dược & Tiên Thạch'],['cult','💠 Tu luyện & Khóa Lv'],['evt','🎁 Sự kiện & Gem'],['world','🗺 Bản đồ'],['sea','🌊 Bắc Minh Hải'],['boss','💚 Boss & Mẹo']];
+ const pills=[['basic','🎮 Điều khiển'],['pill','🧪 Đan Dược & Tiên Thạch'],['cult','💠 Tu luyện & Khóa Lv'],['evt','🎁 Sự kiện & Gem'],['world','🗺 Bản đồ'],['sea','🌊 Phượng Hoàng & Bắc Minh'],['boss','💚 Boss & Mẹo']];
  const nav='<div class="crow" style="width:min(600px,96%);gap:5px">'+pills.map(([k,l])=>`<button class="cb${gdSec===k?' on':''}" style="padding:7px 10px;font-size:12px" onclick="setGdSec('${k}')">${l}</button>`).join('')+'</div>';
  const card=(t,body)=>`<div class="gdCard"><h4>${t}</h4>${body}</div>`;
  let c='';
  if(gdSec==='basic'){
   c=card('🎮 Phím tắt &amp; Điều khiển','<ul>'
    +'<li><b>Di chuyển:</b> Dùng vòng <b>Joystick</b> góc trái dưới (hoặc phím <b>W A S D</b> / mũi tên).</li>'
-   +'<li><b>Chiến đấu (5 Vũ Khí Mới &amp; 5 Bảo Thuật):</b> <b>Chạm nhanh</b> vào 3 nút chiêu thức để <b>tự động ngắm mục tiêu gần nhất</b>; <b>nhấn giữ &amp; kéo</b> để tự chọn hướng hoặc khu vực ra chiêu (vòng AoE màu vàng).</li>'
-   +'<li><b>Lướt né đòn (💨):</b> Bấm nút <b>LƯỚT</b> hoặc phím <b>Shift</b> để lướt nhanh và nhận khung hình miễn nhiễm sát thương.</li>'
-   +'<li><b>Tương tác:</b> Khi lại gần NPC, cửa tiệm, Cổ Thụ, băng tinh, hồ câu hoặc Đại Tế Đàn, nút hành động màu tím sẽ tự hiện lên.</li>'
+   +'<li><b>Chiến đấu &amp; Vũ khí mới:</b> Cả <b>17 vũ khí</b> đều có hoạt ảnh chém riêng. Khi trang bị <b>5 Vũ Khí Mới</b>, 3 kỹ năng vũ khí xuất hiện ở <b>vòng chiêu ngoài</b> (không thay thế chiêu thức của tướng); <b>chạm nhanh</b> để tự ngắm mục tiêu gần nhất hoặc <b>nhấn giữ &amp; kéo</b> để tự chọn vị trí / hướng tung chiêu.</li>'
+   +'<li><b>Lướt né đòn (💨):</b> Bấm nút <b>LƯỚT</b> hoặc phím <b>Shift</b> để lướt nhanh quãng xa và nhận khung hình miễn nhiễm sát thương giúp né chiêu AoE của Boss.</li>'
+   +'<li><b>Tương tác &amp; Truyền Tống Trận:</b> Lại gần NPC, cửa tiệm, Cổ Thụ, Truyền Tống Trận hoặc Đại Tế Đàn để hiện nút hành động màu tím.</li>'
    +'<li><b>Tiện ích nhanh:</b> Chạm <b>Avatar</b> mở Hồ sơ / Đồ họa / Phạm vi nhìn (×1–×3), chạm <b>✧ Tiên Thạch</b> mở bảng Đổi &amp; Hấp Thu, chạm <b>💎 Gem</b> mở thẳng Tiệm Đá Quý, bấm <b>H</b> uống nhanh Hồi Huyết Đan, bấm <b>F3</b> bật/tắt bảng FPS.</li></ul>')
-   +card('🦸 Kho Tướng, Trang Bị &amp; Bảo Thuật','<ul>'
+   +card('🦸 Kho Tướng, Túi Đồ &amp; Bảo Thuật','<ul>'
    +'<li>Mở <b>Tướng</b> trên thanh menu để đổi tướng xuất chiến (⭐). Mở thêm tướng tại <b>Chợ Tướng</b>, hạ Boss hoặc nhập <b>Giftcode</b> trong mục Sự kiện.</li>'
-   +'<li>Mở <b>Túi đồ</b> để trang bị Kiếm, Giáp, Linh Phù và ô <b>📜 Bảo Thuật riêng biệt</b> (đeo không làm tháo Vũ khí).</li>'
-   +'<li><b>Bảo Thuật Biến Hình (30s • hồi chiêu 45s • phím T):</b> Chạm nút Bảo Thuật để biến hình (riêng Côn Bằng &amp; Phượng Hoàng chạm lại để chuyển dạng); <b>nhấn giữ 0,7s</b> (hoặc <b>Shift+T</b>) để hủy biến hình sớm. Cộng điểm riêng tại cột <b>📜 Bảo thuật</b> (tối đa 14.000 điểm). Khi biến hình sẽ cất thú cưỡi &amp; tự khôi phục lại sau khi kết thúc.</li></ul>');
+   +'<li>Mở <b>🎒 Túi đồ</b> để trang bị Kiếm, Giáp, Linh Phù, Đan/Bùa và ô <b>📜 Bảo Thuật riêng biệt</b> (đeo không làm tháo Vũ khí). Chạm vào vật phẩm để xem mô tả, bấm nút <b>✕</b> góc trên phải khung mô tả (hoặc chạm lại vật phẩm) để đóng gọn tránh che đồ.</li>'
+   +'<li><b>Bảo Thuật Biến Hình (30s • hồi chiêu 45s • phím T):</b> Chạm nút Bảo Thuật để biến hình (riêng Côn Bằng &amp; Phượng Hoàng chạm lại để chuyển dạng); <b>nhấn giữ 0,7s</b> (hoặc <b>Shift+T</b>) để hủy biến hình sớm. Cộng điểm riêng tại cột <b>📜 Bảo thuật</b> (tối đa 14.000 điểm). Khi biến hình sẽ cất thú cưỡi &amp; tự khôi phục sau khi kết thúc.</li></ul>');
  }else if(gdSec==='pill'){
   c=card('🧪 Đan Dược, Bùa Chú &amp; Hương Buff (5 Phẩm Giai)','<ul>'
-   +'<li>Chia 5 phẩm: <b style="color:#9fb8a8">Hạ</b> → <b style="color:#6fa8f0">Trung</b> → <b style="color:#c08cff">Thượng</b> → <b style="color:#ffb02e">Cực</b> → <b style="color:#7ff0e0">Tiên phẩm</b>. Xem, sử dụng và bán trực tiếp tại <b>🎒 Túi Đồ → tab 🧪 Đan &amp; Bùa</b> (bấm phím <b>H</b> để uống nhanh Hồi Huyết Đan).</li>'
+   +'<li>Chia 5 phẩm: <b style="color:#9fb8a8">Hạ</b> → <b style="color:#6fa8f0">Trung</b> → <b style="color:#c08cff">Thượng</b> → <b style="color:#ffb02e">Cực</b> → <b style="color:#7ff0e0">Tiên phẩm</b>. Xem, dùng và bán trực tiếp tại <b>🎒 Túi Đồ → tab 🧪 Đan &amp; Bùa</b> (phím <b>H</b> uống nhanh Hồi Huyết Đan).</li>'
    +'<li><b>9 loại buff hỗ trợ bản thân:</b><table class="gdTbl"><tr><th>Vật phẩm</th><th>Tác dụng (Hạ → Tiên)</th><th>Thời lượng</th></tr>'
    +'<tr><td><b>🩸 Hồi Huyết Đan</b></td><td>Hồi ngay 25%→100% HP + hồi dần 6s</td><td>CD 12s</td></tr>'
-   +'<tr><td><b>🔥 Cuồng Lực Đan</b></td><td>+8%→+30% Sát thương PvE (trần tổng ×1.45)</td><td>5–12 phút</td></tr>'
-   +'<tr><td><b>🛡️ Kim Cang Đan</b></td><td>+6%→+22% Giáp (trần 65%)</td><td>5–12 phút</td></tr>'
+   +'<tr><td><b>🔥 Cuồng Lực Đan</b></td><td>+8%→+30% ST PvE (trần ×1,45; có Long Huyết ×1,65)</td><td>5–12 phút</td></tr>'
+   +'<tr><td><b>🛡️ Kim Cang Đan</b></td><td>+6%→+22% Giáp (trần 65%; có Long Cốt 78%)</td><td>5–12 phút</td></tr>'
    +'<tr><td><b>✨ Tụ Linh Đan</b></td><td>+15%→+85% EXP nhận</td><td>6–15 phút</td></tr>'
    +'<tr><td><b>⚡ Tật Phong Phù</b></td><td>+10%→+30% Tốc &amp; -2%→-6% CD (trần 53%)</td><td>4–10 phút</td></tr>'
    +'<tr><td><b>🎯 Phá Giáp Phù</b></td><td>+4%→+16% Xuyên giáp (trần 76%) &amp; +8%→+30% ST Bạo</td><td>4–10 phút</td></tr>'
@@ -2050,16 +2050,16 @@ function renderGuideHtml(){
    +'<tr><td><b>🏮 Tụ Bảo Hương</b></td><td>+15%→+85% Linh Thạch &amp; +10%→+55% tỉ lệ rơi</td><td>8–15 phút</td></tr>'
    +'<tr><td><b>🍃 Thanh Tâm Hương</b></td><td>Giải ngay Choáng/Băng/Đốt &amp; kháng 30%→100%</td><td>2–6 phút</td></tr></table></li>'
    +'<li><b>Quy tắc cộng dồn:</b> Dùng cùng phẩm sẽ cộng thêm thời gian (tối đa 30 phút), phẩm cao thay thế phẩm thấp (không cho phẩm thấp đè phẩm cao). Buff PvE tạm tắt trong Đấu Trường 1v1 để giữ công bằng.</li></ul>')
-   +card('🏪 NPC Đan Các (Cả 2 Map) • Trao Đổi • Săn Rơi','<ul>'
-   +'<li><b>Map 1:</b> Gian hàng <b>🧪 Đan Các</b> ở phía Nam hồ nước trong <b>Làng Hoa Sen</b>.</li>'
-   +'<li><b>Map 2:</b> Gian hàng <b>🧪 Đan Các</b> ở góc Đông Nam <b>Chợ Phía Đông • Thị Trấn Niềm Vui</b>.</li>'
-   +'<li><b>Mua &amp; Bán:</b> Phẩm Hạ → Cực mua bằng Linh Thạch; Phẩm Tiên mua bằng <b>6–12 Tiên Thạch Hạ phẩm</b>. Bán lại cho NPC thu về 40% giá gốc.</li>'
-   +'<li><b>Trao đổi &amp; Sự kiện:</b> Giao dịch tự do Đan/Bùa &amp; Tiên Thạch giữa người chơi tại <b>Đền Thiên Thần</b>. Nhận thêm từ <b>Điểm Danh 7 Ngày, Nhiệm Vụ Ngày, Đại Hội Săn Boss, Vòng Quay Tiên Giới, Lì Xì &amp; Tiệm Gem</b>.</li>'
+   +card('🏪 NPC Đan Các (Cả 2 Map) • Giá Bán &amp; Săn Rơi','<ul>'
+   +'<li><b>Map 1:</b> Gian hàng <b>🧪 Đan Các</b> phía Nam hồ nước trong <b>Làng Hoa Sen</b>.</li>'
+   +'<li><b>Map 2:</b> Gian hàng <b>🧪 Đan Các</b> góc Đông Nam <b>Chợ Phía Đông • Thị Trấn Niềm Vui</b>.</li>'
+   +'<li><b>Mua &amp; Bán:</b> Phẩm Hạ → Cực mua bằng Linh Thạch; Phẩm Tiên mua bằng <b>6–12 Tiên Thạch Hạ phẩm</b>. Bán trang bị &amp; Đan/Bùa trong Túi đồ nhận lại <b>Linh Thạch</b> hoặc <b>Tiên Thạch</b> tương ứng theo độ hiếm.</li>'
+   +'<li><b>Trao đổi &amp; Sự kiện:</b> Giao dịch tự do Đan/Bùa &amp; Tiên Thạch tại <b>Đền Thiên Thần</b>. Nhận thêm từ <b>Điểm Danh 7 Ngày, Nhiệm Vụ Ngày, Đại Hội Săn Boss, Vòng Quay Tiên Giới, Lì Xì &amp; Tiệm Gem</b>.</li>'
    +'<li><b>Tỉ lệ rơi từ Quái/Boss:</b> Quái thường <b>12%</b> • Tinh Anh <b>45%</b> (1–2 món) • Boss khu vực <b>100%</b> (2–3 món) • Boss Thế Giới <b>100%</b> (3–5 món, chắc chắn có Tiên phẩm).</li></ul>')
    +card('✧ Hệ Thống Tiên Thạch (4 Phẩm Giai)','<ul>'
    +'<li><b>Tỉ lệ quy đổi chuẩn:</b> <b>Linh Thạch ↔ Linh Thạch = 100 : 1</b> • <b>Linh Thạch Tiên phẩm ↔ Tiên Thạch Hạ phẩm = 10 : 1</b> • <b>Tiên Thạch ↔ Tiên Thạch = 10 : 1</b> (1 Cực = 10 Thượng = 100 Trung = 1.000 Hạ).</li>'
-   +'<li><b>Công dụng:</b> Hấp thu lấy EXP cực lớn (1 Tiên Hạ = 1 tỷ EXP → 1 Tiên Cực = 1.000 tỷ EXP), đổi hai chiều không hao hụt trong <b>Tu Luyện → Linh Thạch &amp; Tiên Thạch</b> (hoặc chạm biểu tượng Tiên Thạch trên HUD), mua Đan/Bùa Tiên phẩm ở Đan Các và giao dịch với người chơi khác.</li>'
-   +'<li><b>Nguồn săn Tiên Thạch:</b> Rơi từ <b>Bắc Minh Côn Bằng</b> (15–25 TT Hạ + 30% rơi 1–2 TT Trung), Tinh Anh Bắc Minh K1–K4 (25%→85%), quái thường K3–K4 (8%→12%), <b>Cửu Tiêu Tiên Long (Vương)</b>, <b>Hươu Tinh</b>, <b>Akaza</b>, Điểm Danh Ngày 7 &amp; Vòng Quay Tiên Giới.</li></ul>');
+   +'<li><b>Công dụng:</b> Hấp thu lấy EXP cực lớn (1 Tiên Hạ = 1 tỷ EXP → 1 Tiên Cực = 1.000 tỷ EXP), đổi hai chiều không hao hụt trong <b>Tu Luyện → Linh Thạch &amp; Tiên Thạch</b>, mua Đan/Bùa Tiên phẩm ở Đan Các, mua Lôi Đình Kích và giao dịch.</li>'
+   +'<li><b>Nguồn săn Tiên Thạch:</b> Rơi từ <b>Bắc Minh Côn Bằng</b> (15–25 TT Hạ + 30% rơi 1–2 TT Trung), Tinh Anh Bắc Minh K1–K4 (25%→85%), quái thường K3–K4 (8%→12%), <b>Băng Hỏa Phượng Hoàng</b>, <b>Cửu Tiêu Tiên Long (Vương)</b>, <b>Hươu Tinh</b>, <b>Akaza</b>, Điểm Danh Ngày 7 &amp; Vòng Quay Tiên Giới.</li></ul>');
  }else if(gdSec==='cult'){
   c=card('🔒 Điều Kiện Đánh Boss Mở Khóa Giới Hạn Level','<div style="font-size:12px;color:#cbd5e1;margin-bottom:5px">Khi chạm trần cấp hiện tại, EXP vẫn được tích lũy (không mất) và tự động đột phá ngay khi hạ Boss tương ứng:</div>'
    +'<b>Thế Giới 1 (Lv 1 → 10.000):</b><table class="gdTbl"><tr><th>Trần Lv</th><th>Boss cần hạ</th><th>Bản đồ</th><th>Mở tới</th></tr>'
@@ -2077,51 +2077,55 @@ function renderGuideHtml(){
    +'<tr><td><b>Lv 4.000</b></td><td>🦌 Hươu Tinh</td><td>Rừng Thần</td><td>Lv 5.500</td></tr>'
    +'<tr><td><b>Lv 5.500</b></td><td>🐉 Cửu Tiêu Tiên Long Vương</td><td>Tân Đảo Rồng Khu 5</td><td>Lv 7.500</td></tr>'
    +'<tr><td><b>Lv 7.500</b></td><td>🐋 Bắc Minh Côn Bằng</td><td>Bắc Minh Hải Khu 5</td><td>Lv 9.999</td></tr></table>')
-   +card('⚡ 13 Chỉ Số Tu Luyện (Tổng Trần ~75.300 Điểm — Hết Dư Điểm)','<ul>'
-   +'<li>Mỗi lần lên cấp nhận <b>+5 ⭐ điểm kỹ năng</b> (tới Lv 9.999 có ~50.000 điểm — thoải mái nâng nhiều hướng mà không bị dư điểm). Hỗ trợ cộng nhanh <b>+500 / +1000</b> và <b>Reset chỉ số miễn phí</b> ngoài trận Boss.</li>'
+   +card('⚡ 13 Chỉ Số Tu Luyện (Tổng Trần ~75.300 Điểm)','<ul>'
+   +'<li>Mỗi lần lên cấp nhận <b>+5 ⭐ điểm kỹ năng</b> (tới Lv 9.999 có ~50.000 điểm). Hỗ trợ cộng nhanh <b>+500 / +1000</b> và <b>Reset chỉ số miễn phí</b> ngoài trận Boss.</li>'
    +'<li><b>6 Chỉ số chiến đấu chính:</b> Đánh thường (max <b>8.000</b>) • Kiếm (max <b>13.000</b>) • Skill (max <b>14.000</b>) • Sát thương thú (max <b>14.000</b>) • Bảo thuật (max <b>14.000</b>) • Máu (max <b>12.000</b> = 1.201.000 HP).</li>'
-   +'<li><b>7 Chỉ số phụ trợ:</b> Thủ (-50% ST) • Hồi chiêu (-50%, +Phù tối đa 53%) • Tốc (+50%) • Bạo kích (tới 100%, tự hoàn điểm dư khi lên cảnh giới) • <b>ST Bạo (tới 500%</b>, tự hoàn điểm dư) • Xuyên giáp (60%, +Phù tối đa 76%) • Hồi máu (10%/s sau 15s ngừng đánh).</li>'
-   +'<li><b>⚖️ Áp Chế Đại Cảnh Giới:</b> Khi đánh quái/Boss khác Đại Cảnh Giới, mỗi <b>1 Đại Cảnh Giới</b> thấp hơn sẽ <b>giảm 10% ST gây ra</b> (tối thiểu còn 10%) và <b>tăng 10% ST nhận vào</b>; ngược lại cao hơn 1 Đại Cảnh Giới sẽ <b>tăng 10% ST gây ra</b> và <b>giảm 10% ST nhận vào</b> (tối thiểu nhận 10%).</li>'
-   +'<li><b>Linh Thạch, Tiên Thạch &amp; Buff EXP:</b> Linh↔Linh <b>100:1</b>, Linh Tiên↔Tiên Hạ <b>10:1</b>, Tiên↔Tiên <b>10:1</b> (không hao hụt). Buff farm EXP: Tổ Long (<b>×1.6</b>) + Long Châu (<b>×1.25→×2.0</b>) + Cộng Hưởng (+20%) + <b>Bùa Gem (×1.5)</b> + <b>✨ Tụ Linh Đan (+15%→+85%)</b>!</li></ul>');
+   +'<li><b>7 Chỉ số phụ trợ:</b> Thủ (-50% ST) • Hồi chiêu (-50%, +Phù tối đa 53%) • Tốc (+50%) • Bạo kích (tới 100%, tự hoàn điểm dư khi lên cảnh giới) • <b>ST Bạo (tới 500%</b>, +Phá Giáp Phù tối đa 530%) • Xuyên giáp (60%, +Phù tối đa 76%) • Hồi máu (10%/s sau 15s ngừng đánh).</li>'
+   +'<li><b>⚖️ Áp Chế Đại Cảnh Giới:</b> Mỗi <b>1 Đại Cảnh Giới</b> thấp hơn quái/Boss sẽ <b>giảm 10% ST gây ra</b> (tối thiểu 10%) và <b>tăng 10% ST nhận vào</b>; ngược lại cao hơn 1 Đại Cảnh Giới sẽ <b>tăng 10% ST gây ra</b> và <b>giảm 10% ST nhận vào</b> (tối thiểu 10%).</li>'
+   +'<li><b>Buff farm EXP:</b> Tổ Long (<b>×1,6</b>) + Long Châu (<b>×1,25→×2,0</b>) + Cộng Hưởng (+20%) + <b>Bùa Gem (×1,5)</b> + <b>✨ Tụ Linh Đan (+15%→+85%)</b>!</li></ul>');
  }else if(gdSec==='evt'){
   c=card('🎁 Hệ Thống Sự Kiện Toàn Diện','<ul>'
    +'<li><b>📅 Điểm Danh 7 Ngày &amp; Nhiệm Vụ Ngày:</b> Nhận Gem, Vé Tiên Giới, Lượt quay, Tiên Thạch Hạ &amp; Long Cốt/Huyết mỗi ngày. Nút Sự kiện ngoài bản đồ có <b>chấm đỏ</b> báo khi có quà sẵn sàng nhận.</li>'
    +'<li><b>🔥 Đại Hội Săn Boss &amp; Tích Lũy:</b> 13 mốc thưởng lớn từ 5 → 300 Boss, hạ <b>Boss Phượng Hoàng</b> (×1, ×5), hạ <b>Bắc Minh Côn Bằng</b>, diệt 200 → 3.000 Quái &amp; 100 lượt quay — thưởng Đá Thời Gian, Lông Vũ Phượng Hoàng, Tiên Thạch Hạ/Trung, Long Huyết/Cốt &amp; hàng chục Gem.</li>'
    +'<li><b>🌌 Vòng Quay Tiên Giới:</b> Hạ Boss có <b>35%</b> rơi Vé Tiên Giới. Cơ hội trúng <b>🌌 Hỗn Độn Tinh Kiếm (+125%, 1,5% • bảo hiểm 40 lượt)</b>, <b>👑 JACKPOT (+6 Gem, +10 Tiên Thạch Hạ, +150 LT Tiên Phẩm)</b> ở mốc 20/20. Hỗ trợ quay nhanh ×5 và ×10.</li>'
    +'<li><b>🧧 Rút Lì Xì Thần Tài:</b> Miễn phí 1 lượt mỗi 10 phút (hoặc dùng 1 Vé Tiên Giới), thưởng Gem, Vé, Tiên Thạch Hạ, Long Cốt/Huyết &amp; Linh Thạch theo cảnh giới.</li>'
-   +'<li><b>🎡 Vòng Quay Cáo (Đã Cân Bằng):</b> Đánh Cổ Thụ lấy lượt quay. Giải Linh Thạch tự tăng theo Đại Cảnh Giới của bạn, thêm ô <b>🎫 Vé Tiên Giới</b> và <b>🦊 Cáo 9 Đuôi (10%)</b>.</li></ul>')
-   +card('💎 Tiệm Đá Quý &amp; Cách Dùng Đá Quý (Gem)','<ul>'
+   +'<li><b>🎡 Vòng Quay Cáo:</b> Đánh Cổ Thụ lấy lượt quay. Giải Linh Thạch tự tăng theo Đại Cảnh Giới của bạn, có ô <b>🎫 Vé Tiên Giới</b> và <b>🦊 Cáo 9 Đuôi (10%)</b>.</li></ul>')
+   +card('💎 Tiệm Đá Quý &amp; Vòng Quay Gem 3 Tầng','<ul>'
    +'<li><b>Cách kiếm Đá Quý:</b> Hoàn thành <b>Thành Tựu</b>, Điểm Danh 7 Ngày, Nhiệm Vụ Ngày, Đại Hội Săn Boss, Rút Lì Xì &amp; Vòng Quay Tiên Giới.</li>'
    +'<li><b>Mở Tiệm Đá Quý:</b> Bấm trực tiếp vào số <b>💎 Gem</b> ở góc trái trên hoặc vào <b>Sự kiện → 💎 Tiệm Gem</b>.</li>'
-   +'<li><b>Công dụng Đá Quý &amp; Vòng Quay Gem 3 Tầng:</b> Mua <b>🛡️ Huyền Vũ Bảo Thuật (18 Gem)</b>, buff, vật liệu, hoặc quay <b>🌙 Vòng Quay Liềm Linh Hồn</b> (6 ô không trùng). Khi nhận hết 6/6 phần thưởng sẽ <b>tự động chuyển sang 🌌 Vòng Quay Hỗn Độn</b> (săn Hỗn Độn Tinh Kiếm +96%) và tiếp đó là <b>👑 Vòng Quay Tiên Đạo</b> (tự làm mới vô hạn săn Đá Thời Gian &amp; Tiên Thạch Trung).</li></ul>');
+   +'<li><b>Công dụng:</b> Mua <b>🛡️ Huyền Vũ Bảo Thuật (18 Gem)</b>, buff, lễ vật triệu hồi Boss, hoặc quay <b>🌙 Vòng Quay Liềm Linh Hồn</b> (6 ô không trùng) → tự chuyển sang <b>🌌 Vòng Quay Hỗn Độn</b> (săn <b>Hỗn Độn Tinh Kiếm +125%</b>) → <b>👑 Vòng Quay Tiên Đạo</b> (làm mới vô hạn săn Đá Thời Gian &amp; Tiên Thạch Trung).</li></ul>');
  }else if(gdSec==='world'){
   c=card('🌿 Thế Giới 1 (Khởi Đầu → Phi Thăng)','<ul>'
    +'<li><b>Đồng Cỏ:</b> Săn quái cơ bản, mở rương báu, đánh <b>🌳 Cổ Thụ</b> lấy lượt quay 🎡, đi xuống phía Nam sang <b>❄ Băng Giá → 🕳 Hang Lucifer → 🌙 Lãnh Địa Akaza</b>.</li>'
-   +'<li><b>Làng Hoa Sen (phía Bắc cầu):</b> Mua sắm tại 4 tiệm, đi Tây sang <b>🎰 Casino</b>, đi Bắc ra <b>🏖 Bờ Biển</b> câu cá, vào <b>🔨 Lò Rèn</b> rèn Hỏa Long Kiếm.</li>'
-   +'<li><b>Đền Thiên Thần (phía Đông Đồng Cỏ):</b> Nhặt Vật Chất Thiên Thần đổi Cánh bay, lên Bắc vào <b>🥋 Khu Tập Luyện</b>, sang Đông vào <b>Đấu Trường 1v1</b>, vào <b>⚔ Map Thánh Kiếm (Erza)</b>, hoặc tới <b>🐉 Đảo Rồng</b> săn 5 Boss Rồng mở khóa cấp &amp; nuôi Rồng.</li></ul>')
+   +'<li><b>Làng Hoa Sen (phía Bắc cầu):</b> Mua sắm tại 4 tiệm &amp; <b>🧪 Đan Các</b>, đi Tây sang <b>🎰 Casino</b>, đi Bắc ra <b>🏖 Bờ Biển</b> câu cá, vào <b>🔨 Lò Rèn</b> rèn Hỏa Long Kiếm.</li>'
+   +'<li><b>Đền Thiên Thần (phía Đông Đồng Cỏ):</b> Nhặt Vật Chất Thiên Thần đổi Cánh bay, lên Bắc vào <b>🥋 Khu Tập Luyện</b>, sang Đông vào <b>Đấu Trường 1v1</b>, vào <b>⚔ Map Thánh Kiếm (Erza)</b>, hoặc qua Truyền Tống Trận tới <b>🐉 Đảo Rồng</b> săn 5 Boss Rồng mở khóa cấp &amp; nuôi Rồng.</li></ul>')
    +card('✨ Thế Giới 2 (Sau Khi Phi Thăng)','<ul>'
    +'<li><b>Làng Xà Ngự:</b> Hạ Boss <b>Mãng Xà</b> (mở mốc 201 → 706) rồi hạ <b>Bạch Xà Vương</b> (mở tới 2.800 &amp; nhận <b>Bình Hồ Lô</b>).</li>'
-   +'<li><b>Thị Trấn Niềm Vui &amp; Tân Đảo Rồng:</b> Gặp <b>Thiên Sứ Lam / Bạch</b> (hoặc mở <b>🎁 Sự kiện → 🪽 Cánh</b>) để cầu nguyện / đổi <b>Cánh Thiên Thần</b> (Boss Map 2 tự rơi ✨ Vật chất thiên thần), mở Chợ Phía Đông (gặp <b>Tiểu Nhãn</b>), vào <b>Tân Đảo Rồng</b> (hạ Thiên Hà Thương Long Vương mở mốc 2.800 → 4.000; Cửu Tiêu Tiên Long Vương mở 5.500 → 7.500), lên Bắc sang <b>🌊 Hồ Niềm Vui → 🐑 Làng Cừu / 🦌 Rừng Thần (Hươu Tinh mở 4.000 → 5.500)</b>.</li>'
-   +'<li><b>🔥❄️ Phượng Hoàng Sơn (Lv 4.000–5.500):</b> Vào <b>🔨 Lò Rèn</b> gặp <b>🔥 Hỏa Thần</b> đổi <b>1 Long Châu Tiên Phẩm + 80 Vật Chất Thiên Thần + 25 Tiên Thạch Hạ</b> để mở <b>vĩnh viễn Truyền Tống Trận</b> (vào qua Hỏa Thần, Chợ Phía Đông hoặc Dịch chuyển nhanh 🌀). Hạ 2 Tinh Anh Khu 1 &amp; 2 lấy lễ vật hiến tế tại Khu 3 gọi <b>👑 Boss Phượng Hoàng Lv 5500</b> (rơi <b>1–3 Lông Vũ Phượng Hoàng</b> &amp; độc quyền <b>5% Phượng Hoàng Bảo Thuật</b>).</li><li><b>Bắc Minh Hải Vực (Lv 5.001–9.999):</b> Từ bờ Đông <b>Hồ Niềm Vui</b>, mua thuyền tại <b>Xưởng Thuyền Bắc Minh</b> (hoặc đeo Cánh / cưỡi Rồng) để ra khơi chinh phục Côn Bằng.</li></ul>');
+   +'<li><b>Thị Trấn Niềm Vui &amp; Tân Đảo Rồng:</b> Gặp <b>Thiên Sứ Lam / Bạch</b> (hoặc mở <b>🎁 Sự kiện → 🪽 Cánh</b>) đổi <b>Cánh Thiên Thần</b>, mở Chợ Phía Đông (gặp <b>Tiểu Nhãn</b> &amp; mua <b>⚡ Lôi Đình Kích</b> tại Tiệm Vũ Khí), vào <b>Tân Đảo Rồng</b> (Thiên Hà Thương Long Vương mở 2.800 → 4.000; Cửu Tiêu Tiên Long Vương mở 5.500 → 7.500), lên Bắc sang <b>🌊 Hồ Niềm Vui → 🐑 Làng Cừu / 🦌 Rừng Thần (Hươu Tinh mở 4.000 → 5.500)</b>.</li>'
+   +'<li><b>🔥❄️ Phượng Hoàng Sơn (Lv 4.000–5.500):</b> Vào <b>🔨 Lò Rèn</b> gặp <b>🔥 Hỏa Thần</b> đổi <b>1 Long Châu Tiên Phẩm + 80 Vật Chất Thiên Thần + 25 Tiên Thạch Hạ</b> để mở vĩnh viễn Truyền Tống Trận (vào qua Hỏa Thần, Chợ Phía Đông hoặc Dịch chuyển nhanh 🌀).</li>'
+   +'<li><b>🌊 Bắc Minh Hải Vực (Lv 5.001–9.999):</b> Từ bờ Đông <b>Hồ Niềm Vui</b>, mua thuyền tại <b>Xưởng Thuyền Bắc Minh</b> (hoặc đeo Cánh / cưỡi Rồng) để ra khơi chinh phục Côn Bằng.</li></ul>');
  }else if(gdSec==='sea'){
-  c=card('🌊 Lộ Trình 5 Khu Bắc Minh Hải Vực','<ul>'
-   +'<li><b>Khu 1 (Lv 5001–5500):</b> Ngoại Hải San Hô • Tinh Anh: <i>Độc Lân Thủy Vương</i> → 💠 Hải Hồn Châu.</li>'
-   +'<li><b>Khu 2 (Lv 5501–6000):</b> Hắc Thủy Trầm Uyên • Tinh Anh: <i>Thâm Uyên Chương Ngư Vương</i> → 🔱 Trầm Uyên Lân Giáp.</li>'
-   +'<li><b>Khu 3 (Lv 6001–6500):</b> Lôi Bạo Hải Vực • Tinh Anh: <i>Lôi Đình Thủy Ma</i> → ⚡ Bắc Minh Lôi Cốt.</li>'
-   +'<li><b>Khu 4 (Lv 6501–7000):</b> Long Uyên Cấm Hải • Tinh Anh: <i>Thái Cổ Giao Long Vương</i> → 🐉 Giao Long Nội Đan &amp; chứa <b>⛩ Đại Tế Đàn</b>.</li>'
-   +'<li><b>🔥❄️ Phượng Hoàng Sơn (Map 2 • Lv 4000–5500):</b> Vào <b>🔨 Lò Rèn</b> gặp <b>🔥 Hỏa Thần</b> trao đổi <b>1 Long Châu Tiên Phẩm + 80 Vật Chất Thiên Thần + 25 Tiên Thạch Hạ</b> để mở <b>vĩnh viễn Truyền Tống Trận</b>. Gồm 3 khu: Khu 1 Lửa (Tinh Anh rơi <i>Hỏa Phượng Chân Vũ</i>), Khu 2 Băng (Tinh Anh rơi <i>Băng Phượng Hàn Tinh</i>), Khu 3 Đỉnh Phượng Hoàng (hiến tế 2 lễ vật ở trung tâm triệu hồi <b>👑 Boss Phượng Hoàng Lv 5500</b> → rơi <b>1–3 Lông Vũ Phượng Hoàng</b> &amp; độc quyền <b>5% 🔥❄️ Phượng Hoàng Bảo Thuật</b>).</li><li><b>Triệu hồi Bắc Minh Côn Bằng (Khu 4 → Khu 5):</b> Cần đủ <b>4 lễ vật Tinh Anh Bắc Minh + 1 Long Châu Tiên Phẩm + 3 Lông Vũ Phượng Hoàng</b> tại ⛩ Đại Tế Đàn.</li><li><b>⚔️ 5 Vũ Khí Mới &amp; 5 Bảo Thuật:</b> <i>Bích Độc Xà Kiếm (+55%)</i> rơi Tinh Anh Bắc Minh 4%/Xà Quái 3%; <i>Hàn Băng Thần Thương (+68%)</i> rơi Huyền Băng Long/Hươu Tinh 6%, Akaza 8%; <i>Lôi Đình Kích (+72%)</i> mua Tiệm Vũ Khí Chợ Phía Đông (25 TT Hạ / 250 LT Tiên); <i>Nhật Nguyệt Song Đao (+86%)</i> rèn tại Hỏa Thần; <i>Hỗn Độn Tinh Kiếm (+96%)</i> quay Vòng Quay Tiên Giới (1,5%, bảo hiểm 40 lượt) / Vòng Quay Gem. <b>Bảo Thuật:</b> <i>Huyền Vũ</i> (Tiệm Gem 18 Gem / Đan Các Map 2 35 TT Hạ), <i>Lôi Đế</i> (Boss Lôi Minh Long 5% / Tinh Anh K3 Bắc Minh 4%), <i>Phượng Hoàng</i> (chỉ rơi Boss Phượng Hoàng 5%), <i>Chân Long</i> (chỉ rơi từ các Boss Rồng 0,5%→5%), <i>Côn Bằng</i> (Boss Côn Bằng 5%).</li><li><b>⚡ Cân bằng Lên Cấp &amp; Rèn mới:</b> Trần số quái/cấp giảm xuống tối đa <b>28 quái/cấp</b>, Boss = <b>10 quái thường</b>, Tinh Anh = <b>3,5 quái thường</b>, trần tổng Buff EXP <b>4,8×</b>; Bàn Rèn Hỏa Long nâng tỉ lệ 95%→35% + bảo hiểm 20 lần gãy.</li><li><b>Khu 5 (Boss Thế Giới Lv 7500):</b> Trung Tâm Bắc Minh — nơi giáng thế của <b>👑 Bắc Minh Côn Bằng</b> (<b>530M HP • Giáp Thái Cổ 45% • 3 Giai đoạn: Thái Côn → Thái Bằng 50% → 🔥 Cuồng Bạo 20%</b>). Hạ gục lần đầu mở khóa giới hạn cấp lên <b>Lv 9.999</b>!</li></ul>')
-   +card('🔥 Luật Triệu Hồi &amp; Thưởng Boss Côn Bằng','<ul>'
-   +'<li><b>Điều kiện cúng tế Côn Bằng (Khu 4):</b> Cần đủ <b>4 lễ vật Tinh Anh Bắc Minh</b> (tỉ lệ rơi <b>70%</b> từ Tinh Anh hoặc đổi tại 💎 Tiệm Đá Quý) + <b>1 Long Châu Tiên Phẩm</b> (Boss Rồng Khu 5 / 💎 Tiệm Đá Quý) + <b>3 Lông Vũ Phượng Hoàng</b> (Boss Phượng Hoàng Lv 5500 / 💎 Tiệm Đá Quý).</li>'
-   +'<li><b>Phần thưởng hạ Boss:</b> Nhận <b>550–750 Linh Thạch Tiên Phẩm</b> + cơ hội <b>5%</b> rơi <b>📜 Côn Bằng Bảo Thuật</b>. Nếu không ra Bảo Thuật (95%), nhận thêm rương bù <b>+200 Linh Thạch Tiên Phẩm</b>.</li>'
-   +'<li><b>Giao diện đồng nhất &amp; Bản đồ nhỏ:</b> Bắc Minh Hải dùng chung toàn bộ 7 tướng, kỹ năng, Kiếm bay, Liềm, Rồng, Bảo Thuật, Hồ Lô, Lướt &amp; Túi đồ của game chính; có thêm khung <b>Bản đồ nhỏ + Bộ đếm lễ vật</b> thu gọn được góc phải trên.</li><li><b>Thuyền &amp; Rồng:</b> Thuyền cấp cao (tối đa Thần Phẩm) hoặc Rồng bậc cao giúp tăng tốc biển và kháng lực hút xoáy nước lên tới 100%.</li></ul>');
+  c=card('🔥❄️ Phượng Hoàng Sơn (Lv 4.000–5.500) &amp; 🌊 Bắc Minh Hải (Lv 5.001–7.500)','<ul>'
+   +'<li><b>Phượng Hoàng Sơn — 3 Khu:</b> Khu 1 Lửa (Tinh Anh <i>Viêm Hoàng Hỏa Sư</i> Lv.4650 • 240M HP → rơi <i>Hỏa Phượng Chân Vũ</i>), Khu 2 Băng (Tinh Anh <i>Huyền Băng Tuyết Vương</i> Lv.5300 • 320M HP → rơi <i>Băng Phượng Hàn Tinh</i>), Khu 3 Đỉnh Boss (hiến tế 2 lễ vật gọi <b>👑 Băng Hỏa Phượng Hoàng Lv.5500</b> • <b>580M HP • Giáp 38%</b> → rơi <b>1–3 Lông Vũ Phượng Hoàng</b> &amp; <b>5% Phượng Hoàng Bảo Thuật</b>).</li>'
+   +'<li><b>Bắc Minh Hải K1 (Lv 5001–5500):</b> Tinh Anh <i>Độc Lân Thủy Vương</i> (360M HP) → 💠 Hải Hồn Châu.</li>'
+   +'<li><b>Bắc Minh Hải K2 (Lv 5501–6000):</b> Tinh Anh <i>Thâm Uyên Chương Ngư Vương</i> (450M HP) → 🔱 Trầm Uyên Lân Giáp.</li>'
+   +'<li><b>Bắc Minh Hải K3 (Lv 6001–6500):</b> Tinh Anh <i>Lôi Đình Thủy Ma</i> (560M HP) → ⚡ Bắc Minh Lôi Cốt.</li>'
+   +'<li><b>Bắc Minh Hải K4 (Lv 6501–7000):</b> Tinh Anh <i>Thái Cổ Giao Long Vương</i> (700M HP) → 🐉 Giao Long Nội Đan &amp; <b>⛩ Đại Tế Đàn</b>.</li>'
+   +'<li><b>Bắc Minh Hải K5 (Boss Thế Giới Lv 7500):</b> <b>👑 Bắc Minh Côn Bằng</b> (<b>1,15 tỷ HP • Giáp Thái Cổ 42% • 3 giai đoạn: Thái Côn → Thái Bằng 50% → 🔥 Cuồng Bạo 20%</b>). Hạ gục lần đầu mở khóa cấp lên <b>Lv 9.999</b>!</li></ul>')
+   +card('⚔️ 5 Vũ Khí Mới, 5 Bảo Thuật &amp; Triệu Hồi Côn Bằng','<ul>'
+   +'<li><b>5 Vũ Khí Mới (có kỹ năng riêng ở vòng chiêu ngoài &amp; nhấn giữ ngắm vị trí):</b> <i>Bích Độc Xà Kiếm (+60%)</i> rơi Tinh Anh Bắc Minh 4%/Xà Quái 3% • <i>Hàn Băng Thần Thương (+76%)</i> rơi Huyền Băng Long/Hươu Tinh 6%, Akaza 8% • <i>Lôi Đình Kích (+80%)</i> mua Tiệm Vũ Khí Chợ Phía Đông (25 TT Hạ / 250 LT Tiên) • <i>Nhật Nguyệt Song Đao (+105%)</i> rèn tại Hỏa Thần • <i>Hỗn Độn Tinh Kiếm (+125%)</i> quay Vòng Quay Tiên Giới (1,5%, bảo hiểm 40 lượt) / Vòng Quay Gem.</li>'
+   +'<li><b>5 Bảo Thuật:</b> <i>Huyền Vũ</i> (Tiệm Gem 18 Gem / Đan Các Map 2 35 TT Hạ) • <i>Lôi Đế</i> (Lôi Minh Long 5% / Tinh Anh K3 Bắc Minh 4%) • <i>Phượng Hoàng</i> (Boss Phượng Hoàng 5%) • <i>Chân Long</i> (Boss Rồng 0,5%→5%) • <i>Côn Bằng</i> (Boss Côn Bằng 5%).</li>'
+   +'<li><b>Triệu hồi Bắc Minh Côn Bằng (Khu 4):</b> Cần <b>4 lễ vật Tinh Anh Bắc Minh</b> (rơi 70% hoặc đổi ở 💎 Tiệm Gem) + <b>1 Long Châu Tiên Phẩm</b> + <b>3 Lông Vũ Phượng Hoàng</b>. Hạ Boss thưởng <b>550–750 LT Tiên</b>, <b>15–25 Tiên Thạch Hạ</b> + <b>5% Côn Bằng Bảo Thuật</b> (không ra nhận bù +200 LT Tiên).</li>'
+   +'<li><b>Thuyền &amp; Rồng:</b> Thuyền cấp cao (tối đa Thần Phẩm) hoặc Rồng bậc cao tăng tốc biển và kháng xoáy nước lên tới 100%.</li></ul>');
  }else{
-  c=card('💚 Cơ Chế Hồi Máu Boss &amp; Mẹo Đột Phá','<ul>'
-   +'<li><b>Boss thế giới &amp; Boss Bắc Minh Côn Bằng:</b> Boss Côn Bằng có <b>Giáp Thái Cổ 45%</b> và chế độ <b>🔥 Cuồng Bạo (&le;20% HP)</b>. Khi bị Boss hạ gục bạn sẽ bị đẩy về rìa Nam Khu 5 và Boss tự hồi <b>5% máu tối đa mỗi giây</b> cho tới khi đầy hoặc bị bạn đánh lại.</li>'
-   +'<li><b>Mẹo qua Boss khóa cấp nhanh:</b> Nâng chỉ số <b>🎯 Xuyên giáp</b> (60%), <b>💥 Bạo kích</b>, <b>❤ Máu</b> (tối đa 1.201k HP) và dùng thêm <b>🔥 Chiến Hồn Đan (+15% ST PvE)</b> trong 💎 Tiệm Đá Quý trước khi vào phòng Boss!</li></ul>')
+  c=card('💚 Cơ Chế Hồi Máu Boss, Hiển Thị Thanh Máu &amp; Mẹo Đột Phá','<ul>'
+   +'<li><b>Hồi máu đồng nhất (5% HP/giây):</b> Mọi quái, Tinh Anh và Boss ở tất cả khu vực đều tự hồi <b>5% máu tối đa mỗi giây</b> khi bạn bị hạ gục hoặc ngừng giao tranh (cho tới khi đầy máu hoặc bị bạn đánh lại).</li>'
+   +'<li><b>Thanh máu gọn gàng:</b> Toàn bộ <b>Tinh Anh &amp; Boss</b> ở mọi bản đồ đều hiện thanh máu cố định trên đầu màn hình (hiển thị tên, cấp, cảnh giới, loại &amp; giáp); quái thường hiện thanh máu nhỏ gọn ngay phía trên đầu.</li>'
+   +'<li><b>Mẹo vượt Boss lớn (Phượng Hoàng &amp; Côn Bằng):</b> Nâng tối đa <b>🎯 Xuyên giáp</b> (60%), <b>💥 Bạo kích</b> (100%), <b>❤ Máu</b> (1,2M HP). Trước khi vào đánh Boss nên ăn đủ combo <b>Cuồng Lực Đan + Kim Cang Đan + Phá Giáp Phù + Hộ Mệnh Phù</b> kèm <b>Long Huyết / Long Cốt</b> (giúp rút ngắn ~50% thời gian đánh và tăng gấp ~4,5 lần khả năng chịu đòn), kết hợp <b>💨 LƯỚT</b> để né các đòn AoE lớn!</li></ul>')
    +card('⚙ Mẹo Chơi Mượt &amp; Tối Ưu FPS','<ul>'
    +'<li><b>Máy cấu hình yếu / nóng máy:</b> Vào <b>Hồ sơ → Chất lượng đồ họa → Thấp</b> (tắt bóng mờ, giảm độ phân giải canvas về 1×) và giữ Phạm vi nhìn ở <b>×1</b> hoặc <b>×1.5</b>.</li>'
-   +'<li><b>Theo dõi hiệu năng:</b> Bật <b>Bảng hiệu năng (F3)</b> để kiểm tra FPS và số hiệu ứng đang vẽ theo thời gian thực.</li>'
-   +'<li><b>🔮 Quy tắc rơi Long Châu &amp; Bảo Thuật Độc Quyền:</b> <b>Long Châu</b> rơi khi hạ các Boss Rồng (Đảo Rồng &amp; Tân Đảo Rồng Khu 1–5, tỉ lệ <b>30%</b>) hoặc đổi trực tiếp tại <b>💎 Tiệm Đá Quý</b> cùng các lễ vật triệu hồi Boss. <b>Chân Long Bảo Thuật</b> chỉ rơi từ các Boss Rồng (0,5%→5%); <b>Phượng Hoàng Bảo Thuật</b> chỉ rơi từ Boss Phượng Hoàng (5%); <b>Côn Bằng Bảo Thuật</b> chỉ rơi từ Boss Côn Bằng (5%).</li></ul>');
+   +'<li><b>Theo dõi hiệu năng:</b> Bật <b>Bảng hiệu năng (F3)</b> để kiểm tra FPS theo thời gian thực.</li>'
+   +'<li><b>🔮 Quy tắc rơi Long Châu &amp; Bảo Thuật Độc Quyền:</b> <b>Long Châu</b> rơi từ Boss Rồng (Đảo Rồng &amp; Tân Đảo Rồng Khu 1–5, tỉ lệ <b>30%</b>) hoặc đổi tại <b>💎 Tiệm Đá Quý</b>. <b>Chân Long Bảo Thuật</b> chỉ rơi từ Boss Rồng (0,5%→5%); <b>Phượng Hoàng Bảo Thuật</b> chỉ rơi từ Boss Phượng Hoàng (5%); <b>Côn Bằng Bảo Thuật</b> chỉ rơi từ Boss Côn Bằng (5%).</li></ul>');
  }
  return nav+`<div class="gdWrap">${c}</div>`;
 }
@@ -2174,15 +2178,17 @@ function bagCss(){
 .bgL{position:absolute;top:0;right:0;background:#f5b82e;color:#5a3200;font-size:9px;font-weight:900;padding:2px 6px;border-bottom-left-radius:8px;z-index:1}
 .q0 .bgA{background:linear-gradient(165deg,#6f7787,#a8b0bf)}.qg .bgA{background:linear-gradient(165deg,#3f7d58,#7fc79a)}.q1 .bgA{background:linear-gradient(165deg,#3d6aa8,#78aee8)}.q2 .bgA{background:linear-gradient(165deg,#6a47b0,#b08af0)}.q3 .bgA{background:linear-gradient(165deg,#b86f22,#f2c067)}.q4 .bgA{background:linear-gradient(165deg,#8f1d1d,#e86a6a)}.q5 .bgA{background:linear-gradient(165deg,#c2410c,#ffb45a);box-shadow:inset 0 0 0 2px rgba(255,220,130,.75)}
 .bgE{color:#aab;text-align:center;padding:26px 8px;grid-column:1/-1;font-size:13px}
-.bgD{position:sticky;bottom:0;z-index:2;margin-top:auto;background:#162044;border:1px solid #9c855d;border-radius:14px;padding:10px;display:flex;gap:10px;align-items:flex-start;will-change:transform}
-.bgD.empty{justify-content:center;align-items:center;color:#aab;font-size:13px;padding:14px}
+.bgD{position:sticky;bottom:0;z-index:2;margin-top:auto;background:#162044;border:1px solid #9c855d;border-radius:14px;padding:10px;display:flex;gap:10px;align-items:flex-start;will-change:transform;box-shadow:0 -4px 18px rgba(0,0,0,.55)}
+.bgDClose{position:absolute;top:7px;right:8px;width:26px;height:26px;min-width:0;padding:0;border-radius:50%;background:rgba(15,23,50,.9);border:1px solid rgba(156,133,93,.75);color:#f7e2b0;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;line-height:1;z-index:3}
+.bgDClose:hover{background:#2a3768;color:#fff}
 .bgD .bgT{width:60px;flex:none;cursor:default}
-.bgDi{flex:1;min-width:0}.bgDi .n{font-size:15px;font-weight:800}.bgDi .t{font-size:11px;color:#c1c9df}.bgDi .d{font-size:12px;color:#dfe5f5;margin-top:3px;line-height:1.4}
+.bgDi{flex:1;min-width:0}.bgDi .n{font-size:15px;font-weight:800;padding-right:30px}.bgDi .t{font-size:11px;color:#c1c9df}.bgDi .d{font-size:12px;color:#dfe5f5;margin-top:3px;line-height:1.4}
 .bgB{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.bgB button{padding:8px 10px;min-width:0;font-size:12px}
 `;
  document.head.appendChild(st)
 }
-function bagPick(i){const e=BAGVIS[i];if(!e)return;bagSelK=e.sk;bagSelEq=!!((e.it&&e.it.eq)||e.eq);renderBag()}
+function bagCloseDet(){bagSelK=null;bagSelEq=false;renderBag()}
+function bagPick(i){const e=BAGVIS[i];if(!e)return;const eq=!!((e.it&&e.it.eq)||e.eq);if(bagSelK===e.sk&&bagSelEq===eq){bagCloseDet();return}bagSelK=e.sk;bagSelEq=eq;renderBag()}
 function bagFilter(f){bagFil=f;renderBag()}
 function bagEquip(i){const it=bag[i];if(it)bagSelEq=!it.eq;equip(i)}
 function bagTile(e,idx,sel,mini){
@@ -2206,7 +2212,7 @@ var _ALL_BMATS=[];try{_ALL_BMATS=(typeof bagCollectBossMats==='function'?bagColl
  const same=vis.filter(e=>e.sk===bagSelK),sel=same.find(e=>!!(e.it&&e.it.eq)===bagSelEq)||same[0]||_ALL_BMATS.find(m=>m.sk===bagSelK)||null;
  const chips=[['all','Tất cả'],['boss','🐉 Long & Triệu hồi'],['pill','🧪 Đan & Bùa'],['atk','⚔ Vũ khí'],['art','📜 Bảo Thuật'],['def','🛡 Giáp'],['rage','📿 Phù'],['misc','🎣 Cá & khác']].map(([k,t])=>`<button class="${F===k?'on':''}" onclick="bagFilter('${k}')">${t}</button>`).join('');
  const grid=vis.length?vis.map((e,i)=>bagTile(e,i,e===sel)).join(''):`<div class="bgE">${bag.length||L.length?'Không có vật phẩm trong mục này.':'Túi trống. Đánh quái hoặc mở rương báu ngoài đồng để nhận đồ.'}</div>`;
- let det='<div class="bgD empty">Chạm vào một vật phẩm để xem chi tiết</div>';
+ let det='';
  if(sel){
   let nm,sub,desc,btns='',col='#ffe6a8';
   if(sel.kind==='eq'){const it=sel.it;col=TIERS[it.t].c;nm=it.n;sub=TIERS[it.t].k+(sel.c>1?' · Sở hữu x'+sel.c:'');desc=itTxt(it);
@@ -2226,7 +2232,7 @@ var _ALL_BMATS=[];try{_ALL_BMATS=(typeof bagCollectBossMats==='function'?bagColl
   else if(sel.kind==='dbone'){nm='Long Cốt';col='#e2e8f0';sub='Nguyên liệu tiến hóa Rồng & Luyện Hóa · x'+sel.c;desc='Rơi từ Boss Rồng & Đảo Tổ Long. Dùng để tiến hóa Rồng Thú, rèn Nhật Nguyệt Song Đao hoặc Luyện Hóa Long Lực (+20% Giáp & hồi máu, Tinh Hồn Long, Đan & Bùa).';btns='<button onclick="if(typeof openDragonCraft===\'function\')openDragonCraft()" style="border-color:#cbd5e1;color:#f1f5f9">🦴 Luyện Hóa Long Lực</button>'}
   else if(sel.kind==='bm_o'){const bm=(window.BM_OFF_META&&window.BM_OFF_META[sel.mk])||{nm:'Lễ Vật Bắc Minh',col:'#38bdf8',zone:'Bắc Minh Hải',desc:''};nm=bm.nm;col=bm.col;sub='Lễ vật triệu hồi Boss Côn Bằng ('+bm.zone+') · x'+sel.c;desc=bm.desc;btns='<button onclick="if(typeof openGemShop===\'function\')openGemShop()">💎 Đổi thêm ở Tiệm Đá Quý</button>'}
   else{const f=sel.f;nm=f.n;col=f.c;sub='Đồ câu được · x'+sel.c;desc='Giá '+ltHtml(f.p,12)+' / món';btns=`<button onclick="sellFish('${f.k}')">Bán hết ${ltHtml(f.p*sel.c,13)}</button>`}
-  det=`<div class="bgD">${bagTile(sel,0,false,true)}<div class="bgDi"><div class="n" style="color:${col}">${nm}</div><div class="t">${sub}</div><div class="d">${desc}</div><div class="bgB">${btns}</div></div></div>`}
+  det=`<div class="bgD"><button class="bgDClose" onclick="bagCloseDet()" title="Đóng giới thiệu">✕</button>${bagTile(sel,0,false,true)}<div class="bgDi"><div class="n" style="color:${col}">${nm}</div><div class="t">${sub}</div><div class="d">${desc}</div><div class="bgB">${btns}</div></div></div>`}
  $('train').innerHTML=`<div class="bgW"><div class="bgH"><h2>🎒 TÚI ĐỒ</h2><small>${bag.length+pillTotalCount()} món</small><button onclick="closePanel()">✕ Đóng</button></div>`
   +`<div class="bgSum">${ltHtml(gold,15,2)}${ttTotalHa()>0?' • '+ttHtml(ttEnsure(),14,2):''} • Sát thương kiếm +${Math.round(bonus('atk')*100)}%${liemOn()?' · 30% xuyên giáp':''} (đòn kiếm ×${SW_SCALE}) • Tướng ×${HERO_BOOST} • Giảm sát thương +${Math.round(bonus('def')*100)}% • Hồi chiêu -${Math.round(Math.min(50,bonus('rage')*60+pts.rage*2))}%</div>`
   +`<div class="bgF">${chips}</div>${(F==='boss'&&typeof bagMatSectionHtml==='function')?bagMatSectionHtml(_ALL_BMATS,sel?sel.sk:'',false):''}<div class="bgG">${F==='boss'?'':grid}</div>${(F==='all'&&typeof bagMatSectionHtml==='function')?bagMatSectionHtml(_ALL_BMATS,sel?sel.sk:'',true):''}${det}</div>`;
@@ -2471,11 +2477,15 @@ let VS=1,VW=900,VH=500,fsTried=false,VOX=0,VOY=0,VSW=900,VSH=500;
 $('game').appendChild($('bottom'));
 function fit(){
  const maxDpr=gfxMode==='low'?1:gfxMode==='med'?1.5:gfxMode==='high'?2.5:1.75;
- const w=innerWidth,h=innerHeight,d=Math.min(window.devicePixelRatio||1,maxDpr);
- if(w===VW&&h===VH&&VS===d&&c.width===Math.round(w*d))return;
- VW=w;VH=h;VS=d;c.style.width=w+'px';c.style.height=h+'px';c.width=Math.round(w*d);c.height=Math.round(h*d);
+ const gEl=document.getElementById('game');
+ const rc=gEl?gEl.getBoundingClientRect():null;
+ const w=Math.max(1,Math.round((rc&&rc.width>0)?rc.width:innerWidth));
+ const h=Math.max(1,Math.round((rc&&rc.height>0)?rc.height:innerHeight));
+ const d=Math.min(window.devicePixelRatio||1,maxDpr);
+ if(w===VW&&h===VH&&VS===d&&c.width===Math.round(w*d)&&c.height===Math.round(h*d))return;
+ VW=w;VH=h;VS=d;c.style.width='100%';c.style.height='100%';c.width=Math.round(w*d);c.height=Math.round(h*d);
 }
-addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));document.addEventListener('fullscreenchange',()=>setTimeout(fit,120));if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
 function startGame(t,etype){
  fit();inWorld=false;$('profile').style.display='none';$('fixObito').style.display='none';$('hint').style.display='';$('joy').style.display='none';$('ctrlWorld').style.display='none';$('ctrlBattle').style.display='flex';
  state='fight';const et=etype!==undefined?etype:0;player=fighter(t,220,-1,true);enemy=fighter(et,680,1,false);player.maxHp=player.hp=1000+pts.hp*HP_PT;bonusTurn=false;fx=[];proj=[];lights=null;act=null;blast=null;vort=[];pops=[];turnNo=0;turnTimer=45;
@@ -11658,17 +11668,163 @@ lifeItems=function(items,T){
   }
 };
 function edDrawPortal(x,y,label,col,T){
-  ctx.save();
-  const r=46+Math.sin(T*.08)*5;
-  const g=ctx.createRadialGradient(x,y,6,x,y,r);
-  g.addColorStop(0,'#fff');g.addColorStop(.5,col);g.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,r,r*.55,0,0,7);ctx.fill();
-  ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.fillStyle='#fff';
-  ctx.strokeText(label,x,y-36);ctx.fillText(label,x,y-36);ctx.restore();
+  const c=ctx, t=(T||0)*0.032, sy=0.45;
+  const isMajor=/Đảo Tổ Long|Đảo Rồng Tân Giới|Phòng Boss|Vào /.test(label||'');
+  const R=isMajor?68:58;
+  const c1=col||'#fde047';
+  const c2=(c1==='#fde047')?'#f59e0b':(c1==='#a78bfa')?'#fde047':(c1==='#fb7185')?'#fde047':(c1==='#34d399')?'#67e8f9':'#fde047';
+  const pulse=0.88+0.12*Math.sin(t*2.6);
+  c.save();
+
+  // 1. Radiant Dragon-Realm Ground Halo
+  c.save();c.translate(x,y);c.scale(1,sy);
+  const ag=c.createRadialGradient(0,0,R*0.1,0,0,R*1.65);
+  ag.addColorStop(0,c1+'66');ag.addColorStop(0.5,c2+'2e');ag.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=ag;c.beginPath();c.arc(0,0,R*1.65,0,Math.PI*2);c.fill();
+
+  // 2. Dark Jade/Obsidian Octagonal Dragon Altar Base
+  c.fillStyle='rgba(7,12,26,0.78)';
+  c.beginPath();
+  for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;const px=Math.cos(a)*R*1.12,py=Math.sin(a)*R*1.12;if(i===0)c.moveTo(px,py);else c.lineTo(px,py);}
+  c.closePath();c.fill();
+  c.strokeStyle=c2;c.lineWidth=2.4;c.globalAlpha=0.85;c.stroke();
+
+  // 3. Outer Rotating Imperial Dragon Ring + 8 Bagua Trigrams
+  c.strokeStyle=c1;c.lineWidth=3.4;c.globalAlpha=0.95;
+  c.beginPath();c.arc(0,0,R,0,Math.PI*2);c.stroke();
+  c.strokeStyle=c2;c.lineWidth=1.8;c.globalAlpha=0.82;
+  c.beginPath();c.arc(0,0,R*0.84,0,Math.PI*2);c.stroke();
+  c.save();c.rotate(t*0.7);
+  const runes=['☰','☱','☲','☳','☴','☵','☶','☷'];
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    c.strokeStyle=i%2?c1:c2;c.lineWidth=2.2;c.globalAlpha=0.88;
+    c.beginPath();c.moveTo(Math.cos(a)*R*0.84,Math.sin(a)*R*0.84);c.lineTo(Math.cos(a)*R,Math.sin(a)*R);c.stroke();
+    c.save();
+    c.translate(Math.cos(a+Math.PI/8)*R*0.92,Math.sin(a+Math.PI/8)*R*0.92);
+    c.rotate(a+Math.PI/8+Math.PI/2);
+    c.fillStyle=i%2?'#fffbeb':c1;c.font='bold '+Math.max(9,Math.round(R*0.16))+'px sans-serif';
+    c.textAlign='center';c.textBaseline='middle';
+    c.fillText(runes[i],0,0);
+    c.restore();
+  }
+  c.restore();
+
+  // 4. Counter-Rotating Hexagram (Lục Mang Long Trận) + 6 Orbiting Dragon Pearls
+  c.save();c.rotate(-t*1.15);
+  for(let k=0;k<2;k++){
+    c.strokeStyle=k===0?c2:c1;c.lineWidth=2.1;c.globalAlpha=0.88;
+    c.beginPath();
+    for(let i=0;i<3;i++){
+      const a=k*Math.PI/3+i*Math.PI*2/3;
+      const px=Math.cos(a)*R*0.74,py=Math.sin(a)*R*0.74;
+      if(i===0)c.moveTo(px,py);else c.lineTo(px,py);
+    }
+    c.closePath();c.stroke();
+  }
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI/3;
+    const ox=Math.cos(a)*R*0.74,oy=Math.sin(a)*R*0.74;
+    c.fillStyle='#ffffff';c.globalAlpha=0.95;
+    c.beginPath();c.arc(ox,oy,3.2,0,Math.PI*2);c.fill();
+    c.strokeStyle=i%2?c1:c2;c.lineWidth=1.5;c.stroke();
+  }
+  c.restore();
+
+  // 5. Swirling Inner Dragon-Pearl Core
+  c.save();c.rotate(t*2.1);
+  c.strokeStyle='#ffffff';c.lineWidth=2;c.globalAlpha=0.65;
+  for(let s=0;s<3;s++){
+    const sa=s*Math.PI*2/3;
+    c.beginPath();c.arc(0,0,R*0.52,sa,sa+0.95);c.stroke();
+  }
+  c.restore();
+  const cg=c.createRadialGradient(0,0,2,0,0,R*0.48*pulse);
+  cg.addColorStop(0,'#ffffff');cg.addColorStop(0.32,c2);cg.addColorStop(0.72,c1+'bb');cg.addColorStop(1,'rgba(0,0,0,0)');
+  c.globalAlpha=0.96;c.fillStyle=cg;
+  c.beginPath();c.arc(0,0,R*0.48*pulse,0,Math.PI*2);c.fill();
+  c.restore(); // end ellipse transform
+
+  // 6. Four Carved Dragon-Crystal Pillars (Tứ Trụ Long Tinh) + Energy Tethers
+  for(let i=0;i<4;i++){
+    const a=i*Math.PI/2+Math.PI/4;
+    const gx=x+Math.cos(a)*R*1.06, gy=y+Math.sin(a)*R*sy*1.06;
+    const bob=Math.sin(t*2.8+i*1.57)*3.5;
+    c.strokeStyle=i%2?c1:c2;c.lineWidth=1.1;c.globalAlpha=0.35;
+    c.beginPath();c.moveTo(gx,gy-18+bob);c.lineTo(x,y-(isMajor?R*0.85:R*0.45));c.stroke();
+    c.globalAlpha=1;
+    c.fillStyle='rgba(12,20,40,0.92)';c.fillRect(gx-5,gy-16,10,16);
+    c.strokeStyle=c2;c.lineWidth=1.4;c.strokeRect(gx-5,gy-16,10,16);
+    c.fillStyle=c1;c.fillRect(gx-2,gy-13,4,10);
+    c.fillStyle=i%2?c1:c2;
+    c.beginPath();c.moveTo(gx,gy-29+bob);c.lineTo(gx+5.5,gy-21+bob);c.lineTo(gx,gy-14+bob);c.lineTo(gx-5.5,gy-21+bob);c.closePath();c.fill();
+    c.fillStyle='#ffffff';c.globalAlpha=0.8;
+    c.beginPath();c.moveTo(gx,gy-27+bob);c.lineTo(gx+2.2,gy-21+bob);c.lineTo(gx,gy-18+bob);c.lineTo(gx-2.2,gy-21+bob);c.closePath();c.fill();
+    c.globalAlpha=1;
+  }
+
+  // 7. Ascending Celestial Dragon Light Pillar + Energy Motes
+  const beamH=isMajor?R*1.72:R*1.22;
+  const bg=c.createLinearGradient(x,y,x,y-beamH);
+  bg.addColorStop(0,c1+'55');bg.addColorStop(0.5,c2+'2a');bg.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=bg;
+  c.beginPath();c.moveTo(x-R*0.48,y);c.lineTo(x-R*0.26,y-beamH);c.lineTo(x+R*0.26,y-beamH);c.lineTo(x+R*0.48,y);c.closePath();c.fill();
+
+  for(let m=0;m<8;m++){
+    const p=(t*0.58+m/8)%1;
+    const ang=m*1.57+t*1.8;
+    const mx=x+Math.cos(ang)*R*(0.46-p*0.22);
+    const my=y-p*beamH;
+    c.globalAlpha=Math.sin(p*Math.PI)*0.95;
+    c.fillStyle=m%2?'#ffffff':c2;
+    const sz=m%3===0?4.5:3.2;
+    c.fillRect(Math.round(mx-sz/2),Math.round(my-sz/2),sz,sz);
+  }
+  c.globalAlpha=1;
+
+  // 8. Hovering Celestial Dragon Gate Portal Ring
+  if(isMajor){
+    const gy=y-R*0.86;
+    const vg=c.createRadialGradient(x,gy,4,x,gy,R*0.64);
+    vg.addColorStop(0,'#ffffff');vg.addColorStop(0.3,c2+'f0');vg.addColorStop(0.68,c1+'aa');vg.addColorStop(1,'rgba(0,0,0,0)');
+    c.fillStyle=vg;c.beginPath();c.ellipse(x,gy,R*0.46*pulse,R*0.66*pulse,0,0,Math.PI*2);c.fill();
+    c.strokeStyle=c2;c.lineWidth=3.0;c.beginPath();c.ellipse(x,gy,R*0.45,R*0.64,0,0,Math.PI*2);c.stroke();
+    c.strokeStyle=c1;c.lineWidth=1.8;c.setLineDash([7,4]);c.lineDashOffset=-t*34;
+    c.beginPath();c.ellipse(x,gy,R*0.54,R*0.73,0,0,Math.PI*2);c.stroke();
+    c.setLineDash([]);
+    const cyTop=gy-R*0.68;
+    c.fillStyle=c2;c.beginPath();c.moveTo(x,cyTop-9);c.lineTo(x+7,cyTop);c.lineTo(x,cyTop+6);c.lineTo(x-7,cyTop);c.closePath();c.fill();
+    c.fillStyle='#ffffff';c.beginPath();c.arc(x,cyTop-1,2.4,0,Math.PI*2);c.fill();
+  }
+
+  // 9. Imperial Dragon Plaque Label
+  if(label){
+    c.font='800 13px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+    const tw=Math.max(146,c.measureText(label).width+30);
+    const ly=y-(isMajor?R*1.76:R*1.12);
+    c.fillStyle='rgba(8,13,28,0.9)';
+    c.beginPath();if(c.roundRect)c.roundRect(x-tw/2,ly-14,tw,28,9);else c.rect(x-tw/2,ly-14,tw,28);c.fill();
+    c.strokeStyle=c2;c.lineWidth=2;c.stroke();
+    c.strokeStyle=c1;c.lineWidth=1;
+    c.beginPath();if(c.roundRect)c.roundRect(x-tw/2+2.5,ly-11.5,tw-5,23,7);else c.rect(x-tw/2+2.5,ly-11.5,tw-5,23);c.stroke();
+    for(const sx of [-1,1]){
+      const dx=x+sx*(tw/2+2);
+      c.fillStyle=c2;c.beginPath();c.moveTo(dx,ly-4);c.lineTo(dx+4*sx,ly);c.lineTo(dx,ly+4);c.lineTo(dx-3*sx,ly);c.closePath();c.fill();
+    }
+    c.fillStyle='#fffbeb';c.fillText(label,x,ly+0.5);
+  }
+  c.restore();
 }
 function edDrawSign(x,y,txt){
-  ctx.save();ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.fillStyle='#ffe6a8';
-  ctx.strokeText(txt,x,y);ctx.fillText(txt,x,y);ctx.restore();
+  const c=ctx;
+  c.save();
+  c.font='700 13px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+  const tw=Math.max(130,c.measureText(txt).width+24);
+  c.fillStyle='rgba(10,16,32,0.82)';
+  c.beginPath();if(c.roundRect)c.roundRect(x-tw/2,y-13,tw,26,8);else c.rect(x-tw/2,y-13,tw,26);c.fill();
+  c.strokeStyle='rgba(253,224,71,0.65)';c.lineWidth=1.5;c.stroke();
+  c.fillStyle='#fef3c7';c.fillText(txt,x,y+0.5);
+  c.restore();
 }
 
 const _caEd=calcAction;
@@ -23221,7 +23377,7 @@ function drawBangHoaLongVuVFX(c, dr, t) {
     enterPhsZone(zId,sx,sy,true);
     _gW().x=P.x;_gW().y=P.y;
     if(typeof camP==='object'&&camP){camP.x=P.x;camP.y=P.y}
-    fade=35;coins=[];floats=[];waves=[];actKey='';
+    fade=35;coins=[];floats=[];waves=[];actKey='';try{$('actBtn').style.display='none'}catch(e){}
     syncProxies();_phsSyncWidget();_phsSyncBossHud();
     if(typeof fit==='function')try{fit()}catch(e){}
     save();refreshHud();
@@ -23592,10 +23748,10 @@ function drawBangHoaLongVuVFX(c, dr, t) {
 
   // 2b) Băng Hỏa Long Vũ & Phượng Hoàng Sơn Mob Skill VFX (Geysers, Crystal Prisons, Fissures, Meteors!)
   for (const dr of state.dragons) drawBangHoaLongVuVFX(ctx, dr, state.t);
-  drawMobVfx(ctx, state.t);
+  if (isPhsMap(cur)) drawMobVfx(ctx, state.t);
 
-  // 2c) Đại Tế Đàn Phượng Hoàng ở trung tâm Khu 3 (Hiến tế 2 lễ vật Tinh Anh để triệu hồi Boss)
-  if (state.curZone === 3 && (!B || !B.alive)) {
+  // 2c) Đại Tế Đàn Phượng Hoàng ở trung tâm Khu 3 (chỉ vẽ khi đang ở phs_z3)
+  if (cur === 'phs_z3' && state.curZone === 3 && (!B || !B.alive)) {
     const ready = hasAllPhsOfferings();
     const rit = state.summonRitual;
     const pulse = Math.sin(state.t * 3.5) * 4;
@@ -23644,11 +23800,11 @@ function drawBangHoaLongVuVFX(c, dr, t) {
   }
 
   // 3) Ground Warning / Channel Zones (5s swap & 10s ultimate)
-  if (state.curZone === 3 && B && B.alive) drawChannelGroundZone(ctx, B, state.t);
+  if (cur === 'phs_z3' && state.curZone === 3 && B && B.alive) drawChannelGroundZone(ctx, B, state.t);
   if (P.artActive) drawChannelGroundZone(ctx, P, state.t);
 
   // Boss claw lunge telegraph line
-  if (state.curZone === 3 && B && B.alive && B.telegraph) {
+  if (cur === 'phs_z3' && state.curZone === 3 && B && B.alive && B.telegraph) {
     const tg = B.telegraph;
     ctx.save();
     ctx.globalAlpha = 0.72;
@@ -23657,8 +23813,8 @@ function drawBangHoaLongVuVFX(c, dr, t) {
     ctx.restore();
   }
 
-  // 4) Loot Orbs on Ground
-  for (const lt of state.loots) {
+  // 4) Loot Orbs on Ground (chỉ vẽ trong Phượng Hoàng Sơn)
+  if (isPhsMap(cur)) for (const lt of state.loots) {
     const by = lt.y + Math.sin(lt.bob) * 5;
     const isArt = lt.kind === 'baothuat';
     if (isArt) {
@@ -23956,7 +24112,7 @@ function drawBangHoaLongVuVFX(c, dr, t) {
     if(!isPhsMap(cur))return null;
     const z=PHS_ZONES[state.curZone];if(!z||!z.portals)return null;
     for(const pt of z.portals){
-      if(Math.hypot(_gW().x-pt.x,_gW().y-pt.y)<120)return pt;
+      if(Math.hypot(_gW().x-pt.x,_gW().y-pt.y)<105)return pt;
     }
     return null;
   }
@@ -24073,7 +24229,7 @@ window.__PHS=PHS;
 window.phsLeaveToTown=function(){
   if(typeof ASC!=='undefined'&&ASC&&ASC.done){ASC.w='vuitown';try{ascStore()}catch(e){}}
   cur='vuitown';W.x=4150;W.y=1140;W.dir='down';
-  fade=35;coins=[];floats=[];waves=[];actKey='';
+  fade=35;coins=[];floats=[];waves=[];actKey='';try{$('actBtn').style.display='none'}catch(e){}
   PHS.syncWidget();PHS.syncBossHud();save();refreshHud();
   /* zoneBanner handles area arrival display */
 };
