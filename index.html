@@ -2101,7 +2101,7 @@ function renderGuideHtml(){
    +'<li><b>Đền Thiên Thần (phía Đông Đồng Cỏ):</b> Nhặt Vật Chất Thiên Thần đổi Cánh bay, lên Bắc vào <b>🥋 Khu Tập Luyện</b>, sang Đông vào <b>Đấu Trường 1v1</b>, vào <b>⚔ Map Thánh Kiếm (Erza)</b>, hoặc qua Truyền Tống Trận tới <b>🐉 Đảo Rồng</b> săn 5 Boss Rồng mở khóa cấp &amp; nuôi Rồng.</li></ul>')
    +card('✨ Thế Giới 2 (Sau Khi Phi Thăng)','<ul>'
    +'<li><b>Làng Xà Ngự:</b> Hạ Boss <b>Mãng Xà</b> (mở mốc 201 → 706) rồi hạ <b>Bạch Xà Vương</b> (mở tới 2.800 &amp; nhận <b>Bình Hồ Lô</b>).</li>'
-   +'<li><b>Thị Trấn Niềm Vui &amp; Tân Đảo Rồng:</b> Gặp <b>Thiên Sứ Lam / Bạch</b> (hoặc mở <b>🎁 Sự kiện → 🪽 Cánh</b>) đổi <b>Cánh Thiên Thần</b>, mở Chợ Phía Đông (gặp <b>Tiểu Nhãn</b> &amp; mua <b>⚡ Lôi Đình Kích</b> tại Tiệm Vũ Khí), vào <b>Tân Đảo Rồng</b> (Thiên Hà Thương Long Vương mở 2.800 → 4.000; Cửu Tiêu Tiên Long Vương mở 5.500 → 7.500), lên Bắc sang <b>🌊 Hồ Niềm Vui → 🐑 Làng Cừu / 🦌 Rừng Thần (Hươu Tinh mở 4.000 → 5.500)</b>.</li>'
+   +'<li><b>Thị Trấn Niềm Vui &amp; Tân Đảo Rồng:</b> Gặp <b>Thiên Sứ Lam / Bạch</b> (hoặc mở <b>🎁 Sự kiện → 🪽 Cánh</b>) đổi <b>Cánh Thiên Thần</b>, mở Chợ Phía Đông (gặp <b>Tiểu Nhãn</b> &amp; mua <b>⚡ Lôi Đình Kích</b> tại Tiệm Vũ Khí), vào <b>Tân Đảo Rồng</b> (Thiên Hà Thương Long Vương mở 2.800 → 4.000; Cửu Tiêu Tiên Long Vương mở 5.500 → 7.500), lên Bắc sang <b>🌊 Hồ Niềm Vui → 🐑 Nông Trại / 🦌 Rừng Thần (Hươu Tinh mở 4.000 → 5.500)</b> — thu thập <b>☀ Tinh Thể Thái Dương</b> (+1–2 ☀ Năng lượng mặt trời, hồi 15s) tại bờ Hồ &amp; Nông Trại, hoặc săn ở Phượng Hoàng Sơn K1/Boss và ngưng tụ tại 🔥 Hỏa Thần.</li>'
    +'<li><b>🔥❄️ Phượng Hoàng Sơn (Lv 4.000–5.500):</b> Vào <b>🔨 Lò Rèn</b> gặp <b>🔥 Hỏa Thần</b> đổi <b>1 Long Châu Tiên Phẩm + 80 Vật Chất Thiên Thần + 25 Tiên Thạch Hạ</b> để mở vĩnh viễn Truyền Tống Trận (vào qua Hỏa Thần, Chợ Phía Đông hoặc Dịch chuyển nhanh 🌀).</li>'
    +'<li><b>🌊 Bắc Minh Hải Vực (Lv 5.001–9.999):</b> Từ bờ Đông <b>Hồ Niềm Vui</b>, mua thuyền tại <b>Xưởng Thuyền Bắc Minh</b> (hoặc đeo Cánh / cưỡi Rồng) để ra khơi chinh phục Côn Bằng.</li></ul>');
  }else if(gdSec==='sea'){
@@ -3139,6 +3139,97 @@ function drawPlayerFront(T){const _sh=pbGet('shd');if(_sh&&_sh.shd>0&&P.dead<=0)
   const w=112,bx=x-w/2,by=y-182-rideOff(),r=Math.max(0,P.hp/P.maxHp);
   ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#fff';
   ctx.fillStyle='#bfe9ff';ctx.strokeText(names[lead],x,by-5);ctx.fillText(names[lead],x,by-5);let bo=0;if(isAdmin()){ctx.fillStyle='#ff4d4d';ctx.strokeText('Admin',x,by-21);ctx.fillText('Admin',x,by-21);bo=16}else if(bdOwn&&bdWear){ctx.fillStyle='#6fe58a';ctx.strokeText('🏅 Bạc Thủ',x,by-21);ctx.fillText('🏅 Bạc Thủ',x,by-21);bo=16}if(chatB.t>0)bubble(x,by-22-bo,chatB.txt)}
+window._VFX = window._VFX || {
+  star(c, x, y, r, col, rot, al) {
+    if (r <= 0.5) return;
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.globalAlpha = al === undefined ? 0.9 : al;
+    c.translate(x, y);
+    if (rot) c.rotate(rot);
+    c.fillStyle = col || '#fef08a';
+    c.beginPath();
+    c.moveTo(0, -r); c.lineTo(r * 0.24, -r * 0.24);
+    c.lineTo(r, 0); c.lineTo(r * 0.24, r * 0.24);
+    c.lineTo(0, r); c.lineTo(-r * 0.24, r * 0.24);
+    c.lineTo(-r, 0); c.lineTo(-r * 0.24, -r * 0.24);
+    c.closePath(); c.fill();
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.arc(0, 0, Math.max(1.2, r * 0.28), 0, Math.PI * 2); c.fill();
+    c.restore();
+  },
+  bloom(c, x, y, rx, ry, col, al) {
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.globalAlpha = al === undefined ? 0.35 : al;
+    c.translate(x, y);
+    c.scale(1, ry / Math.max(1, rx));
+    const g = c.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.32, col || '#fde047');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g;
+    c.beginPath(); c.arc(0, 0, rx, 0, Math.PI * 2); c.fill();
+    c.restore();
+  },
+  runeSeal(c, x, y, rx, ry, t, col1, col2, al, pts) {
+    const n = pts || 6;
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.globalAlpha = (al === undefined ? 0.85 : al) * 0.32;
+    this.bloom(c, x, y, rx * 1.15, ry * 1.15, col1, (al === undefined ? 0.85 : al) * 0.34);
+    c.globalAlpha = al === undefined ? 0.85 : al;
+    c.strokeStyle = col1; c.lineWidth = 2.2;
+    c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = col2; c.lineWidth = 1.5;
+    c.setLineDash([8, 6]); c.lineDashOffset = -t * 18;
+    c.beginPath(); c.ellipse(x, y, rx * 0.78, ry * 0.78, 0, 0, Math.PI * 2); c.stroke();
+    c.setLineDash([]);
+    // Counter-rotating sacred star polygon
+    c.globalAlpha = (al === undefined ? 0.85 : al) * 0.65;
+    c.strokeStyle = col2; c.lineWidth = 1.3;
+    c.beginPath();
+    for (let i = 0; i <= n; i++) {
+      const a = t * 1.1 + (i * 2 % n) * (Math.PI * 2 / n);
+      const px = x + Math.cos(a) * rx * 0.86, py = y + Math.sin(a) * ry * 0.86;
+      i ? c.lineTo(px, py) : c.moveTo(px, py);
+    }
+    c.stroke();
+    // Orbiting luminous stars & rising spirit motes
+    for (let i = 0; i < n; i++) {
+      const a = t * 1.65 + i * (Math.PI * 2 / n);
+      const sx = x + Math.cos(a) * rx, sy = y + Math.sin(a) * ry;
+      const pulse = 3.5 + Math.sin(t * 6 + i * 1.7) * 1.6;
+      this.star(c, sx, sy, pulse, i % 2 ? col2 : col1, t * 2 + i, (al === undefined ? 0.85 : al) * 0.9);
+      const lift = ((t * 28 + i * 19) % 44);
+      const ma = (1 - lift / 44) * 0.75 * (al === undefined ? 0.85 : al);
+      const mx = x + Math.cos(a * 1.3 + i) * rx * 0.62;
+      const my = y + Math.sin(a * 1.3 + i) * ry * 0.55 - lift;
+      c.globalAlpha = ma;
+      c.fillStyle = i % 2 ? '#ffffff' : col2;
+      c.beginPath(); c.arc(mx, my, 1.8, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  },
+  weaponShimmer(c, x0, x1, y, t, col1, col2) {
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    const u = ((t * 0.032) % 1.4) - 0.2;
+    if (u >= 0 && u <= 1) {
+      const gx = x0 + (x1 - x0) * u;
+      this.bloom(c, gx, y, 22, 10, col1, 0.55);
+      this.star(c, gx, y, 7.5, col2 || '#ffffff', t * 0.09, 0.9);
+    }
+    for (let i = 0; i < 3; i++) {
+      const f = (i + 0.5) / 3;
+      const sx = x0 + (x1 - x0) * f + Math.sin(t * 0.14 + i * 2.1) * 8;
+      const sy = y + Math.cos(t * 0.18 + i * 1.9) * 11;
+      const sr = 2.6 + Math.sin(t * 0.24 + i * 2.3) * 1.8;
+      if (sr > 1.2) this.star(c, sx, sy, sr, i % 2 ? col2 : col1, t * 0.08 + i, 0.82);
+    }
+    c.restore();
+  }
+};
 function drawSlash(s){
   const p=s.t/s.dur,al=Math.max(0,1-p*p),a=s.a;ctx.save();ctx.globalAlpha=al;ctx.lineCap='round';ctx.lineJoin='round';
   if(s.kind==='tlong'){drawTlongSlash(s,p,a);ctx.restore();return}
@@ -3164,6 +3255,14 @@ function drawSlash(s){
   else if(s.kind==='gold'){for(const [col,lw,k] of [['#ffb000',16,.6],['#ffcf3a',11,.74],['#fff6c2',4,.86]]){ctx.strokeStyle=col;ctx.lineWidth=lw*(1-p*.5);ctx.beginPath();ctx.arc(0,0,s.range*k,-1+p*.6,1*Math.min(1,p*2+.35));ctx.stroke()}ctx.fillStyle='#fff3a8';for(let i=0;i<7;i++){const an=-.9+i*.3,rr=s.range*(.55+p*.45);ctx.save();ctx.rotate(an);ctx.translate(rr,0);ctx.rotate(p*5+i);ctx.fillRect(-4,-4,8,8);ctx.restore()}}
   else if(s.kind==='light'){const R=30+p*100,g=ctx.createRadialGradient(s.range*.5,0,2,s.range*.5,0,R);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.5,'rgba(190,225,255,.6)');g.addColorStop(1,'rgba(190,225,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.range*.5,0,R,0,7);ctx.fill()}
   else if(s.kind==='punch'){ctx.strokeStyle='#ffb36b';ctx.lineWidth=12*(1-p*.5);ctx.beginPath();ctx.arc(0,0,s.range*.6,-.7,.7*Math.min(1,p*2+.4));ctx.stroke();ctx.strokeStyle='#fff3d0';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,s.range*.7,-.5,.5*Math.min(1,p*2+.4));ctx.stroke()}
+  if(window._VFX){
+    const scMap={liem:'#c4b5fd',iron:'#bae6fd',wind:'#6ee7b7',volt:'#a78bfa',dragon:'#fde047',gold:'#fef08a',light:'#e0f2fe',punch:'#fdba74'};
+    const sc=scMap[s.kind]||'#fef08a';
+    const arcR=s.range*(.68+p*.18), tipA=Math.min(1,p*2+.3)*.85;
+    _VFX.bloom(ctx,Math.cos(tipA)*arcR,Math.sin(tipA)*arcR,26*(1-p*.4),26*(1-p*.4),sc,al*.55);
+    _VFX.star(ctx,Math.cos(tipA)*arcR,Math.sin(tipA)*arcR,(10+s.range*.04)*(1-p*.35),sc,p*4,al);
+    for(let i=0;i<3;i++){const ma=-.8+i*.75+p*.4,mr=s.range*(.58+.14*i+p*.12);_VFX.star(ctx,Math.cos(ma)*mr,Math.sin(ma)*mr,4.5*(1-p*.5),'#ffffff',p*5+i,al*.85)}
+  }
   ctx.restore()}
 function rLight(x,y,n){const b=[];for(let i=0;i<n;i++){const x0=(Math.random()-.5)*220,y0=-480,ex=(Math.random()-.5)*50,p=[[x0,y0]];for(let k=1;k<=9;k++){const q=k/9;p.push([x0+(ex-x0)*q+(k<9?(Math.random()-.5)*60:0),y0+(60-y0)*q])}b.push(p)}vfx.push({x,y,t:0,dur:28,k:'rl',b});shake=Math.max(shake,8)}
 function drawVortex(v){if(v.k==='pv'){const p=v.t/v.dur;ctx.save();ctx.globalAlpha=Math.max(0,1-p);ctx.shadowColor=v.c;ctx.shadowBlur=18;ctx.strokeStyle=v.c;ctx.lineCap='round';
@@ -3190,7 +3289,9 @@ function combatOver(T){
     if(a.t<a.delay){const p=a.t/Math.max(1,a.delay);ctx.fillStyle=`rgba(${col},${.12+.18*p})`;ctx.strokeStyle=`rgba(${col},.9)`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(a.x,a.y,a.r,a.r*.6,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=`rgba(${col},.4)`;ctx.beginPath();ctx.ellipse(a.x,a.y,a.r*p,a.r*.6*p,0,0,7);ctx.fill();continue}
     const q=(a.t-a.delay)/a.dur;
     if(a.kind==='sun'){const al=Math.min(1,(1-q)*3),w=a.r*(.55+.12*Math.sin(T*.7)),g=ctx.createLinearGradient(0,a.y-900,0,a.y);g.addColorStop(0,'rgba(255,240,170,0)');g.addColorStop(.4,'rgba(255,236,150,.9)');g.addColorStop(1,'rgba(255,255,255,1)');
-      ctx.globalAlpha=al;ctx.fillStyle=g;ctx.fillRect(a.x-w,a.y-900,w*2,900);ctx.fillStyle='#fff';ctx.fillRect(a.x-w*.35,a.y-900,w*.7,900);const gg=ctx.createRadialGradient(a.x,a.y,4,a.x,a.y,a.r*1.2);gg.addColorStop(0,'rgba(255,250,200,.95)');gg.addColorStop(1,'rgba(255,220,100,0)');ctx.fillStyle=gg;ctx.beginPath();ctx.ellipse(a.x,a.y,a.r*1.2,a.r*.75,0,0,7);ctx.fill();ctx.globalAlpha=1}
+      ctx.globalAlpha=al;ctx.fillStyle=g;ctx.fillRect(a.x-w,a.y-900,w*2,900);ctx.fillStyle='#fff';ctx.fillRect(a.x-w*.35,a.y-900,w*.7,900);const gg=ctx.createRadialGradient(a.x,a.y,4,a.x,a.y,a.r*1.3);gg.addColorStop(0,'rgba(255,255,235,.98)');gg.addColorStop(1,'rgba(255,210,80,0)');ctx.fillStyle=gg;ctx.beginPath();ctx.ellipse(a.x,a.y,a.r*1.3,a.r*.78,0,0,7);ctx.fill();
+      if(window._VFX){_VFX.runeSeal(ctx,a.x,a.y,a.r*1.05,a.r*.6,T*.04,'#fde047','#ffffff',al*.85,8);_VFX.star(ctx,a.x,a.y-10,26*al,'#fef08a',T*.05,al)}
+      ctx.globalAlpha=1}
     else if(a.kind==='divine'){const al=Math.max(0,1-q),cx=a.x,cy=a.y;ctx.save();ctx.globalAlpha=al;ctx.lineCap='round';const L=540,ang=-1.05+a.sa,dx=Math.cos(ang)*L/2,dy=Math.sin(ang)*L/2;
       for(const [w,c] of [[50,'rgba(255,20,40,.5)'],[28,'#ff2a3a'],[10,'#fff']]){ctx.strokeStyle=c;ctx.lineWidth=w*(1-q*.5);ctx.beginPath();ctx.moveTo(cx-dx,cy-60-dy);ctx.lineTo(cx+dx,cy-60+dy);ctx.stroke()}
       const R=a.r*(.4+q*1.1);ctx.strokeStyle='#ff3a4a';ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(cx,cy,R,R*.6,0,0,7);ctx.stroke();ctx.strokeStyle='#220008';ctx.lineWidth=5;for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(cx+i*18,cy);ctx.lineTo(cx+i*55,cy+22+Math.abs(i)*8);ctx.stroke()}ctx.restore()}
@@ -3209,7 +3310,7 @@ function combatOver(T){
     for(const [k,col,bl] of [[1,'#ff1a2e',22],[.38,'#fff',0]]){ctx.shadowColor='#f00';ctx.shadowBlur=bl;ctx.fillStyle=col;ctx.beginPath();const up=[],dn=[];
       for(let i=0;i<=N;i++){const q=tl+(h-tl)*i/N,[px,py]=PT(q),w=Math.sin(Math.PI*i/N)*mw*k*(1-p*.4);up.push([px+nx*w,py+ny*w]);dn.push([px-nx*w*.25,py-ny*w*.25])}
       up.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));dn.reverse().forEach(([x,y])=>ctx.lineTo(x,y));ctx.fill()}
-    if(p<.5){const [hx,hy]=PT(h);ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(hx,hy,5,0,7);ctx.fill()}ctx.restore()}
+    if(p<.55){const [hx,hy]=PT(h);ctx.shadowBlur=0;if(window._VFX){_VFX.bloom(ctx,hx,hy,24,24,'#ff3a4a',.65);_VFX.star(ctx,hx,hy,s.big?16:11,'#fff1f2',p*6,1)}else{ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(hx,hy,5,0,7);ctx.fill()}}ctx.restore()}
   for(const s of slashes)drawSlash(s);
   for(const v of vfx)drawVortex(v)}
 function combatScreen(){
@@ -3896,6 +3997,7 @@ function drawRideSword(x,y,dir,T,mv){
  ctx.fillStyle='#e3a92a';ctx.strokeStyle='#5a3a08';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-44,-4);ctx.quadraticCurveTo(-52,-24,-40,-30);ctx.quadraticCurveTo(-36,-16,-30,-8);ctx.lineTo(-30,8);ctx.quadraticCurveTo(-36,16,-40,30);ctx.quadraticCurveTo(-52,24,-44,4);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle='#ff3a2a';ctx.beginPath();ctx.arc(-40,0,4,0,7);ctx.fill();
  ctx.fillStyle='#4a1810';ctx.fillRect(-66,-4,24,8);ctx.fillStyle='#e3a92a';ctx.beginPath();ctx.arc(-68,0,6,0,7);ctx.fill();
+ if(window._VFX){_VFX.bloom(ctx,28,0,58,20,'#ff8c2a',.28);_VFX.weaponShimmer(ctx,-35,90,0,T,'#ffb030','#fef08a')}
  ctx.restore()}
 
 function drawDragonHead(x,y,ang,sc,T){
@@ -4011,6 +4113,7 @@ function drawTripleSword(x,y,dir,T,mv){
  ctx.fillStyle='#eaf3ff';ctx.strokeStyle='#4a628f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-44,-4);ctx.quadraticCurveTo(-52,-22,-42,-28);ctx.quadraticCurveTo(-36,-16,-30,-8);ctx.lineTo(-30,8);ctx.quadraticCurveTo(-36,16,-42,28);ctx.quadraticCurveTo(-52,22,-44,4);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle='#4fd0ff';ctx.beginPath();ctx.arc(-39,0,4,0,7);ctx.fill();
  ctx.fillStyle='#243656';ctx.fillRect(-64,-4,22,8);ctx.fillStyle='#eaf3ff';ctx.strokeStyle='#4a628f';ctx.beginPath();ctx.arc(-66,0,6,0,7);ctx.fill();ctx.stroke();
+ if(window._VFX){_VFX.bloom(ctx,26,0,64,26,'#7dd3fc',.28);_VFX.weaponShimmer(ctx,-30,94,0,T,'#38bdf8','#ffffff')}
  ctx.restore()}
 {const _d1=drawRideSword;drawRideSword=function(x,y,dir,T,mv,w){w?drawTripleSword(x,y,dir,T,mv):_d1(x,y,dir,T,mv)}}
 const _cloudSpr={};
@@ -4141,10 +4244,10 @@ let rawSwords=0,forgePts=0,forgeSt=null,forgeFail=0,hdkPity=0,solarE=0;
 const FORGE_NEED=20,FG_RATES=[95,85,75,65,55,45,35],FG_PITY=20,SWV={0:1,1:2,2:5,3:10,4:25};
 ACTM.smith=['sword','Thợ rèn'];ACTM.fgod=['sword','Hỏa Thần'];ACTM.anvil=['hammer','Rèn kiếm'];ACTM.enterForge=['flag','Nhà rèn'];
 MAPD.forge={w:1400,h:900};BFLY.forge=[];
-SOL.forge=[{x1:810,x2:990,y1:300,y2:372},{c:1,x:400,y:345,r:34},{c:1,x:600,y:520,r:34},{x1:1090,x2:1290,y1:100,y2:215}];
+SOL.forge=[{x1:844,x2:956,y1:324,y2:372},{c:1,x:400,y:345,r:34},{c:1,x:600,y:520,r:34},{x1:1090,x2:1290,y1:100,y2:215}];
 function forgeAction(){
  if(cur==='village'&&Math.hypot(W.x-250,W.y-372)<110)return{k:'enterForge',l:'🔨 Vào Nhà Rèn'};
- if(cur==='forge'){if(Math.hypot(W.x-400,W.y-345)<130)return{k:'smith'};if(Math.hypot(W.x-600,W.y-520)<130)return{k:'fgod'};if(Math.hypot(W.x-900,W.y-395)<140)return{k:'anvil'}}
+ if(cur==='forge'){if(Math.hypot(W.x-400,W.y-345)<130)return{k:'smith'};if(Math.hypot(W.x-600,W.y-520)<130)return{k:'fgod'};if(Math.hypot(W.x-900,W.y-376)<115)return{k:'anvil'}}
  return null}
 function forgeGo(n,from){
  if(n==='forge'){cur='forge';W.x=700;W.y=760;W.dir='up'}else{cur='village';W.x=250;W.y=410;W.dir='down'}
@@ -4170,10 +4273,10 @@ function mkForgeGround(){const w=1400,h=900,c=document.createElement('canvas');c
  g.fillStyle='#c9b48a';g.fillRect(640,850,120,50);
  g.strokeStyle='#00000066';g.lineWidth=80;g.strokeRect(0,0,w,h);return c}
 function drawForgeTable(T){const x=900,y=372;
- ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(x,y+6,110,16,0,0,7);ctx.fill();
- ctx.fillStyle='#5a3a1a';ctx.fillRect(x-84,y-40,12,40);ctx.fillRect(x+72,y-40,12,40);ctx.fillStyle='#8a5a2b';ctx.fillRect(x-90,y-72,180,34);ctx.fillStyle='#a8743a';ctx.fillRect(x-90,y-72,180,8);
- ctx.fillStyle='#3a3f4a';ctx.fillRect(x-46,y-96,92,24);ctx.beginPath();ctx.moveTo(x-46,y-96);ctx.lineTo(x-78,y-88);ctx.lineTo(x-46,y-80);ctx.fill();ctx.fillStyle='#5a606c';ctx.fillRect(x-46,y-96,92,5);
- ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#ffe6a8';ctx.strokeText('🔨 Bàn Rèn',x,y-124);ctx.fillText('🔨 Bàn Rèn',x,y-124)}
+ ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(x,y+4,68,11,0,0,7);ctx.fill();
+ ctx.fillStyle='#5a3a1a';ctx.fillRect(x-50,y-26,8,26);ctx.fillRect(x+42,y-26,8,26);ctx.fillStyle='#8a5a2b';ctx.fillRect(x-56,y-46,112,22);ctx.fillStyle='#a8743a';ctx.fillRect(x-56,y-46,112,5);
+ ctx.fillStyle='#3a3f4a';ctx.fillRect(x-29,y-61,58,15);ctx.beginPath();ctx.moveTo(x-29,y-61);ctx.lineTo(x-48,y-56);ctx.lineTo(x-29,y-51);ctx.fill();ctx.fillStyle='#5a606c';ctx.fillRect(x-29,y-61,58,3);
+ ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.fillStyle='#ffe6a8';ctx.strokeText('🔨 Bàn Rèn',x,y-80);ctx.fillText('🔨 Bàn Rèn',x,y-80)}
 function drawFurnace(T){const x=1190,y=215;
  ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(x,y+4,110,14,0,0,7);ctx.fill();
  ctx.fillStyle='#6a6e78';ctx.fillRect(x-100,y-130,200,130);ctx.fillStyle='#82868f';ctx.fillRect(x-100,y-130,200,10);
@@ -4242,7 +4345,7 @@ function renderFireGod(){
   const nL=fgCount('Hỏa Long Kiếm'),nS=fgCount('Kiếm Của Satan');
   const req=[['🐉 Hỏa Long Kiếm',nL,1],['🗡 Kiếm Của Satan',nS,1],['☀ Năng lượng mặt trời',solarE,FG_COST.solar],['💠 Linh thạch ('+ltTxt(FG_COST.gold)+')',gold,FG_COST.gold]];
   const ok=req.every(r=>r[1]>=r[2]);
-  body=`<div style="color:#c4c9dc;font-size:13px;text-align:center;width:min(420px,92%)">"Ngọn Chân Hỏa của ta đủ sức nung chảy cả tinh thiết thượng cổ! Mang đủ kỳ vật tới đây, ta sẽ tôi luyện <b style="color:#ffb02e">Hỏa Long Kiếm</b> lột xác thành <b style="color:#ff5a3a">Hỏa Thần Kiếm</b> (+82% sát thương)."<br><small>Đập băng ở map Băng có 70% nhận 1 ☀ Năng lượng mặt trời.</small></div><div style="width:min(420px,92%);display:flex;flex-direction:column;gap:6px">${mkRows(req)}</div><div class="crow"><button onclick="fgExchange()" ${ok?'':'disabled'}>🔥 Đổi Hỏa Thần Kiếm</button><button onclick="closePanel()">Đóng</button></div>`;
+  body=`<div style="color:#c4c9dc;font-size:13px;text-align:center;width:min(420px,92%)">"Ngọn Chân Hỏa của ta đủ sức nung chảy cả tinh thiết thượng cổ! Mang đủ kỳ vật tới đây, ta sẽ tôi luyện <b style="color:#ffb02e">Hỏa Long Kiếm</b> lột xác thành <b style="color:#ff5a3a">Hỏa Thần Kiếm</b> (+95% sát thương)."<br><small>Map 1: đập băng ở map Băng (70% +1☀). Map 2: hấp thu ☀ Tinh Thể Thái Dương ở Hồ/Nông Trại Niềm Vui, săn Phượng Hoàng Sơn hoặc ngưng tụ bên dưới.</small></div><div style="width:min(420px,92%);display:flex;flex-direction:column;gap:6px">${mkRows(req)}</div><div class="crow"><button onclick="fgExchange()" ${ok?'':'disabled'}>🔥 Đổi Hỏa Thần Kiếm</button><button onclick="closePanel()">Đóng</button></div>`;
  }else if(fgTab==='nn'){
   const ED=window.__ED||{blood:0,bone:0};
   const req=[['🐉 Thiên Long Kiếm',fgCount('Thiên Long Kiếm'),1],['⚡ Tử Điện Kiếm',fgCount('Tử Điện Kiếm'),1],['🩸 Long Huyết',ED.blood||0,25],['🦴 Long Cốt',ED.bone||0,25],['☀ Năng lượng mặt trời',solarE,60],['✧ Tiên Thạch Hạ Phẩm',ttTotalHa(),10]];
@@ -4258,8 +4361,15 @@ function renderFireGod(){
    body=`<div style="color:#c4c9dc;font-size:13px;text-align:center;width:min(420px,92%)">"Trao đổi đủ nguyên liệu để ta khai mở <b style="color:#fb923c">Truyền Tống Trận Phượng Hoàng Sơn</b> (mở <b>vĩnh viễn</b> tại Thế Giới 2 • Lv 4000–5500)."${!isW2?'<br><b style="color:#fda4af">⚠ Cần Phi Thăng lên Thế Giới 2 (Map 2) trước!</b>':''}</div><div style="width:min(420px,92%);display:flex;flex-direction:column;gap:6px">${mkRows(req)}</div><div class="crow"><button onclick="fgUnlockPhsPortal()" ${ok?'':'disabled'}>🌀 Mở Truyền Tống Trận Vĩnh Viễn</button><button onclick="closePanel()">Đóng</button></div>`;
   }
  }
- $('train').innerHTML=`<h2 style="color:#ff9a5a;margin:0">🔥 HỎA THẦN</h2>`+tabs+body;
+ const solBar=`<div class="row" style="width:min(420px,92%);border-color:#f59e0b;background:rgba(120,53,15,.22)"><div style="flex:1"><b style="color:#fde047">☀ Ngưng Tụ Thái Dương</b><br><small style="color:#fde68a">Đang có: <b>${solarE.toLocaleString('vi-VN')}</b> ☀ · Map 2: hấp thu Tinh Thể Thái Dương (Hồ/Nông Trại Niềm Vui) &amp; đánh Phượng Hoàng Sơn K1/Boss</small></div><div class="crow" style="gap:4px"><button style="min-width:0;padding:6px 8px;font-size:11.5px" ${ttTotalHa()>=5?'':'disabled'} onclick="fgDistillSolar('tt')">+10☀ (5✧TT Hạ)</button><button style="min-width:0;padding:6px 8px;font-size:11.5px" ${gold>=50*LT_V[4]?'':'disabled'} onclick="fgDistillSolar('lt')">+10☀ (50 LT Tiên)</button></div></div>`;
+ $('train').innerHTML=`<h2 style="color:#ff9a5a;margin:0">🔥 HỎA THẦN</h2>`+tabs+body+solBar;
 }
+window.fgDistillSolar=function(mode){
+ if(mode==='tt'){if(ttTotalHa()<5){toast('Cần 5 Tiên Thạch Hạ Phẩm!');return}ttSpendHa(5)}
+ else{const need=50*LT_V[4];if(gold<need){toast('Cần 50 Linh Thạch Tiên Phẩm!');return}gold-=need}
+ solarE+=10;save();refreshHud();renderFireGod();
+ toast('☀ Đã ngưng tụ +10 Năng lượng mặt trời (Tổng: '+solarE+')!');
+};
 function fgExchange(){if(FGA.on)return;
  if(fgCount('Hỏa Long Kiếm')<1||fgCount('Kiếm Của Satan')<1||solarE<FG_COST.solar||gold<FG_COST.gold){renderFireGod();toast('Chưa đủ vật phẩm!');return}
  let eq=false;eq=fgTake('Hỏa Long Kiếm',eq);eq=fgTake('Kiếm Của Satan',eq);
@@ -4685,7 +4795,7 @@ function drawVkSword(x,y,dir,T,mv){
  ctx.translate(x,y-5);ctx.scale(f,1);if(dir==='up'||dir==='down')ctx.rotate(dir==='up'?-.05:.05);
  for(let i=0;i<4;i++){const L=30+i*14+Math.sin(T*.35+i*2)*7;ctx.fillStyle=`rgba(185,150,255,${.3-i*.06})`;ctx.beginPath();ctx.moveTo(-58,-4+i);ctx.quadraticCurveTo(-58-L*.5,-12+i*3,-58-L,2+i*2);ctx.quadraticCurveTo(-58-L*.5,10+i*2,-58,8);ctx.fill()}
  ctx.save();ctx.translate(-56,0);vkBlade(156,17,T,16);ctx.restore();
- ctx.fillStyle='#fff';for(let i=0;i<3;i++){const px=-20+i*55+Math.sin(T*.2+i)*6,py=-14+Math.cos(T*.25+i*2)*5;ctx.globalAlpha=.6+.4*Math.sin(T*.3+i);ctx.beginPath();ctx.moveTo(px,py-5);ctx.lineTo(px+2.5,py);ctx.lineTo(px,py+5);ctx.lineTo(px-2.5,py);ctx.closePath();ctx.fill()}
+ if(window._VFX){_VFX.bloom(ctx,24,0,72,26,'#c084fc',.32);_VFX.weaponShimmer(ctx,-35,95,0,T,'#a855f7','#f5d0fe')}
  ctx.restore()}
 {const _dv=drawRideSword;drawRideSword=function(x,y,dir,T,mv,w){if(w===3)drawVkSword(x,y,dir,T,mv);else _dv(x,y,dir,T,mv,w)}}
 /* đánh thường: cây kiếm vung chém */
@@ -5359,7 +5469,7 @@ function drawTtkSword(x,y,dir,T,mv){
  ctx.fillStyle='#4fd0ff';ctx.beginPath();ctx.arc(-30,0,5,0,7);ctx.fill();
  ctx.fillStyle='#eaf3ff';ctx.strokeStyle='#4a628f';ctx.lineWidth=2;ctx.fillRect(-24,-17,7,34);ctx.strokeRect(-24,-17,7,34);
  ctx.fillStyle='#243656';ctx.fillRect(-70,-4,28,8);ctx.fillStyle='#eaf3ff';ctx.beginPath();ctx.arc(-73,0,6,0,7);ctx.fill();ctx.stroke();
- ctx.fillStyle='#fff';for(let i=0;i<3;i++){const px=10+i*50+Math.sin(T*.2+i)*5,py=-16+Math.cos(T*.25+i*2)*5;ctx.globalAlpha=.6+.4*Math.sin(T*.3+i);ctx.beginPath();ctx.moveTo(px,py-5);ctx.lineTo(px+2.5,py);ctx.lineTo(px,py+5);ctx.lineTo(px-2.5,py);ctx.closePath();ctx.fill()}
+ if(window._VFX){_VFX.bloom(ctx,62,0,84,26,'#7dd3fc',.32);_VFX.weaponShimmer(ctx,-10,160,0,T,'#38bdf8','#fef9c3')}
  ctx.restore()}
 {const _dtt=drawRideSword;drawRideSword=function(x,y,dir,T,mv,w){if(w===5)drawTtkSword(x,y,dir,T,mv);else _dtt(x,y,dir,T,mv,w)}}
 {const _dsT=drawSlash;drawSlash=function(s){if(s.kind==='tthan'){_dsT(Object.assign({},s,{kind:'tlong'}));return}_dsT(s)}}
@@ -6117,7 +6227,7 @@ function drawHtSword(x,y,dir,T,mv){
  for(let i=0;i<9;i++){const px=len*(.08+i*.1),fl=8+Math.sin(T*.5+i*1.7)*5;ctx.fillStyle=i%2?'#ffd34a':'#ff5a1a';ctx.beginPath();ctx.moveTo(px-6,-wd/2);ctx.lineTo(px+Math.sin(T*.3+i)*2,-wd/2-fl);ctx.lineTo(px+6,-wd/2);ctx.fill()}
  ctx.fillStyle='#e3a92a';ctx.strokeStyle='#5a3a08';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-3,-wd*.5-2);ctx.quadraticCurveTo(-11,-wd*1.6,2,-wd*1.7);ctx.lineTo(5,-wd*.5);ctx.lineTo(5,wd*.5);ctx.lineTo(2,wd*1.7);ctx.quadraticCurveTo(-11,wd*1.6,-3,wd*.5+2);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle='#5a1408';ctx.fillRect(-wd*1.8,-wd*.18,wd*1.8-3,wd*.36);ctx.fillStyle='#e3a92a';ctx.beginPath();ctx.arc(-wd*1.8,0,wd*.3,0,7);ctx.fill();ctx.restore();
- ctx.fillStyle='#ffd34a';for(let i=0;i<3;i++){const px=-30+i*60+Math.sin(T*.2+i)*6,py=-16+Math.cos(T*.25+i*2)*6;ctx.globalAlpha=.6+.4*Math.sin(T*.3+i);ctx.beginPath();ctx.arc(px,py,2.6,0,7);ctx.fill()}
+ if(window._VFX){_VFX.bloom(ctx,30,0,88,28,'#fb923c',.35);_VFX.weaponShimmer(ctx,-45,120,0,T,'#ff7a18','#fef08a')}
  ctx.restore()}
 {const _dh=drawRideSword;drawRideSword=function(x,y,dir,T,mv,w){if(w===4)drawHtSword(x,y,dir,T,mv);else _dh(x,y,dir,T,mv,w)}}
 /* quả cầu lửa khi Hóa Hỏa */
@@ -10072,6 +10182,17 @@ function drawDragonEnt(bodyWX,bodyWY,faceLeft,key,st,seat,lookAng){
   drawDragonBodyAndHead(dctx,dragon,pal,key,st,tt,1.0);
   dctx.restore();
   blit(dcv,G.ctx,240,150,{x:rx,y:ry});
+  if(window._VFX && dragon.segments && dragon.segments.length){
+    const g2=G.ctx, c1=pal.glow||pal.accent||'#fde047', c2=pal.accent||'#ffffff';
+    _VFX.bloom(g2, dragon.x*S, dragon.y*S, 42+st*5, 32+st*4, c1, 0.26+Math.sin(tt*4)*0.06);
+    _VFX.star(g2, dragon.x*S + dragon.facing*14, dragon.y*S - 12, 8+st*1.2, c2, tt*2.2, 0.85);
+    for(let i=2;i<dragon.segments.length;i+=5){
+      const sg=dragon.segments[i];
+      const wx=sg.x*S, wy=sg.y*S;
+      const sr=(3.4+st*0.55)*(0.6+0.4*Math.sin(tt*6.5+i));
+      _VFX.star(g2, wx+Math.sin(tt*4+i)*6, wy+Math.cos(tt*3.5+i)*6, sr, i%2?c2:c1, tt*2+i, 0.78);
+    }
+  }
 }
 const SPECIES={fire:'xich_giap',thunder:'loi_minh',ice:'huyen_bang',star:'thien_ha',celestial:'cuu_tieu'};
 const BOSS_LOOK={
@@ -10251,7 +10372,14 @@ function drawToLong(tl,tSec,bob){
   bctx.save();bctx.translate(280-rx,200-ry);
   drawDragonBodyAndHead(bctx,en,PALETTES.gold,'gold',5,tSec,1.22);
   bctx.restore();
+  if(window._VFX){
+    _VFX.runeSeal(G.ctx, n.x, n.y+12, 88, 36, tSec, en.col2||'#f97316', en.accent||'#fde047', 0.82, 8);
+  }
   blit(bcv,G.ctx,280,200,{x:rx,y:ry});
+  if(window._VFX){
+    _VFX.bloom(G.ctx, en.x*S, en.y*S, 54, 42, en.col2||'#f97316', 0.25+Math.sin(tSec*5)*0.07);
+    _VFX.star(G.ctx, en.x*S, en.y*S-18, 12+Math.sin(tSec*6)*3, en.accent||'#fde047', tSec*1.8, 0.88);
+  }
   return true;
 }
 function drawBoss(n,tSec,bob){
@@ -13330,9 +13458,13 @@ function drawChargeAuraLocal(c, en, t) {
     drawPixelRing(c, 0, -16, 36, '#ffffff', 28);
   }
   const orbR = 6 + prog * (ch.kind === 'apocalypse' ? 22 : 14);
+  const cGlow = ch.kind === 'apocalypse' ? '#f43f5e' : '#38bdf8';
+  const cStar = ch.kind === 'apocalypse' ? '#fde047' : '#e0f2fe';
+  if (window._VFX) _VFX.bloom(c, 0, -44, orbR * 2.6, orbR * 2.6, cGlow, 0.55);
   drawPixelCircle(c, 0, -44, orbR + 3, ch.kind === 'apocalypse' ? '#be123c' : '#0284c7');
   drawPixelCircle(c, 0, -44, orbR, ch.kind === 'apocalypse' ? '#facc15' : '#fef08a');
   drawPixelCircle(c, 0, -44, orbR * 0.55, '#ffffff');
+  if (window._VFX) _VFX.star(c, 0, -44, orbR * 1.9, cStar, t * 3.5, 0.95);
   c.restore();
 }
 
@@ -14329,15 +14461,15 @@ function drawSeaMob(c, m, t) {
     c.restore();
   }
 
-  // Vòng sáng Tinh Anh xoay cổ ngữ
+  // Vòng sáng Tinh Anh xoay cổ ngữ + hào quang lung linh
   if (m.isElite) {
-    c.save(); c.globalAlpha = 0.78;
-    const rp = (30 + Math.sin(t * 5) * 3) * sc * 0.72;
-    drawPixelEllipseRing(c, ix, iy + 4, rp, rp * 0.46, '#facc15', 36);
-    drawPixelEllipseRing(c, ix, iy + 4, rp * 0.76, rp * 0.35, m.col, 26);
-    for (let k = 0; k < 6; k++) {
-      const a = t * 2.2 + k * (Math.PI / 3);
-      drawPixelCircle(c, ix + Math.cos(a) * rp, iy + 4 + Math.sin(a) * rp * 0.46, 2.2, k % 2 ? '#fef08a' : '#ffffff');
+    c.save(); c.globalAlpha = 0.85;
+    const rp = (32 + Math.sin(t * 5) * 3) * sc * 0.74;
+    if (window._VFX) {
+      _VFX.runeSeal(c, ix, iy + 4, rp, rp * 0.46, t, '#facc15', m.col || '#38bdf8', 0.86, 6);
+    } else {
+      drawPixelEllipseRing(c, ix, iy + 4, rp, rp * 0.46, '#facc15', 36);
+      drawPixelEllipseRing(c, ix, iy + 4, rp * 0.76, rp * 0.35, m.col, 26);
     }
     c.restore();
   }
@@ -16930,10 +17062,15 @@ function btCastSkill(i){
 function btDrawForm(x,y,T){
   const isP=BT.form==='peng', fl=(W.dir==='left')?-1:1, bob=Math.sin(T*.14)*7;
   ctx.save();ctx.translate(x,y-48+bob);
-  const rg=ctx.createRadialGradient(0,0,10,0,0,76);
-  rg.addColorStop(0,isP?'rgba(250,204,21,.42)':'rgba(56,189,248,.42)');
+  const rg=ctx.createRadialGradient(0,0,10,0,0,92);
+  rg.addColorStop(0,isP?'rgba(254,240,138,.55)':'rgba(125,211,252,.55)');
+  rg.addColorStop(.5,isP?'rgba(245,158,11,.25)':'rgba(14,165,233,.25)');
   rg.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=rg;ctx.beginPath();ctx.arc(0,0,76,0,7);ctx.fill();
+  ctx.fillStyle=rg;ctx.beginPath();ctx.arc(0,0,92,0,7);ctx.fill();
+  if(window._VFX){
+    _VFX.runeSeal(ctx,0,34,58,22,T*.04,isP?'#facc15':'#38bdf8',isP?'#fef08a':'#e0f2fe',.78,6);
+    for(let k=0;k<4;k++){const ang=T*.05+k*1.57;_VFX.star(ctx,Math.cos(ang)*52,Math.sin(ang)*28,5.5+Math.sin(T*.15+k)*2,isP?'#fef08a':'#bae6fd',T*.08+k,.88)}
+  }
   if(BT.sub>0){
     ctx.strokeStyle='#7dd3fc';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(0,38,44,16,0,0,7);ctx.stroke();
     ctx.restore();return;
@@ -17852,6 +17989,15 @@ function drawPhoenixEntity(c, ent, rig, t, scale = 1.0) {
     c.restore();
   }
 
+  // 1b) Radiant celestial phoenix aura & shimmering starlight motes
+  if (window._VFX) {
+    _VFX.bloom(c, ix, iy - 6 * scale, 52 * scale, 36 * scale, pal.bright, 0.28 + Math.sin(t * 5) * 0.06);
+    for (let k = 0; k < 5; k++) {
+      const a = t * 2.2 + k * (Math.PI * 2 / 5);
+      const sr = (4.2 + Math.sin(t * 7 + k) * 1.8) * Math.min(1.4, scale);
+      _VFX.star(c, ix + Math.cos(a) * 42 * scale, iy - 6 * scale + Math.sin(a) * 24 * scale, sr, k % 2 ? pal.gold : pal.bright, t * 2.5 + k, 0.84);
+    }
+  }
   // 2) Ground shadow following the entire Head -> Body -> Tail spine
   c.save();
   c.globalAlpha = 0.32;
@@ -19257,6 +19403,24 @@ function onMobDefeated(m) {
     });
   }
 
+  // 2b) Năng lượng mặt trời (Map 2) từ Quái/Tinh Anh hệ Hỏa ở Khu 1
+  if (m.zoneId === 1) {
+    if (m.isElite) {
+      const sq = 3 + Math.floor(Math.random() * 3);
+      if (typeof solarE === 'number') {
+        solarE += sq;
+        addText(m.x, m.y - 54, `☀ +${sq} Năng lượng mặt trời`, '#fde047', true);
+        if (typeof save === 'function') save();
+      }
+    } else if (Math.random() < 0.40) {
+      if (typeof solarE === 'number') {
+        solarE += 1;
+        addText(m.x, m.y - 44, '☀ +1 Năng lượng mặt trời', '#fde047', false);
+        if (typeof save === 'function') save();
+      }
+    }
+  }
+
   // 3) Tiên Thạch Hạ & Vật chất Thiên Thần (đồng bộ Bắc Minh Hải)
   if (m.isElite) {
     const ttRate = m.zoneId === 2 ? 0.42 : 0.25;
@@ -19971,12 +20135,16 @@ function drawPhsMob(c, m, t) {
     // Outer rotating Dharma/Elemental ring
     pxRing(c, ix, iy + 6, 52, isF ? '#facc15' : '#7dd3fc', isF ? 36 : 6, 2.5, t * 1.4);
     pxRing(c, ix, iy + 6, 38, isF ? '#f97316' : '#e0f2fe', isF ? 8 : 6, 2.0, -t * 2.1);
-    // Orbiting elemental runes around ground seal
-    for (let k = 0; k < 6; k++) {
-      const a = k * (Math.PI / 3) + t * 1.5;
-      const rx = ix + Math.cos(a) * 46, ry = iy + 6 + Math.sin(a) * 25;
-      pxCircle(c, rx, ry, 3.8, isF ? '#ef4444' : '#0284c7');
-      pxDot(c, rx, ry, 2.0, isF ? '#fef08a' : '#ffffff');
+    // Orbiting elemental runes & twinkling starlight around ground seal
+    if (window._VFX) {
+      _VFX.runeSeal(c, ix, iy + 6, 56, 29, t, isF ? '#facc15' : '#38bdf8', isF ? '#fb923c' : '#e0f2fe', 0.88, 6);
+    } else {
+      for (let k = 0; k < 6; k++) {
+        const a = k * (Math.PI / 3) + t * 1.5;
+        const rx = ix + Math.cos(a) * 46, ry = iy + 6 + Math.sin(a) * 25;
+        pxCircle(c, rx, ry, 3.8, isF ? '#ef4444' : '#0284c7');
+        pxDot(c, rx, ry, 2.0, isF ? '#fef08a' : '#ffffff');
+      }
     }
     c.restore();
   }
@@ -20527,6 +20695,14 @@ function onBossDefeated() {
     kind: 'stone', x: B.x - 36, y: B.y + 18, qty: ltQty,
     label: `💠 +${ltQty} LT Tiên Phẩm`, col: '#7ff0e0', bob: 0, life: 60
   });
+
+  // 2b) Năng lượng mặt trời (Map 2): 8–12 ☀ (100%)
+  if (typeof solarE === 'number') {
+    const sq = 8 + Math.floor(Math.random() * 5);
+    solarE += sq;
+    addText(B.x, B.y - 68, `☀ +${sq} Năng lượng mặt trời`, '#fde047', true);
+    if (typeof save === 'function') save();
+  }
 
   // 3) Tiên Thạch Hạ (15–25) + 30% rơi 1–2 Tiên Thạch Trung + 20 Vật chất Thiên Thần + 3–5 Đan/Bùa
   const ttLow = 15 + Math.floor(Math.random() * 11);
@@ -22000,126 +22176,273 @@ const PXD_MODEL = (() => {
     c.restore();
   }
 
-  // ==================== 4. HUYỀN VŨ THẦN QUY NÂNG CẤP (MAI NGỌC BÁT QUÁI + ĐẦU LONG QUY + HUYỀN XÀ PHÁT QUANG) ====================
-  function drawHuyenVuPixel(c, cx, cy, dir, t, opts) {
-    const spd = Math.hypot(opts.vx || 0, opts.vy || 0);
-    const spd01 = Math.min(1, spd / 7.5);
-    const stride = Math.sin(t * (spd > 1.2 ? 9.0 : 3.6));
-    const stride2 = Math.cos(t * (spd > 1.2 ? 9.0 : 3.6));
-    const walkBob = Math.abs(stride) * (spd01 * 2.2 + 0.5);
-    const stomp = (opts.stompFx || 0) > 0 ? -Math.sin((opts.stompFx / 22) * Math.PI) * 6 : 0;
-    const lunge = opts.lunge || 0;
+  // ==================== 4. HUYỀN VŨ THẦN QUY NÂNG CẤP (ĐỘNG HỌC MỀM MẠI + 4 CHÂN 2 KHỚP + ĐẦU LONG QUY + HUYỀN XÀ QUÁN TÍNH) ====================
+  const hvRig = {
+    svx: 0, svy: 0, spd: 0, face: 1, pitch: 0, roll: 0,
+    gait: 0, lastT: -1, atkKick: 0, dashGlow: 0,
+    snakeLagX: 0, snakeLagY: 0,
+    wake: Array.from({ length: 6 }, () => ({ x: 0, y: 0, r: 0 })),
+    wakeInit: false
+  };
 
-    // Bóng + vòng thủy vân & mây ngọc bích dưới chân Huyền Vũ
-    c.save();
-    c.globalAlpha = 0.36;
-    drawPixelEllipse(c, cx, cy + 14, 34, 11, '#020612');
-    c.globalAlpha = 0.72;
-    drawPixelEllipseRing(c, cx, cy + 12, 32 + Math.sin(t * 4) * 2, 10.5, '#2dd4bf', 32);
-    drawPixelEllipseRing(c, cx, cy + 12, 23, 7.5, '#bae6fd', 22);
-    for (let k = -2; k <= 2; k++) {
-      const mx = cx + k * 11 + Math.sin(t * 3.8 + k) * 2.2;
-      const my = cy + 11 + Math.cos(t * 3.2 + k * 1.1) * 1.6;
-      drawPixelEllipse(c, mx, my, 8, 3.4, k % 2 ? '#0f766e' : '#14b8a6');
-      drawPixelEllipse(c, mx, my - 1, 4.8, 1.8, '#ccfbf1');
+  function resetHuyenVuRig(px, py, dir) {
+    hvRig.svx = 0; hvRig.svy = 0; hvRig.spd = 0;
+    hvRig.face = dir || 1; hvRig.pitch = 0; hvRig.roll = 0;
+    hvRig.gait = 0; hvRig.lastT = -1; hvRig.atkKick = 0; hvRig.dashGlow = 0;
+    hvRig.snakeLagX = 0; hvRig.snakeLagY = 0;
+    for (let i = 0; i < hvRig.wake.length; i++) {
+      hvRig.wake[i].x = px - (dir || 1) * i * 5;
+      hvRig.wake[i].y = py + 12;
+      hvRig.wake[i].r = 0;
     }
-    c.restore();
+    hvRig.wakeInit = true;
+  }
 
+  function drawHuyenVuPixel(c, cx, cy, dir, t, opts) {
+    const isPrev = !!opts.isPreview;
+    const rawVx = opts.vx || 0, rawVy = opts.vy || 0;
+    let svx = rawVx, svy = rawVy, fDir = dir, gait = t * 5.2;
+    let pitch = 0, roll = (opts.bank || 0) * 0.25;
+    let atkKick = Math.min(1, (opts.atkFx || 0) / 14 + (opts.lunge || 0));
+    let dashGlow = Math.min(1, (opts.dashT || 0) / 10);
+    let lagX = -rawVx * 1.4, lagY = -rawVy * 1.1;
+
+    if (!isPrev) {
+      const dt = hvRig.lastT < 0 ? 1 / 60 : Math.max(0.001, Math.min(0.06, t - hvRig.lastT));
+      hvRig.lastT = t;
+      const k = Math.min(1, dt * 13);
+      hvRig.svx += (rawVx - hvRig.svx) * k;
+      hvRig.svy += (rawVy - hvRig.svy) * k;
+      const spNow = Math.hypot(hvRig.svx, hvRig.svy);
+      hvRig.spd += (spNow - hvRig.spd) * Math.min(1, dt * 10);
+
+      // Chuyển hướng trái/phải mượt mà có độ nén nhẹ thay vì giật 1 frame
+      hvRig.face += (dir - hvRig.face) * Math.min(1, dt * 16);
+      if (Math.abs(hvRig.face) < 0.16) hvRig.face = dir * 0.16;
+
+      // Tích lũy nhịp bước liên tục theo tốc độ thực tế để chân không bị nhảy pha
+      hvRig.gait += dt * (3.2 + Math.min(10.5, hvRig.spd * 1.85));
+
+      const tgtPitch = Math.max(-0.26, Math.min(0.26, hvRig.svy * 0.032 * dir + hvRig.svx * 0.022));
+      const tgtRoll = Math.max(-0.22, Math.min(0.22, (opts.bank || 0) * 0.42 + hvRig.svx * 0.015));
+      hvRig.pitch += (tgtPitch - hvRig.pitch) * Math.min(1, dt * 11);
+      hvRig.roll += (tgtRoll - hvRig.roll) * Math.min(1, dt * 11);
+
+      const tgtAtk = Math.min(1, (opts.atkFx || 0) / 14 + (opts.lunge || 0));
+      hvRig.atkKick += (tgtAtk - hvRig.atkKick) * Math.min(1, dt * 16);
+      const tgtDash = Math.min(1, (opts.dashT || 0) / 10);
+      hvRig.dashGlow += (tgtDash - hvRig.dashGlow) * Math.min(1, dt * 14);
+
+      // Quán tính đuôi rắn & mây nước theo gia tốc
+      hvRig.snakeLagX += (-hvRig.svx * 1.65 - hvRig.snakeLagX) * Math.min(1, dt * 7);
+      hvRig.snakeLagY += (-hvRig.svy * 1.25 - hvRig.snakeLagY) * Math.min(1, dt * 7);
+
+      // Vệt sóng thủy vân phía sau khi lướt
+      if (!hvRig.wakeInit || Math.hypot(hvRig.wake[0].x - cx, hvRig.wake[0].y - (cy + 12)) > 140) {
+        resetHuyenVuRig(cx, cy, dir);
+      }
+      hvRig.wake[0].x = cx; hvRig.wake[0].y = cy + 12; hvRig.wake[0].r = Math.min(1, hvRig.spd / 5.5);
+      for (let i = hvRig.wake.length - 1; i >= 1; i--) {
+        hvRig.wake[i].x += (hvRig.wake[i - 1].x - hvRig.wake[i].x) * Math.min(1, dt * 18);
+        hvRig.wake[i].y += (hvRig.wake[i - 1].y - hvRig.wake[i].y) * Math.min(1, dt * 18);
+        hvRig.wake[i].r += (hvRig.wake[i - 1].r * 0.84 - hvRig.wake[i].r) * Math.min(1, dt * 14);
+      }
+
+      svx = hvRig.svx; svy = hvRig.svy; fDir = hvRig.face; gait = hvRig.gait;
+      pitch = hvRig.pitch; roll = hvRig.roll;
+      atkKick = hvRig.atkKick; dashGlow = hvRig.dashGlow;
+      lagX = hvRig.snakeLagX; lagY = hvRig.snakeLagY;
+    }
+
+    const spd = Math.hypot(svx, svy);
+    const spd01 = Math.min(1, spd / 6.5);
+    const sgn = fDir >= 0 ? 1 : -1;
+    const turnScaleX = Math.max(0.55, Math.min(1, Math.abs(fDir)));
+    const breathe = Math.sin(t * 3.4) * 0.85;
+    const walkBob = Math.sin(gait * 2) * (0.9 + spd01 * 2.1) + breathe * 0.5;
+    const stomp = (opts.stompFx || 0) > 0 ? -Math.sin((opts.stompFx / 22) * Math.PI) * 6.5 : 0;
+    const lunge = Math.max(opts.lunge || 0, atkKick * 0.85 + dashGlow * 0.65);
+
+    // 1. Vệt sóng thủy vân & bóng mặt đất (giữ phẳng theo mặt đất, không bị nghiêng lệch)
     c.save();
-    c.translate(cx, cy + stomp - walkBob);
-    c.rotate((opts.bank || 0) * 0.22);
-
-    // 4 chân Long Quy bọc giáp ngọc & móng vàng kim
-    function drawTurtleLeg(bx, by, ph, isFront) {
-      const sw = ph * (3.5 + spd01 * 3.0);
-      const lift = Math.max(0, -ph) * (2.2 + spd01 * 2.5);
-      const fx = bx + sw * dir, fy = by + 9 - lift;
-      drawPixelLine(c, bx, by, fx, fy, '#042f2e', 7);
-      drawPixelLine(c, bx, by, fx, fy, isFront ? '#0d9488' : '#0f766e', 4.5);
-      drawPixelEllipse(c, fx + dir * 2, fy + 2, 5.5, 3.2, '#042f2e');
-      drawPixelEllipse(c, fx + dir * 2, fy + 1.5, 4.2, 2.2, '#14b8a6');
-      // 3 móng vàng kim
-      for (let cl = -1; cl <= 1; cl++) {
-        px(c, fx + dir * 5.5, fy + 1 + cl * 1.6, '#fde047', 2, 1.5);
+    if (!isPrev && spd01 > 0.08) {
+      for (let i = hvRig.wake.length - 1; i >= 1; i--) {
+        const w = hvRig.wake[i];
+        if (w.r < 0.06) continue;
+        c.globalAlpha = 0.24 * w.r * (1 - i / hvRig.wake.length);
+        drawPixelEllipseRing(c, w.x, w.y, 18 + i * 2.4, 5.5 + i * 0.8, i % 2 ? '#5eead4' : '#38bdf8', 18);
       }
     }
-    drawTurtleLeg(-13 * dir, 1, -stride, false);
-    drawTurtleLeg(11 * dir, 1, stride2, false);
-
-    // Vầng hào quang Hàn Băng Thủy Khí sau mai
-    c.save(); c.globalAlpha = 0.65;
-    drawPixelRing(c, 0, -10, 26 + Math.sin(t * 5) * 1.5, '#5eead4', 24);
+    c.globalAlpha = 0.34;
+    drawPixelEllipse(c, cx - svx * 0.4, cy + 14, 33 + spd01 * 4, 10.5, '#020612');
+    c.globalAlpha = 0.72 + dashGlow * 0.18;
+    const ringStretch = 1 + spd01 * 0.14;
+    drawPixelEllipseRing(c, cx - svx * 0.5, cy + 12, (31 + Math.sin(t * 4.5) * 1.8) * ringStretch, 10, '#2dd4bf', 32);
+    drawPixelEllipseRing(c, cx - svx * 0.3, cy + 12, (22 + dashGlow * 4) * ringStretch, 7.2, '#bae6fd', 22);
+    for (let k = -2; k <= 2; k++) {
+      const mx = cx + k * 10.5 - svx * (0.8 + Math.abs(k) * 0.25) + Math.sin(t * 4.2 + k * 1.3) * 2.4;
+      const my = cy + 11.5 - svy * 0.45 + Math.cos(t * 3.6 + k * 1.1) * 1.6;
+      drawPixelEllipse(c, mx, my, 7.5 + spd01 * 1.5, 3.2, k % 2 ? '#0f766e' : '#14b8a6');
+      drawPixelEllipse(c, mx, my - 1, 4.4, 1.6, '#ccfbf1');
+    }
     c.restore();
 
-    // Thân & Mai Thần Quy Bát Quái (Ngọc Bích - Thanh Lam - Viền Vàng Kim)
-    drawPixelEllipse(c, 0, 1, 25, 11, '#042f2e');
-    drawPixelEllipse(c, 0, 1, 22, 8.5, '#115e59');
+    // 2. Thân Huyền Vũ có độ nhún, nghiêng & co giãn mượt theo quán tính
+    c.save();
+    const swayY = stomp - Math.abs(walkBob) * 0.85 - dashGlow * 2.2;
+    c.translate(cx, cy + swayY);
+    c.rotate(pitch * 0.65 + roll * 0.55 + Math.sin(gait) * 0.035 * spd01);
+    const stretchX = (1 + spd01 * 0.065 + dashGlow * 0.08 - Math.abs(stomp) * 0.012) * turnScaleX;
+    const stretchY = 1 - spd01 * 0.045 - dashGlow * 0.05 + Math.abs(stomp) * 0.018 + breathe * 0.014;
+    c.scale(stretchX, stretchY);
+
+    // 4 chân Long Quy 2 khớp (đùi -> gối -> bàn chân móng vàng) chuyển động nhịp chéo 4 pha linh hoạt
+    function drawTurtleLeg(bx, by, phase, isFront) {
+      const s = Math.sin(phase), cs = Math.cos(phase);
+      const reach = (4.2 + spd01 * 5.2 + dashGlow * 2.5);
+      const lift = Math.max(0, -cs) * (2.6 + spd01 * 4.2);
+      const footX = bx + s * reach * sgn - svx * 0.35;
+      const footY = by + 9.5 - lift + Math.max(0, cs) * (0.8 + spd01 * 0.9);
+      // Khớp gối cong tự nhiên hướng theo chiều bước
+      const kneeX = (bx + footX) * 0.5 + (isFront ? 2.4 : -1.8) * sgn + s * 1.4 * sgn;
+      const kneeY = (by + footY) * 0.5 - 1.6 - lift * 0.42;
+
+      // Đùi trên
+      drawPixelLine(c, bx, by, kneeX, kneeY, '#042f2e', 6.8);
+      drawPixelLine(c, bx, by, kneeX, kneeY, isFront ? '#0f766e' : '#115e59', 4.4);
+      // Cẳng dưới
+      drawPixelLine(c, kneeX, kneeY, footX, footY, '#042f2e', 6.2);
+      drawPixelLine(c, kneeX, kneeY, footX, footY, isFront ? '#14b8a6' : '#0d9488', 3.8);
+      // Bàn chân & 3 móng vàng kim
+      const tiltFoot = -s * 0.25;
+      drawPixelEllipse(c, footX + sgn * 1.8, footY + 1.6 + tiltFoot, 5.4, 3.0, '#042f2e');
+      drawPixelEllipse(c, footX + sgn * 1.8, footY + 1.2 + tiltFoot, 4.0, 2.0, '#2dd4bf');
+      for (let cl = -1; cl <= 1; cl++) {
+        px(c, footX + sgn * 5.2, footY + 0.8 + cl * 1.5, '#fde047', 2, 1.4);
+      }
+      // Bọt thủy khí nhỏ bật lên khi chân chạm nước lúc chạy nhanh
+      if (spd01 > 0.35 && cs > 0.65) {
+        px(c, footX - sgn * 3, footY + 2.5, '#ccfbf1', 2, 1.5);
+      }
+    }
+
+    // 2 chân phía sau (vẽ trước mai)
+    drawTurtleLeg(-13 * sgn, 1, gait + Math.PI * 1.0, false);
+    drawTurtleLeg(10 * sgn, 1, gait + Math.PI * 0.5, false);
+
+    // Đuôi Long Quy ngắn uyển chuyển ở phía sau mai
+    const tailWag = Math.sin(gait * 1.35 + 0.6) * (2.6 + spd01 * 2.4) + lagY * 0.35;
+    drawPixelLine(c, -20 * sgn, -1, -28 * sgn + lagX * 0.25, 1 + tailWag * 0.6, '#042f2e', 5.2);
+    drawPixelLine(c, -20 * sgn, -1, -27.5 * sgn + lagX * 0.25, 0.8 + tailWag * 0.6, '#0d9488', 3.2);
+    drawPixelLine(c, -27 * sgn + lagX * 0.25, 0.8 + tailWag * 0.6, -32 * sgn + lagX * 0.4, -1 + tailWag, '#5eead4', 2.0);
+
+    // Vầng hào quang Hàn Băng Thủy Khí sau mai
+    c.save(); c.globalAlpha = 0.58 + dashGlow * 0.22;
+    drawPixelRing(c, -svx * 0.2, -10, 25.5 + Math.sin(t * 5.5) * 1.6 + dashGlow * 2.5, '#5eead4', 24);
+    c.restore();
+
+    // Thân & Mai Thần Quy Bát Quái có nhịp thở + độ nghiêng nhẹ độc lập
+    c.save();
+    c.translate(0, Math.sin(gait * 2 + 0.5) * (0.4 + spd01 * 0.7));
+    c.rotate(Math.sin(gait) * (0.025 + spd01 * 0.045));
+    drawPixelEllipse(c, 0, 1, 25, 10.8, '#042f2e');
+    drawPixelEllipse(c, 0, 1, 22, 8.4, '#115e59');
     // Mai vòm 3 tầng điêu khắc
-    drawPixelEllipse(c, 0, -8, 25.5, 16.5, '#042f2e');
-    drawPixelEllipse(c, 0, -8.5, 23, 14.2, '#0f766e');
-    drawPixelEllipse(c, 0, -10, 18.5, 11.2, '#14b8a6');
-    drawPixelEllipse(c, 0, -11.5, 12.5, 7.2, '#2dd4bf');
+    drawPixelEllipse(c, 0, -8, 25.5, 16.2, '#042f2e');
+    drawPixelEllipse(c, 0, -8.5, 23, 14.0, '#0f766e');
+    drawPixelEllipse(c, 0, -10, 18.5, 11.0, '#14b8a6');
+    drawPixelEllipse(c, 0, -11.5, 12.5, 7.0, '#2dd4bf');
     // Viền giáp vàng kim quanh chân mai
     for (let k = -4; k <= 4; k++) {
       const gx = k * 5.2, gy = -1 + Math.abs(k) * 0.5;
       drawPixelEllipse(c, gx, gy, 3.2, 2.0, '#facc15');
       px(c, gx, gy - 0.8, '#fef9c3', 1.6, 1.2);
     }
-    // Hoa văn Lục Giác & Ấn Thái Cực phát sáng trên đỉnh mai
+    // Hoa văn Lục Giác & Ấn Thái Cực xoay nhẹ trên đỉnh mai
     drawPixelEllipseRing(c, 0, -11, 13.5, 7.5, '#fde047', 18);
     drawPixelCircle(c, 0, -11, 4.6, '#083344');
-    drawPixelCircle(c, -1.6, -11, 2.2, '#38bdf8');
-    drawPixelCircle(c, 1.6, -11, 2.2, '#fef08a');
+    const tjAng = t * (1.5 + spd01 * 2.8);
+    drawPixelCircle(c, Math.cos(tjAng) * 1.7, -11 + Math.sin(tjAng) * 1.1, 2.1, '#38bdf8');
+    drawPixelCircle(c, -Math.cos(tjAng) * 1.7, -11 - Math.sin(tjAng) * 1.1, 2.1, '#fef08a');
     px(c, 0, -11, '#ffffff', 1.6, 1.6);
+    c.restore();
 
-    // 2 chân trước
-    drawTurtleLeg(-10 * dir, 3, stride, true);
-    drawTurtleLeg(13 * dir, 3, -stride2, true);
+    // 2 chân phía trước (vẽ đè lên mép mai)
+    drawTurtleLeg(-10 * sgn, 3, gait, true);
+    drawTurtleLeg(13 * sgn, 3, gait + Math.PI * 1.5, true);
 
-    // Đầu Long Quy uy nghi (có sừng ngọc, râu tiên & mắt hổ phách)
-    const headX = dir * (25 + lunge * 5), headY = -3 + Math.sin(t * 4.5) * 1.4;
-    drawPixelLine(c, dir * 16, -2, headX, headY, '#042f2e', 9);
-    drawPixelLine(c, dir * 16, -2, headX, headY, '#0d9488', 6);
-    drawPixelEllipse(c, headX + dir * 2, headY, 8.5, 6.2, '#042f2e');
-    drawPixelEllipse(c, headX + dir * 2, headY, 6.8, 4.8, '#14b8a6');
-    drawPixelEllipse(c, headX + dir * 4.5, headY - 1, 4.2, 2.6, '#5eead4');
+    // Đầu & Cổ Long Quy 2 đốt uốn mềm theo tốc độ, hướng nhìn & đòn đánh
+    const aimVy = Math.max(-5, Math.min(5, svy * 0.85));
+    const neckMidX = sgn * (20.5 + lunge * 2.6);
+    const neckMidY = -2.2 + aimVy * 0.35 + Math.sin(gait + 0.4) * (0.9 + spd01 * 0.9);
+    const headX = sgn * (26.5 + lunge * 6.2 + spd01 * 2.0);
+    const headY = -3.8 + aimVy * 0.72 + Math.sin(gait * 1.1 - 0.4) * (1.2 + spd01 * 1.1) - lunge * 1.2;
+
+    drawPixelLine(c, sgn * 15, -1.5, neckMidX, neckMidY, '#042f2e', 9.2);
+    drawPixelLine(c, sgn * 15, -1.5, neckMidX, neckMidY, '#0f766e', 6.2);
+    drawPixelLine(c, neckMidX, neckMidY, headX, headY, '#042f2e', 8.5);
+    drawPixelLine(c, neckMidX, neckMidY, headX, headY, '#0d9488', 5.6);
+
+    drawPixelEllipse(c, headX + sgn * 2, headY, 8.6, 6.2, '#042f2e');
+    drawPixelEllipse(c, headX + sgn * 2, headY, 6.9, 4.8, '#14b8a6');
+    drawPixelEllipse(c, headX + sgn * 4.5, headY - 1.1, 4.3, 2.6, '#5eead4');
+    // Hàm dưới hé mở khi gầm / tấn công
+    if (atkKick > 0.25 || (opts.mouthOpen || 0) > 0) {
+      drawPixelEllipse(c, headX + sgn * 5.2, headY + 3.2, 3.6, 1.8, '#083344');
+      px(c, headX + sgn * 6.2, headY + 2.4, '#e0f2fe', 1.8, 1.2);
+    }
     // Sừng rùa ngọc-vàng
-    drawPixelLine(c, headX - dir * 1, headY - 4, headX - dir * 7, headY - 10, '#facc15', 2.4);
-    drawPixelLine(c, headX - dir * 1, headY - 4, headX - dir * 6, headY - 9, '#fef9c3', 1.2);
-    // Râu thủy tiên bay nhẹ
-    const rw = Math.sin(t * 8) * 2.5;
-    drawPixelLine(c, headX + dir * 6, headY + 1, headX + dir * 2, headY + 7 + rw, '#bae6fd', 1.5);
+    drawPixelLine(c, headX - sgn * 1, headY - 4, headX - sgn * 7.5, headY - 10.5, '#facc15', 2.4);
+    drawPixelLine(c, headX - sgn * 1, headY - 4, headX - sgn * 6.5, headY - 9.5, '#fef9c3', 1.2);
+    // Cặp râu thủy tiên bay mềm theo gió ngược hướng di chuyển
+    const rw1 = Math.sin(t * 8.5) * (2.4 + spd01 * 1.8);
+    const rw2 = Math.cos(t * 7.8) * (2.0 + spd01 * 1.6);
+    drawPixelLine(c, headX + sgn * 5.5, headY + 1.0, headX + sgn * 0.5 + lagX * 0.45, headY + 7.0 + rw1, '#bae6fd', 1.6);
+    drawPixelLine(c, headX + sgn * 3.5, headY + 2.0, headX - sgn * 2.5 + lagX * 0.6, headY + 8.2 + rw2, '#5eead4', 1.3);
     // Mắt hổ phách sáng rực
-    px(c, headX + dir * 4, headY - 2, '#042f2e', 3, 2.2);
-    px(c, headX + dir * 4.5, headY - 1.8, '#fde047', 2, 1.6);
+    px(c, headX + sgn * 4, headY - 2.1, '#042f2e', 3, 2.2);
+    px(c, headX + sgn * 4.6, headY - 1.9, '#fde047', 2, 1.6);
 
-    // Huyền Xà Thần Linh (Rắn Ngọc Lam đa đốt uốn lượn uyển chuyển phía trên mai!)
+    // 3. Huyền Xà Thần Linh uốn lượn đa đốt có quán tính theo vận tốc & phóng đầu khi tấn công
     const sPts = [];
-    for (let i = 0; i <= 11; i++) {
-      const f = i / 11;
-      const sx = -dir * (18 - f * 24) + Math.sin(t * 5.2 - i * 0.55) * (3.5 + f * 3.5);
-      const sy = -8 - Math.sin(f * Math.PI * 0.85) * 22 - f * 12 + Math.cos(t * 4.4 - i * 0.45) * 2.0;
+    const snakeFreq = 5.4 + spd01 * 3.6;
+    const strikeReach = atkKick * 11 + dashGlow * 5;
+    for (let i = 0; i <= 12; i++) {
+      const f = i / 12;
+      const baseX = -sgn * (17.5 - f * (24.5 + strikeReach));
+      const baseY = -8.5 - Math.sin(f * Math.PI * 0.88) * (21.5 - spd01 * 3.2) - f * (11.5 - atkKick * 3.5);
+      const waveX = Math.sin(t * snakeFreq - i * 0.56) * (3.2 + f * (4.2 + spd01 * 2.4));
+      const waveY = Math.cos(t * (snakeFreq * 0.86) - i * 0.48) * (1.8 + f * (2.2 + spd01 * 1.4));
+      const inertia = f * f;
+      const sx = baseX + waveX + lagX * inertia * 1.15;
+      const sy = baseY + waveY + lagY * inertia * 0.95 + aimVy * f * 0.65;
       sPts.push({ x: sx, y: sy });
     }
     for (let i = 0; i < sPts.length - 1; i++) {
       const a = sPts[i], b = sPts[i + 1];
-      const w = 6.2 - i * 0.25;
+      const w = 6.2 - i * 0.24;
       drawPixelLine(c, a.x, a.y, b.x, b.y, '#042f2e', w + 2.4);
       drawPixelLine(c, a.x, a.y, b.x, b.y, i % 2 === 0 ? '#0284c7' : '#2dd4bf', w);
       drawPixelLine(c, a.x, a.y - 1.2, b.x, b.y - 1.2, '#bae6fd', 1.8);
     }
-    // Đầu Huyền Xà có vương miện tinh thể băng + mắt vàng + lưỡi linh xà
-    const sh = sPts[sPts.length - 1];
-    drawPixelEllipse(c, sh.x + dir * 2, sh.y, 6.5, 4.4, '#042f2e');
-    drawPixelEllipse(c, sh.x + dir * 2, sh.y, 5.2, 3.2, '#38bdf8');
-    drawPixelEllipse(c, sh.x + dir * 3, sh.y - 1, 3.2, 1.8, '#e0f2fe');
-    drawPixelLine(c, sh.x - dir * 1, sh.y - 3, sh.x - dir * 5, sh.y - 7, '#fde047', 2);
-    px(c, sh.x + dir * 4, sh.y - 1.5, '#fde047', 2.2, 2);
-    if (Math.sin(t * 9) > 0.05 || lunge > 0.12) {
-      drawPixelLine(c, sh.x + dir * 7, sh.y, sh.x + dir * 12, sh.y, '#fb7185', 1.5);
-      px(c, sh.x + dir * 13, sh.y - 1.2, '#fb7185', 1.2, 1.2);
-      px(c, sh.x + dir * 13, sh.y + 1.2, '#fb7185', 1.2, 1.2);
+    // Đầu Huyền Xà nghiêng theo hướng đốt cổ cuối, có vương miện tinh thể băng + mắt vàng + lưỡi linh xà
+    const sh = sPts[sPts.length - 1], sprev = sPts[sPts.length - 2];
+    const sAng = Math.atan2(sh.y - sprev.y, (sh.x - sprev.x) * sgn) * 0.45 * sgn;
+    c.save();
+    c.translate(sh.x, sh.y);
+    c.rotate(Math.max(-0.55, Math.min(0.55, sAng)));
+    drawPixelEllipse(c, sgn * 2, 0, 6.6, 4.4, '#042f2e');
+    drawPixelEllipse(c, sgn * 2, 0, 5.2, 3.2, '#38bdf8');
+    drawPixelEllipse(c, sgn * 3, -1, 3.2, 1.8, '#e0f2fe');
+    drawPixelLine(c, -sgn * 1, -3, -sgn * 5.2, -7.2, '#fde047', 2);
+    px(c, sgn * 4, -1.5, '#fde047', 2.2, 2);
+    if (Math.sin(t * 9.5) > 0.0 || lunge > 0.12) {
+      const tongueW = Math.sin(t * 22) * 1.1;
+      drawPixelLine(c, sgn * 7, 0, sgn * (12 + atkKick * 3), tongueW, '#fb7185', 1.5);
+      px(c, sgn * (13 + atkKick * 3), tongueW - 1.2, '#fb7185', 1.2, 1.2);
+      px(c, sgn * (13 + atkKick * 3), tongueW + 1.2, '#fb7185', 1.2, 1.2);
     }
+    c.restore();
     c.restore();
   }
 
@@ -22157,6 +22480,7 @@ const PXD_MODEL = (() => {
     const ptx = wx / 1.42, pty = wy / 1.42;
     for (let i = 0; i < pengSegs.length; i++) { pengSegs[i].x = ptx - (dir || 1) * i * 6.5; pengSegs[i].y = pty; }
     pengInit = true;
+    resetHuyenVuRig(ptx, pty, dir || 1);
   }
 
   function moveChain(ent, tx, ty, dir, segDist, tSec) {
@@ -22263,9 +22587,19 @@ const PXD_MODEL = (() => {
       dctx.restore();
 
       targetCtx.save();
-      if (highGfx) { targetCtx.shadowColor = 'rgba(52,211,153,.52)'; targetCtx.shadowBlur = 16; }
+      if (window._VFX) {
+        _VFX.runeSeal(targetCtx, wx, wy + 24, 58, 22, tSec, '#34d399', '#fde047', 0.72, 6);
+      }
+      if (highGfx) { targetCtx.shadowColor = 'rgba(52,211,153,.6)'; targetCtx.shadowBlur = 18; }
       targetCtx.imageSmoothingEnabled = false;
       targetCtx.drawImage(dcv, 0, 0, dcv.width, dcv.height, (rx - 240) * S, (ry - 160) * S, dcv.width * S, dcv.height * S);
+      if (window._VFX) {
+        _VFX.bloom(targetCtx, wx, wy, 48, 36, '#34d399', 0.24);
+        for (let i = 0; i < worldEnt.segments.length; i += 6) {
+          const sg = worldEnt.segments[i];
+          _VFX.star(targetCtx, sg.x * S, sg.y * S, 5.2 + Math.sin(tSec * 7 + i) * 1.8, i % 2 ? '#fde047' : '#6ee7b7', tSec * 2 + i, 0.85);
+        }
+      }
       targetCtx.restore();
       return;
     }
@@ -22276,9 +22610,9 @@ const PXD_MODEL = (() => {
     dctx.setTransform(1, 0, 0, 1, 0, 0);
     dctx.clearRect(0, 0, dcv.width, dcv.height);
     dctx.save();
-    const leanRot = Math.max(-0.24, Math.min(0.24, (opts.vx || 0) * 0.018 + (opts.vy || 0) * 0.012 * dir));
+    const leanRot = id === 'huyenvu' ? 0 : Math.max(-0.24, Math.min(0.24, (opts.vx || 0) * 0.018 + (opts.vy || 0) * 0.012 * dir));
     dctx.translate(240, 160);
-    dctx.rotate(leanRot);
+    if (leanRot) dctx.rotate(leanRot);
     dctx.translate(-rx, -ry);
     if (id === 'chutuoc') {
       updatePengTail(pxX, pxY, dir, tSec, !!opts.isBoss);
@@ -22291,12 +22625,25 @@ const PXD_MODEL = (() => {
     dctx.restore();
 
     targetCtx.save();
+    const btCol = id === 'chutuoc'
+      ? (opts.form === 'ice' ? ['#38bdf8', '#e0f2fe'] : ['#f97316', '#fde047'])
+      : id === 'loide' ? ['#60a5fa', '#e879f9'] : ['#2dd4bf', '#fde047'];
+    if (window._VFX) {
+      _VFX.runeSeal(targetCtx, wx, wy + 18, 56, 21, tSec, btCol[0], btCol[1], 0.76, 6);
+    }
     if (highGfx) {
-      targetCtx.shadowColor = id === 'chutuoc' ? (opts.form==='ice'?'rgba(56,189,248,.6)':'rgba(249,115,22,.55)') : id === 'loide' ? 'rgba(96,165,250,.55)' : 'rgba(45,212,191,.5)';
-      targetCtx.shadowBlur = 14;
+      targetCtx.shadowColor = id === 'chutuoc' ? (opts.form==='ice'?'rgba(56,189,248,.65)':'rgba(249,115,22,.6)') : id === 'loide' ? 'rgba(96,165,250,.65)' : 'rgba(45,212,191,.6)';
+      targetCtx.shadowBlur = 16;
     }
     targetCtx.imageSmoothingEnabled = false;
     targetCtx.drawImage(dcv, 0, 0, dcv.width, dcv.height, (rx - 240) * S, (ry - 160) * S, dcv.width * S, dcv.height * S);
+    if (window._VFX) {
+      _VFX.bloom(targetCtx, wx, wy - 8, 46, 36, btCol[0], 0.22 + Math.sin(tSec * 5) * 0.05);
+      for (let k = 0; k < 4; k++) {
+        const a = tSec * 2.4 + k * (Math.PI / 2);
+        _VFX.star(targetCtx, wx + Math.cos(a) * 44, wy - 6 + Math.sin(a) * 24, 5 + Math.sin(tSec * 6 + k) * 1.8, k % 2 ? btCol[1] : btCol[0], tSec * 2.5 + k, 0.86);
+      }
+    }
     targetCtx.restore();
   }
 
@@ -22324,7 +22671,7 @@ const PXD_MODEL = (() => {
     } else if (id === 'loide') {
       drawLoiDePixel(prevCtx, 90, 114, 1, tSec, { vx: 2.5, vy: 0, bank: Math.sin(tSec * 2) * 0.06 });
     } else if (id === 'huyenvu') {
-      drawHuyenVuPixel(prevCtx, 88, 108, 1, tSec, { vx: 2.2, vy: 0, bank: 0 });
+      drawHuyenVuPixel(prevCtx, 88, 108, 1, tSec, { vx: 2.4, vy: Math.sin(tSec * 2.2) * 0.8, bank: Math.sin(tSec * 2) * 0.06, isPreview: true });
     }
 
     targetCtx.save();
@@ -22576,6 +22923,19 @@ function drawWeaponArt(g, id, scale, t, handMode){
     g.fillStyle = '#fde047'; g.beginPath(); g.arc(-34, 0, 6, 0, Math.PI*2); g.fill();
     g.fillStyle = '#a855f7'; g.beginPath(); g.arc(-34, 0, 3, 0, Math.PI*2); g.fill();
   }
+  if(window._VFX){
+    const wpPal = {
+      loikich:    ['#38bdf8', '#fef08a', -15, 42],
+      bangthuong: ['#7dd3fc', '#ffffff', -18, 52],
+      docnhan:    ['#4ade80', '#dcfce7', -12, 40],
+      nhatnguyet: ['#facc15', '#7dd3fc', -16, 44],
+      hondon:     ['#c084fc', '#fef08a', -14, 54],
+    }[id];
+    if(wpPal){
+      _VFX.bloom(g, (wpPal[2]+wpPal[3])*0.5, 0, 34, 14, wpPal[0], 0.28 + pulse * 0.14);
+      _VFX.weaponShimmer(g, wpPal[2], wpPal[3], 0, t, wpPal[0], wpPal[1]);
+    }
+  }
   g.restore();
 }
 
@@ -22714,7 +23074,9 @@ function drawChannelGroundZone(c, ent, t) {
       const py = zy + Math.sin(a) * ch.radius;
       pxLine(c, px, py, px, py - 24 - prog * 28, colHi, 4);
       pxDot(c, px, py - 28 - prog * 28, 3, '#ffffff');
+      if (window._VFX) _VFX.star(c, px, py - 28 - prog * 28, 7 + prog * 5, colHi, t * 3 + k, 0.9);
     }
+    if (window._VFX) _VFX.bloom(c, zx, zy, ch.radius * 0.65, ch.radius * 0.45, colMain, 0.25 + prog * 0.2);
   }
   c.restore();
 }
@@ -22774,6 +23136,10 @@ function drawClawSlashVFX(c, sl) {
       lx = nx; ly = ny;
     }
     pxDot(c, lx, ly, 3.8 * frac, '#ffffff');
+    if (window._VFX) {
+      _VFX.bloom(c, lx, ly, 24 * frac, 24 * frac, cMid, 0.65 * frac);
+      _VFX.star(c, lx, ly, 14 * frac, cCore, prog * 5, frac);
+    }
   } else if (style === 'thrust') {
     // Piercing Glacial Spear Thrust Cone (Hàn Băng Thần Thương)
     const ext = sl.radius * (0.55 + prog * 0.65);
@@ -23667,6 +24033,10 @@ function drawBangHoaLongVuVFX(c, dr, t) {
     ctx.imageSmoothingEnabled=false;
     if(n.phsMob)drawPhsMob(ctx,n.phsMob,state.t);
     else if(n.phsBoss&&B&&B.alive){
+      if(window._VFX){
+        const isF = B.form === 'fire';
+        _VFX.runeSeal(ctx, B.x, B.y + 34, 108, 46, state.t, isF ? '#f97316' : '#38bdf8', isF ? '#fde047' : '#e0f2fe', 0.85, 8);
+      }
       drawChannelGroundZone(ctx,B,state.t);
       drawPhoenixEntity(ctx,B,B.rig,state.t,2.05);
       if(typeof window.drawEnemyPlate==='function')window.drawEnemyPlate(ctx,B.x,B.y-135,'Băng Hỏa Phượng Hoàng',B.lv||5500,'boss',1.05);
@@ -25810,6 +26180,133 @@ if(typeof window.trvOpen==='function'){
 }
 
 window.showZoneBanner=showZoneBanner;
+})();
+</script>
+
+
+<script>
+/* ===== MAP 2: TINH THỂ THÁI DƯƠNG (THU THẬP NĂNG LƯỢNG MẶT TRỜI TẠI HỒ NIỀM VUI & NÔNG TRẠI) ===== */
+(()=>{
+  const W2_SOLAR = {
+    vuilake: [
+      {x:520,y:2160,cd:0},{x:1080,y:2320,cd:0},{x:2120,y:2180,cd:0},
+      {x:2680,y:2340,cd:0},{x:780,y:175,cd:0},{x:2420,y:175,cd:0}
+    ],
+    vuifarm: [
+      {x:420,y:420,cd:0},{x:2760,y:420,cd:0},{x:360,y:1680,cd:0},
+      {x:2820,y:1520,cd:0},{x:1140,y:960,cd:0},{x:2180,y:1060,cd:0}
+    ]
+  };
+  if(typeof ACTM==='object'&&ACTM) ACTM.sunCrystal=['gem','Hấp thu ☀'];
+
+  function nearSunCrystal(){
+    const list=W2_SOLAR[cur];
+    if(!list)return null;
+    let best=null,bd=115;
+    for(const s of list){
+      if(s.cd>0)continue;
+      const d=Math.hypot(W.x-s.x,W.y-s.y);
+      if(d<bd){bd=d;best=s}
+    }
+    return best;
+  }
+
+  function drawSunCrystal(s,T){
+    const x=s.x,y=s.y,t=(T||0)*0.04;
+    const bob=Math.sin(t*2.4+x*0.01)*4;
+    ctx.save();
+    // Ground golden halo
+    const g=ctx.createRadialGradient(x,y,4,x,y,46);
+    g.addColorStop(0,'rgba(253,224,71,0.52)');g.addColorStop(0.55,'rgba(249,115,22,0.22)');g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,46,22,0,0,Math.PI*2);ctx.fill();
+    // Rotating solar ring
+    ctx.save();ctx.translate(x,y);ctx.scale(1,0.46);ctx.rotate(t*0.9);
+    ctx.strokeStyle='#fde047';ctx.lineWidth=2;ctx.setLineDash([7,5]);
+    ctx.beginPath();ctx.arc(0,0,34,0,Math.PI*2);ctx.stroke();
+    ctx.setLineDash([]);ctx.restore();
+    // Stone base
+    ctx.fillStyle='#292524';ctx.beginPath();ctx.ellipse(x,y,20,9,0,0,Math.PI*2);ctx.fill();
+    // Main crystal cluster (center + 2 side shards)
+    const drawShard=(ox,oy,w,h,c1,c2)=>{
+      ctx.fillStyle=c1;ctx.beginPath();
+      ctx.moveTo(x+ox,y+oy-h+bob);ctx.lineTo(x+ox+w,y+oy-h*0.35+bob);ctx.lineTo(x+ox+w*0.6,y+oy+bob);ctx.lineTo(x+ox-w*0.6,y+oy+bob);ctx.lineTo(x+ox-w,y+oy-h*0.35+bob);
+      ctx.closePath();ctx.fill();
+      ctx.fillStyle=c2;ctx.beginPath();
+      ctx.moveTo(x+ox,y+oy-h+bob);ctx.lineTo(x+ox+w*0.42,y+oy-h*0.35+bob);ctx.lineTo(x+ox,y+oy-h*0.1+bob);ctx.lineTo(x+ox-w*0.25,y+oy-h*0.4+bob);
+      ctx.closePath();ctx.fill();
+    };
+    drawShard(-13,-2,8,26,'#ea580c','#fde047');
+    drawShard(13,-2,8,28,'#ea580c','#fde047');
+    drawShard(0,-3,12,42,'#f59e0b','#fef9c3');
+    // Rising sparkles
+    for(let k=0;k<3;k++){
+      const p=(t*0.65+k/3)%1;
+      ctx.globalAlpha=Math.sin(p*Math.PI)*0.9;
+      ctx.fillStyle=k%2?'#ffffff':'#fde047';
+      ctx.fillRect(Math.round(x+Math.cos(t*2+k*2.1)*18),Math.round(y-12-p*44),3,3);
+    }
+    ctx.globalAlpha=1;
+    // Label when near
+    if(Math.hypot(W.x-x,W.y-y)<180){
+      ctx.font='800 12px system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=3.5;ctx.strokeStyle='#000';ctx.fillStyle='#fef08a';
+      ctx.strokeText('☀ Tinh Thể Thái Dương',x,y-54+bob);ctx.fillText('☀ Tinh Thể Thái Dương',x,y-54+bob);
+    }
+    ctx.restore();
+  }
+
+  function harvestSunCrystal(s){
+    if(!s||s.cd>0)return;
+    s.cd=900; // hồi sau 15 giây
+    const qty=Math.random()<0.30?2:1;
+    solarE+=qty;
+    W.atk=12;
+    floats.push({x:s.x,y:s.y-85,txt:'☀ +'+qty+' Năng lượng mặt trời ('+solarE+')',c:'#fde047',life:110});
+    for(let i=0;i<24;i++){
+      const a=Math.random()*6.28,v=2+Math.random()*5.5;
+      coins.push({x:s.x,y:s.y-24,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4.5,life:42,c:i%2?'#fde047':'#fb923c',r:2.6+Math.random()*2.6});
+    }
+    save();refreshHud();
+  }
+
+  const _luS=lifeUpdate;
+  lifeUpdate=function(dt){
+    _luS(dt);
+    for(const k in W2_SOLAR){
+      for(const s of W2_SOLAR[k]) if(s.cd>0) s.cd=Math.max(0,s.cd-dt);
+    }
+  };
+  const _liS=lifeItems;
+  lifeItems=function(items,T){
+    _liS(items,T);
+    const list=W2_SOLAR[cur];
+    if(!list)return;
+    for(const s of list){
+      if(s.cd<=0) items.push({y:s.y,d:()=>drawSunCrystal(s,T)});
+    }
+  };
+  const _caS=calcAction;
+  calcAction=function(){
+    if(state==='world'){
+      const s=nearSunCrystal();
+      if(s)return{k:'sunCrystal',l:'☀ Hấp thu'};
+    }
+    return _caS();
+  };
+  const _daS=doAction;
+  doAction=function(){
+    if(state==='world'&&actKey==='sunCrystal'){
+      const s=nearSunCrystal();
+      if(s)harvestSunCrystal(s);
+      return;
+    }
+    return _daS.apply(this,arguments);
+  };
+  addEventListener('keydown',e=>{
+    if(state==='world'&&!e.repeat&&e.key.toLowerCase()==='e'&&actKey==='sunCrystal'){
+      const t=e.target&&e.target.tagName;
+      if(t!=='INPUT'&&t!=='TEXTAREA'){const s=nearSunCrystal();if(s)harvestSunCrystal(s);}
+    }
+  });
 })();
 </script>
 
