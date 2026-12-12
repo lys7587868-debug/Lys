@@ -305,6 +305,8 @@ html #edBtn{top:38px!important;right:46px!important;width:34px!important;height:
 #bmChargeFill{height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#f43f5e)}
 #bmDangerAlert{position:absolute;left:50%;top:148px;transform:translateX(-50%);z-index:7;background:rgba(127,29,29,.92);border:1.5px solid #fde047;border-radius:999px;padding:4px 12px;font:900 11.5px/1.3 system-ui,sans-serif;color:#fef08a;display:none;pointer-events:none;white-space:nowrap;box-shadow:0 3px 14px rgba(0,0,0,.6)}
 #bmDangerAlert.show{display:block}
+@keyframes ultWarnPulse{0%,100%{transform:translateX(-50%) scale(1);box-shadow:0 3px 16px rgba(239,68,68,.75)}50%{transform:translateX(-50%) scale(1.06);box-shadow:0 0 26px rgba(250,204,21,.95)}}
+#bmDangerAlert.ult-warn{display:block;background:linear-gradient(90deg,rgba(153,27,27,.96),rgba(185,28,28,.96),rgba(153,27,27,.96));border:2px solid #fde047;color:#fef08a;font-size:12.5px;padding:6px 16px;animation:ultWarnPulse .75s ease-in-out infinite}
 @media(orientation:portrait){
   #bmChargeHud{top:146px}
   #bmDangerAlert{top:190px;max-width:92vw;white-space:normal;text-align:center;font-size:10.5px}
@@ -2195,13 +2197,15 @@ function renderProfile(){
  +`<div class="pfHead"><div class="pfAv"><img src="${sprites[lead].src}"></div><div style="flex:1;min-width:0"><div style="color:#c4c9dc;font-size:12px;margin-bottom:4px">Tên nhân vật • ${renameCost()?'Đổi tên: '+ltTxt(1000000):'Đổi tên lần đầu: MIỄN PHÍ'}</div><div style="display:flex;gap:6px"><input id="pnIn" maxlength="16" value="${(playerName||'').replace(/"/g,'&quot;')}" placeholder="Đặt tên..." style="flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid #8b7958;background:#10172f;color:#fff;font-size:14.5px"><button onclick="saveName()" style="min-width:0;padding:8px 12px">${renameCost()?'Đổi ('+ltShort(1000000)+')':'Lưu'}</button></div><div style="color:#ffe6a8;font-size:12.5px;margin-top:5px;font-weight:700">⭐ Tướng xuất chiến: ${names[lead]} • Lv ${lv} (${ltRealmName(lv)})</div></div></div>`
  +R('💠 Linh Thạch',ltHtml(gold,15))+R(ttIco(0,14)+' Tiên Thạch',ttHtml(ttEnsure(),15))+R(gemIco(14)+' Đá quý (Gem)',gems)+R('⭐ Điểm tu luyện chưa dùng',points)
  +`<div class="row" style="flex-direction:column;align-items:stretch;gap:7px"><div style="color:#f5dfaa;font-weight:800;font-size:13px">📊 Bảng chỉ số tu luyện</div><div class="stGrid">${stCells}</div></div>`
- +R('🦸 Tướng sở hữu',own)+skinRow(R)+R('🐾 Linh thú &amp; Cánh',pfMountTxt())+R('🗡 Kiếm đang cầm',sw?sw.n:'Tay không')+R('📜 Bảo thuật đang đeo',(typeof btEquipped==='function'&&btEquipped())?'📜 Côn Bằng Bảo Thuật (Lv '+(pts.art||0)+')':((typeof btOwn==='function'&&btOwn())?'Đã sở hữu (chưa đeo)':'Chưa có'))+R('🎒 Số món đồ',bag.length)+R('🐟 Số cá',nf)+R('🎰 Lượt chơi casino',cPlays)+R('🏅 Huy hiệu',bdOwn?'Bạc Thủ <button style="min-width:0;padding:5px 10px;font-size:12px" onclick="toggleBadge()">'+(bdWear?'Tháo':'Đeo')+'</button>':'Chưa có ('+cPlays+'/50 lượt)')
+ +R('🦸 Tướng sở hữu',own)+skinRow(R)+R('🐾 Linh thú &amp; Cánh',pfMountTxt())+R('🗡 Kiếm đang cầm',sw?sw.n:'Tay không')+R('📜 Bảo thuật đang đeo',(typeof btEquippedId==='function'&&btEquippedId())?((typeof btArtInfo==='function'?btArtInfo(btEquippedId()).ico+' '+btArtInfo(btEquippedId()).nm:'📜 Bảo Thuật')+' (Lv '+(pts.art||0)+')'):((typeof btListOwned==='function'&&btListOwned().length)?'Đã sở hữu (chưa đeo)':'Chưa có'))+R('🎒 Số món đồ',bag.length)+R('🐟 Số cá',nf)+R('🎰 Lượt chơi casino',cPlays)+R('🏅 Huy hiệu',bdOwn?'Bạc Thủ <button style="min-width:0;padding:5px 10px;font-size:12px" onclick="toggleBadge()">'+(bdWear?'Tháo':'Đeo')+'</button>':'Chưa có ('+cPlays+'/50 lượt)')
  +camViewRow()+accRows(R)
  +'<div class="crow" style="margin-top:8px"><button onclick="setPfTab(\'guide\')" style="border-color:#7dd3fc;color:#bae6fd">📖 Hướng dẫn chơi</button><button onclick="renderLB()">🏆 Bảng xếp hạng</button><button onclick="closePanel()">Đóng</button></div>'}
 function openBag(){if(state!=='world')return;renderBag();openPanel('train')}
 /* ===== TÚI ĐỒ dạng lưới thẻ (kiểu Genshin) ===== */
 var bagSelK=null,bagSelEq=false,bagFil='all',BAGVIS=[];
-const BAG_QC=['q0','q1','q2','q3','q4','q5'],BAG_STARS={q0:1,qg:2,q1:3,q2:4,q3:5,q4:5,q5:5},BAG_RK={q0:0,qg:1,q1:2,q2:3,q3:4,q4:5,q5:6};
+const BAG_QC=['q0','q1','q2','q3','q4','q5','q6','q7'],BAG_STARS={q0:1,qg:2,q1:2,q2:3,q3:4,q4:4,q5:5,q6:5,q7:6},BAG_RK={q0:0,qg:1,q1:2,q2:3,q3:4,q4:5,q5:6,q6:7,q7:8};
+const WP_TIER_OVR={'Thiết Kiếm':{t:0,k:'Phàm Khí',c:'#d6dbe6'},'Thanh Phong Kiếm':{t:1,k:'Linh Khí',c:'#5bb8ff'},'Tử Điện Kiếm':{t:2,k:'Huyền Khí',c:'#c77dff'},'Thiên Long Kiếm':{t:3,k:'Hoàng Kim',c:'#ffb02e'},'Kiếm Vàng':{t:3,k:'Hoàng Kim',c:'#ffd24a'},'Kiếm Của Satan':{t:4,k:'Ma Khí',c:'#ff3b3b'},'Bích Độc Xà Kiếm':{t:4,k:'Huyền Khí Cao',c:'#4ade80'},'Hỏa Long Kiếm':{t:5,k:'Thần Khí',c:'#ff7a1a'},'Bạch Thiên Long Kiếm':{t:5,k:'Thần Khí',c:'#7dd3fc'},'Liềm Linh Hồn':{t:5,k:'Thần Khí',c:'#f43f5e'},'Hàn Băng Thần Thương':{t:5,k:'Thần Khí',c:'#67e8f9'},'Lôi Đình Kích':{t:5,k:'Thần Khí',c:'#38bdf8'},'Gươm Vạn Kiếp':{t:6,k:'Tiên Khí',c:'#fbbf24'},'Thiên Thần Kiếm':{t:6,k:'Tiên Khí',c:'#fef08a'},'Hỏa Thần Kiếm':{t:6,k:'Tiên Khí',c:'#fb923c'},'Nhật Nguyệt Song Đao':{t:6,k:'Tiên Khí',c:'#f59e0b'},'Hỗn Độn Tinh Kiếm':{t:7,k:'Tuyệt Phẩm',c:'#e879f9'}};
+function itemTierMeta(it){if(it&&it.n&&WP_TIER_OVR[it.n])return WP_TIER_OVR[it.n];const base=TIERS[it&&it.t]||TIERS[0];return{t:(it&&it.t)|0,k:base.k,c:base.c}}
 const BAG_EMO={'Thiết Kiếm':'🗡️','Thanh Phong Kiếm':'🍃','Tử Điện Kiếm':'⚡','Thiên Long Kiếm':'🐉','Kiếm Vàng':'⚔️','Hỏa Long Kiếm':'🔥','Bạch Thiên Long Kiếm':'🐲','Gươm Vạn Kiếp':'⚔️','Thiên Thần Kiếm':'👼','Liềm Linh Hồn':'🌙','Kiếm Của Satan':'😈','Hỏa Thần Kiếm':'☄️','Lôi Đình Kích':'⚡','Bích Độc Xà Kiếm':'🐍','Hàn Băng Thần Thương':'❄️','Nhật Nguyệt Song Đao':'🌗','Hỗn Độn Tinh Kiếm':'🌌','Giáp Vải':'🧥','Giáp Hộ Thân':'🦺','Huyền Quy Giáp':'🐢','Kim Thiền Giáp':'🛡️','Hộ Phù':'📿','Ngọc Bội':'💠','Linh Châu':'🔮','Nộ Long Phù':'🧿'};
 function bagEmo(it){return BAG_EMO[it.n]||(it.s==='atk'?'🗡️':it.s==='def'?'🛡️':'📿')}
 function bagCss(){
@@ -2223,7 +2227,7 @@ function bagCss(){
 .bgS{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:10px;line-height:1;color:#ffd24a;letter-spacing:-1px;text-shadow:0 1px 1px #000}
 .bgN{height:20px;flex:none;background:#e9e5da;color:#4b5563;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
 .bgL{position:absolute;top:0;right:0;background:#f5b82e;color:#5a3200;font-size:9px;font-weight:900;padding:2px 6px;border-bottom-left-radius:8px;z-index:1}
-.q0 .bgA{background:linear-gradient(165deg,#6f7787,#a8b0bf)}.qg .bgA{background:linear-gradient(165deg,#3f7d58,#7fc79a)}.q1 .bgA{background:linear-gradient(165deg,#3d6aa8,#78aee8)}.q2 .bgA{background:linear-gradient(165deg,#6a47b0,#b08af0)}.q3 .bgA{background:linear-gradient(165deg,#b86f22,#f2c067)}.q4 .bgA{background:linear-gradient(165deg,#8f1d1d,#e86a6a)}.q5 .bgA{background:linear-gradient(165deg,#c2410c,#ffb45a);box-shadow:inset 0 0 0 2px rgba(255,220,130,.75)}
+.q0 .bgA{background:linear-gradient(165deg,#6f7787,#a8b0bf)}.qg .bgA{background:linear-gradient(165deg,#3f7d58,#7fc79a)}.q1 .bgA{background:linear-gradient(165deg,#3d6aa8,#78aee8)}.q2 .bgA{background:linear-gradient(165deg,#6a47b0,#b08af0)}.q3 .bgA{background:linear-gradient(165deg,#b86f22,#f2c067)}.q4 .bgA{background:linear-gradient(165deg,#8f1d1d,#e86a6a)}.q5 .bgA{background:linear-gradient(165deg,#c2410c,#ffb45a);box-shadow:inset 0 0 0 2px rgba(255,220,130,.75)}.q6 .bgA{background:linear-gradient(165deg,#b45309,#fde047 58%,#fb923c);box-shadow:inset 0 0 0 2px rgba(254,240,138,.9)}.q7 .bgA{background:linear-gradient(155deg,#581c87,#a855f7 52%,#f59e0b);box-shadow:inset 0 0 0 2px rgba(253,224,71,.95)}
 .bgE{color:#aab;text-align:center;padding:26px 8px;grid-column:1/-1;font-size:13px}
 .bgD{position:sticky;bottom:0;z-index:2;margin-top:auto;background:#162044;border:1px solid #9c855d;border-radius:14px;padding:10px;display:flex;gap:10px;align-items:flex-start;will-change:transform;box-shadow:0 -4px 18px rgba(0,0,0,.55)}
 .bgDClose{position:absolute;top:7px;right:8px;width:26px;height:26px;min-width:0;padding:0;border-radius:50%;background:rgba(15,23,50,.9);border:1px solid rgba(156,133,93,.75);color:#f7e2b0;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;line-height:1;z-index:3}
@@ -2246,10 +2250,10 @@ function renderBag(){
  bagCss();
  const sc=$('train').scrollTop,L=[],GR={};
  bag.forEach((it,i)=>{const k=[it.n,it.s,it.t,it.v,it.eq?1:0].join('|');(GR[k]=GR[k]||{i,c:0,it}).c++});
- Object.values(GR).forEach(({i,c,it})=>L.push({sk:[it.n,it.s,it.t,it.v].join('|'),cat:it.s,kind:'eq',i,c,it,cls:BAG_QC[it.t]||'q0',ico:(typeof bagItemIco==='function'?bagItemIco(it,42):`<span>${bagEmo(it)}</span>`),nm:it.n}));
- try{if(typeof tsStones!=='undefined'&&tsStones>0)L.push({sk:'ts',cat:'misc',kind:'ts',c:tsStones,cls:'q2',ico:tsIco(34),nm:'Đá Thời Gian'})}catch(e){}
- try{if(typeof hlOwn==='function'&&hlOwn())L.push({sk:'hl',cat:'misc',kind:'hl',c:1,cls:'q3',ico:hlIcon(38),nm:'Hồ Lô của Đại Thánh'})}catch(e){}
- try{if(typeof btListOwned==='function'){for(const a of btListOwned())L.push({sk:'art|'+a.id,cat:'art',kind:'art',id:a.id,c:1,eq:a.eq,cls:'q5',ico:(typeof artSvgIco==='function'?artSvgIco(a.id,42):'<span>'+a.ico+'</span>'),nm:a.nm})}else if(typeof btOwn==='function'&&btOwn())L.push({sk:'art|kunpeng',cat:'art',kind:'art',id:'kunpeng',c:1,eq:btEquipped(),cls:'q5',ico:'<span>📜</span>',nm:'Côn Bằng Bảo Thuật'})}catch(e){}
+ Object.values(GR).forEach(({i,c,it})=>{const tm=itemTierMeta(it);L.push({sk:[it.n,it.s,it.t,it.v].join('|'),cat:it.s,kind:'eq',i,c,it,cls:BAG_QC[tm.t]||'q0',ico:(typeof bagItemIco==='function'?bagItemIco(it,42):`<span>${bagEmo(it)}</span>`),nm:it.n})});
+ try{if(typeof tsStones!=='undefined'&&tsStones>0)L.push({sk:'ts',cat:'misc',kind:'ts',c:tsStones,cls:'q5',ico:tsIco(34),nm:'Đá Thời Gian'})}catch(e){}
+ try{if(typeof hlOwn==='function'&&hlOwn())L.push({sk:'hl',cat:'misc',kind:'hl',c:1,cls:'q6',ico:hlIcon(38),nm:'Hồ Lô của Đại Thánh'})}catch(e){}
+ try{if(typeof btListOwned==='function'){for(const a of btListOwned()){const inf=typeof btArtInfo==='function'?btArtInfo(a.id):null;const aCls=(inf&&inf.tier==='Tuyệt Phẩm')?'q7':'q6';L.push({sk:'art|'+a.id,cat:'art',kind:'art',id:a.id,c:1,eq:a.eq,cls:aCls,ico:(typeof artSvgIco==='function'?artSvgIco(a.id,42):'<span>'+a.ico+'</span>'),nm:a.nm})}}else if(typeof btOwn==='function'&&btOwn())L.push({sk:'art|kunpeng',cat:'art',kind:'art',id:'kunpeng',c:1,eq:btEquipped(),cls:'q7',ico:'<span>📜</span>',nm:'Côn Bằng Bảo Thuật'})}catch(e){}
 var _ALL_BMATS=[];try{_ALL_BMATS=(typeof bagCollectBossMats==='function'?bagCollectBossMats():[]);for(const _m of _ALL_BMATS){if(_m.c>0)L.push(_m)}}catch(e){}
  try{for(const pk in pills){const cnt=pills[pk]|0;if(cnt<=0)continue;const [id,ts]=pk.split('|'),t=+ts,d=PILL_MAP[id],pt=PILL_TIERS[t];if(!d||!pt)continue;L.push({sk:'pl|'+pk,cat:'pill',kind:'pill',id,t,d,pt,c:cnt,cls:pt.cls,ico:(typeof pillSvgIco==='function'?pillSvgIco(id,t,42):'<span>'+d.ico+'</span>'),nm:d.n+' ('+pt.k+')'})}}catch(e){}
  [...FISH,...BFISH].filter(f=>fish[f.k]).forEach(f=>L.push({sk:'f|'+f.k,cat:'fish',kind:'fish',f,c:fish[f.k],cls:f.p>=400?'q3':f.p>=200?'q2':f.p>=60?'q1':f.p>=20?'qg':'q0',ico:`<span>${f.e}</span>`,nm:f.n}));
@@ -2262,7 +2266,7 @@ var _ALL_BMATS=[];try{_ALL_BMATS=(typeof bagCollectBossMats==='function'?bagColl
  let det='';
  if(sel){
   let nm,sub,desc,btns='',col='#ffe6a8';
-  if(sel.kind==='eq'){const it=sel.it;col=TIERS[it.t].c;nm=it.n;sub=TIERS[it.t].k+(sel.c>1?' · Sở hữu x'+sel.c:'');desc=itTxt(it);
+  if(sel.kind==='eq'){const it=sel.it,tm=itemTierMeta(it);col=tm.c;nm=it.n;sub=tm.k+(sel.c>1?' · Sở hữu x'+sel.c:'');desc=itTxt(it);
    if(it.s==='atk')btns+=`<button onclick="bagEquip(${sel.i})" style="${it.eq?'border-color:#ffd966;color:#ffd966':''}">${it.eq?'✔ Đang cầm · Tháo':'Cầm'}</button>`;
    const _sv=window.itemSellVal(it);
    btns+=`<button onclick="sell(${sel.i})">Bán ${window.itemSellLabel(_sv,1)}</button>`;
@@ -2284,7 +2288,7 @@ var _ALL_BMATS=[];try{_ALL_BMATS=(typeof bagCollectBossMats==='function'?bagColl
   +`<div class="bgSum">${ltHtml(gold,15,2)}${ttTotalHa()>0?' • '+ttHtml(ttEnsure(),14,2):''} • Sát thương kiếm +${Math.round(bonus('atk')*100)}%${liemOn()?' · 30% xuyên giáp':''} (đòn kiếm ×${SW_SCALE}) • Tướng ×${HERO_BOOST} • Giảm sát thương +${Math.round(bonus('def')*100)}% • Hồi chiêu -${Math.round(Math.min(50,bonus('rage')*60+pts.rage*2))}%</div>`
   +`<div class="bgF">${chips}</div>${(F==='boss'&&typeof bagMatSectionHtml==='function')?bagMatSectionHtml(_ALL_BMATS,sel?sel.sk:'',false):''}<div class="bgG">${F==='boss'?'':grid}</div>${(F==='all'&&typeof bagMatSectionHtml==='function')?bagMatSectionHtml(_ALL_BMATS,sel?sel.sk:'',true):''}${det}</div>`;
  $('train').scrollTop=sc}
-const TIERS=[{k:'Bình thường',p:.7,c:'#d6dbe6',v:[2,4]},{k:'Hiếm',p:.4,c:'#5bb8ff',v:[5,8]},{k:'Huyền thoại',p:.1,c:'#c77dff',v:[9,14]},{k:'Legendary',p:.05,c:'#ffb02e',v:[15,25]},{k:'Satan',p:0,c:'#ff2a2a',v:[40,40]},{k:'Thần Khí',p:0,c:'#ff7a1a',v:[60,60]}];
+const TIERS=[{k:'Phàm Khí',p:.7,c:'#d6dbe6',v:[2,4]},{k:'Linh Khí',p:.4,c:'#5bb8ff',v:[5,8]},{k:'Huyền Khí',p:.1,c:'#c77dff',v:[9,14]},{k:'Hoàng Kim',p:.05,c:'#ffb02e',v:[15,25]},{k:'Ma Khí',p:0,c:'#ff2a2a',v:[40,40]},{k:'Thần Khí',p:0,c:'#ff7a1a',v:[60,60]},{k:'Tiên Khí',p:0,c:'#fbbf24',v:[85,105]},{k:'Tuyệt Phẩm',p:0,c:'#e879f9',v:[125,125]}];
 const ITEMS={atk:['Thiết Kiếm','Thanh Phong Kiếm','Tử Điện Kiếm','Thiên Long Kiếm'],def:['Giáp Vải','Giáp Hộ Thân','Huyền Quy Giáp','Kim Thiền Giáp'],rage:['Hộ Phù','Ngọc Bội','Linh Châu','Nộ Long Phù']};
 const STAT={atk:'sát thương kiếm',def:'giảm sát thương nhận',rage:'giảm hồi chiêu'};
 /* ============ TÀI KHOẢN (đăng kí / đăng nhập) ============ */
@@ -3665,6 +3669,7 @@ const GEM_SHOP=[
  {id:'cd',   ico:'🔄',n:'Lệnh Hồi Chiêu Tức Thì',  cost:2,  desc:'Xóa ngay thời gian chờ của Chúc Phúc Tổ Long, Rút Lì Xì miễn phí & Bảo Thuật.', fn:()=>{if(window.__TL){window.__TL.cd=0;try{window.tlSave()}catch(e){}}if(typeof BT!=='undefined'){BT.cd=0;BT.scd=[0,0,0]}lxCd=0;return '🔄 Đã xóa sạch hồi chiêu Tổ Long, Lì Xì & Bảo Thuật!'}},
  {id:'ang',  ico:'🪽',n:'Tinh Hoa Thiên Thần ×30', cost:3,  desc:'Nhận ngay +30 Vật Chất Thiên Thần để sớm đổi Cánh Thiên Thần bay lượn.', fn:()=>{angMat+=30;return '🪽 +30 Vật Chất Thiên Thần ('+angMat+'/120)!'}},
  {id:'hv_art',ico:'🛡️',n:'Huyền Vũ Bảo Thuật',     cost:18, desc:'Thần Phẩm • Biến hình Huyền Vũ (30s • hồi 45s), tạo khiên giáp hấp thụ & phản đòn. Sát thương theo cột Bảo thuật.', fn:()=>{if(typeof btOwnArt==='function'&&btOwnArt('huyenvu')){gems+=18;return '🛡️ Bạn đã sở hữu Huyền Vũ Bảo Thuật (đã hoàn 18 Gem)!'};if(typeof btGrantArt==='function')btGrantArt('huyenvu',false);return '🛡️ Đã mở khóa Huyền Vũ Bảo Thuật! Vào Túi đồ để trang bị!'}},
+ {id:'ld_art',ico:'⚡',n:'Lôi Đế Bảo Thuật',       cost:22, desc:'Thần Phẩm • Hóa thân Lôi Đế Pháp Tướng (30s • hồi 45s), +30% tốc chạy & +15% Xuyên giáp, gọi Thiên Lôi diện rộng.', fn:()=>{if(typeof btOwnArt==='function'&&btOwnArt('loide')){gems+=22;return '⚡ Bạn đã sở hữu Lôi Đế Bảo Thuật (đã hoàn 22 Gem)!'};if(typeof btGrantArt==='function')btGrantArt('loide',false);return '⚡ Đã mở khóa Lôi Đế Bảo Thuật! Vào Túi đồ để trang bị!'}},
  {id:'sp30', ico:'🎡',n:'Túi 30 Lượt Quay Cáo',    cost:2,  desc:'Nhận +30 lượt Quay Cáo (săn Cáo 9 Đuôi, Kiếm Vàng, Vé Tiên Giới & Linh Thạch).', fn:()=>{spins+=30;return '🎡 +30 Lượt Quay Cáo!'}},
  {id:'pillpk',ico:'🧪',n:'Hộp Đan & Bùa Tiên Phẩm ×3',cost:5, desc:'Mở nhận ngay 3 viên Đan Dược / Bùa Chú / Hương Buff phẩm Tiên ngẫu nhiên (cất vào Túi đồ, giao dịch được).', fn:()=>{const got=[];for(let k=0;k<3;k++){const d=PILL_DEFS[Math.floor(Math.random()*PILL_DEFS.length)];pillAdd(d.id,4,1,true);got.push(d.ico+d.n)}return '🧪 Nhận 3 Tiên Phẩm: '+got.join(', ')}},
  {id:'tt1',  ico:'✧', n:'Tiên Thạch Hạ Phẩm ×15',  cost:5,  desc:'Nhận +15 Tiên Thạch Hạ phẩm (1 viên = 10 LT Tiên = 1 tỷ EXP, dùng mua Đan Tiên phẩm ở Đan Các).', fn:()=>{ttAdd(0,15);return '✧ +15 Tiên Thạch Hạ Phẩm!'}},
@@ -5521,15 +5526,32 @@ function swordGo(n){
 
 /* ---------- Erza ---------- */
 const EZ={p:[],t:[],c:[],rs:0};
-const EZN={phi:'🗡 Phi Kiếm!',ring:'🌀 Vạn Kiếm Trận!',swarm:'⚔ Vạn Kiếm Quy Tông!',four:'⚔ Tứ Kiếm!',fire:'🔥 Hỏa Luân Trảm!',circle:'✨ Ma Pháp Trận Liên Kiếm!',dash:'💨 Phi Thân Giáp!'};
+window.bossUltWarn=function(txt,durMs=3000){
+ try{
+  const el=document.getElementById('bmDangerAlert');
+  if(!el)return;
+  el.textContent='⚠️ CẢNH BÁO CHIÊU CUỐI: '+txt;
+  el.classList.add('show','ult-warn');
+  el.style.display='block';
+  clearTimeout(window._bossUltWarnT);
+  window._bossUltWarnT=setTimeout(()=>{
+   try{el.classList.remove('ult-warn');if(typeof cur==='undefined'||(!isSeaMap(cur)&&!isPhsMap(cur))){el.classList.remove('show');el.style.display=''}}catch(e){}
+  },durMs);
+ }catch(e){}
+};
+window.bossUltWarnClear=function(){
+ try{clearTimeout(window._bossUltWarnT);const el=document.getElementById('bmDangerAlert');if(el){el.classList.remove('ult-warn','show');el.style.display=''}}catch(e){}
+};
+const EZN={phi:'🗡 Phi Kiếm!',ring:'🌀 Vạn Kiếm Trận!',swarm:'⚔ Vạn Kiếm Quy Tông!',four:'⚔ Tứ Kiếm!',fire:'🔥 Hỏa Luân Trảm!',circle:'✨ Ma Pháp Trận Liên Kiếm!',dash:'💨 Phi Thân Giáp!',ult:'⚔️ TUYỆT KỸ: THIÊN LUÂN VẠN KIẾM!'};
 const EZ_HV=46;
-function mkErza(){return{ezb:true,type:5,x:1000,y:560,hx:1000,hy:560,sp:-1,vil:0,t:0,hp:8900000,maxHp:8900000,red:0.40,cd:0,scd:0,stun:0,hide:0,aggro:true,flash:0,face:1,wind:0,rush:0,sd:1,dead:false,st:'idle',stT:90,sc:null,ph:1,last:''}}
+function mkErza(){return{ezb:true,type:5,x:1000,y:560,hx:1000,hy:560,sp:-1,vil:0,t:0,hp:8900000,maxHp:8900000,red:0.40,cd:0,scd:0,stun:0,hide:0,aggro:true,flash:0,face:1,wind:0,rush:0,sd:1,dead:false,st:'idle',stT:90,sc:null,ph:1,last:'',ultCnt:0}}
 const ezDmg=(b,n)=>Math.round(b*24*(1+.3*(n.ph-1)));
 const ezC=n=>({x:n.x,y:n.y-EZ_HV-90});
 function ezPick(n){const L=['phi','ring','swarm','four','fire','circle','dash'];if(n.ph>=2)L.push('dash','swarm','four');if(n.ph>=3)L.push('swarm','fire','circle','phi');
- let k;do{k=L[Math.floor(Math.random()*L.length)]}while(k===n.last&&L.length>1);
+ n.ultCnt=(n.ultCnt||0)+1;
+ let k;if(n.ultCnt>=4||(n.ph>=2&&n.ultCnt>=3)){k='ult';n.ultCnt=0}else{do{k=L[Math.floor(Math.random()*L.length)]}while(k===n.last&&L.length>1)}
  n.last=k;n.st='cast';n.sc={k,t:0,f:0,tx:0,ty:0,h:0,n:0};
- floats.push({x:n.x,y:n.y-340,txt:EZN[k],c:'#ffd9ff',life:70})}
+ floats.push({x:n.x,y:n.y-340,txt:EZN[k],c:k==='ult'?'#fde047':'#ffd9ff',life:k==='ult'?110:70})}
 function ezEnd(n,gap){n.st='idle';n.sc=null;n.stT=Math.max(6,gap*.4-(n.ph-1)*10);if(n.ph>=2&&Math.random()<.45)n.stT=0}
 function ezFire(p,a,sp){p.s='fly';p.vx=Math.cos(a)*sp;p.vy=Math.sin(a)*sp;p.t=0;p.life=p.lf}
 function ezHover(n,col,i,ox,oy,fire,sp,hm,dmg,r,life){EZ.p.push({k:'sw',s:'hover',col,own:n,i,ox,oy,pt:0,fire,sp,hm,dmg,r,lf:life,x:n.x+ox,y:n.y+oy,ang:0,vx:0,vy:0,t:0,life:0,tr:[]})}
@@ -5548,7 +5570,16 @@ function ezCast(n,dt){const s=n.sc;s.t+=dt;const o=ezC(n),aim=Math.atan2(W.y-65-
  else if(s.k==='circle'){if(!s.f){s.f=1;EZ.c.push({boss:n,map:'sword',x:n.x+Math.cos(aim)*190,y:n.y+Math.sin(aim)*120,t:0,dur:130,R:135,n:0})}if(s.t>=112)ezEnd(n,64)}
  else if(s.k==='dash'){if(s.t<22){s.tx=W.x;s.ty=W.y}
   else if(s.t>=32&&s.t<54){const dx=s.tx-n.x,dy=s.ty-n.y,d=Math.hypot(dx,dy)||1;if(d>20)moveE(n,dx/d*22*dt,dy/d*22*dt);n.face=dx>0?1:-1;if(!s.h&&P.dead<=0&&Math.hypot(W.x-n.x,W.y-n.y)<100){s.h=1;hurtPlayer(ezDmg(90,n),250);if(P.hp>0&&P.hide<=0&&P.inv<=0)P.stun=Math.max(P.stun,30);shake=Math.max(shake,10)}}
-  if(s.t>=64)ezEnd(n,70)}}
+  if(s.t>=64)ezEnd(n,70)}
+ else if(s.k==='ult'){
+  if(!s.f){s.f=1;bossUltWarn('Erza sắp tung THIÊN LUÂN VẠN KIẾM! Mau né!',3200);shake=Math.max(shake,10);
+   for(let i=0;i<12;i++){const ph=(i/12)*Math.PI*2;ezHover(n,i%2?'v':'a',i,Math.cos(ph)*135,-EZ_HV-135+Math.sin(ph)*75,46+i*4,25,.05,ezDmg(54,n),32,65)}
+   EZ.t.push({x:W.x,y:W.y,R:220,t:0,delay:52,vis:false,tk:0,dmg:ezDmg(28,n)});
+   for(let k=0;k<28;k++){const an=Math.random()*6.283;coins.push({x:n.x+Math.cos(an)*90,y:n.y-80+Math.sin(an)*60,vx:Math.cos(an)*4,vy:-2-Math.random()*3,g:0,life:32,c:k%2?'#fde047':'#e879f9',r:4+Math.random()*3})}}
+  const at=[48,70,92],R=[340,410,480];
+  while(s.n<3&&s.t>=at[s.n]){arzFx(n.x,n.y,R[s.n],0);if(P.dead<=0&&Math.hypot(n.x-W.x,(n.y-W.y)*1.35)<R[s.n]+30)hurtPlayer(ezDmg(85,n),250);shake=Math.max(shake,15);
+   const rot=s.n*0.26;for(let i=0;i<12;i++){const a=rot+(i/12)*Math.PI*2;if(EZ.p.length<180)EZ.p.push({k:'sw',s:'fly',col:i%2?'v':'a',x:o.x,y:o.y,vx:Math.cos(a)*18,vy:Math.sin(a)*18,ang:a,t:0,life:58,dmg:ezDmg(52,n),r:30,hm:0,tr:[]})}s.n++}
+  if(s.t>=116)ezEnd(n,95)}}
 function ezUpdate(n,dt){n.flash=Math.max(0,n.flash-dt);
  const r=n.hp/n.maxHp;n.ph=r<.25?3:r<.55?2:1;
  if(P.dead>0){window._enemyRegenTick(n,dt,true);n.st='idle';n.sc=null;n.stT=120;return}n._hTick=0;
@@ -6543,7 +6574,7 @@ function htkCast(i,drag){
  if(HT.q.length){if(P.dead>0)HT.q=[];else{for(const e of HT.q)e.t-=dt;const rd=HT.q.filter(e=>e.t<=0);HT.q=HT.q.filter(e=>e.t>0);for(const e of rd)htBeam(e.a)}}
  for(const b of bolts)if(b.kind==='hfire')for(let k=0;k<3;k++)coins.push({x:b.x-Math.cos(Math.atan2(b.vy,b.vx))*30+(Math.random()-.5)*26,y:b.y+(Math.random()-.5)*30,vx:(Math.random()-.5)*2,vy:-.8-Math.random()*1.5,g:0,life:22,c:Math.random()<.5?'#ff7a1a':'#ffd34a',r:4+Math.random()*5});
  _cuH(dt)}}
-{const _changeHT=changeMap;changeMap=function(n,f){HT.q=[];HT.ult=null;_changeHT(n,f)}}
+{const _changeHT=changeMap;changeMap=function(n,f){HT.q=[];HT.ult=null;if(typeof bossUltWarnClear==='function')bossUltWarnClear();_changeHT(n,f)}}
 /* trụ lửa */
 {const _coH=combatOver;combatOver=function(T){_coH(T);
  for(const a of aoes){if(a.kind!=='hpillar'||a.t<a.delay)continue;
@@ -6763,11 +6794,13 @@ function akazaGo(n){
 const AKZ_DMG=65000,AKZ_DEF=70,AKZ_RED=Math.min(.75,AKZ_DEF*.02),TG={x:0,y:0};
 function akzDef(n){if(n.dp===undefined){n.dp=n.hp;return}const l=n.dp-n.hp;if(l>0)n.hp=n.dp-l*(1-AKZ_RED);n.dp=n.hp}
 function mkAkaza(){return{akz:true,type:5,x:1000,y:700,hx:1000,hy:700,sp:-1,vil:0,t:0,hp:160000000,maxHp:160000000,cd:0,scd:0,stun:0,hide:0,aggro:true,flash:0,face:-1,wind:0,rush:0,sd:1,dead:false,st:'idle',atkT:0,hit:false,cdA:0}}
-const AKZN={q1:'👊 Phá Hoại Sát · Không Thức!',q2:'💥 Phá Hoại Sát · Liên Hoàn!',q3:'❄ Phá Hoại Sát · La Bàn!'};
-function akzShot(x,y,a,sp,life,dmg,r,iso){if(AKZ.p.length>240)return;AKZ.p.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*(iso?.75:1),t:0,life,dmg,r,tr:[]})}
+const AKZN={q1:'👊 Phá Hoại Sát · Không Thức!',q2:'💥 Phá Hoại Sát · Liên Hoàn!',q3:'❄ Phá Hoại Sát · La Bàn!',ult:'❄️ CHUNG THỨC · THANH NGÂN LOẠN QUANG!'};
+function akzShot(x,y,a,sp,life,dmg,r,iso){if(AKZ.p.length>280)return;AKZ.p.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*(iso?.75:1),t:0,life,dmg,r,tr:[]})}
 function akzFx(x,y,a){AKZ.fx.push({x,y,a,t:0,dur:14})}
-function akzPick(n){const L=['q1','q2','q3'].filter(k=>k!==n.last);const k=L[Math.floor(Math.random()*L.length)];n.last=k;n.st='cast';n.sc={k,t:0,f:0,n:0,tx:0,ty:0,a:0};n.hit=false;
- floats.push({x:n.x,y:n.y-300,txt:AKZN[k],c:'#9fe8ff',life:75})}
+function akzPick(n){n.ultCnt=(n.ultCnt||0)+1;const L=['q1','q2','q3'].filter(k=>k!==n.last);
+ const k=(n.ultCnt>=4||(n.hp<n.maxHp*0.65&&n.ultCnt>=3))?(n.ultCnt=0,'ult'):L[Math.floor(Math.random()*L.length)];
+ n.last=k;n.st='cast';n.sc={k,t:0,f:0,n:0,tx:0,ty:0,a:0};n.hit=false;
+ floats.push({x:n.x,y:n.y-300,txt:AKZN[k],c:k==='ult'?'#fde047':'#9fe8ff',life:k==='ult'?115:75})}
 function akzEnd(n,gap){n.st='idle';n.sc=null;n.stT=gap;n.cdA=30}
 function akzCast(n,dt){const s=n.sc;s.t+=dt;
  if(s.k==='q1'){n.face=TG.x>n.x?1:-1;const ox=n.x+n.face*50,oy=n.y-110;if(s.t<22)s.a=Math.atan2(TG.y-65-oy,TG.x-ox);
@@ -6782,7 +6815,18 @@ function akzCast(n,dt){const s=n.sc;s.t+=dt;
   if(!s.f){s.f=1;AKZ.cmp={x:n.x,y:n.y,t:0,dur:118,pl:0}}
   n.face=TG.x>n.x?1:-1;const W3=[40,62,84];
   while(s.n<3&&s.t>=W3[s.n]){const rot=(s.n%2)*Math.PI/6;for(let i=0;i<6;i++){const a=rot+i*Math.PI/3;for(let j=0;j<4;j++)akzShot(n.x+Math.cos(a)*(30+j*45),n.y-70+Math.sin(a)*(30+j*45)*.75,a,14,60,80+AKZ_DMG,26,true)}if(AKZ.cmp)AKZ.cmp.pl=1;n.punch=10;shake=Math.max(shake,5);s.n++}
-  if(s.t>=108)akzEnd(n,90)}}
+  if(s.t>=108)akzEnd(n,90)}
+ else if(s.k==='ult'){
+  if(!s.f){s.f=1;AKZ.cmp={x:n.x,y:n.y,t:0,dur:150,pl:1};bossUltWarn('Akaza kích hoạt THANH NGÂN LOẠN QUANG! Mau né!',3300);shake=Math.max(shake,12);
+   for(let i=0;i<32;i++){const a=Math.random()*6.283;coins.push({x:n.x+Math.cos(a)*110,y:n.y-60+Math.sin(a)*70,vx:Math.cos(a)*4.5,vy:-2-Math.random()*3,g:0,life:34,c:i%2?'#67e8f9':'#f472b6',r:4+Math.random()*3})}}
+  n.face=TG.x>n.x?1:-1;const WU=[48,74,100];
+  while(s.n<3&&s.t>=WU[s.n]){
+   const rot=s.n*Math.PI/12;
+   for(let i=0;i<12;i++){const a=rot+(i/12)*Math.PI*2;akzShot(n.x+Math.cos(a)*38,n.y-70+Math.sin(a)*28,a,16+s.n*1.5,68,Math.round(AKZ_DMG*1.45),28,true)}
+   akzMelee(n.x,n.y,265,Math.round(AKZ_DMG*1.65));
+   akzFx(n.x,n.y-80,Math.atan2(TG.y-n.y,TG.x-n.x));
+   if(AKZ.cmp)AKZ.cmp.pl=1;n.punch=12;shake=Math.max(shake,17);s.n++}
+  if(s.t>=132)akzEnd(n,105)}}
 function akzUpdate(n,dt){if(n.ghost||AKZ.role==='c'){akzGhost(n,dt);return}n.flash=Math.max(0,n.flash-dt);n.punch=Math.max(0,(n.punch||0)-dt);
  const TGt=akzTarget(n);if(TGt){TG.x=TGt.x;TG.y=TGt.y}else{TG.x=W.x;TG.y=W.y}
  if(!TGt){window._enemyRegenTick(n,dt,true);n.st='idle';n.sc=null;n.atkT=0;n.hit=false;n.stT=120;return}n._hTick=0;
@@ -7354,9 +7398,16 @@ function mxUpdate(n,dt){n.flash=Math.max(0,n.flash-dt);n.t+=dt;const A=n.v===2?B
  if(n.st==='fangs'){n.stT+=dt;if(!n.f){n.f=1;for(const [ox,oy] of [[0,0],[-170,0],[170,0],[0,-130],[0,130]])XTS.J.push({x:W.x+ox,y:W.y+oy,t:0,dur:72,r:130,dmg:Math.round(A*1.2),lv:mlv})}if(n.stT>=80)mxEnd(n);return}
  if(n.st==='dash'){n.stT+=dt;if(n.stT<26){n.da=Math.atan2(dy,dx)}else if(n.stT<44){const sp=30*dt;moveE(n,Math.cos(n.da)*sp,Math.sin(n.da)*sp);if(!n.hit&&Math.hypot(dx,dy*1.2)<130){n.hit=true;hurtPlayer(Math.round(A*1.3),mlv);xtStun(24);shake=Math.max(shake,12)}}else mxEnd(n);return}
  if(n.st==='coil'){n.stT+=dt;if(n.stT>=46&&!n.hit){n.hit=true;shake=Math.max(shake,14);if(Math.hypot(dx,dy*1.2)<420){hurtPlayer(Math.round(A*1.5),mlv);xtStun(24)}}if(n.stT>=70)mxEnd(n);return}
+ if(n.st==='ult'){n.stT+=dt;
+  if(!n.f){n.f=1;bossUltWarn(n.v===2?'Bạch Xà Vương tung BẠCH XÀ THIÊN NỘ! Mau né!':'Mãng Xà tung VẠN XÀ ĐỘC VỰC! Mau né!',3200);shake=Math.max(shake,12);xtBurst(n.x,n.y-40,42,n.v===2?'#e0f2fe':'#4ade80','#fde047')}
+  if(n.stT>=48&&!n.hit){n.hit=true;shake=Math.max(shake,18);
+   XTS.J.push({x:W.x,y:W.y,t:0,dur:76,r:145,dmg:Math.round(A*1.6),lv:mlv});
+   for(let i=0;i<7;i++){const a=(i/7)*Math.PI*2;XTS.J.push({x:W.x+Math.cos(a)*200,y:W.y+Math.sin(a)*145,t:0,dur:76,r:125,dmg:Math.round(A*1.35),lv:mlv})}}
+  while(n.vn<2&&n.stT>=54+n.vn*24){const rot=n.vn*0.26;n.vn++;shake=Math.max(shake,14);for(let i=0;i<12;i++){const a=rot+(i/12)*Math.PI*2;XTS.Pj.push({dmg:Math.round(A*.68),lv:mlv,x:n.x+n.face*40,y:n.y-20,vx:Math.cos(a)*12.5,vy:Math.sin(a)*12.5,t:0,life:90})}}
+  if(n.stT>=108)mxEnd(n);return}
  n.cdA-=dt;n.skT-=dt;
- if(n.skT<=0){const L=(n.v===2?['venom','fangs','coil','dash']:['venom','fangs','coil']).filter(k=>k!==n.last),k=L[Math.floor(Math.random()*L.length)];n.last=k;n.st=k;n.stT=0;n.vn=0;n.f=0;n.hit=false;n.skT=220+Math.random()*80;
-  floats.push({x:n.x,y:n.y-330,txt:{venom:'☠ Phun Độc!',fangs:'🦷 Xà Nha Triệu Hồi!',coil:n.v===2?'🌪 Cuộn Lốc Xoáy!':'🐍 Siết Vòng Tử Thần!',dash:'💨 Phi Thân Công Kích!'}[k],c:'#b6ff9a',life:70});return}
+ if(n.skT<=0){n.ultCnt=(n.ultCnt||0)+1;const L=(n.v===2?['venom','fangs','coil','dash']:['venom','fangs','coil']).filter(k=>k!==n.last),k=n.ultCnt>=4?(n.ultCnt=0,'ult'):L[Math.floor(Math.random()*L.length)];n.last=k;n.st=k;n.stT=0;n.vn=0;n.f=0;n.hit=false;n.skT=k==='ult'?270:220+Math.random()*80;
+  floats.push({x:n.x,y:n.y-330,txt:{venom:'☠ Phun Độc!',fangs:'🦷 Xà Nha Triệu Hồi!',coil:n.v===2?'🌪 Cuộn Lốc Xoáy!':'🐍 Siết Vòng Tử Thần!',dash:'💨 Phi Thân Công Kích!',ult:n.v===2?'🐍 TUYỆT KỸ: BẠCH XÀ THIÊN NỘ!':'☠️ TUYỆT KỸ: VẠN XÀ ĐỘC VỰC!'}[k],c:k==='ult'?'#fde047':'#b6ff9a',life:k==='ult'?110:70});return}
  if(d>200){moveE(n,dx/d*2.6*dt,dy/d*2.6*dt);n.mv=6}else if(n.cdA<=0){n.st='smash';n.stT=0;n.hit=false}}
 {const _euT=enemyUpdate;enemyUpdate=function(n,dt){if(n.gl){glUpdate(n,dt);return}if(n.mx){mxUpdate(n,dt);return}_euT(n,dt)}}
 function xtBurst(x,y,n,c1,c2){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=(3+Math.random()*8)*2;coins.push({x,y:y-60,vx:Math.cos(a)*v,vy:Math.sin(a)*v-14,life:70+Math.random()*50,c:i%3?c1:c2,r:3+Math.random()*4})}}
@@ -8386,9 +8437,16 @@ function huUpdate(n,dt){n.flash=Math.max(0,n.flash-dt);n.t+=dt;glDef(n);n.mv=Mat
   if(n.stT>=44&&!n.f){n.f=1;for(const[ox,oy]of[[0,0],[-170,0],[170,0],[0,-130],[0,130]])HF.J.push({x:W.x+ox,y:W.y+oy,t:0,dur:72,r:130,dmg:Math.round(A*.9)})}
   if(n.stT>=78)huEnd(n);return}
  if(n.st==='dash'){n.stT+=dt;if(n.stT<26){n.da=Math.atan2(dy,dx);n.face=dx>0?1:-1}else if(n.stT<46){const sp=32*dt;moveE(n,Math.cos(n.da)*sp,Math.sin(n.da)*sp);n.face=Math.cos(n.da)>=0?1:-1;if(!n.hit&&Math.hypot(dx,dy*1.2)<160){n.hit=true;hurtPlayer(Math.round(A*1.3),4000);xtStun(26);shake=Math.max(shake,14)}}else huEnd(n);return}
+ if(n.st==='ult'){n.stT+=dt;
+  if(!n.f){n.f=1;n.vn=0;bossUltWarn('Hươu Tinh tung LINH LỘC THẦN PHẠT! Né vòng sáng!',3200);shake=Math.max(shake,14);xtBurst(n.x,n.y-50,48,'#9ff7e0','#ffffff')}
+  if(n.stT>=48&&!n.hit){n.hit=true;shake=Math.max(shake,20);
+   HF.J.push({x:W.x,y:W.y,t:0,dur:78,r:150,dmg:Math.round(A*1.45)});
+   for(let i=0;i<7;i++){const a=(i/7)*Math.PI*2;HF.J.push({x:W.x+Math.cos(a)*205,y:W.y+Math.sin(a)*145,t:0,dur:78,r:130,dmg:Math.round(A*1.2)})}}
+  while((n.vn||0)<2&&n.stT>=54+(n.vn||0)*24){const rot=(n.vn||0)*0.26;n.vn=(n.vn||0)+1;shake=Math.max(shake,15);for(let i=0;i<12;i++){const a=rot+(i/12)*Math.PI*2;HF.Pj.push({dmg:Math.round(A*.72),x:n.x+n.face*50,y:n.y-50,vx:Math.cos(a)*11.5,vy:Math.sin(a)*11.5,t:0,life:100})}}
+  if(n.stT>=112)huEnd(n);return}
  n.cdA-=dt;n.skT-=dt;
- if(n.skT<=0){const L=['spin','roar','dash'].filter(k=>k!==n.last),k=L[Math.floor(Math.random()*L.length)];n.last=k;n.st=k;n.stT=0;n.hit=false;n.f=0;n.skT=210+Math.random()*90;
-  floats.push({x:n.x,y:n.y-350,txt:{spin:'🌀 Phủ Phong Xoáy!',roar:'👁 Tiếng Gầm Linh Hồn!',dash:'💨 Lao Thân Như Gió!'}[k],c:'#9ff7e0',life:70});return}
+ if(n.skT<=0){n.ultCnt=(n.ultCnt||0)+1;const L=['spin','roar','dash'].filter(k=>k!==n.last),k=n.ultCnt>=4?(n.ultCnt=0,'ult'):L[Math.floor(Math.random()*L.length)];n.last=k;n.st=k;n.stT=0;n.hit=false;n.f=0;n.skT=k==='ult'?270:210+Math.random()*90;
+  floats.push({x:n.x,y:n.y-350,txt:{spin:'🌀 Phủ Phong Xoáy!',roar:'👁 Tiếng Gầm Linh Hồn!',dash:'💨 Lao Thân Như Gió!',ult:'🌿 TUYỆT KỸ: LINH LỘC THẦN PHẠT!'}[k],c:k==='ult'?'#fde047':'#9ff7e0',life:k==='ult'?115:70});return}
  if(d>240){moveE(n,dx/d*3.6*dt,dy/d*3.6*dt);n.mv=6}else if(n.cdA<=0){n.st='swing';n.stT=0;n.hit=false}}
 function huDie(n){n.dead=true;npcs=npcs.filter(q=>q!==n);HF.boss=null;HF.Pj=[];HF.J=[];const firstHu=!ASC.hu;ASC.hu=1;HF.rs=1200;try{ascStore();setTimeout(()=>onGateBossDefeat('Hươu Tinh'),50)}catch(e){}const lg=ltRoll(10,true,4000);gold+=lg;try{xpKill(XP_BOSS,n.x,n.y,3500)}catch(e){}try{bossAdd();gemOnce('huou',4,'Hạ Hươu Tinh Rừng Thần lần đầu');if(Math.random()<0.06*(typeof pBuffDropMul==='function'?pBuffDropMul():1)){bag.push({n:'Hàn Băng Thần Thương',s:'atk',t:5,v:76});toast('❄️ RƠI THẦN KHÍ: HÀN BĂNG THẦN THƯƠNG (+76% ST)!');lootPush({key:'wp_hb',ico:'❄️',txt:'Hàn Băng Thần Thương',sub:'+76% ST',col:'#67e8f9',rare:true,hideCnt:true})}}catch(e){}save();ascStore();
  xtBurst(n.x,n.y-60,110,'#9ff7e0','#ffffff');shake=Math.max(shake,26);
@@ -9298,7 +9356,7 @@ const getCdrMult=()=>1;
 const getSpeedMult=()=>1;
 function addShake(d,p){G.addShake(p*2.2)}
 function addSkyFlash(c,d=0.16){state.skyFlashColor=c;state.skyFlashTimer=d}
-function showBanner(){}
+function showBanner(txt,isUlt){if(isUlt&&txt){floatTexts.push({x:dragon.x,y:dragon.y-36,text:txt,color:'#fde047'})}}
 function pxHurt(d,mult,lv){if(G.P.dead>0)return;G.hurtPlayer(Math.max(1,Math.round(d*mult)),lv)}
     function spawnExplosion(x, y, colors, radius = 15) {
       state.explosions.push({ x, y, colors, maxR: radius, life: 0.38, maxLife: 0.38 });
@@ -9462,53 +9520,62 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
       state.mouthOpenTimer = 0.85; showBanner(`${sk.icon} ${sk.name} (125% ST)`);
 
       if (sk.id === 'fire_breath') {
-        const hitDist = hasDist ? aimDist : 68;
-        state.fireBreathTimer = st >= 4 ? 1.05 : 0.78;
+        const hitDist = hasDist ? aimDist : 76;
+        state.fireBreathTimer = st >= 4 ? 1.12 : 0.85;
         state.fireBreathDist = hitDist;
         state.fireBreathTick = 0;
         state.fireBreathDmg = sk1Dmg / (Math.floor(state.fireBreathTimer / 0.13) + 1);
         state.fireBreathAngle = hasDist ? ang : null;
-        addShake(0.65, 2.0);
-        if (hasDist) state.shockwaves.push({ x: dragon.x + cos * hitDist, y: dragon.y - 6 + sin * hitDist, r: 6, maxR: 38, life: 0.3, maxLife: 0.3, colors: pal.fire });
+        addSkyFlash('#ff5a1f', 0.14); addShake(0.68, 2.5);
+        state.shockwaves.push({ x: mx, y: my, r: 5, maxR: 42, life: 0.34, maxLife: 0.34, colors: pal.fire });
+        state.shockwaves.push({ x: dragon.x + cos * hitDist, y: dragon.y - 6 + sin * hitDist, r: 6, maxR: 52, life: 0.38, maxLife: 0.38, colors: pal.fire });
+        for (let i = 0; i < 14; i++) { const a = ang + (Math.random() - 0.5) * 0.85, spd = 55 + Math.random() * 95; state.hitSparks.push({ x: mx, y: my, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, color: pal.fire[i % 3], life: 0.36, maxLife: 0.42 }); }
       } else if (sk.id === 'jade_thunder') {
-        addSkyFlash('#99ffdd', 0.18); addShake(0.55, 2.8);
-        const count = st >= 4 ? 6 : 4;
+        addSkyFlash('#99ffdd', 0.22); addShake(0.6, 3.2);
+        const count = st >= 4 ? 7 : 5, pts = [];
         if (hasDist) {
           const cx = dragon.x + cos * aimDist, cy = dragon.y - 6 + sin * aimDist;
+          state.shockwaves.push({ x: cx, y: cy, r: 6, maxR: 58, life: 0.42, maxLife: 0.42, colors: pal.lightning });
           for (let i = 0; i < count; i++) {
-            const rad = i === 0 ? 0 : (14 + (i % 2) * 14);
+            const rad = i === 0 ? 0 : (16 + (i % 2) * 16);
             const a = (i / Math.max(1, count - 1)) * Math.PI * 2 + ang;
             const tx = cx + Math.cos(a) * rad, ty = cy + Math.sin(a) * rad * 0.78;
-            spawnSkyThunder(tx, ty, i * 0.07, pal.lightning, sk1Dmg / count);
+            spawnSkyThunder(tx, ty, i * 0.06, pal.lightning, sk1Dmg / count); pts.push({ x: tx, y: ty });
           }
         } else {
           for (let i = 0; i < count; i++) {
-            const tx = mx + cos * (36 + i * 30) + (Math.random() - 0.5) * 24, ty = my + sin * (36 + i * 30) + (Math.random() - 0.5) * 24;
-            spawnSkyThunder(tx, ty, i * 0.08, pal.lightning, sk1Dmg / count);
+            const tx = mx + cos * (32 + i * 28) + (Math.random() - 0.5) * 22, ty = my + sin * (32 + i * 28) + (Math.random() - 0.5) * 22;
+            spawnSkyThunder(tx, ty, i * 0.065, pal.lightning, sk1Dmg / count); pts.push({ x: tx, y: ty });
           }
         }
+        for (let i = 0; i < pts.length - 1; i++) state.chainArcs.push({ x0: pts[i].x, y0: pts[i].y, x1: pts[i + 1].x, y1: pts[i + 1].y, delay: 0.06 + i * 0.06, life: 0.38, maxLife: 0.38, colors: pal.lightning });
       } else if (sk.id === 'gold_swords') {
-        const n = st >= 4 ? 7 : 5;
+        const n = st >= 4 ? 9 : 6;
         const tx = hasDist ? (dragon.x + cos * aimDist) : null;
         const ty = hasDist ? (dragon.y - 6 + sin * aimDist) : null;
-        const lifeVal = hasDist ? Math.max(0.18, (aimDist + 24) / 270) : 0.9;
+        const lifeVal = hasDist ? Math.max(0.18, (aimDist + 24) / 270) : 0.92;
+        state.goldSeals.push({ x: dragon.x - cos * 12, y: dragon.y - 12, r: 22, life: 0.45, maxLife: 0.45, colors: pal.fire, tick: 9, tickDmg: 0 });
+        state.shockwaves.push({ x: mx, y: my, r: 5, maxR: 40, life: 0.32, maxLife: 0.32, colors: pal.fire });
         for (let i = 0; i < n; i++) {
           const off = i - (n - 1) / 2;
-          const sx = dragon.x - cos * 14 + Math.cos(ang + Math.PI / 2) * off * 9;
-          const sy = dragon.y - 16 + Math.sin(ang + Math.PI / 2) * off * 9;
-          const a = hasDist ? (Math.atan2(ty - sy, tx - sx) + off * 0.04) : (ang + off * 0.12);
-          state.goldSwords.push({ x: sx, y: sy, angle: a, vx: Math.cos(a) * 270, vy: Math.sin(a) * 270, wait: 0.18 + i * 0.04, life: lifeVal, maxLife: lifeVal, colors: pal.fire, dmg: sk1Dmg / (n * 0.8) });
+          const sx = dragon.x - cos * 14 + Math.cos(ang + Math.PI / 2) * off * 8.5;
+          const sy = dragon.y - 16 + Math.sin(ang + Math.PI / 2) * off * 8.5;
+          const a = hasDist ? (Math.atan2(ty - sy, tx - sx) + off * 0.035) : (ang + off * 0.11);
+          state.goldSwords.push({ x: sx, y: sy, angle: a, vx: Math.cos(a) * 280, vy: Math.sin(a) * 280, wait: 0.16 + i * 0.035, life: lifeVal, maxLife: lifeVal, colors: pal.fire, dmg: sk1Dmg / (n * 0.8) });
         }
-        addShake(0.25, 1.8);
+        addSkyFlash('#fef08a', 0.12); addShake(0.3, 2.2);
       } else if (sk.id === 'void_hole') {
+        state.shockwaves.push({ x: mx, y: my, r: 5, maxR: 48, life: 0.38, maxLife: 0.38, colors: pal.fire });
         if (hasDist) {
           const tx = dragon.x + cos * aimDist, ty = dragon.y - 6 + sin * aimDist;
-          const lifeVal = 0.65 + (aimDist / 135) * 0.55;
-          state.voidHoles.push({ x: mx + cos * 12, y: my + sin * 12, vx: 0, vy: 0, targetX: tx, targetY: ty, r: st >= 4 ? 12 : 9, life: lifeVal, maxLife: lifeVal, colors: pal.fire, tick: 0, tickDmg: sk1Dmg / (Math.floor(lifeVal / 0.18) + 2), dmg: sk1Dmg / (Math.floor(lifeVal / 0.18) + 2) });
+          const lifeVal = 0.72 + (aimDist / 135) * 0.55;
+          state.voidHoles.push({ x: mx + cos * 12, y: my + sin * 12, vx: 0, vy: 0, targetX: tx, targetY: ty, r: st >= 4 ? 14 : 11, life: lifeVal, maxLife: lifeVal, colors: pal.fire, tick: 0, tickDmg: sk1Dmg / (Math.floor(lifeVal / 0.18) + 2), dmg: sk1Dmg / (Math.floor(lifeVal / 0.18) + 2) });
+          state.chainArcs.push({ x0: mx, y0: my, x1: tx, y1: ty, delay: 0.04, life: 0.35, maxLife: 0.35, colors: pal.lightning });
         } else {
-          state.voidHoles.push({ x: mx + cos * 18, y: my + sin * 18, vx: cos * 92, vy: sin * 92, r: st >= 4 ? 12 : 9, life: 1.2, maxLife: 1.2, colors: pal.fire, tick: 0, tickDmg: sk1Dmg / (Math.floor(1.2 / 0.18) + 2), dmg: sk1Dmg / (Math.floor(1.2 / 0.18) + 2) });
+          state.voidHoles.push({ x: mx + cos * 18, y: my + sin * 18, vx: cos * 95, vy: sin * 95, r: st >= 4 ? 14 : 11, life: 1.28, maxLife: 1.28, colors: pal.fire, tick: 0, tickDmg: sk1Dmg / (Math.floor(1.28 / 0.18) + 2), dmg: sk1Dmg / (Math.floor(1.28 / 0.18) + 2) });
         }
-        addShake(0.45, 1.8);
+        for (let i = 0; i < 12; i++) { const a = Math.random() * Math.PI * 2, spd = 40 + Math.random() * 75; state.hitSparks.push({ x: mx, y: my, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, color: pal.fire[i % 3], life: 0.34, maxLife: 0.4 }); }
+        addSkyFlash('#7c3aed', 0.14); addShake(0.48, 2.3);
       }
     }
 
@@ -9526,46 +9593,55 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
       state.mouthOpenTimer = 0.8; showBanner(`${sk.icon} ${sk.name} (150% ST)`);
 
       if (sk.id === 'fire_meteor') {
-        addSkyFlash('#ff5522', 0.18); addShake(0.85, 2.8);
-        const count = st >= 4 ? 7 : 5;
-        const cx = hasDist ? (dragon.x + cos * aimDist) : null;
-        const cy = hasDist ? (dragon.y - 6 + sin * aimDist) : null;
+        addSkyFlash('#ff5522', 0.24); addShake(0.9, 3.4);
+        const count = st >= 4 ? 9 : 6;
+        const cx = hasDist ? (dragon.x + cos * aimDist) : (mx + cos * 68);
+        const cy = hasDist ? (dragon.y - 6 + sin * aimDist) : (my + sin * 68);
+        state.shockwaves.push({ x: cx, y: cy, r: 8, maxR: 78, life: 0.55, maxLife: 0.55, colors: pal.fire });
         for (let i = 0; i < count; i++) {
           const tx = hasDist
-            ? (cx + (i === 0 ? 0 : (Math.random() - 0.5) * 52))
-            : (mx + cos * (35 + i * 24) + (Math.random() - 0.5) * 60);
+            ? (cx + (i === 0 ? 0 : (Math.random() - 0.5) * 62))
+            : (mx + cos * (30 + i * 20) + (Math.random() - 0.5) * 62);
           const ty = hasDist
-            ? (cy + (i === 0 ? 0 : (Math.random() - 0.5) * 36))
-            : (my + sin * (35 + i * 24) + (Math.random() - 0.5) * 44);
-          state.meteorTargets.push({ x: tx, y: ty, life: 0.72 + i * 0.08, maxLife: 0.72 + i * 0.08, colors: pal.fire });
-          state.meteors.push({ x: tx + 52, y: ty - 130 - i * 16, vx: -68, vy: 175, targetY: ty, r: st >= 4 ? 6.0 : 4.8, colors: pal.fire, dmg: sk2Dmg / count });
+            ? (cy + (i === 0 ? 0 : (Math.random() - 0.5) * 44))
+            : (my + sin * (30 + i * 20) + (Math.random() - 0.5) * 46);
+          state.meteorTargets.push({ x: tx, y: ty, life: 0.68 + i * 0.07, maxLife: 0.68 + i * 0.07, colors: pal.fire });
+          state.meteors.push({ x: tx + 54, y: ty - 135 - i * 14, vx: -70, vy: 185, targetY: ty, r: st >= 4 ? 6.8 : 5.5, colors: pal.fire, dmg: sk2Dmg / count });
         }
       } else if (sk.id === 'jade_tornado') {
-        const cx = hasDist ? (dragon.x + cos * aimDist) : null;
-        const cy = hasDist ? (dragon.y - 6 + sin * aimDist) : null;
-        for (let i = 0; i < (st >= 4 ? 2 : 1); i++) {
-          const a = ang + (i === 0 ? 0 : 0.35);
-          const off = i === 0 ? 0 : 22;
+        const cx = hasDist ? (dragon.x + cos * aimDist) : (mx + cos * 64);
+        const cy = hasDist ? (dragon.y - 6 + sin * aimDist) : (my + sin * 64);
+        const tCnt = st >= 4 ? 3 : 2;
+        state.shockwaves.push({ x: mx, y: my, r: 6, maxR: 62, life: 0.45, maxLife: 0.45, colors: pal.fire });
+        for (let i = 0; i < tCnt; i++) {
+          const a = ang + (i - (tCnt - 1) / 2) * 0.34;
+          const off = (i - (tCnt - 1) / 2) * 24;
           state.tornadoes.push({
             x: mx + Math.cos(a) * 14, y: my + Math.sin(a) * 14,
-            vx: Math.cos(a) * 85, vy: Math.sin(a) * 85,
+            vx: Math.cos(a) * 88, vy: Math.sin(a) * 88,
             targetX: hasDist ? (cx + Math.cos(ang + Math.PI / 2) * off) : undefined,
             targetY: hasDist ? (cy + Math.sin(ang + Math.PI / 2) * off) : undefined,
-            life: 1.6, maxLife: 1.6, colors: pal.fire, tick: 0, dmg: sk2Dmg / ((Math.floor(1.6 / 0.18) + 1) * (st >= 4 ? 2 : 1))
+            life: 1.75, maxLife: 1.75, colors: pal.fire, tick: 0, dmg: sk2Dmg / ((Math.floor(1.75 / 0.18) + 1) * tCnt)
           });
         }
-        addShake(0.65, 1.9);
+        for (let k = 0; k < 3; k++) spawnSkyThunder(cx + (k - 1) * 28, cy + (k % 2 ? -14 : 14), 0.1 + k * 0.09, pal.lightning, sk2Dmg * 0.08);
+        addSkyFlash('#67e8f9', 0.16); addShake(0.7, 2.6);
       } else if (sk.id === 'gold_seal') {
-        const tx = hasDist ? (dragon.x + cos * aimDist) : (mx + cos * 55);
-        const ty = hasDist ? (dragon.y - 6 + sin * aimDist) : (my + sin * 55);
-        state.goldSeals.push({ x: tx, y: ty, r: st >= 4 ? 36 : 28, life: 1.35, maxLife: 1.35, colors: pal.fire, tick: 0, tickDmg: sk2Dmg / 6 });
-        addSkyFlash('#fff7b2', 0.18); addShake(0.7, 2.3);
+        const tx = hasDist ? (dragon.x + cos * aimDist) : (mx + cos * 58);
+        const ty = hasDist ? (dragon.y - 6 + sin * aimDist) : (my + sin * 58);
+        const r = st >= 4 ? 42 : 34;
+        state.goldSeals.push({ x: tx, y: ty, r, life: 1.5, maxLife: 1.5, colors: pal.fire, tick: 0, tickDmg: sk2Dmg / 6 });
+        state.shockwaves.push({ x: tx, y: ty, r: 8, maxR: r * 2.1, life: 0.5, maxLife: 0.5, colors: pal.fire });
+        for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; state.goldSwords.push({ x: tx + Math.cos(a) * 12, y: ty - 8 + Math.sin(a) * 10, angle: a, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, wait: 0.22 + (i % 2) * 0.06, life: 0.65, maxLife: 0.65, colors: pal.fire, dmg: sk2Dmg * 0.06 }); }
+        addSkyFlash('#fff7b2', 0.22); addShake(0.75, 2.8);
       } else if (sk.id === 'void_eclipse') {
-        const cx = hasDist ? (dragon.x + cos * aimDist) : (mx + cos * 55);
-        const cy = hasDist ? (dragon.y - 6 + sin * aimDist) : (my + sin * 55);
-        state.voidEclipses.push({ x: cx, y: cy - 42, r: 20, life: 1.45, maxLife: 1.45, colors: pal.fire });
-        for (let i = -1; i <= 1; i++) state.voidPillars.push({ x: cx + i * 38, y: cy, delay: 0.18 + (i + 1) * 0.12, life: 0.9, maxLife: 0.9, colors: pal.fire, tick: 0, tickDmg: sk2Dmg / 15 });
-        addSkyFlash('#7a198f', 0.24); addShake(0.85, 2.8);
+        const cx = hasDist ? (dragon.x + cos * aimDist) : (mx + cos * 58);
+        const cy = hasDist ? (dragon.y - 6 + sin * aimDist) : (my + sin * 58);
+        state.voidEclipses.push({ x: cx, y: cy - 42, r: 26, life: 1.6, maxLife: 1.6, colors: pal.fire });
+        state.shockwaves.push({ x: cx, y: cy, r: 8, maxR: 88, life: 0.55, maxLife: 0.55, colors: pal.fire });
+        for (let i = -2; i <= 2; i++) state.voidPillars.push({ x: cx + i * 28, y: cy + (Math.abs(i) % 2 ? -12 : 10), delay: 0.14 + (i + 2) * 0.08, life: 0.95, maxLife: 0.95, colors: pal.fire, tick: 0, tickDmg: sk2Dmg / 22 });
+        state.chainArcs.push({ x0: cx - 56, y0: cy, x1: cx + 56, y1: cy, delay: 0.2, life: 0.45, maxLife: 0.45, colors: pal.lightning });
+        addSkyFlash('#7a198f', 0.28); addShake(0.9, 3.2);
       }
     }
 
@@ -9586,30 +9662,42 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
         const tx = hasDist ? (dragon.x + cos * aimDist) : undefined;
         const ty = hasDist ? (dragon.y - 6 + sin * aimDist) : undefined;
         const orbT = hasDist ? 0.65 : 1.5;
-        const lifeT = hasDist ? (orbT + Math.max(0.28, (aimDist + 36) / 215)) : 2.15;
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2;
-          state.fireWheels.push({ x: dragon.x + Math.cos(a) * 34, y: dragon.y - 12 + Math.sin(a) * 24, ang: a, vx: 0, vy: 0, targetX: tx, targetY: ty, orbitTime: orbT, life: lifeT, colors: pal.fire, tick: 0, burnDmg: sk3Dmg / 6 / (Math.floor(orbT / 0.22) + 2), dmg: sk3Dmg / 6 / (Math.floor(orbT / 0.22) + 2) });
+        const lifeT = hasDist ? (orbT + Math.max(0.28, (aimDist + 36) / 215)) : 2.2;
+        state.shockwaves.push({ x: dragon.x, y: dragon.y - 10, r: 8, maxR: 78, life: 0.45, maxLife: 0.45, colors: pal.fire });
+        state.shockwaves.push({ x: dragon.x, y: dragon.y - 10, r: 4, maxR: 50, life: 0.32, maxLife: 0.32, colors: ['#ffffff', '#fef08a', '#f97316'] });
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          state.fireWheels.push({ x: dragon.x + Math.cos(a) * 36, y: dragon.y - 12 + Math.sin(a) * 26, ang: a, vx: 0, vy: 0, targetX: tx, targetY: ty, orbitTime: orbT, life: lifeT, colors: pal.fire, tick: 0, burnDmg: sk3Dmg / 8 / (Math.floor(orbT / 0.22) + 2), dmg: sk3Dmg / 8 / (Math.floor(orbT / 0.22) + 2) });
         }
-        addShake(0.3, 2.0);
+        addSkyFlash('#ff5522', 0.18); addShake(0.42, 2.8);
       } else if (sk.id === 'jade_blades') {
-        const lifeVal = hasDist ? Math.max(0.18, (aimDist + 16) / 230) : 0.72;
-        for (let i = 0; i < 5; i++) {
-          const a = ang + (i - 2) * (hasDist ? 0.12 : 0.16);
-          state.windBlades.push({ x: mx, y: my, angle: a, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, delay: i * 0.04, life: lifeVal, colors: pal.fire, dmg: sk3Dmg / 5 });
+        const lifeVal = hasDist ? Math.max(0.18, (aimDist + 18) / 240) : 0.78;
+        state.shockwaves.push({ x: mx, y: my, r: 6, maxR: 62, life: 0.4, maxLife: 0.4, colors: pal.fire });
+        for (let i = 0; i < 7; i++) {
+          const a = ang + (i - 3) * (hasDist ? 0.11 : 0.14);
+          state.windBlades.push({ x: mx, y: my, angle: a, vx: Math.cos(a) * 245, vy: Math.sin(a) * 245, delay: i * 0.032, life: lifeVal, colors: pal.fire, dmg: sk3Dmg / 7 });
         }
-        addSkyFlash('#99ffdd', 0.16); addShake(0.35, 2.2);
+        for (let k = -1; k <= 1; k++) { const a = ang + k * 0.35; state.chainArcs.push({ x0: mx, y0: my, x1: mx + Math.cos(a) * 95, y1: my + Math.sin(a) * 95, delay: 0.05 + (k + 1) * 0.05, life: 0.36, maxLife: 0.36, colors: pal.lightning }); }
+        addSkyFlash('#99ffdd', 0.22); addShake(0.45, 2.8);
       } else if (sk.id === 'gold_beam') {
-        state.goldBeams.push({ x: mx, y: my, angle: ang, lockedAngle: hasDist ? ang : null, maxDist: hasDist ? Math.max(40, aimDist) : 240, charge: 0.22, life: 0.8, colors: pal.fire, tick: 0, tickDmg: sk3Dmg / 8 });
-        addSkyFlash('#fff29e', 0.18); addShake(0.7, 2.6);
+        state.goldSeals.push({ x: mx, y: my, r: 30, life: 0.95, maxLife: 0.95, colors: pal.fire, tick: 9, tickDmg: 0 });
+        state.shockwaves.push({ x: mx, y: my, r: 8, maxR: 72, life: 0.48, maxLife: 0.48, colors: pal.fire });
+        state.goldBeams.push({ x: mx, y: my, angle: ang, lockedAngle: hasDist ? ang : null, maxDist: hasDist ? Math.max(45, aimDist) : 255, charge: 0.2, life: 0.88, colors: pal.fire, tick: 0, tickDmg: sk3Dmg / 8 });
+        for (const off of [-0.22, -0.11, 0.11, 0.22]) { const a = ang + off; state.goldSwords.push({ x: mx, y: my, angle: a, vx: Math.cos(a) * 290, vy: Math.sin(a) * 290, wait: 0.18, life: 0.78, maxLife: 0.78, colors: pal.fire, dmg: sk3Dmg * 0.07 }); }
+        addSkyFlash('#fff29e', 0.24); addShake(0.75, 3.2);
       } else if (sk.id === 'void_rifts') {
-        for (let i = 0; i < 5; i++) {
-          const d = hasDist ? (16 + (i / 4) * Math.max(12, aimDist - 16)) : (24 + i * 24);
+        state.shockwaves.push({ x: mx, y: my, r: 6, maxR: 68, life: 0.42, maxLife: 0.42, colors: pal.fire });
+        let lastX = mx, lastY = my;
+        for (let i = 0; i < 7; i++) {
+          const d = hasDist ? (14 + (i / 6) * Math.max(16, aimDist - 14)) : (20 + i * 21);
           const tx = (hasDist ? dragon.x : mx) + cos * d;
           const ty = (hasDist ? (dragon.y - 6) : my) + sin * d;
-          state.voidClaws.push({ x: tx, y: ty, angle: ang + (i % 2 === 0 ? 0.3 : -0.3), delay: i * 0.06, life: 0.48, maxLife: 0.48, colors: pal.fire, tick: 0, tickDmg: sk3Dmg / 15 });
+          state.voidClaws.push({ x: tx, y: ty, angle: ang + (i % 2 === 0 ? 0.34 : -0.34), delay: i * 0.048, life: 0.52, maxLife: 0.52, colors: pal.fire, tick: 0, tickDmg: sk3Dmg / 21 });
+          if (i > 0) state.chainArcs.push({ x0: lastX, y0: lastY, x1: tx, y1: ty, delay: i * 0.048, life: 0.36, maxLife: 0.36, colors: pal.lightning });
+          lastX = tx; lastY = ty;
         }
-        addSkyFlash('#8c144e', 0.18); addShake(0.5, 2.6);
+        state.voidHoles.push({ x: lastX, y: lastY, vx: 0, vy: 0, r: 14, life: 0.85, maxLife: 0.85, colors: pal.fire, tick: 0, tickDmg: sk3Dmg * 0.06, dmg: sk3Dmg * 0.06 });
+        addSkyFlash('#8c144e', 0.24); addShake(0.58, 3.2);
       }
     }
 
@@ -9625,47 +9713,104 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
       const aimDist = hasDist ? Math.max(0, Math.min(185, overrideDist)) : 0;
       const ux = hasDist ? (dragon.x + Math.cos(ang) * aimDist) : dragon.x;
       const uy = hasDist ? (dragon.y - 6 + Math.sin(ang) * aimDist) : dragon.y;
-      state.mouthOpenTimer = 1.3; state.ultDimTimer = 1.7;
-      showBanner(`★ CHIÊU CUỐI: ${u.name} (200% ST) ★`, true);
+      state.mouthOpenTimer = 1.55; state.ultDimTimer = 2.15;
+      showBanner(`★ CHIÊU CUỐI: ${u.name.toUpperCase()} ★`, true);
 
       // Huge AoE ultimate shockwave hit (200% ATK)
-      damageEnemiesInCircle(ux, uy, 175, ultDmg * 0.3, { skillMult: SKILL_DMG_MULT.ult });
+      damageEnemiesInCircle(ux, uy, 205, ultDmg * 0.35, { skillMult: SKILL_DMG_MULT.ult });
+      for (let sp = 0; sp < 28; sp++) {
+        const sa = (sp / 28) * Math.PI * 2, spd = 55 + Math.random() * 115;
+        state.hitSparks.push({ x: ux, y: uy - 10, vx: Math.cos(sa) * spd, vy: Math.sin(sa) * spd, color: pal.fire[sp % pal.fire.length], life: 0.55, maxLife: 0.65 });
+      }
 
       if (u.id === 'ult_fire') {
-        addSkyFlash('#ff3b14', 0.34); addShake(1.5, 4.0);
-        state.shockwaves.push({ x: ux, y: uy - 10, r: 8, maxR: 220, life: 0.95, maxLife: 0.95, colors: pal.fire });
-        for (let i = 0; i < 12; i++) {
-          const a = (i / 12) * Math.PI * 2, d = 55 + (i % 2) * 58, tx = ux + Math.cos(a) * d, ty = uy + Math.sin(a) * d * 0.65;
-          state.meteorTargets.push({ x: tx, y: ty, life: 0.75, maxLife: 0.75, colors: pal.fire });
-          state.meteors.push({ x: tx + 55, y: ty - 145 - (i % 4) * 20, vx: -70, vy: 185, targetY: ty, r: 7.2, colors: pal.fire, dmg: ultDmg * 0.8 / 12 });
+        addSkyFlash('#ff3b14', 0.46); addShake(1.65, 5.4);
+        state.shockwaves.push({ x: ux, y: uy - 10, r: 10, maxR: 145, life: 0.65, maxLife: 0.65, colors: ['#ffffff', '#fef08a', '#ff9d2e'] });
+        state.shockwaves.push({ x: ux, y: uy - 10, r: 8, maxR: 235, life: 0.95, maxLife: 0.95, colors: pal.fire });
+        state.shockwaves.push({ x: ux, y: uy - 10, r: 6, maxR: 315, life: 1.25, maxLife: 1.25, colors: ['#fff275', '#e83b1e', '#6e1c24'] });
+        state.meteorTargets.push({ x: ux, y: uy, life: 0.85, maxLife: 0.85, colors: ['#ffffff', '#fff275', '#ff3b14'] });
+        state.meteors.push({ x: ux + 65, y: uy - 195, vx: -72, vy: 215, targetY: uy, r: 12.0, colors: ['#ffffff', '#fff275', '#ff6a1a', '#e83b1e'], dmg: ultDmg * 0.22 });
+        for (let i = 0; i < 20; i++) {
+          const ring = i < 8 ? 0 : 1;
+          const a = (i / (ring ? 12 : 8)) * Math.PI * 2 + ring * 0.25;
+          const d = ring ? (95 + (i % 2) * 35) : 48;
+          const tx = ux + Math.cos(a) * d, ty = uy + Math.sin(a) * d * 0.68;
+          state.meteorTargets.push({ x: tx, y: ty, life: 0.68 + ring * 0.22, maxLife: 0.68 + ring * 0.22, colors: pal.fire });
+          state.meteors.push({ x: tx + 55, y: ty - 145 - (i % 5) * 20 - ring * 45, vx: -70, vy: 195, targetY: ty, r: ring ? 7.8 : 6.6, colors: pal.fire, dmg: ultDmg * 0.68 / 20 });
+        }
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          state.fireWheels.push({ x: ux + Math.cos(a) * 34, y: uy - 10 + Math.sin(a) * 24, ang: a, vx: Math.cos(a) * 140, vy: Math.sin(a) * 105, orbitTime: 0.45, life: 1.45, colors: pal.fire, tick: 0, burnDmg: ultDmg * 0.04, dmg: ultDmg * 0.04 });
         }
       } else if (u.id === 'ult_jade') {
-        addSkyFlash('#70ffe6', 0.34); addShake(1.5, 4.0);
-        state.shockwaves.push({ x: ux, y: uy - 10, r: 8, maxR: 210, life: 0.9, maxLife: 0.9, colors: pal.fire });
-        for (let k = 0; k < 3; k++) {
-          const a = ang + k * ((Math.PI * 2) / 3);
-          state.tornadoes.push({ x: ux + Math.cos(a) * 24, y: uy + Math.sin(a) * 18, vx: Math.cos(a) * 76, vy: Math.sin(a) * 55, life: 1.9, maxLife: 1.9, colors: pal.fire, tick: 0, dmg: ultDmg * 0.4 / 33 });
+        addSkyFlash('#70ffe6', 0.46); addShake(1.65, 5.4);
+        state.shockwaves.push({ x: ux, y: uy - 10, r: 10, maxR: 140, life: 0.65, maxLife: 0.65, colors: ['#ffffff', '#b8fff6', '#33e6cc'] });
+        state.shockwaves.push({ x: ux, y: uy - 10, r: 8, maxR: 225, life: 0.95, maxLife: 0.95, colors: pal.fire });
+        state.shockwaves.push({ x: ux, y: uy - 10, r: 6, maxR: 295, life: 1.25, maxLife: 1.25, colors: pal.lightning });
+        for (let k = 0; k < 5; k++) {
+          const a = ang + k * ((Math.PI * 2) / 5);
+          state.tornadoes.push({ x: ux + Math.cos(a) * 22, y: uy + Math.sin(a) * 16, vx: Math.cos(a) * 84, vy: Math.sin(a) * 62, life: 2.1, maxLife: 2.1, colors: pal.fire, tick: 0, dmg: ultDmg * 0.36 / 50 });
         }
+        for (let w = 0; w < 8; w++) {
+          const a = (w / 8) * Math.PI * 2;
+          state.windBlades.push({ x: ux, y: uy - 10, angle: a, vx: Math.cos(a) * 245, vy: Math.sin(a) * 245, delay: 0.08 + w * 0.03, life: 0.82, colors: pal.fire, dmg: ultDmg * 0.04 });
+        }
+        spawnSkyThunder(ux, uy, 0.04, ['#ffffff', '#99ffdd', '#42d4ff'], ultDmg * 0.12);
         const pts = [];
-        for (let i = 0; i < 10; i++) {
-          const a = (i / 10) * Math.PI * 2, d = 60 + (i % 2) * 60, tx = ux + Math.cos(a) * d * 1.15, ty = uy + Math.sin(a) * d * 0.7;
-          spawnSkyThunder(tx, ty, 0.08 + i * 0.07, pal.lightning, ultDmg * 0.4 / 10); pts.push({ x: tx, y: ty });
-        }
-        for (let i = 0; i < pts.length - 1; i++) state.chainArcs.push({ x0: pts[i].x, y0: pts[i].y, x1: pts[i + 1].x, y1: pts[i + 1].y, delay: 0.14 + i * 0.07, life: 0.5, maxLife: 0.5, colors: pal.lightning });
-      } else if (u.id === 'ult_gold') {
-        addSkyFlash('#fff5a8', 0.34); addShake(1.5, 3.8);
-        state.goldSeals.push({ x: ux, y: uy, r: 82, life: 1.85, maxLife: 1.85, colors: pal.fire, grand: true, tick: 0, tickDmg: ultDmg * 0.55 / 9 });
         for (let i = 0; i < 16; i++) {
-          const a = (i / 16) * Math.PI * 2;
-          state.goldSwords.push({ x: ux + Math.cos(a) * 28, y: uy - 12 + Math.sin(a) * 22, angle: a, vx: Math.cos(a) * 270, vy: Math.sin(a) * 270, wait: 0.25 + (i % 4) * 0.08, life: 1.0, maxLife: 1.0, colors: pal.fire, dmg: ultDmg * 0.15 / 16 });
+          const ring = i < 6 ? 0 : 1;
+          const a = (i / (ring ? 10 : 6)) * Math.PI * 2 + ring * 0.2;
+          const d = ring ? 115 : 52;
+          const tx = ux + Math.cos(a) * d * 1.15, ty = uy + Math.sin(a) * d * 0.7;
+          spawnSkyThunder(tx, ty, 0.08 + i * 0.05, pal.lightning, ultDmg * 0.38 / 16); pts.push({ x: tx, y: ty });
+        }
+        for (let i = 0; i < pts.length; i++) {
+          const nxt = pts[(i + 1) % pts.length];
+          state.chainArcs.push({ x0: pts[i].x, y0: pts[i].y, x1: nxt.x, y1: nxt.y, delay: 0.12 + i * 0.045, life: 0.58, maxLife: 0.58, colors: pal.lightning });
+          if (i % 3 === 0) state.chainArcs.push({ x0: ux, y0: uy, x1: pts[i].x, y1: pts[i].y, delay: 0.14 + i * 0.04, life: 0.55, maxLife: 0.55, colors: pal.lightning });
+        }
+      } else if (u.id === 'ult_gold') {
+        addSkyFlash('#fff5a8', 0.46); addShake(1.65, 5.2);
+        state.shockwaves.push({ x: ux, y: uy - 10, r: 10, maxR: 150, life: 0.65, maxLife: 0.65, colors: ['#ffffff', '#fff7b2', '#facc15'] });
+        state.shockwaves.push({ x: ux, y: uy - 10, r: 8, maxR: 250, life: 1.0, maxLife: 1.0, colors: pal.fire });
+        state.goldSeals.push({ x: ux, y: uy, r: 72, life: 2.05, maxLife: 2.05, colors: pal.fire, grand: true, tick: 0, tickDmg: ultDmg * 0.4 / 10 });
+        state.goldSeals.push({ x: ux, y: uy, r: 128, life: 1.85, maxLife: 1.85, colors: ['#ffffff', '#fef08a', '#f59e0b'], grand: true, tick: 0, tickDmg: ultDmg * 0.2 / 9 });
+        for (let i = 0; i < 28; i++) {
+          const wave = i < 16 ? 0 : 1;
+          const a = (i / (wave ? 12 : 16)) * Math.PI * 2 + wave * 0.18;
+          const r0 = wave ? 44 : 26;
+          state.goldSwords.push({ x: ux + Math.cos(a) * r0, y: uy - 12 + Math.sin(a) * r0 * 0.78, angle: a, vx: Math.cos(a) * (wave ? 310 : 275), vy: Math.sin(a) * (wave ? 310 : 275), wait: (wave ? 0.46 : 0.2) + (i % 4) * 0.06, life: 1.1, maxLife: 1.1, colors: pal.fire, dmg: ultDmg * 0.22 / 28 });
+        }
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2;
+          spawnSkyThunder(ux + Math.cos(a) * 110, uy + Math.sin(a) * 76, 0.12 + k * 0.06, pal.lightning, ultDmg * 0.16 / 8);
+        }
+        for (let b = 0; b < 4; b++) {
+          const a = ang + b * (Math.PI / 2);
+          state.goldBeams.push({ x: ux, y: uy - 10, angle: a, lockedAngle: a, maxDist: 210, charge: 0.22, life: 0.78, colors: pal.fire, tick: 0, tickDmg: ultDmg * 0.04 });
         }
       } else if (u.id === 'ult_void') {
-        addSkyFlash('#991aff', 0.36); addShake(1.7, 4.2);
-        state.voidEclipses.push({ x: ux, y: uy - 42, r: 30, life: 1.9, maxLife: 1.9, colors: pal.fire });
-        state.voidHoles.push({ x: ux, y: uy - 10, vx: 0, vy: 0, r: 22, life: 1.55, maxLife: 1.55, colors: pal.fire, mega: true, tick: 0, tickDmg: ultDmg * 0.4 / 10, dmg: ultDmg * 0.4 / 10 });
-        for (let i = 0; i < 8; i++) {
-          const a = (i / 8) * Math.PI * 2;
-          state.voidClaws.push({ x: ux + Math.cos(a) * 72, y: uy - 10 + Math.sin(a) * 48, angle: a, delay: 0.12 + i * 0.07, life: 0.55, maxLife: 0.55, colors: pal.fire, tick: 0, tickDmg: ultDmg * 0.4 / 24 });
+        addSkyFlash('#991aff', 0.48); addShake(1.85, 5.6);
+        state.shockwaves.push({ x: ux, y: uy - 10, r: 10, maxR: 155, life: 0.7, maxLife: 0.7, colors: ['#ffffff', '#e879f9', '#991aff'] });
+        state.shockwaves.push({ x: ux, y: uy - 10, r: 8, maxR: 255, life: 1.05, maxLife: 1.05, colors: pal.fire });
+        state.shockwaves.push({ x: ux, y: uy - 10, r: 6, maxR: 325, life: 1.35, maxLife: 1.35, colors: ['#c084fc', '#6b21a8', '#1e1b4b'] });
+        state.voidEclipses.push({ x: ux, y: uy - 48, r: 44, life: 2.25, maxLife: 2.25, colors: pal.fire });
+        state.voidHoles.push({ x: ux, y: uy - 10, vx: 0, vy: 0, r: 28, life: 1.85, maxLife: 1.85, colors: pal.fire, mega: true, tick: 0, tickDmg: ultDmg * 0.35 / 11, dmg: ultDmg * 0.35 / 11 });
+        for (let s = 0; s < 3; s++) {
+          const a = ang + (s / 3) * Math.PI * 2;
+          state.voidHoles.push({ x: ux + Math.cos(a) * 68, y: uy - 10 + Math.sin(a) * 46, vx: Math.cos(a + 1.2) * 38, vy: Math.sin(a + 1.2) * 28, r: 14, life: 1.4, maxLife: 1.4, colors: pal.fire, tick: 0, tickDmg: ultDmg * 0.12 / 9, dmg: ultDmg * 0.12 / 9 });
+        }
+        for (let i = 0; i < 14; i++) {
+          const ring = i < 6 ? 0 : 1;
+          const a = (i / (ring ? 8 : 6)) * Math.PI * 2 + ring * 0.3;
+          const d = ring ? 105 : 58;
+          state.voidClaws.push({ x: ux + Math.cos(a) * d, y: uy - 10 + Math.sin(a) * d * 0.68, angle: a, delay: 0.08 + i * 0.045, life: 0.6, maxLife: 0.6, colors: pal.fire, tick: 0, tickDmg: ultDmg * 0.32 / 36 });
+        }
+        for (let p = 0; p < 6; p++) {
+          const a = (p / 6) * Math.PI * 2;
+          const px = ux + Math.cos(a) * 112, py = uy + Math.sin(a) * 74;
+          state.voidPillars.push({ x: px, y: py, delay: 0.2 + p * 0.07, life: 1.0, maxLife: 1.0, colors: pal.fire, tick: 0, tickDmg: ultDmg * 0.14 / 18 });
+          state.chainArcs.push({ x0: ux, y0: uy - 10, x1: px, y1: py, delay: 0.16 + p * 0.06, life: 0.62, maxLife: 0.62, colors: pal.lightning });
         }
       }
     }
@@ -10289,8 +10434,8 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
     // ==================== DRAGON DRAWING (SHARED BY PLAYER & BOSS DRAGONS) ====================
     function castBossSkill(en, dx, dy) {
       const baseA = Math.atan2(dy, dx);
-      const sk = en.skillIdx % 3;
-      const BK = [1.5, 2.0, 2.5][sk]; // %ATK boss: KN1 150% / KN2 200% / KN3 250%
+      const sk = en.skillIdx % 4;
+      const BK = [1.5, 2.0, 2.5, 3.2][sk]; // %ATK boss: KN1 150% / KN2 200% / KN3 250% / ULT 320%
       en.skillIdx++;
       en.mouthOpenTimer = 0.7;
       const bLv = en.level || 50;
@@ -10313,13 +10458,23 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
             const a = baseA + k * 0.22;
             state.enemyShots.push({ kind: 'fire', x: en.x + Math.cos(baseA) * 16, y: en.y - 10 + Math.sin(baseA) * 10, vx: Math.cos(a) * 125, vy: Math.sin(a) * 125, r: 4.5, dmg: en.atk * BK / 5, attackerLevel: bLv, skillMult: 1.0, col: '#f97316', life: 2.2 });
           }
-        } else {
+        } else if (sk === 2) {
           skillTitle = '🌋 Dung Nham Địa Chấn!';
           for (let i = 0; i < 3; i++) {
             const tx = Math.max(54, Math.min(BOSS_W - 54, ptar.x + (i === 0 ? 0 : (Math.random() - 0.5) * 90)));
             const ty = Math.max(52, Math.min(BOSS_H - 48, ptar.y + (i === 0 ? 0 : (Math.random() - 0.5) * 70)));
             state.bossHazards.push({ kind: 'magma_quake', x: tx, y: ty, r: 26, timer: 0.72 + i * 0.14, maxTimer: 0.72 + i * 0.14, burst: 0.38, dmg: Math.round(en.atk * BK / 3), attackerLevel: bLv, skillMult: 1.35, col: '#f97316' });
           }
+        } else {
+          skillTitle = '🔥 TUYỆT KỸ: XÍCH LONG PHẦN THIÊN!';
+          if (typeof window.bossUltWarn === 'function') window.bossUltWarn('Xích Giáp Giao Long tung XÍCH LONG PHẦN THIÊN! Né vùng đỏ!', 3000);
+          addSkyFlash('#ff4500', 0.3); addShake(0.95, 4.0);
+          state.shockwaves.push({ x: en.x, y: en.y - 10, r: 8, maxR: 135, life: 0.65, maxLife: 0.65, colors: ['#ffffff', '#fef08a', '#f97316'] });
+          for (let i = 0; i < 7; i++) {
+            const a = (i / 6) * Math.PI * 2, rad = i === 0 ? 0 : 62;
+            state.bossHazards.push({ kind: 'magma_quake', x: ptar.x + Math.cos(a) * rad, y: ptar.y + Math.sin(a) * rad * 0.75, r: 30, timer: 0.95 + i * 0.1, maxTimer: 0.95 + i * 0.1, burst: 0.42, dmg: Math.round(en.atk * BK / 4.5), attackerLevel: bLv, skillMult: 1.45, col: '#f97316' });
+          }
+          for (let k = 0; k < 14; k++) { const a = baseA + (k / 14) * Math.PI * 2; state.enemyShots.push({ kind: 'fire', x: en.x, y: en.y - 10, vx: Math.cos(a) * 125, vy: Math.sin(a) * 125, r: 5, dmg: en.atk * BK / 10, attackerLevel: bLv, skillMult: 1.0, col: '#f97316', life: 2.4 }); }
         }
       } else if (en.species === 'huyen_bang') {
         // Huyền Băng Long (Trung giai — Hàn Băng)
@@ -10338,12 +10493,22 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
             const ty = Math.max(52, Math.min(BOSS_H - 48, ptar.y + Math.sin(a) * d));
             state.bossHazards.push({ kind: 'ice_nova', x: tx, y: ty, r: 28, timer: 0.78 + i * 0.1, maxTimer: 0.78 + i * 0.1, burst: 0.38, dmg: Math.round(en.atk * BK / 4), attackerLevel: bLv, skillMult: 1.35, col: '#38bdf8' });
           }
-        } else {
+        } else if (sk === 2) {
           skillTitle = '❄️ Băng Phong Vòng Xoáy!';
           for (let k = 0; k < 10; k++) {
             const a = baseA + (k / 10) * Math.PI * 2;
             state.enemyShots.push({ kind: 'ice', x: en.x, y: en.y - 8, vx: Math.cos(a) * 108, vy: Math.sin(a) * 108, r: 4, dmg: en.atk * BK / 10, attackerLevel: bLv, skillMult: 1.0, col: '#7dd3fc', life: 2.5 });
           }
+        } else {
+          skillTitle = '❄️ TUYỆT KỸ: CỰC HÀN ĐÓNG BĂNG!';
+          if (typeof window.bossUltWarn === 'function') window.bossUltWarn('Huyền Băng Long tung CỰC HÀN ĐÓNG BĂNG! Mau né!', 3000);
+          addSkyFlash('#38bdf8', 0.3); addShake(0.95, 4.0);
+          state.shockwaves.push({ x: en.x, y: en.y - 10, r: 8, maxR: 140, life: 0.65, maxLife: 0.65, colors: ['#ffffff', '#bae6fd', '#38bdf8'] });
+          for (let i = 0; i < 7; i++) {
+            const a = (i / 6) * Math.PI * 2, rad = i === 0 ? 0 : 66;
+            state.bossHazards.push({ kind: 'ice_nova', x: ptar.x + Math.cos(a) * rad, y: ptar.y + Math.sin(a) * rad * 0.75, r: 30, timer: 0.95 + i * 0.1, maxTimer: 0.95 + i * 0.1, burst: 0.42, dmg: Math.round(en.atk * BK / 4.5), attackerLevel: bLv, skillMult: 1.45, col: '#38bdf8' });
+          }
+          for (let k = 0; k < 16; k++) { const a = baseA + (k / 16) * Math.PI * 2; state.enemyShots.push({ kind: 'ice', x: en.x, y: en.y - 8, vx: Math.cos(a) * 130, vy: Math.sin(a) * 130, r: 4.5, dmg: en.atk * BK / 12, attackerLevel: bLv, skillMult: 1.0, col: '#7dd3fc', life: 2.5 }); }
         }
       } else if (en.species === 'loi_minh') {
         // Lôi Minh Long (Cao giai — Lôi Đình)
@@ -10360,7 +10525,7 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
             const a = baseA + (k - 0.5) * 0.2;
             state.enemyShots.push({ kind: 'lightning', x: en.x + Math.cos(baseA) * 16, y: en.y - 10, vx: Math.cos(a) * 155, vy: Math.sin(a) * 155, r: 4.2, dmg: en.atk * BK / 6, attackerLevel: bLv, skillMult: 1.0, col: '#facc15', life: 2.1 });
           }
-        } else {
+        } else if (sk === 2) {
           skillTitle = '⚡ Lôi Quang Xung Kích!';
           en.dashTimer = 0.42;
           en.vx = Math.cos(baseA) * 245; en.vy = Math.sin(baseA) * 245;
@@ -10368,6 +10533,16 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
             const a = (k / 8) * Math.PI * 2;
             state.enemyShots.push({ kind: 'lightning', x: en.x, y: en.y - 8, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, r: 3.8, dmg: en.atk * BK / 8, attackerLevel: bLv, skillMult: 1.0, col: '#818cf8', life: 1.9 });
           }
+        } else {
+          skillTitle = '⚡ TUYỆT KỸ: CỬU THIÊN LÔI PHẠT!';
+          if (typeof window.bossUltWarn === 'function') window.bossUltWarn('Lôi Minh Long tung CỬU THIÊN LÔI PHẠT! Né tia sét!', 3000);
+          addSkyFlash('#fde047', 0.32); addShake(1.0, 4.2);
+          state.shockwaves.push({ x: en.x, y: en.y - 10, r: 8, maxR: 145, life: 0.65, maxLife: 0.65, colors: ['#ffffff', '#fde047', '#818cf8'] });
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 7) * Math.PI * 2, rad = i === 0 ? 0 : 68;
+            state.bossHazards.push({ kind: 'sky_lightning', x: ptar.x + Math.cos(a) * rad, y: ptar.y + Math.sin(a) * rad * 0.75, r: 28, timer: 0.92 + i * 0.09, maxTimer: 0.92 + i * 0.09, burst: 0.42, dmg: Math.round(en.atk * BK / 5), attackerLevel: bLv, skillMult: 1.5, col: '#facc15' });
+          }
+          for (let k = 0; k < 16; k++) { const a = baseA + (k / 16) * Math.PI * 2; state.enemyShots.push({ kind: 'lightning', x: en.x, y: en.y - 8, vx: Math.cos(a) * 145, vy: Math.sin(a) * 145, r: 4.4, dmg: en.atk * BK / 12, attackerLevel: bLv, skillMult: 1.0, col: k % 2 ? '#facc15' : '#818cf8', life: 2.3 }); }
         }
       } else if (en.species === 'thien_ha') {
         // Thiên Hà Thương Long (Địa/Thiên giai — Tinh Hà)
@@ -10385,13 +10560,23 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
             const spd = (k % 2 === 0) ? 130 : 92;
             state.enemyShots.push({ kind: 'star', x: en.x, y: en.y - 10, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 4.5, dmg: en.atk * BK / 12, attackerLevel: bLv, skillMult: 1.0, col: k % 2 ? '#c084fc' : '#60a5fa', life: 2.6 });
           }
-        } else {
+        } else if (sk === 2) {
           skillTitle = '🌌 Hấp Lực Tinh Vực!';
           state.shockwaves.push({ x: en.x, y: en.y - 10, r: 6, maxR: 85, life: 0.45, maxLife: 0.45, colors: ['#ffffff', '#60a5fa', '#c084fc'] });
           for (let k = -3; k <= 3; k++) {
             const a = baseA + k * 0.16;
             state.enemyShots.push({ kind: 'star', x: en.x + Math.cos(baseA) * 16, y: en.y - 10, vx: Math.cos(a) * 140, vy: Math.sin(a) * 140, r: 4.2, dmg: en.atk * BK / 7, attackerLevel: bLv, skillMult: 1.0, col: '#60a5fa', life: 2.2 });
           }
+        } else {
+          skillTitle = '🌌 TUYỆT KỸ: TINH HÀ HỦY DIỆT!';
+          if (typeof window.bossUltWarn === 'function') window.bossUltWarn('Thiên Hà Thương Long tung TINH HÀ HỦY DIỆT! Mau né!', 3100);
+          addSkyFlash('#c084fc', 0.34); addShake(1.05, 4.4);
+          state.shockwaves.push({ x: en.x, y: en.y - 10, r: 8, maxR: 155, life: 0.7, maxLife: 0.7, colors: ['#ffffff', '#60a5fa', '#c084fc'] });
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 7) * Math.PI * 2, rad = i === 0 ? 0 : 72;
+            state.bossHazards.push({ kind: 'starfall', x: ptar.x + Math.cos(a) * rad, y: ptar.y + Math.sin(a) * rad * 0.75, r: 32, timer: 0.96 + i * 0.1, maxTimer: 0.96 + i * 0.1, burst: 0.44, dmg: Math.round(en.atk * BK / 5), attackerLevel: bLv, skillMult: 1.5, col: '#c084fc' });
+          }
+          for (let k = 0; k < 18; k++) { const a = baseA + (k / 18) * Math.PI * 2, spd = k % 2 ? 145 : 102; state.enemyShots.push({ kind: 'star', x: en.x, y: en.y - 10, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 4.8, dmg: en.atk * BK / 14, attackerLevel: bLv, skillMult: 1.0, col: k % 2 ? '#c084fc' : '#60a5fa', life: 2.7 }); }
         }
       } else {
         // Cửu Tiêu Tiên Long (Thần giai — Tiên Quang Kiếm Trận)
@@ -10408,13 +10593,23 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
             const ty = Math.max(52, Math.min(BOSS_H - 48, ptar.y + (i === 0 ? 0 : (Math.random() - 0.5) * 85)));
             state.bossHazards.push({ kind: 'divine_pillar', x: tx, y: ty, r: 30, timer: 0.74 + i * 0.13, maxTimer: 0.74 + i * 0.13, burst: 0.38, dmg: Math.round(en.atk * BK / 4), attackerLevel: bLv, skillMult: 1.45, col: '#34d399' });
           }
-        } else {
+        } else if (sk === 2) {
           skillTitle = '👑 Vạn Long Quy Tông!';
           state.shockwaves.push({ x: en.x, y: en.y - 10, r: 8, maxR: 110, life: 0.5, maxLife: 0.5, colors: ['#ffffff', '#fde047', '#34d399'] });
           for (let k = 0; k < 12; k++) {
             const a = baseA + (k / 12) * Math.PI * 2;
             state.enemyShots.push({ kind: k % 2 ? 'sword' : 'divine', x: en.x, y: en.y - 10, vx: Math.cos(a) * 130, vy: Math.sin(a) * 130, r: 4.5, dmg: en.atk * BK / 12, attackerLevel: bLv, skillMult: 1.0, col: k % 2 ? '#fde047' : '#34d399', life: 2.5 });
           }
+        } else {
+          skillTitle = '👑 TUYỆT KỸ: CỬU TIÊU THẦN LONG TRẬN!';
+          if (typeof window.bossUltWarn === 'function') window.bossUltWarn('Cửu Tiêu Tiên Long tung CỬU TIÊU THẦN LONG TRẬN! Mau né!', 3200);
+          addSkyFlash('#fef08a', 0.36); addShake(1.15, 4.6);
+          state.shockwaves.push({ x: en.x, y: en.y - 10, r: 10, maxR: 165, life: 0.72, maxLife: 0.72, colors: ['#ffffff', '#fde047', '#34d399'] });
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 7) * Math.PI * 2, rad = i === 0 ? 0 : 74;
+            state.bossHazards.push({ kind: 'divine_pillar', x: ptar.x + Math.cos(a) * rad, y: ptar.y + Math.sin(a) * rad * 0.75, r: 34, timer: 0.96 + i * 0.1, maxTimer: 0.96 + i * 0.1, burst: 0.45, dmg: Math.round(en.atk * BK / 5), attackerLevel: bLv, skillMult: 1.55, col: i % 2 ? '#fde047' : '#34d399' });
+          }
+          for (let k = 0; k < 18; k++) { const a = baseA + (k / 18) * Math.PI * 2; state.enemyShots.push({ kind: k % 2 ? 'sword' : 'divine', x: en.x, y: en.y - 10, vx: Math.cos(a) * 145, vy: Math.sin(a) * 145, r: 5, dmg: en.atk * BK / 14, attackerLevel: bLv, skillMult: 1.0, col: k % 2 ? '#fde047' : '#34d399', life: 2.7 }); }
         }
       }
 
@@ -11953,7 +12148,7 @@ function edCastMobSkill(n,ang){
 
 const EDB_WIND=17,EDB_GAP=10,EDB_COMBO_CD=60;   /* báo hiệu 0,28s • nghỉ giữa đòn 0,16s • nghỉ sau lượt 1,0s (nhanh hơn trước) */
 function edCastBossSkill(n,ang){
-  const sk=n.edSkIdx++%3;
+  const sk=n.edSkIdx++%4;
   n.edActT=28;
   PXD.bossCast(n,sk);
 }
@@ -21543,9 +21738,12 @@ function cancelPlayerChannel() {
 
 function castHondonBonusStar(tx, ty) {
   if (curWp().id === 'hondon' && !P.artActive) {
-    spawnBolt(tx, ty, '#a855f7', '#fde047', 8);
-    spawnWave(tx, ty, 58, '#a855f7', '#fde047', 0.25);
-    damageEnemiesInRadius(tx, ty, 88, Math.round(P.atk * 0.75), false, '#e9d5ff');
+    spawnBolt(tx, ty, '#a855f7', '#fde047', 11, 'meteor');
+    spawnWave(tx, ty, 78, '#a855f7', '#fde047', 0.30);
+    spawnWave(tx, ty, 44, '#fde047', '#ffffff', 0.22);
+    spawnParticles(tx, ty - 10, 14, '#c084fc', '#fde047', 175);
+    state.shake = Math.max(state.shake, 6.0);
+    damageEnemiesInRadius(tx, ty, 96, Math.round(P.atk * 0.85), false, '#e9d5ff');
   }
 }
 
@@ -21555,10 +21753,11 @@ function playerBasicAttack(target = null) {
   const ang = aimAngle(pt);
   P.facing = Math.cos(ang) >= 0 ? 1 : -1;
   P.atkCount++;
-  state.shake = Math.max(state.shake, P.artActive ? 4.5 : 3.8);
   try{const _mW=_gW();if(_mW)_mW.atk=10}catch(e){}
 
   if (P.artActive) {
+    const _aId = curArt().id;
+    state.shake = Math.max(state.shake, _aId === 'chanlong' || _aId === 'huyenvu' ? 5.0 : 4.2);
     const art = curArt();
     if (art.id === 'phuonghoang') {
       const sk = FORM_SKILLS[P.form].basic;
@@ -21595,46 +21794,59 @@ function playerBasicAttack(target = null) {
 
   if (wp.id === 'loikich') {
     // Cận chiến: Chém vòng cung Lôi Đình Kích + giật chuỗi sét phụ!
+    state.shake = Math.max(state.shake, 4.2);
     P.vx += Math.cos(ang) * 165; P.vy += Math.sin(ang) * 165;
     const sx = P.x + Math.cos(ang) * 48, sy = P.y - 10 + Math.sin(ang) * 48;
     spawnClawSlash('player', sx, sy, ang, 'thunder', 78, Math.round(P.atk * 1.22), 'cleave');
-    spawnParticles(sx, sy, 8, '#38bdf8', '#ffffff', 140);
+    spawnParticles(sx, sy, 10, '#38bdf8', '#ffffff', 155);
     const _chainEn = getNearestEnemy(P.x, P.y, 340);
     if (P.atkCount % 2 === 0 && _chainEn) {
-      spawnArc(sx, sy, _chainEn.x, _chainEn.y - 12, '#38bdf8', '#ffffff', 4.5, 0.34);
-      spawnBolt(_chainEn.x, _chainEn.y, '#38bdf8', '#ffffff', 8, 'chain_snap');
+      state.shake = Math.max(state.shake, 6.5);
+      spawnArc(sx, sy, _chainEn.x, _chainEn.y - 12, '#38bdf8', '#ffffff', 4.8, 0.36);
+      spawnBolt(_chainEn.x, _chainEn.y, '#38bdf8', '#ffffff', 9, 'chain_snap');
       damageEnemiesInRadius(_chainEn.x, _chainEn.y, 55, Math.round(P.atk * 0.6), false, '#7dd3fc');
     }
   } else if (wp.id === 'docxa') {
     // Cận chiến: Chém Kiếm Độc Xà tốc độ cao + phủ Độc DoT!
+    state.shake = Math.max(state.shake, 2.6);
     P.vx += Math.cos(ang) * 150; P.vy += Math.sin(ang) * 150;
     const sx = P.x + Math.cos(ang) * 44, sy = P.y - 10 + Math.sin(ang) * 44;
     spawnClawSlash('player', sx, sy, ang, 'poison', 70, Math.round(P.atk * 1.18), 'cleave');
-    spawnParticles(sx, sy, 9, '#4ade80', '#bbf7d0', 120);
+    spawnParticles(sx, sy, 10, '#4ade80', '#bef264', 130);
     if (state.curZone === 3 && B && B.alive && Math.hypot(B.x - sx, B.y - sy) < 125) B.burnT = Math.max(B.burnT, 4.0);
     if (state.curZone !== 3) for (const _m of state.mobs) if (_m.alive && Math.hypot(_m.x - sx, _m.y - sy) < 125) _m.burnT = Math.max(_m.burnT, 4.0);
   } else if (wp.id === 'hanbang') {
     // Cận chiến: Đâm Thương Hàn Băng xuyên thẳng + đòn thứ 4 nổ đóng băng!
+    state.shake = Math.max(state.shake, 3.6);
     P.vx += Math.cos(ang) * 185; P.vy += Math.sin(ang) * 185;
     const sx = P.x + Math.cos(ang) * 56, sy = P.y - 10 + Math.sin(ang) * 56;
     spawnClawSlash('player', sx, sy, ang, 'ice', 86, Math.round(P.atk * 1.25), 'thrust');
-    spawnParticles(sx, sy, 8, '#67e8f9', '#ffffff', 135);
+    spawnParticles(sx, sy, 10, '#67e8f9', '#ffffff', 145);
     const _iceEn = getNearestEnemy(sx, sy, 165);
     if (P.atkCount % 4 === 0 && _iceEn) {
-      spawnWave(_iceEn.x, _iceEn.y, 105, '#67e8f9', '#ffffff', 0.36);
+      state.shake = Math.max(state.shake, 9.0);
+      spawnWave(_iceEn.x, _iceEn.y, 115, '#67e8f9', '#ffffff', 0.38);
+      spawnBolt(_iceEn.x, _iceEn.y, '#2dd4bf', '#ffffff', 9, 'ice_spire');
       damageEnemiesInRadius(_iceEn.x, _iceEn.y, 90, Math.round(P.atk * 1.35), true, '#bae6fd', 'freeze');
     }
   } else if (wp.id === 'nhatnguyet') {
     // Cận chiến: Song Đao luân phiên Chém Nhật (Vàng nổ AoE) & Chém Nguyệt (Tím hút máu)!
     const isSun = P.atkCount % 2 === 1;
+    state.shake = Math.max(state.shake, isSun ? 4.8 : 3.4);
     P.vx += Math.cos(ang) * 175; P.vy += Math.sin(ang) * 175;
     const sx = P.x + Math.cos(ang) * 46, sy = P.y - 12 + Math.sin(ang) * 46;
-    spawnClawSlash('player', sx, sy, ang, isSun ? 'fire' : 'cosmic', 74, Math.round(P.atk * 1.28), 'cleave');
-    if (isSun) spawnWave(sx, sy, 74, '#f59e0b', '#fef08a', 0.24);
-    else P.hp = Math.min(P.maxHp, P.hp + Math.round(P.maxHp * 0.03));
+    spawnClawSlash('player', sx, sy, ang, isSun ? 'fire' : 'cosmic', 76, Math.round(P.atk * 1.28), 'cleave');
+    spawnParticles(sx, sy, 10, isSun ? '#f59e0b' : '#c084fc', isSun ? '#fef08a' : '#f5d0fe', 150);
+    if (isSun) spawnWave(sx, sy, 82, '#f59e0b', '#fef08a', 0.26);
+    else { spawnWave(sx, sy, 64, '#c084fc', '#e9d5ff', 0.24); P.hp = Math.min(P.maxHp, P.hp + Math.round(P.maxHp * 0.03)); }
   } else if (wp.id === 'hondon') {
-    // Tầm xa (Ngự Kiếm): Phóng Phi Kiếm Tinh Quang đuổi mục tiêu!
-    spawnFeather('player', P.x + Math.cos(ang) * 22, P.y - 14 + Math.sin(ang) * 22, ang, 680, 'cosmic', Math.round(P.atk * 1.2), 0, { homing: true });
+    // Tầm xa (Ngự Kiếm): Phóng Phi Kiếm Tinh Quang đuổi mục tiêu + mỗi 3 đòn gọi sao băng phụ trợ!
+    state.shake = Math.max(state.shake, 3.8);
+    const sx = P.x + Math.cos(ang) * 24, sy = P.y - 14 + Math.sin(ang) * 24;
+    spawnFeather('player', sx, sy, ang, 700, 'cosmic', Math.round(P.atk * 1.2), 0, { homing: true });
+    spawnParticles(sx, sy, 9, '#c084fc', '#fde047', 145);
+    spawnWave(sx, sy, 46, '#a855f7', '#fde047', 0.20);
+    if (P.atkCount % 3 === 0) castHondonBonusStar(pt.x, pt.y);
     playSfx('feather');
   }
 }
@@ -21698,20 +21910,29 @@ function playerSkill1(target = null) {
   const wp = curWp();
   const cdMul = wp.id === 'hondon' ? 0.9 : 1.0;
   P.cd1 = state.noCd ? 0.4 : wp.sk1.cd * cdMul;
-  state.shake = Math.max(state.shake, 7.5);
-  spawnWave(P.x, P.y - 10, 74, wp.col || '#facc15', wp.col2 || '#ffffff', 0.28);
+  const _sk1Shake = wp.id === 'hondon' ? 8.5 : wp.id === 'nhatnguyet' || wp.id === 'loikich' ? 7.5 : wp.id === 'hanbang' ? 6.5 : 5.0;
+  state.shake = Math.max(state.shake, _sk1Shake);
+  spawnWave(P.x, P.y - 10, 80, wp.col || '#facc15', wp.col2 || '#ffffff', 0.28);
   playSfx('feather');
   if (wp.id === 'loikich') {
     for (let i = -1; i <= 1; i++) spawnFeather('player', P.x, P.y - 12, ang + i * 0.08, 780, 'thunder', Math.round(P.atk * 1.0), 0);
+    spawnParticles(P.x, P.y - 12, 14, '#38bdf8', '#ffffff', 165);
   } else if (wp.id === 'docxa') {
     for (let i = -2; i <= 2; i++) spawnFeather('player', P.x, P.y - 12, ang + i * 0.14, 660, 'poison', Math.round(P.atk * 0.55), 0);
+    spawnParticles(P.x, P.y - 12, 14, '#4ade80', '#bef264', 145);
   } else if (wp.id === 'hanbang') {
     for (let i = -1; i <= 1; i++) spawnFeather('player', P.x, P.y - 12, ang + i * 0.11, 700, 'ice', Math.round(P.atk * 0.95), 0);
+    spawnParticles(P.x, P.y - 12, 16, '#67e8f9', '#ffffff', 155);
   } else if (wp.id === 'nhatnguyet') {
     spawnFeather('player', P.x, P.y - 12, ang - 0.24, 540, 'fire', Math.round(P.atk * 1.25), 0, { boomerang: true, life: 1.35 });
     spawnFeather('player', P.x, P.y - 12, ang + 0.24, 540, 'cosmic', Math.round(P.atk * 1.25), 0, { boomerang: true, life: 1.35 });
+    spawnWave(P.x, P.y - 10, 62, '#c084fc', '#fde047', 0.26);
+    spawnParticles(P.x, P.y - 12, 18, '#f59e0b', '#c084fc', 170);
   } else if (wp.id === 'hondon') {
-    for (let i = -3; i <= 3; i++) spawnFeather('player', P.x, P.y - 14, ang + i * 0.22, 580, 'cosmic', Math.round(P.atk * 0.58), Math.abs(i) * 0.05, { homing: true, life: 1.8 });
+    for (let i = -3; i <= 3; i++) spawnFeather('player', P.x, P.y - 14, ang + i * 0.22, 600, 'cosmic', Math.round(P.atk * 0.58), Math.abs(i) * 0.05, { homing: true, life: 1.85 });
+    spawnWave(P.x, P.y - 12, 112, '#fde047', '#c084fc', 0.34);
+    spawnArc(P.x, P.y - 14, pt.x, pt.y - 10, '#c084fc', '#fde047', 4.5, 0.36);
+    spawnParticles(P.x, P.y - 14, 22, '#a855f7', '#fde047', 195);
     castHondonBonusStar(pt.x, pt.y);
   }
 }
@@ -21788,9 +22009,10 @@ function playerSkill2(target = null) {
       // Long Trảo: 3 Jade-Gold Dragon Claws!
       P.cd2 = state.noCd ? 0.6 : art.sk2.cd;
       P.rig.clawAnim = 1.0;
+      playSfx('ult_boom'); state.shake = 14;
       spawnClawSlash('player', cx, cy, ang, 'dragon', 115, Math.round(P.atk * 6.2), 'claw');
-      spawnWave(cx, cy, 130, '#facc15', '#4ade80', 0.38);
-      spawnParticles(cx, cy, 26, '#facc15', '#4ade80', 220);
+      spawnWave(cx, cy, 150, '#facc15', '#4ade80', 0.42);
+      spawnParticles(cx, cy, 32, '#facc15', '#4ade80', 235);
     }
     return;
   }
@@ -21800,37 +22022,64 @@ function playerSkill2(target = null) {
   const cdMul = wp.id === 'hondon' ? 0.9 : 1.0;
   P.cd2 = state.noCd ? 0.6 : wp.sk2.cd * cdMul;
   if (wp.id === 'loikich') {
-    playSfx('ult_boom');
+    playSfx('ult_boom'); state.shake = 13.0;
     const lpts = [];
     for (let k = 0; k < 4; k++) {
       const a = k * (Math.PI / 2) + Math.PI / 4;
       const bx = cx + Math.cos(a) * 86, by = cy + Math.sin(a) * 64;
       lpts.push([bx, by]);
-      spawnBolt(bx, by, '#06b6d4', '#e0f2fe', 10, 'thunder_pylon');
+      spawnBolt(bx, by, '#06b6d4', '#e0f2fe', 11, 'thunder_pylon');
     }
+    spawnBolt(cx, cy, '#38bdf8', '#ffffff', 14, 'thunder_judgment');
     for (let k = 0; k < 4; k++) {
-      spawnArc(lpts[k][0], lpts[k][1] - 18, lpts[(k + 1) % 4][0], lpts[(k + 1) % 4][1] - 18, '#38bdf8', '#ffffff', 4.2, 0.50);
+      spawnArc(lpts[k][0], lpts[k][1] - 18, lpts[(k + 1) % 4][0], lpts[(k + 1) % 4][1] - 18, '#38bdf8', '#ffffff', 4.5, 0.52);
     }
-    spawnArc(lpts[0][0], lpts[0][1] - 12, lpts[2][0], lpts[2][1] - 12, '#7dd3fc', '#ffffff', 5.0, 0.46);
-    spawnArc(lpts[1][0], lpts[1][1] - 12, lpts[3][0], lpts[3][1] - 12, '#7dd3fc', '#ffffff', 5.0, 0.46);
-    spawnWave(cx, cy, 155, '#06b6d4', '#e0f2fe', 0.38);
+    spawnArc(lpts[0][0], lpts[0][1] - 12, lpts[2][0], lpts[2][1] - 12, '#7dd3fc', '#ffffff', 5.2, 0.48);
+    spawnArc(lpts[1][0], lpts[1][1] - 12, lpts[3][0], lpts[3][1] - 12, '#7dd3fc', '#ffffff', 5.2, 0.48);
+    spawnWave(cx, cy, 170, '#06b6d4', '#e0f2fe', 0.40);
+    spawnParticles(cx, cy, 26, '#38bdf8', '#ffffff', 210);
     damageEnemiesInRadius(cx, cy, 175, Math.round(P.atk * 3.6), true, '#7dd3fc');
   } else if (wp.id === 'docxa') {
-    playSfx('swap');
+    playSfx('swap'); state.shake = 8.5;
     state.zones.push({ owner:'player', x:cx, y:cy, r:165, form:'poison', life:4.0, maxLife:4.0, tickT:0.4, dmg:Math.round(P.atk * 0.42) });
-    spawnWave(cx, cy, 165, '#4ade80', '#bbf7d0', 0.4);
+    spawnWave(cx, cy, 165, '#4ade80', '#bbf7d0', 0.42);
+    spawnWave(cx, cy, 110, '#16a34a', '#bef264', 0.30);
+    spawnParticles(cx, cy, 28, '#4ade80', '#bef264', 195);
+    damageEnemiesInRadius(cx, cy, 165, Math.round(P.atk * 1.45), false, '#86efac', 'burn');
   } else if (wp.id === 'hanbang') {
-    playSfx('swap');
-    spawnWave(cx, cy, 185, '#67e8f9', '#ffffff', 0.45);
+    playSfx('ult_boom'); state.shake = 11.5;
+    spawnWave(cx, cy, 195, '#67e8f9', '#ffffff', 0.46);
+    spawnWave(cx, cy, 125, '#38bdf8', '#e0f2fe', 0.34);
+    for (let k = 0; k < 6; k++) {
+      const a = k * (Math.PI / 3);
+      spawnBolt(cx + Math.cos(a) * 96, cy + Math.sin(a) * 72, '#2dd4bf', '#ffffff', 10, 'ice_spire');
+    }
+    spawnParticles(cx, cy, 32, '#67e8f9', '#ffffff', 225);
     damageEnemiesInRadius(cx, cy, 215, Math.round(P.atk * 3.5), true, '#bae6fd', 'freeze');
   } else if (wp.id === 'nhatnguyet') {
-    playSfx('ult_boom');
-    spawnWave(cx, cy, 175, '#f59e0b', '#c084fc', 0.42);
-    spawnClawSlash('player', cx, cy, ang, 'cosmic', 100, Math.round(P.atk * 4.0));
+    playSfx('ult_boom'); state.shake = 13.5;
+    spawnWave(cx, cy, 185, '#f59e0b', '#fef08a', 0.44);
+    spawnWave(cx, cy, 140, '#c084fc', '#f5d0fe', 0.36);
+    spawnClawSlash('player', cx, cy, ang - 0.35, 'fire', 112, Math.round(P.atk * 2.1), 'cleave');
+    spawnClawSlash('player', cx, cy, ang + 0.35, 'cosmic', 112, Math.round(P.atk * 2.1), 'cross');
+    for (let k = 0; k < 4; k++) {
+      const a = k * (Math.PI / 2) + 0.4;
+      spawnArc(cx, cy - 8, cx + Math.cos(a) * 125, cy + Math.sin(a) * 92, k % 2 ? '#f59e0b' : '#c084fc', '#fef08a', 4.5, 0.38);
+    }
+    spawnParticles(cx, cy, 32, '#f59e0b', '#c084fc', 230);
   } else if (wp.id === 'hondon') {
-    playSfx('ult_boom');
+    playSfx('ult_boom'); state.shake = 15.0;
     state.zones.push({ owner:'player', x:cx, y:cy, r:195, form:'cosmic', life:2.8, maxLife:2.8, tickT:0.4, dmg:Math.round(P.atk * 0.65) });
-    spawnWave(cx, cy, 195, '#a855f7', '#fde047', 0.45);
+    spawnWave(cx, cy, 215, '#7c3aed', '#fde047', 0.50);
+    spawnWave(cx, cy, 145, '#c084fc', '#ffffff', 0.38);
+    spawnWave(cx, cy, 85, '#fde047', '#f5d0fe', 0.28);
+    for (let k = 0; k < 6; k++) {
+      const a = k * (Math.PI / 3);
+      const sx = cx + Math.cos(a) * 120, sy = cy + Math.sin(a) * 86;
+      spawnArc(cx, cy - 10, sx, sy, '#c084fc', '#fde047', 4.6, 0.44);
+      if (k % 2 === 0) spawnBolt(sx, sy, '#a855f7', '#fde047', 10, 'meteor');
+    }
+    spawnParticles(cx, cy, 42, '#a855f7', '#fde047', 255);
     castHondonBonusStar(cx, cy);
   }
 }
@@ -21903,31 +22152,63 @@ function playerSkill3(target = null) {
   const wp = curWp();
   const cdMul = wp.id === 'hondon' ? 0.9 : 1.0;
   P.cd3 = state.noCd ? 0.8 : wp.sk3.cd * cdMul;
-  playSfx('ult_boom'); state.shake = 12;
+  playSfx('ult_boom');
   if (wp.id === 'loikich') {
+    state.shake = 14.5;
     const sx0 = P.x, sy0 = P.y;
     P.vx = Math.cos(ang) * 640; P.vy = Math.sin(ang) * 640; P.invulnT = 0.38;
-    spawnBolt(cx, cy, '#38bdf8', '#ffffff', 11, 'thunder_rail', { x0: sx0, y0: sy0, x1: cx, y1: cy });
-    spawnArc(sx0, sy0 - 10, cx, cy - 10, '#38bdf8', '#ffffff', 6.0, 0.40);
-    spawnWave(cx, cy, 130, '#38bdf8', '#ffffff', 0.34);
+    spawnBolt(cx, cy, '#38bdf8', '#ffffff', 13, 'thunder_rail', { x0: sx0, y0: sy0, x1: cx, y1: cy });
+    spawnArc(sx0, sy0 - 10, cx, cy - 10, '#38bdf8', '#ffffff', 6.5, 0.44);
+    spawnWave(cx, cy, 155, '#38bdf8', '#ffffff', 0.38);
+    spawnParticles(cx, cy, 30, '#38bdf8', '#ffffff', 240);
     damageEnemiesInRadius(cx, cy, 180, Math.round(P.atk * 5.2), true, '#7dd3fc');
   } else if (wp.id === 'docxa') {
+    state.shake = 11.0;
     for (let i = -1; i <= 1; i++) spawnFeather('player', P.x, P.y - 12, ang + i * 0.18, 520, 'poison', Math.round(P.atk * 1.75), i === 0 ? 0 : 0.12, { weave: true, life: 1.7 });
-    spawnWave(cx, cy, 145, '#4ade80', '#bbf7d0', 0.4);
+    spawnWave(P.x, P.y - 10, 115, '#4ade80', '#bbf7d0', 0.34);
+    spawnWave(cx, cy, 160, '#16a34a', '#bef264', 0.42);
+    spawnParticles(P.x, P.y - 10, 26, '#4ade80', '#bef264', 210);
   } else if (wp.id === 'hanbang') {
+    state.shake = 13.5;
     for (let i = -3; i <= 3; i++) spawnFeather('player', P.x, P.y - 12, ang + i * 0.13, 620, 'ice', Math.round(P.atk * 0.85), 0);
-    spawnWave(cx, cy, 190, '#67e8f9', '#ffffff', 0.45);
+    for (let i = -1; i <= 1; i++) {
+      const a = ang + i * 0.35;
+      spawnBolt(cx + Math.cos(a) * 68, cy + Math.sin(a) * 52, '#2dd4bf', '#ffffff', 11, 'ice_spire');
+    }
+    spawnWave(cx, cy, 205, '#67e8f9', '#ffffff', 0.46);
+    spawnWave(P.x, P.y - 10, 110, '#38bdf8', '#e0f2fe', 0.32);
+    spawnParticles(cx, cy, 34, '#67e8f9', '#ffffff', 235);
   } else if (wp.id === 'nhatnguyet') {
-    spawnClawSlash('player', cx, cy, ang, 'cosmic', 135, Math.round(P.atk * 5.8), 'cross');
-    spawnWave(cx, cy, 175, '#f59e0b', '#c084fc', 0.45);
+    state.shake = 15.5;
+    spawnClawSlash('player', cx, cy, ang, 'cosmic', 142, Math.round(P.atk * 5.8), 'cross');
+    spawnWave(cx, cy, 200, '#f59e0b', '#fef08a', 0.48);
+    spawnWave(cx, cy, 145, '#c084fc', '#ffffff', 0.38);
+    spawnArc(cx - 115, cy - 82, cx + 115, cy + 82, '#f59e0b', '#fef08a', 6.0, 0.44);
+    spawnArc(cx + 115, cy - 82, cx - 115, cy + 82, '#c084fc', '#ffffff', 6.0, 0.44);
+    spawnParticles(cx, cy, 42, '#f59e0b', '#c084fc', 260);
   } else if (wp.id === 'hondon') {
+    state.shake = 17.5;
+    const pts8 = [];
     for (let k = 0; k < 8; k++) {
       const a = k * (Math.PI / 4);
-      const mx = cx + Math.cos(a) * (40 + (k % 2) * 75), my = cy + Math.sin(a) * (32 + (k % 2) * 56);
-      spawnBolt(mx, my, '#a855f7', '#fde047', 12);
+      const mx = cx + Math.cos(a) * (48 + (k % 2) * 82), my = cy + Math.sin(a) * (36 + (k % 2) * 62);
+      pts8.push([mx, my]);
+      spawnBolt(mx, my, '#a855f7', '#fde047', 13, 'meteor');
     }
-    spawnWave(cx, cy, 220, '#a855f7', '#fde047', 0.5);
-    damageEnemiesInRadius(cx, cy, 250, Math.round(P.atk * 6.2), true, '#fde047');
+    spawnBolt(cx, cy, '#a855f7', '#ffffff', 18, 'meteor');
+    for (let k = 0; k < 8; k++) {
+      const p0 = pts8[k], p1 = pts8[(k + 2) % 8];
+      spawnArc(p0[0], p0[1] - 10, p1[0], p1[1] - 10, '#c084fc', '#fde047', 4.4, 0.48);
+    }
+    for (let k = 0; k < 6; k++) {
+      const a = k * (Math.PI / 3);
+      spawnFeather('player', cx, cy - 12, a, 560, 'cosmic', Math.round(P.atk * 0.72), 0.08, { homing: true, life: 1.5 });
+    }
+    spawnWave(cx, cy, 245, '#7c3aed', '#fde047', 0.54);
+    spawnWave(cx, cy, 175, '#c084fc', '#ffffff', 0.42);
+    spawnWave(cx, cy, 105, '#fde047', '#ffffff', 0.30);
+    spawnParticles(cx, cy, 56, '#a855f7', '#fde047', 290);
+    damageEnemiesInRadius(cx, cy, 255, Math.round(P.atk * 6.2), true, '#fde047');
   }
 }
 
@@ -25775,7 +26056,7 @@ const PHS_TOWN_PORTAL={x:3920,y:1200};
     }
     out.push({sk:'ed|blood',cat:'boss',grp:'dragon',kind:'dblood',c:ed.blood|0,cls:'q4',ico:(typeof diIco==='function'?diIco('long-huyet',42,true):'<span>🩸</span>'),smIco:(typeof diIco==='function'?diIco('long-huyet',28,true):'<span>🩸</span>'),nm:'Long Huyết'});
     out.push({sk:'ed|bone',cat:'boss',grp:'dragon',kind:'dbone',c:ed.bone|0,cls:'q4',ico:(typeof diIco==='function'?diIco('long-cot',42,true):'<span>🦴</span>'),smIco:(typeof diIco==='function'?diIco('long-cot',28,true):'<span>🦴</span>'),nm:'Long Cốt'});
-    out.push({sk:'phs|feather',cat:'boss',grp:'summon',kind:'phs_f',c:pf,cls:'q5',ico:(typeof phFeatherIcon==='function'?phFeatherIcon(44):'<span>🪶</span>'),smIco:(typeof phFeatherIcon==='function'?phFeatherIcon(28):'<span>🪶</span>'),nm:'Lông Vũ Phượng Hoàng'});
+    out.push({sk:'phs|feather',cat:'boss',grp:'summon',kind:'phs_f',c:pf,cls:'q6',ico:(typeof phFeatherIcon==='function'?phFeatherIcon(44):'<span>🪶</span>'),smIco:(typeof phFeatherIcon==='function'?phFeatherIcon(28):'<span>🪶</span>'),nm:'Lông Vũ Phượng Hoàng'});
     out.push({sk:'phs|of',cat:'boss',grp:'summon',kind:'phs_of',c:pof,cls:'q4',ico:(typeof phsOffSvgIco==='function'?phsOffSvgIco('fire',42):'<span>🔥</span>'),smIco:(typeof phsOffSvgIco==='function'?phsOffSvgIco('fire',28):'<span>🔥</span>'),nm:'Hỏa Phượng Chân Vũ'});
     out.push({sk:'phs|oi',cat:'boss',grp:'summon',kind:'phs_oi',c:poi,cls:'q4',ico:(typeof phsOffSvgIco==='function'?phsOffSvgIco('ice',42):'<span>❄️</span>'),smIco:(typeof phsOffSvgIco==='function'?phsOffSvgIco('ice',28):'<span>❄️</span>'),nm:'Băng Phượng Hàn Tinh'});
     for(const k of ['m1','m2','m3','m4']){
