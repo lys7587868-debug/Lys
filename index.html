@@ -501,11 +501,11 @@ function enemyLvOf(n){
   if(n.hu)return 4000;
   if(n.mx)return n.v===2?706:201;
   if(n.ezb)return 250;
-  if(n.sheep)return 1000;
-  if(n.gl)return 120;
-  if(n.cave)return 40;
-  if(n.vil)return 18;
-  return XP_BASE_ML;
+  if(n.sheep)return Math.max(1,n.lv|0||1000);
+  if(n.gl)return Math.max(1,n.lv|0||120);
+  if(n.cave)return Math.max(1,n.lv|0||40);
+  if(n.vil)return Math.max(1,n.lv|0||18);
+  return Math.max(1,n.lv|0||XP_BASE_ML);
 }
 function realmDiff(eLv){
   const el=Math.max(1,Math.floor(+eLv||XP_BASE_ML));
@@ -1235,7 +1235,7 @@ function refreshHud(){setPad();const lv=xtLvNow();
  const gmK=String(gems|0);if(_hudC.gm!==gmK){_hudC.gm=gmK;const ge=$('avGem');if(ge)ge.innerHTML=gemIco(15)+gems}
  const im=$('avImg');if(im.dataset.t!==''+lead){im.src=sprites[lead].src;im.dataset.t=lead}}
 function changeMap(n,from){
- if(n==='village'){if(from==='beach'){cur='village';W.x=1000;W.y=190;W.dir='down'}else if(from==='casino'){cur='village';W.x=110;W.y=760;W.dir='right'}else{stash=npcs;npcs=[];cur='village';W.x=1000;W.y=1370;W.dir='up'}}else if(n==='beach'){cur='beach';W.x=1000;W.y=1380;W.dir='up'}else if(n==='casino'){cur='casino';W.x=1880;W.y=750;W.dir='left'}else if(n==='dojo'){cur='dojo';W.x=1000;W.y=1340;W.dir='up';fillDojo()}else if(n==='shrine'){if(from==='dojo'){cur='shrine';W.x=1000;W.y=210;W.dir='down'}else{stash=npcs;npcs=[];cur='shrine';W.x=110;W.y=750;W.dir='right'}}else if(n==='ice'){if(cur==='field'){stash=npcs;npcs=[]}cur='ice';if(from==='cave'){W.x=1000;W.y=1360;W.dir='up'}else{W.x=1000;W.y=260;W.dir='down'}}else if(n==='cave'){cur='cave';W.x=1000;W.y=270;W.dir='down';fillCave()}else{npcs=stash||npcs;cur='field';if(from==='ice'){W.x=1200;W.y=1650;W.dir='up'}else if(from==='shrine'){W.x=2250;W.y=1000;W.dir='left'}else{W.x=1200;W.y=275;W.dir='down'}}
+ if(n==='village'){if(from==='beach'){cur='village';W.x=1000;W.y=190;W.dir='down'}else if(from==='casino'){cur='village';W.x=110;W.y=760;W.dir='right'}else if(from==='dragon_island'){cur='village';W.x=1720;W.y=760;W.dir='left'}else{stash=npcs;npcs=[];cur='village';W.x=1000;W.y=1370;W.dir='up'}}else if(n==='beach'){cur='beach';W.x=1000;W.y=1380;W.dir='up'}else if(n==='casino'){cur='casino';W.x=1880;W.y=750;W.dir='left'}else if(n==='dojo'){cur='dojo';W.x=1000;W.y=1340;W.dir='up';fillDojo()}else if(n==='shrine'){if(from==='dojo'){cur='shrine';W.x=1000;W.y=210;W.dir='down'}else{stash=npcs;npcs=[];cur='shrine';W.x=110;W.y=750;W.dir='right'}}else if(n==='ice'){if(cur==='field'){stash=npcs;npcs=[]}cur='ice';if(from==='cave'){W.x=1000;W.y=1360;W.dir='up'}else{W.x=1000;W.y=260;W.dir='down'}}else if(n==='cave'){cur='cave';W.x=1000;W.y=270;W.dir='down';fillCave()}else{npcs=stash||npcs;cur='field';if(from==='ice'){W.x=1200;W.y=1650;W.dir='up'}else if(from==='shrine'){W.x=2250;W.y=1000;W.dir='left'}else{W.x=1200;W.y=275;W.dir='down'}}
  fade=40;coins=[];floats=[];waves=[];actKey='';F=null;BF=null;try{bfUI(false)}catch(e){}drops=[];smashes=[];$('actBtn').style.display='none';
  refreshHud()}
 {const _cmS=changeMap;changeMap=function(n,f){if(n==='sword'||(n==='shrine'&&f==='sword'))swordGo(n);else _cmS(n,f)}}
@@ -1515,7 +1515,7 @@ const SAY=[
  'Chợ Tướng quy tụ bao bậc kỳ tài — chiêu mộ được cao thủ sẽ như hổ mọc thêm cánh!',
  'Đạo hữu nhớ vào Tu Luyện hấp thu Linh Thạch, cảnh giới đột phá nhanh như diều gặp gió!',
  'Phía bắc làng có lối ra Bờ Biển Thanh Lam, nghe sóng vỗ và buông cần thật khoan khoái!',
- 'Tổ Long Hoàng Kim đang tọa trấn đầu làng — nhớ ghé xin Chúc Phúc trước khi xuất hành nhé!',
+ 'Cổng vàng phía đông làng dẫn ra Đảo Tổ Long — nhớ ghé gặp Tổ Long Hoàng Kim xin Chúc Phúc nhé!',
  'Đan Các phía nam hồ sen mới luyện xong mẻ Hồi Huyết Đan thượng hạng, thơm nức cả phố!',
  'Lò Rèn phía tây đêm nào lửa cũng rực sáng, Hỏa Thần quả danh bất hư truyền!',
  'Vượt qua Băng Nguyên Tuyết Phủ là tới Hang Ma Vương — chưa đủ tu vi chớ liều mình tiến sâu!',
@@ -1539,12 +1539,16 @@ const MAP_CHESTS={
  vuitown:_mkCh([{x:520,y:620},{x:2100,y:620},{x:3400,y:1320}],2),
  vuifarm:_mkCh([{x:520,y:760},{x:2560,y:780},{x:2460,y:1680}],3),
  vuiforest:_mkCh([{x:920,y:640},{x:2400,y:720},{x:3700,y:1120}],3),
- drg_z1:_mkCh([{x:420,y:480},{x:1480,y:960}],2),
- drg_z2:_mkCh([{x:420,y:480},{x:1480,y:960}],3),
- drg_z3:_mkCh([{x:420,y:480},{x:1480,y:960}],3),
- drg2_z1:_mkCh([{x:420,y:480},{x:1480,y:960}],3),
- drg2_z2:_mkCh([{x:420,y:480},{x:1480,y:960}],4),
- drg2_z3:_mkCh([{x:420,y:480},{x:1480,y:960}],4),
+ drg_z1:_mkCh([{x:520,y:540},{x:1960,y:1060}],2),
+ drg_z2:_mkCh([{x:580,y:580},{x:2360,y:1220}],3),
+ drg_z3:_mkCh([{x:640,y:620},{x:2720,y:1360}],3),
+ drg_z4:_mkCh([{x:720,y:680},{x:3100,y:1480}],4),
+ drg_z5:_mkCh([{x:780,y:740},{x:3560,y:1680}],4),
+ drg2_z1:_mkCh([{x:520,y:540},{x:1960,y:1060}],3),
+ drg2_z2:_mkCh([{x:580,y:580},{x:2360,y:1220}],4),
+ drg2_z3:_mkCh([{x:640,y:620},{x:2720,y:1360}],4),
+ drg2_z4:_mkCh([{x:720,y:680},{x:3100,y:1480}],4),
+ drg2_z5:_mkCh([{x:780,y:740},{x:3560,y:1680}],4),
  phs_z1:_mkCh([{x:460,y:520},{x:1520,y:980}],4),
  phs_z2:_mkCh([{x:460,y:520},{x:1520,y:980}],4)
 };
@@ -2960,7 +2964,7 @@ function initPad(){
   $('game').addEventListener('contextmenu',e=>e.preventDefault())}
 
 /* ---------- sát thương ---------- */
-function mkEnemy(type,x,y,sp,vil){const hp=type===3?650:type===4?800:600;return{type,x,y,hx:x,hy:y,sp,vil:vil||0,t:Math.random()*99,hp,maxHp:hp,cd:60,scd:240+Math.random()*200,stun:0,hide:0,aggro:false,flash:0,face:1,wind:0,rush:0,sd:Math.random()<.5?1:-1,dead:false}}
+function mkEnemy(type,x,y,sp,vil){const hp=type===3?650:type===4?800:600;const lv=vil?(14+Math.floor(Math.random()*11)):(1+Math.floor(Math.random()*15));return{type,x,y,hx:x,hy:y,sp,vil:vil||0,lv,t:Math.random()*99,hp,maxHp:hp,cd:60,scd:240+Math.random()*200,stun:0,hide:0,aggro:false,flash:0,face:1,wind:0,rush:0,sd:Math.random()<.5?1:-1,dead:false}}
 function hurtEnemy(n,d){
   if(n.dead||n.hide>0)return;d=Math.round(d*atkMul());P.cbt=0;let cr=false;{const o=rollCrit(d);d=o[0];cr=o[1]}if(n.peer){peerHit(n,d);return}if(n.dummy){dummyHit(n,d);return}if(cur!=='arena'){const dm=pveDmgMul();if(dm!==1)d=Math.round(d*dm);const rm=realmOutMul(enemyLvOf(n));if(rm!==1)d=Math.max(1,Math.round(d*rm))}if((n.bmMob||n.bmBoss)&&window.__BMN){window.__BMN.hit(n,d,cr);return}if((n.phsMob||n.phsBoss)&&typeof n.hurt==='function'){n.hurt(d,cr);return}if(!n.ed&&n.red===undefined)d=Math.max(1,Math.round(d*(1-.1*(1-penV()))));else if(n.ezb)d=Math.max(1,Math.round(d*(1-n.red*(1-penV()))));n.hp-=d;n.aggro=true;n.flash=8;
   floats.push({x:n.x+(Math.random()-.5)*30,y:n.y-150,txt:(cr?'💥-':'-')+d,c:cr?'#ff9a3c':'#fff3b0',life:40});
@@ -3391,7 +3395,7 @@ const CAVE_ROCKS=[[760,470],[1240,470],[430,700],[1580,720],[360,1120],[1650,115
 SOL.cave=CAVE_ROCKS.map(([x,y])=>({c:1,x,y,r:58}));
 const CAVE_SPOTS=[[620,860],[1380,860],[1000,1060],[560,1220],[1450,1230]];
 const CAVE_TORCH=[[330,420],[1670,420],[300,900],[1700,900],[560,1400],[1440,1400]];
-function spawnCave(){if(cnpcs.length>=4)return;const taken=cnpcs.map(n=>n.sp),o=CAVE_SPOTS.map((_,i)=>i).filter(i=>!taken.includes(i)&&Math.hypot(CAVE_SPOTS[i][0]-W.x,CAVE_SPOTS[i][1]-W.y)>350);if(!o.length)return;const i=o[Math.floor(Math.random()*o.length)],e=mkEnemy(4,CAVE_SPOTS[i][0],CAVE_SPOTS[i][1],i);e.cave=1;cnpcs.push(e)}
+function spawnCave(){if(cnpcs.length>=4)return;const taken=cnpcs.map(n=>n.sp),o=CAVE_SPOTS.map((_,i)=>i).filter(i=>!taken.includes(i)&&Math.hypot(CAVE_SPOTS[i][0]-W.x,CAVE_SPOTS[i][1]-W.y)>350);if(!o.length)return;const i=o[Math.floor(Math.random()*o.length)],e=mkEnemy(4,CAVE_SPOTS[i][0],CAVE_SPOTS[i][1],i);e.cave=1;e.lv=32+Math.floor(Math.random()*19);cnpcs.push(e)}
 function fillCave(){for(let i=0;i<6&&cnpcs.length<4;i++)spawnCave()}
 function mkCaveGround(){
   const w=2000,h=1500,c2=document.createElement('canvas');c2.width=w;c2.height=h;const g=c2.getContext('2d'),R=rng(31);
@@ -7141,7 +7145,7 @@ function xtGo(to,from){P.hspin=null;try{if(P.hdr)hlkFinish(true)}catch(e){}try{i
  else{if(from==='xavuong'){W.x=XAC.x;W.y=340;W.dir='down'}else{W.x=330;W.y=XAC.y;W.dir='right'}}
  P.inv=Math.max(P.inv,90);fade=40;coins=[];floats=[];waves=[];drops=[];smashes=[];actKey='';$('actBtn').style.display='none';
  refreshHud()}
-function mkGl(x,y){return{gl:true,type:5,x,y,hx:x,hy:y,sp:-1,vil:0,t:Math.random()*99,hp:GL_HP,maxHp:GL_HP,dp:GL_HP,red:Math.min(.75,GL_DEF*.02),cd:30,scd:200+Math.random()*200,stun:0,hide:0,aggro:false,flash:0,face:1,wind:0,rush:0,sd:1,dead:false,st:'idle',stT:0,hit:false}}
+function mkGl(x,y){return{gl:true,lv:95+Math.floor(Math.random()*61),type:5,x,y,hx:x,hy:y,sp:-1,vil:0,t:Math.random()*99,hp:GL_HP,maxHp:GL_HP,dp:GL_HP,red:Math.min(.75,GL_DEF*.02),cd:30,scd:200+Math.random()*200,stun:0,hide:0,aggro:false,flash:0,face:1,wind:0,rush:0,sd:1,dead:false,st:'idle',stT:0,hit:false}}
 function mkMx(v){v=v||1;const H=v===2?BX_HP:MX_HP,D=v===2?BX_DEF:MX_DEF;return{mx:true,v,type:5,x:800,y:750,hx:800,hy:750,sp:-1,vil:0,t:0,hp:H,maxHp:H,dp:H,red:Math.min(.75,D*.02),cd:0,scd:0,stun:0,hide:0,aggro:true,flash:0,face:1,wind:0,rush:0,sd:1,dead:false,st:'idle',stT:0,cdA:60,skT:160,hit:false}}
 function xtSpawnGl(){for(let k=0;k<30;k++){const x=1500+Math.random()*1600,y=300+Math.random()*900;if(Math.hypot(x-W.x,y-W.y)>400&&free(x,y)){npcs.push(mkGl(x,y));return}}}
 function glDef(n){if(n.dp===undefined){n.dp=n.hp;return}const l=n.dp-n.hp;if(l>0)n.hp=n.dp-l*(1-n.red*(1-penV()));n.dp=n.hp}
@@ -7149,9 +7153,9 @@ function xtStun(t){if(P.hp>0&&P.hide<=0&&P.inv<=0)P.stun=Math.max(P.stun,t)}
 function glUpdate(n,dt){n.flash=Math.max(0,n.flash-dt);n.t+=dt;glDef(n);
  const dx=W.x-n.x,dy=W.y-n.y,d=Math.hypot(dx,dy)||1,alive=P.dead<=0;
  if(n.stun>0){n.stun-=dt;return}
- if(n.st==='throw'){n.stT+=dt;n.face=dx>0?1:-1;if(n.stT>=22&&!n.hit){n.hit=true;const a=Math.atan2(dy,dx);XTS.Pj.push({k:'bam',x:n.x,y:n.y,vx:Math.cos(a)*12,vy:Math.sin(a)*12,t:0,life:75,dmg:GL_ATK,lv:120})}
+ if(n.st==='throw'){n.stT+=dt;n.face=dx>0?1:-1;if(n.stT>=22&&!n.hit){n.hit=true;const a=Math.atan2(dy,dx);XTS.Pj.push({k:'bam',x:n.x,y:n.y,vx:Math.cos(a)*12,vy:Math.sin(a)*12,t:0,life:75,dmg:GL_ATK,lv:n.lv||120})}
   if(n.stT>=40){n.st='idle';n.stT=0;n.hit=false;n.cd=70}return}
- if(n.st==='bite'){n.stT+=dt;if(!n.jaw){n.jaw=1;XTS.J.push({x:W.x,y:W.y,t:0,dur:72,r:120,dmg:GL_BITE,lv:120})}
+ if(n.st==='bite'){n.stT+=dt;if(!n.jaw){n.jaw=1;XTS.J.push({x:W.x,y:W.y,t:0,dur:72,r:120,dmg:GL_BITE,lv:n.lv||120})}
   if(n.stT>=75){n.st='idle';n.stT=0;n.jaw=0;n.cd=40;n.scd=300+Math.random()*180}return}
  const _dH=Math.hypot(n.x-n.hx,n.y-n.hy),_pH=Math.hypot(W.x-n.hx,W.y-n.hy);
  if(!n.aggro&&alive&&d<400&&_pH<=560)n.aggro=true;if(n.aggro&&(!alive||d>520||_dH>560||(_dH>80&&_pH>580))){n.aggro=false;n.st='idle';n.stT=0}
@@ -7245,7 +7249,7 @@ function drawGl(n,z){const h=132,x=n.x,y=n.y,bob=Math.sin(n.t*.08)*3;ctx.save();
  if(n.st==='bite'){ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.fillText('🦷',x,y-h-24)}
  if(n.flash>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,255,255,'+(Math.min(8,n.flash)*.045)+')';ctx.beginPath();ctx.ellipse(x,y-70+bob,42,74,0,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
  window.drawMobHpBar(ctx,x,y-h-13,n.hp,n.maxHp,68,5,'#4ade80');
- if(typeof window.drawEnemyPlate==='function')window.drawEnemyPlate(ctx,x,y-h-19,'Giulang',120,'mob',1);ctx.restore()}
+ if(typeof window.drawEnemyPlate==='function')window.drawEnemyPlate(ctx,x,y-h-19,'Giulang',n.lv||120,'mob',1);ctx.restore()}
 {const _dT=drawEnemy;drawEnemy=function(n,z){if(n&&n.gl){drawGl(n,z);return}if(n&&n.mx){drawMx(n,z);return}_dT(n,z)}}
 {const _liT=lifeItems;lifeItems=function(items,T){_liT(items,T);
  if(cur==='xangu')items.push({y:XAC.y+60,d:()=>akzLabel('◀ Rừng Tre',90,XAC.y-60)});
@@ -7878,7 +7882,7 @@ const cuuImg=new Image();cuuImg.src='cuu.png';const CU_W=456,CU_H=274;
 {const _rpF=respawnP;respawnP=function(){_rpF();if(cur==='vuifarm'){W.x=FARM.sx;W.y=FARM.sy}}}
 
 /* ---------- quái cừu ---------- */
-function mkSheep(x,y){return{sheep:true,type:5,x,y,hx:x,hy:y,sp:-1,vil:0,t:Math.random()*99,hp:SHEEP.hp,maxHp:SHEEP.hp,cd:60,scd:0,stun:0,hide:0,aggro:false,flash:0,face:1,wind:0,rush:0,sd:1,dead:false,st:'idle',stT:0,hit:false,dir:'down',moving:false,wx:x,wy:y,wt:0,rvx:1,rvy:0,rl:20}}
+function mkSheep(x,y){return{sheep:true,lv:850+Math.floor(Math.random()*351),type:5,x,y,hx:x,hy:y,sp:-1,vil:0,t:Math.random()*99,hp:SHEEP.hp,maxHp:SHEEP.hp,cd:60,scd:0,stun:0,hide:0,aggro:false,flash:0,face:1,wind:0,rush:0,sd:1,dead:false,st:'idle',stT:0,hit:false,dir:'down',moving:false,wx:x,wy:y,wt:0,rvx:1,rvy:0,rl:20}}
 function shMove(n,dx,dy){const ox=n.x,oy=n.y;moveE(n,dx,dy);return Math.hypot(n.x-ox,n.y-oy)}
 function shDir(n,dx,dy){n.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');if(Math.abs(dx)>Math.abs(dy)*.5)n.face=dx>0?1:-1}
 function sheepUpdate(n,dt){
@@ -7889,7 +7893,7 @@ function sheepUpdate(n,dt){
   if(n.stT>=38){n.st='roll';n.stT=0;n.hit=false;n.rl=Math.max(16,Math.min(36,(d+200)/SHEEP.spd))}return}
  if(n.st==='roll'){const step=SHEEP.spd*dt,m=shMove(n,n.rvx*step,n.rvy*step);n.stT+=dt;n.face=n.rvx>=0?1:-1;
   if(Math.random()<.7)coins.push({x:n.x-n.rvx*40,y:n.y-6,vx:-n.rvx*2+(Math.random()-.5)*3,vy:-Math.random()*3,g:.1,life:18,c:'#efe7d0',r:4+Math.random()*4});
-  if(!n.hit&&alive&&Math.hypot(W.x-n.x,(W.y-n.y)*1.1)<64){n.hit=true;hurtPlayer(SHEEP.atk,1000);xtStun(18);shake=Math.max(shake,10)}
+  if(!n.hit&&alive&&Math.hypot(W.x-n.x,(W.y-n.y)*1.1)<64){n.hit=true;hurtPlayer(SHEEP.atk,n.lv||1000);xtStun(18);shake=Math.max(shake,10)}
   if(n.stT>=n.rl||m<step*.35){n.st='rest';n.stT=0;if(m<step*.35)shake=Math.max(shake,4)}return}
  if(n.st==='rest'){n.stT+=dt;if(n.stT>=60){n.st='idle';n.stT=0;n.cd=70+Math.random()*70}return}
  const _dH=Math.hypot(n.x-n.hx,n.y-n.hy),_pH=Math.hypot(W.x-n.hx,W.y-n.hy);
@@ -7927,7 +7931,7 @@ function drawSheep(n){
  ctx.restore();
  const top=y-h*.96;
  window.drawMobHpBar(ctx,x,top-4,n.hp,n.maxHp,68,5,'#e2e8f0');
- if(typeof window.drawEnemyPlate==='function')window.drawEnemyPlate(ctx,x,top-10,'Cừu',1000,'mob',1);
+ if(typeof window.drawEnemyPlate==='function')window.drawEnemyPlate(ctx,x,top-10,'Cừu',n.lv||1000,'mob',1);
  if(n.st==='wind'){ctx.font='bold 34px system-ui';ctx.fillStyle='#ff5a4a';ctx.strokeText('❗',x,top-36);ctx.fillText('❗',x,top-36)}}
 {const _dS=drawEnemy;drawEnemy=function(n,z){if(n&&n.sheep){drawSheep(n);return}_dS(n,z)}}
 
@@ -11309,40 +11313,40 @@ const ED_ZONES=[
   {
     id:'drg_z1', bossMap:'drg_b1', name:'🌿 Khu 1: Đầm Lầy Độc Xà', bossRoomName:'🔴 Phòng Boss: Xích Giáp Giao Long', pearlIdx:0,
     mobs:[
-      {spr:'thanh-xa-yeu-luyen-khi', skill:'poison', name:'Thanh Xà Yêu (Luyện Khí)', lv:8,  hp:2100,   atk:30,  armor:0.10, xp:30,   gold:15,  spd:2.3},
-      {spr:'thanh-xa-yeu-truc-co',   skill:'poison', name:'Thanh Xà Yêu (Trúc Cơ)',   lv:32, hp:10500,  atk:145, armor:0.10, xp:95,   gold:60,  spd:2.5}
+      {spr:'thanh-xa-yeu-luyen-khi', skill:'poison', name:'Thanh Xà Yêu (Luyện Khí)', lv:8,  lvMin:3,    lvMax:18,   hp:2100,   atk:30,  armor:0.10, xp:30,   gold:15,  spd:2.3},
+      {spr:'thanh-xa-yeu-truc-co',   skill:'poison', name:'Thanh Xà Yêu (Trúc Cơ)',   lv:32, lvMin:22,   lvMax:45,   hp:10500,  atk:145, armor:0.10, xp:95,   gold:60,  spd:2.5}
     ],
     boss:{spr:'boss-xich-giap-giao-long', elem:'fire', name:'Xích Giáp Giao Long', lv:50, hp:250000, atk:900, armor:0.40, xp:900, gold:300, spd:2.7}
   },
   {
     id:'drg_z2', bossMap:'drg_b2', name:'🔥 Khu 2: Hỏa Cốc Nham Thạch', bossRoomName:'⚡ Phòng Boss: Lôi Minh Long', pearlIdx:1,
     mobs:[
-      {spr:'hoa-linh-giao-kim-dan',    skill:'fireball', name:'Hỏa Linh Giao (Kết Đan)',    lv:85,  hp:54000,   atk:440, armor:0.10, xp:320,  gold:400,  spd:2.6},
-      {spr:'hoa-linh-giao-nguyen-anh', skill:'fireball', name:'Hỏa Linh Giao (Nguyên Anh)', lv:180, hp:135000,  atk:880, armor:0.10, xp:750,  gold:1200, spd:2.8}
+      {spr:'hoa-linh-giao-kim-dan',    skill:'fireball', name:'Hỏa Linh Giao (Kết Đan)',    lv:85,  lvMin:60,   lvMax:120,  hp:54000,   atk:440, armor:0.10, xp:320,  gold:400,  spd:2.6},
+      {spr:'hoa-linh-giao-nguyen-anh', skill:'fireball', name:'Hỏa Linh Giao (Nguyên Anh)', lv:180, lvMin:140,  lvMax:230,  hp:135000,  atk:880, armor:0.10, xp:750,  gold:1200, spd:2.8}
     ],
     boss:{spr:'boss-loi-minh-long', elem:'thunder', name:'Lôi Minh Long', lv:250, hp:8900000, atk:5400, armor:0.40, xp:6500, gold:10000, spd:2.9}
   },
   {
     id:'drg_z3', bossMap:'drg_b3', name:'❄️ Khu 3: Phong Vân Thiên Đảo', bossRoomName:'❄️ Phòng Boss: Huyền Băng Long', pearlIdx:2,
     mobs:[
-      {spr:'phong-van-thu-hoa-than', skill:'wind', name:'Phong Vân Thú (Hóa Thần)', lv:350, hp:300000, atk:1650, armor:0.10, xp:1800, gold:40000,  spd:2.9},
-      {spr:'phong-van-thu-luyen-hu', skill:'wind', name:'Phong Vân Thú (Luyện Hư)', lv:600, hp:620000, atk:2850, armor:0.10, xp:3500, gold:120000, spd:3.1}
+      {spr:'phong-van-thu-hoa-than', skill:'wind', name:'Phong Vân Thú (Hóa Thần)', lv:350, lvMin:280,  lvMax:450,  hp:300000, atk:1650, armor:0.10, xp:1800, gold:40000,  spd:2.9},
+      {spr:'phong-van-thu-luyen-hu', skill:'wind', name:'Phong Vân Thú (Luyện Hư)', lv:600, lvMin:480,  lvMax:720,  hp:620000, atk:2850, armor:0.10, xp:3500, gold:120000, spd:3.1}
     ],
     boss:{spr:'boss-huyen-bang-long', elem:'ice', name:'Huyền Băng Long', lv:750, hp:37500000, atk:18500, armor:0.40, xp:26000, gold:800000, spd:3.0}
   },
   {
     id:'drg_z4', bossMap:'drg_b4', name:'🌊 Khu 4: Long Cung Hải Vực', bossRoomName:'🌟 Phòng Boss: Thiên Hà Thương Long', pearlIdx:3,
     mobs:[
-      {spr:'dia-mach-long-quy-hop-the',  skill:'quake', name:'Địa Mạch Long Quy (Hợp Thể)',  lv:950,  hp:1250000, atk:4600, armor:0.10, xp:7500,  gold:4000000,  spd:2.2},
-      {spr:'dia-mach-long-quy-dai-thua', skill:'quake', name:'Địa Mạch Long Quy (Đại Thừa)', lv:1500, hp:2200000, atk:7100, armor:0.10, xp:14000, gold:12000000, spd:2.4}
+      {spr:'dia-mach-long-quy-hop-the',  skill:'quake', name:'Địa Mạch Long Quy (Hợp Thể)',  lv:950,  lvMin:800,  lvMax:1180, hp:1250000, atk:4600, armor:0.10, xp:7500,  gold:4000000,  spd:2.2},
+      {spr:'dia-mach-long-quy-dai-thua', skill:'quake', name:'Địa Mạch Long Quy (Đại Thừa)', lv:1500, lvMin:1250, lvMax:1800, hp:2200000, atk:7100, armor:0.10, xp:14000, gold:12000000, spd:2.4}
     ],
     boss:{spr:'boss-thien-ha-thuong-long', elem:'star', name:'Thiên Hà Thương Long', lv:1900, hp:140000000, atk:48000, armor:0.40, xp:95000, gold:80000000, spd:3.1}
   },
   {
     id:'drg_z5', bossMap:'drg_b5', name:'🌌 Khu 5: Cửu Thiên Lôi Vực', bossRoomName:'👑 Phòng Boss: Cửu Tiêu Tiên Long', pearlIdx:4,
     mobs:[
-      {spr:'loi-kiep-long-anh-do-kiep',   skill:'bolt', name:'Lôi Kiếp Long Ảnh (Độ Kiếp)',   lv:2300, hp:4600000, atk:13000, armor:0.10, xp:28000, gold:400000000,  spd:3.1},
-      {spr:'loi-kiep-long-anh-chan-tien', skill:'bolt', name:'Lôi Kiếp Long Ảnh (Chân Tiên)', lv:3400, hp:8200000, atk:21000, armor:0.10, xp:52000, gold:1200000000, spd:3.3}
+      {spr:'loi-kiep-long-anh-do-kiep',   skill:'bolt', name:'Lôi Kiếp Long Ảnh (Độ Kiếp)',   lv:2300, lvMin:2000, lvMax:2800, hp:4600000, atk:13000, armor:0.10, xp:28000, gold:400000000,  spd:3.1},
+      {spr:'loi-kiep-long-anh-chan-tien', skill:'bolt', name:'Lôi Kiếp Long Ảnh (Chân Tiên)', lv:3400, lvMin:2900, lvMax:3900, hp:8200000, atk:21000, armor:0.10, xp:52000, gold:1200000000, spd:3.3}
     ],
     boss:{spr:'boss-cuu-tieu-tien-long', elem:'celestial', name:'Cửu Tiêu Tiên Long', lv:4000, hp:375000000, atk:90000, armor:0.40, xp:320000, gold:6000000000, spd:3.2}
   }
@@ -11358,40 +11362,40 @@ ED_ZONES.push(
   {
     id:'drg2_z1', bossMap:'drg2_b1', w2:true, tiles:'drg_z1', bossTiles:'drg_b1', name:'🌿 Tân Khu 1: Xà Cốc U Minh', bossRoomName:'🔴 Phòng Boss: Xích Giáp Giao Long Vương', pearlIdx:0,
     mobs:[
-      {spr:'thanh-xa-yeu-luyen-khi', skill:'poison', name:'U Minh Thanh Xà (Luyện Khí)', lv:8,  hp:2100,  atk:30,  armor:0.10, xp:30, gold:15, spd:2.3},
-      {spr:'thanh-xa-yeu-truc-co',   skill:'poison', name:'U Minh Thanh Xà (Trúc Cơ)',   lv:32, hp:10500, atk:145, armor:0.10, xp:95, gold:60, spd:2.5}
+      {spr:'thanh-xa-yeu-luyen-khi', skill:'poison', name:'U Minh Thanh Xà (Luyện Khí)', lv:8,  lvMin:3,    lvMax:18,   hp:2100,  atk:30,  armor:0.10, xp:30, gold:15, spd:2.3},
+      {spr:'thanh-xa-yeu-truc-co',   skill:'poison', name:'U Minh Thanh Xà (Trúc Cơ)',   lv:32, lvMin:22,   lvMax:45,   hp:10500, atk:145, armor:0.10, xp:95, gold:60, spd:2.5}
     ],
     boss:{spr:'boss-xich-giap-giao-long', elem:'fire', name:'Xích Giáp Giao Long Vương', lv:50, hp:250000, atk:900, armor:0.40, xp:900, gold:300, spd:2.7}
   },
   {
     id:'drg2_z2', bossMap:'drg2_b2', w2:true, tiles:'drg_z2', bossTiles:'drg_b2', name:'🔥 Tân Khu 2: Viêm Long Hỏa Sơn', bossRoomName:'⚡ Phòng Boss: Lôi Minh Long Vương', pearlIdx:1,
     mobs:[
-      {spr:'hoa-linh-giao-kim-dan',    skill:'fireball', name:'Viêm Linh Giao (Kết Đan)',    lv:85,  hp:54000,  atk:440, armor:0.10, xp:320, gold:400,  spd:2.6},
-      {spr:'hoa-linh-giao-nguyen-anh', skill:'fireball', name:'Viêm Linh Giao (Nguyên Anh)', lv:180, hp:135000, atk:880, armor:0.10, xp:750, gold:1200, spd:2.8}
+      {spr:'hoa-linh-giao-kim-dan',    skill:'fireball', name:'Viêm Linh Giao (Kết Đan)',    lv:85,  lvMin:60,   lvMax:120,  hp:54000,  atk:440, armor:0.10, xp:320, gold:400,  spd:2.6},
+      {spr:'hoa-linh-giao-nguyen-anh', skill:'fireball', name:'Viêm Linh Giao (Nguyên Anh)', lv:180, lvMin:140,  lvMax:230,  hp:135000, atk:880, armor:0.10, xp:750, gold:1200, spd:2.8}
     ],
     boss:{spr:'boss-loi-minh-long', elem:'thunder', name:'Lôi Minh Long Vương', lv:250, hp:8900000, atk:5400, armor:0.40, xp:6500, gold:10000, spd:2.9}
   },
   {
     id:'drg2_z3', bossMap:'drg2_b3', w2:true, tiles:'drg_z3', bossTiles:'drg_b3', name:'❄️ Tân Khu 3: Băng Phong Vân Lĩnh', bossRoomName:'❄️ Phòng Boss: Huyền Băng Long Vương', pearlIdx:2,
     mobs:[
-      {spr:'phong-van-thu-hoa-than', skill:'wind', name:'Băng Phong Thú (Hóa Thần)', lv:350, hp:300000, atk:1650, armor:0.10, xp:1800, gold:40000,  spd:2.9},
-      {spr:'phong-van-thu-luyen-hu', skill:'wind', name:'Băng Phong Thú (Luyện Hư)', lv:600, hp:620000, atk:2850, armor:0.10, xp:3500, gold:120000, spd:3.1}
+      {spr:'phong-van-thu-hoa-than', skill:'wind', name:'Băng Phong Thú (Hóa Thần)', lv:350, lvMin:280,  lvMax:450,  hp:300000, atk:1650, armor:0.10, xp:1800, gold:40000,  spd:2.9},
+      {spr:'phong-van-thu-luyen-hu', skill:'wind', name:'Băng Phong Thú (Luyện Hư)', lv:600, lvMin:480,  lvMax:720,  hp:620000, atk:2850, armor:0.10, xp:3500, gold:120000, spd:3.1}
     ],
     boss:{spr:'boss-huyen-bang-long', elem:'ice', name:'Huyền Băng Long Vương', lv:750, hp:37500000, atk:18500, armor:0.40, xp:26000, gold:800000, spd:3.0}
   },
   {
     id:'drg2_z4', bossMap:'drg2_b4', w2:true, tiles:'drg_z4', bossTiles:'drg_b4', name:'🌊 Tân Khu 4: Thâm Hải Long Uyên', bossRoomName:'🌟 Phòng Boss: Thiên Hà Thương Long Vương', pearlIdx:3,
     mobs:[
-      {spr:'dia-mach-long-quy-hop-the',  skill:'quake', name:'Thâm Hải Long Quy (Hợp Thể)',  lv:950,  hp:1250000, atk:4600, armor:0.10, xp:7500,  gold:4000000,  spd:2.2},
-      {spr:'dia-mach-long-quy-dai-thua', skill:'quake', name:'Thâm Hải Long Quy (Đại Thừa)', lv:1500, hp:2200000, atk:7100, armor:0.10, xp:14000, gold:12000000, spd:2.4}
+      {spr:'dia-mach-long-quy-hop-the',  skill:'quake', name:'Thâm Hải Long Quy (Hợp Thể)',  lv:950,  lvMin:800,  lvMax:1180, hp:1250000, atk:4600, armor:0.10, xp:7500,  gold:4000000,  spd:2.2},
+      {spr:'dia-mach-long-quy-dai-thua', skill:'quake', name:'Thâm Hải Long Quy (Đại Thừa)', lv:1500, lvMin:1250, lvMax:1800, hp:2200000, atk:7100, armor:0.10, xp:14000, gold:12000000, spd:2.4}
     ],
     boss:{spr:'boss-thien-ha-thuong-long', elem:'star', name:'Thiên Hà Thương Long Vương', lv:1900, hp:140000000, atk:48000, armor:0.40, xp:95000, gold:80000000, spd:3.1}
   },
   {
     id:'drg2_z5', bossMap:'drg2_b5', w2:true, tiles:'drg_z5', bossTiles:'drg_b5', name:'🌌 Tân Khu 5: Vạn Lôi Thiên Khuyết', bossRoomName:'👑 Phòng Boss: Cửu Tiêu Tiên Long Vương', pearlIdx:4,
     mobs:[
-      {spr:'loi-kiep-long-anh-do-kiep',   skill:'bolt', name:'Vạn Lôi Long Ảnh (Độ Kiếp)',   lv:2300, hp:4600000, atk:13000, armor:0.10, xp:28000, gold:400000000,  spd:3.1},
-      {spr:'loi-kiep-long-anh-chan-tien', skill:'bolt', name:'Vạn Lôi Long Ảnh (Chân Tiên)', lv:3400, hp:8200000, atk:21000, armor:0.10, xp:52000, gold:1200000000, spd:3.3}
+      {spr:'loi-kiep-long-anh-do-kiep',   skill:'bolt', name:'Vạn Lôi Long Ảnh (Độ Kiếp)',   lv:2300, lvMin:2000, lvMax:2800, hp:4600000, atk:13000, armor:0.10, xp:28000, gold:400000000,  spd:3.1},
+      {spr:'loi-kiep-long-anh-chan-tien', skill:'bolt', name:'Vạn Lôi Long Ảnh (Chân Tiên)', lv:3400, lvMin:2900, lvMax:3900, hp:8200000, atk:21000, armor:0.10, xp:52000, gold:1200000000, spd:3.3}
     ],
     boss:{spr:'boss-cuu-tieu-tien-long', elem:'celestial', name:'Cửu Tiêu Tiên Long Vương', lv:4000, hp:375000000, atk:90000, armor:0.40, xp:320000, gold:6000000000, spd:3.2}
   }
@@ -11493,9 +11497,10 @@ blockedPt=function(x,y){
 };
 
 function mkEdMob(def,x,y,isBoss,zone){
+  const edLv=isBoss?def.lv:(def.lvMin!=null&&def.lvMax!=null?Math.floor(def.lvMin+Math.random()*(def.lvMax-def.lvMin+1)):Math.max(1,Math.round(def.lv*(0.85+Math.random()*0.30))));
   return {
     type:0, ed:true, edSpr:def.spr, edBoss:!!isBoss, edZone:zone.id, edPearl:zone.pearlIdx,
-    edName:def.name, edLv:def.lv, edAtk:def.atk, edArmor:def.armor, edXp:def.xp, edGold:def.gold,
+    edName:def.name, edLv, edAtk:def.atk, edArmor:def.armor, edXp:def.xp, edGold:def.gold,
     edSpd:def.spd||2.3, edSkill:def.skill||'', edElem:def.elem||'', edActT:0, edSkIdx:0,
     vx:0, vy:0, wA:Math.random()*6.28, wT:60+Math.random()*90, dashT:0, dashVx:0, dashVy:0,
     x,y,hx:x,hy:y,sp:-1,vil:0,t:Math.random()*99,hp:def.hp,maxHp:def.hp,
@@ -11519,13 +11524,24 @@ changeMap=function(n,from){
     else if(['xatre','mangxa','xavuong'].includes(cur))ED.lastNewMap='xangu';
     if(cur==='field'&&Array.isArray(npcs)&&npcs.length)stash=npcs;
     cur=n;const m=MAPD[n];
+    const _edPrev=from||cur;
     if(edIsIsland(n)){
-      npcs=[];W.x=m.w*0.5;W.y=m.h*0.78;W.dir='up';
+      npcs=[];
+      if(_edPrev==='drg_z1'||_edPrev==='drg2_z1'){W.x=m.w*0.5;W.y=220;W.dir='down'}
+      else{W.x=m.w*0.5;W.y=m.h-220;W.dir='up'}
       ED.toLong.x=m.w*0.5;ED.toLong.y=m.h*0.44;
     }else{
       const z=getZoneByMap(n);
       if(n===z.bossMap){fillEdBoss(z);W.x=m.w*0.24;W.y=m.h*0.54;W.dir='right'}
-      else{fillEdZone(z);W.x=m.w*0.5;W.y=m.h*0.80;W.dir='up'}
+      else{
+        fillEdZone(z);
+        const sameW=ED_ZONES.filter(q=>!!q.w2===!!z.w2);
+        const zi=sameW.findIndex(q=>q.id===z.id);
+        const nextZ=zi>=0&&zi<sameW.length-1?sameW[zi+1]:null;
+        if(_edPrev===z.bossMap){W.x=m.w*0.5;W.y=230;W.dir='down'}
+        else if(nextZ&&_edPrev===nextZ.id){W.x=m.w-230;W.y=m.h*0.5;W.dir='left'}
+        else{W.x=m.w*0.5;W.y=m.h-230;W.dir='up'}
+      }
     }
     fade=40;coins=[];floats=[];waves=[];actKey='';F=null;BF=null;try{bfUI(false)}catch(e){}
     drops=[];smashes=[];$('actBtn').style.display='none';
@@ -11623,7 +11639,7 @@ killEnemy=function(n){
       if(z){
         const m=MAPD[z.id], isEast=n.hx>m.w*0.5, def=z.mobs[isEast?1:0];
         setTimeout(()=>{
-          if(cur===z.id&&npcs.filter(q=>!q.dead).length<10){
+          if(cur===z.id&&npcs.filter(q=>!q.dead).length<12){
             npcs.push(mkEdMob(def,m.w*(isEast?(0.58+Math.random()*0.30):(0.12+Math.random()*0.30)),m.h*(0.24+Math.random()*0.54),false,z));
           }
         },6000);
@@ -11723,7 +11739,7 @@ updateWorld=function(dt){
   if(edIsIsland(cur)){
     const tl=ED.toLong;
     const near=Math.hypot(W.x-tl.x,W.y-tl.y)<280;
-    tl.patrolT+=(dt/60)*(near?0.14:0.34);
+    tl.patrolT+=(dt/60)*(near?0.02:0.32);
     const tx=m.w*0.5+Math.cos(tl.patrolT)*300;
     const ty=m.h*0.44+Math.sin(tl.patrolT*2)*125;
     tl.vx=(tx-tl.x)*2.2;tl.vy=(ty-tl.y)*2.2;
@@ -11785,7 +11801,6 @@ updateWorld=function(dt){
         }
       }else if(dist<85&&n.cd<=0&&P.dead<=0){n.cd=85;n.edActT=20;hurtPlayer(n.edAtk||25,n.edLv)}
     }else{
-      window._enemyRegenTick(n,dt,!!n.edBoss);
       if(typeof window._enemyRegenTick==='function')window._enemyRegenTick(n,dt,!!n.edBoss);
       const hdx=n.hx-n.x, hdy=n.hy-n.y, hd=Math.hypot(hdx,hdy);
       if(hd>(n.edBoss?24:140)){
@@ -11812,13 +11827,22 @@ updateWorld=function(dt){
     const w2=cur===ED2_ISLAND;
     if(W.y>m.h-105&&Math.abs(W.x-m.w*0.5)<120){
       if(w2?(typeof ASC!=='undefined'&&ASC.done):edNewW())edBackNewWorld();
-      else changeMap('village');
-    }else if(W.y<125&&Math.abs(W.x-m.w*0.5)<120)changeMap(w2?'drg2_z1':'drg_z1');
+      else changeMap('village','dragon_island');
+    }else if(W.y<125&&Math.abs(W.x-m.w*0.5)<120)changeMap(w2?'drg2_z1':'drg_z1',cur);
   }else{
     const z=getZoneByMap(cur);
     if(z){
-      if(cur===z.id&&W.y<125&&Math.abs(W.x-m.w*0.5)<120)changeMap(z.bossMap);
-      else if(cur===z.bossMap&&W.y>m.h-105&&Math.abs(W.x-m.w*0.5)<120)changeMap(z.id);
+      if(cur===z.id){
+        const sameW=ED_ZONES.filter(q=>!!q.w2===!!z.w2);
+        const zi=sameW.findIndex(q=>q.id===z.id);
+        const prevMap=zi>0?sameW[zi-1].id:(z.w2?ED2_ISLAND:'dragon_island');
+        const nextMap=zi>=0&&zi<sameW.length-1?sameW[zi+1].id:null;
+        if(W.y<125&&Math.abs(W.x-m.w*0.5)<120)changeMap(z.bossMap,cur);
+        else if(W.y>m.h-115&&Math.abs(W.x-m.w*0.5)<120)changeMap(prevMap,cur);
+        else if(nextMap&&W.x>m.w-115&&Math.abs(W.y-m.h*0.5)<120)changeMap(nextMap,cur);
+      }else if(cur===z.bossMap&&W.y>m.h-105&&Math.abs(W.x-m.w*0.5)<120){
+        changeMap(z.id,cur);
+      }
     }
   }
 };
@@ -11915,7 +11939,13 @@ lifeItems=function(items,T){
   }else{
     const z=getZoneByMap(cur);
     if(z&&cur===z.id){
+      const sameW=ED_ZONES.filter(q=>!!q.w2===!!z.w2);
+      const zi=sameW.findIndex(q=>q.id===z.id);
+      const prevLabel=zi>0?('⬅ Về '+sameW[zi-1].name):(z.w2?'⬅ Về Đảo Rồng Tân Giới':'⬅ Về Đảo Tổ Long');
+      const nextZ=zi>=0&&zi<sameW.length-1?sameW[zi+1]:null;
       items.push({y:110,d:()=>edDrawPortal(m.w*0.5,115,'👹 Vào '+z.bossRoomName,'#fb7185',T)});
+      items.push({y:m.h-80,d:()=>edDrawPortal(m.w*0.5,m.h-95,prevLabel,'#fde047',T)});
+      if(nextZ)items.push({y:m.h*0.5,d:()=>edDrawPortal(m.w-95,m.h*0.5,'➡ Sang '+nextZ.name,'#34d399',T)});
       items.push({y:190,d:()=>edDrawSign(m.w*0.26,185,'⬅ Cánh Tây: '+z.mobs[0].name)});
       items.push({y:190,d:()=>edDrawSign(m.w*0.74,185,'Cánh Đông: '+z.mobs[1].name+' ➡')});
     }else if(z&&cur===z.bossMap){
@@ -12088,7 +12118,7 @@ calcAction=function(){
   const r=_caEd();if(r)return r;
   if(cur==='village'&&Math.hypot(W.x-1860,W.y-760)<130)return{k:'edGoIsland',l:'🐉 Đảo Tổ Long'};
   {const p2=ED2_GATES[cur];if(p2&&Math.hypot(W.x-p2.x,W.y-p2.y)<130)return{k:'edGoIsland2',l:'🐉 Đảo Rồng Tân Giới'}}
-  if(edIsIsland(cur)&&Math.hypot(W.x-ED.toLong.x,W.y-ED.toLong.y)<220)return{k:'tolong',l:'👑 Tổ Long'};
+  if(edIsIsland(cur)&&Math.hypot(W.x-ED.toLong.x,W.y-ED.toLong.y)<250)return{k:'tolong',l:'👑 Tổ Long'};
   const z=getZoneByMap(cur);
   if(z&&cur===z.bossMap&&!npcs.some(q=>!q.dead))return{k:'edRespawnBoss',l:'👹 Gọi lại Boss'};
   return null;
@@ -26194,7 +26224,8 @@ function drawBiomeWorldLayer(T){
  else if(cur==='vuitown'){drawPortalGlow(260,1200,'#6ee7b7');drawPortalGlow(3050,1200,'#fde047')}
  else if(cur==='vuifarm'){drawPortalGlow(1600,2145,'#38bdf8');drawPortalGlow(2400,170,'#fde68a')}
 
- if(cur==='village'){drawNearRing(1000,400,'#fde047','✦ Tổ Long Hoàng Kim')}
+ if(cur==='village'){drawNearRing(1860,760,'#fde047','🐉 Đảo Tổ Long')}
+ else if((cur==='dragon_island'||cur==='drg2_island')&&typeof ED!=='undefined'&&ED.toLong){drawNearRing(ED.toLong.x,ED.toLong.y,'#fde047','✦ Tổ Long Hoàng Kim')}
  else if(cur==='forge'){drawNearRing(600,520,'#fb923c','🔥 Hỏa Thần')}
  else if(cur==='beach'){drawNearRing(1300,960,'#7dd3fc','🎣 Ông Bán Cần')}
  else if(cur==='newland'&&typeof NLG!=='undefined'){drawNearRing(NLG.x,NLG.y,'#c4b5fd','✦ Đại Thánh')}
