@@ -2242,16 +2242,17 @@ const ITEMS={atk:['Thiết Kiếm','Thanh Phong Kiếm','Tử Điện Kiếm','T
 const STAT={atk:'sát thương kiếm',def:'giảm sát thương nhận',rage:'giảm hồi chiêu'};
 /* ============ TÀI KHOẢN (đăng kí / đăng nhập) ============ */
 let SAVEKEY='thdd',curUser=null;
-const ACC_KEY='thdd_acc',SESS_KEY='thdd_sess',ACC_TTL=30*864e5,ADMIN_KEY='1yuyo9tz1q';
+const ACC_KEY='thdd_acc',SESS_KEY='thdd_sess',ACC_TTL=30*864e5,ADMIN_KEY='1yuyo9tz1q',ADMIN_ACCS=['lys','admin'];
 const accRead=()=>{try{const d=JSON.parse(localStorage.getItem(ACC_KEY));return d&&typeof d==='object'?d:{}}catch(e){return{}}};
 const accWrite=d=>{try{localStorage.setItem(ACC_KEY,JSON.stringify(d))}catch(e){}};
 const pwHash=(u,p)=>gcHash('thdd|'+u.toLowerCase()+'|'+p);
-const isAdmin=()=>{if(!curUser||curUser.toLowerCase()!=='lys')return false;const a=accRead()['lys'];return !!(a&&a.h);};
-function accPurge(){const db=accRead(),now=Date.now();let ch=false;for(const k in db){if(now-(db[k].last||0)>ACC_TTL){try{localStorage.removeItem('thdd_u_'+k)}catch(e){}delete db[k];ch=true}}if(ch)accWrite(db);try{const s=localStorage.getItem(SESS_KEY);if(s&&!db[s])localStorage.removeItem(SESS_KEY)}catch(e){}}
+const isAdmin=()=>{if(!curUser)return false;const k=curUser.toLowerCase();if(!ADMIN_ACCS.includes(k))return false;const a=accRead()[k];return !!(a&&a.h);};
+function ensureDefaultAdmin(){const db=accRead();if(!db.admin){db.admin={u:'admin',h:pwHash('admin','admin123'),created:Date.now(),last:Date.now(),n:'Admin',adm:true};accWrite(db);try{if(!localStorage.getItem('thdd_u_admin'))localStorage.setItem('thdd_u_admin',JSON.stringify({playerName:'Admin',newAccGuide:false}))}catch(e){}}}
+function accPurge(){const db=accRead(),now=Date.now();let ch=false;for(const k in db){if(ADMIN_ACCS.includes(k))continue;if(now-(db[k].last||0)>ACC_TTL){try{localStorage.removeItem('thdd_u_'+k)}catch(e){}delete db[k];ch=true}}if(ch)accWrite(db);try{const s=localStorage.getItem(SESS_KEY);if(s&&!db[s])localStorage.removeItem(SESS_KEY)}catch(e){}}
 function touchAcc(){if(!curUser)return;const db=accRead(),a=db[curUser.toLowerCase()];if(!a)return;const now=Date.now(),nm=playerName||curUser;if(a.n===nm&&now-(a.last||0)<60000)return;a.n=nm;a.last=now;accWrite(db)}
-function nameTaken(v,reg){const l=v.toLowerCase(),me=curUser?curUser.toLowerCase():'';if(!reg&&l==='lys'&&me!=='lys')return true;const db=accRead();for(const k in db){if(k===me)continue;if(k===l||String(db[k].n||'').toLowerCase()===l)return true}try{for(const id in NET.peers){if(String(NET.peers[id].n||'').toLowerCase()===l)return true}}catch(e){}return false}
+function nameTaken(v,reg){const l=v.toLowerCase(),me=curUser?curUser.toLowerCase():'';if(!reg&&ADMIN_ACCS.includes(l)&&!ADMIN_ACCS.includes(me))return true;const db=accRead();for(const k in db){if(k===me)continue;if(k===l||String(db[k].n||'').toLowerCase()===l)return true}try{for(const id in NET.peers){if(String(NET.peers[id].n||'').toLowerCase()===l)return true}}catch(e){}return false}
 function logout(){save(true);try{localStorage.removeItem(SESS_KEY)}catch(e){}location.reload()}
-function accBoot(){accPurge();let s=null;try{s=localStorage.getItem(SESS_KEY)}catch(e){}const db=accRead();if(s&&db[s]){curUser=db[s].u;SAVEKEY='thdd_u_'+s;db[s].last=Date.now();accWrite(db);return true}{let lg=false;try{lg=!!localStorage.getItem('thdd')}catch(e){}showAuth(lg)}return false}
+function accBoot(){ensureDefaultAdmin();accPurge();let s=null;try{s=localStorage.getItem(SESS_KEY)}catch(e){}const db=accRead();if(s&&db[s]){curUser=db[s].u;SAVEKEY='thdd_u_'+s;db[s].last=Date.now();accWrite(db);return true}{let lg=false;try{lg=!!localStorage.getItem('thdd')}catch(e){}showAuth(lg)}return false}
 function showAuth(legacy){
  window.__GAME_BOOTED=true;{const bf=document.getElementById('bootFixBar');if(bf)bf.remove()}
  const o=document.createElement('div');o.id='authBox';
@@ -2266,16 +2267,18 @@ function showAuth(legacy){
   <div style="text-align:center;color:#c4c9dc;font-size:12px;margin-bottom:12px;line-height:1.5">${legacy?'Bạn đã chơi từ trước — hãy đăng kí để lưu toàn bộ tiến trình vào tài khoản.':'Đăng kí hoặc đăng nhập để chơi'}</div>
   <div style="display:flex;gap:8px">${legacy?tab('reg','Đăng kí'):tab('login','Đăng nhập')+tab('reg','Đăng kí')}</div>
   <input id="au" maxlength="16" placeholder="Tên tài khoản (cũng là tên nhân vật)" autocomplete="username" autocapitalize="off" style="${IN}">
-  <input id="ap" type="password" placeholder="Mật khẩu" autocomplete="${mode==='reg'?'new-password':'current-password'}" style="${IN}">
-  ${mode==='reg'?`<input id="ap2" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password" style="${IN}">`:''}
+  <div style="position:relative;margin-top:8px"><input id="ap" type="password" placeholder="Mật khẩu" autocomplete="${mode==='reg'?'new-password':'current-password'}" style="${IN};margin-top:0;padding-right:42px"><button type="button" data-eye="ap" title="Hiện/ẩn mật khẩu" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:4px 8px;min-width:0;border:none;background:transparent;color:#c4c9dc;font-size:16px;cursor:pointer;line-height:1">👁</button></div>
+  ${mode==='reg'?`<div style="position:relative;margin-top:8px"><input id="ap2" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password" style="${IN};margin-top:0;padding-right:42px"><button type="button" data-eye="ap2" title="Hiện/ẩn mật khẩu" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:4px 8px;min-width:0;border:none;background:transparent;color:#c4c9dc;font-size:16px;cursor:pointer;line-height:1">👁</button></div>`:''}
   <input id="ak" placeholder="Khoá Admin" autocomplete="off" style="${IN};display:none">
   <div id="am" style="min-height:20px;margin-top:8px;font-size:13px;text-align:center;color:${okm?'#6fe58a':'#ff9a8a'}">${msg}</div>
   <button id="ago" style="width:100%;margin-top:6px">${mode==='reg'?'Đăng kí & chơi':'Đăng nhập'}</button>
   <div style="color:#8e97b5;font-size:11px;text-align:center;margin-top:10px;line-height:1.5">⚠ Tài khoản không chơi quá 30 ngày sẽ bị xoá.<br>Dữ liệu lưu trên thiết bị này.</div></div>`;
   o.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;msg='';draw()});
+  o.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const inp=o.querySelector('#'+b.dataset.eye);if(!inp)return;const show=inp.type==='password';inp.type=show?'text':'password';b.textContent=show?'🙈':'👁';b.style.color=show?'#ffd966':'#c4c9dc'});
   const au=o.querySelector('#au'),ak=o.querySelector('#ak');
   au.oninput=()=>{ak.style.display=(mode==='reg'&&au.value.trim().toLowerCase()==='lys')?'block':'none'};
-  o.querySelector('#ago').onclick=go;o.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});
+  o.querySelector('#ago').onclick=go;
+  o.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});
  };
  const err=m=>{msg=m;okm=false;const e=o.querySelector('#am');if(e){e.textContent=m;e.style.color='#ff9a8a'}};
  const go=()=>{
