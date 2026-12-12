@@ -9777,27 +9777,43 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
           if (i % 3 === 0) state.chainArcs.push({ x0: ux, y0: uy, x1: pts[i].x, y1: pts[i].y, delay: 0.14 + i * 0.04, life: 0.55, maxLife: 0.55, colors: pal.lightning });
         }
       } else if (u.id === 'ult_gold') {
-        addSkyFlash('#fff5a8', 0.46); addShake(1.65, 5.2);
-        state.shockwaves.push({ x: ux, y: uy - 10, r: 10, maxR: 125, life: 0.6, maxLife: 0.6, colors: ['#ffffff', '#fff7b2', '#facc15'] });
-        state.shockwaves.push({ x: ux, y: uy - 10, r: 8, maxR: 215, life: 0.92, maxLife: 0.92, colors: pal.fire });
-        state.shockwaves.push({ x: ux, y: uy - 10, r: 6, maxR: 295, life: 1.2, maxLife: 1.2, colors: ['#fff7b2', '#f59e0b', '#b45309'] });
-        state.goldSeals.push({ x: ux, y: uy, r: 96, life: 2.15, maxLife: 2.15, colors: pal.fire, grand: true, tick: 0, tickDmg: ultDmg * 0.48 / 10 });
-        // Wave 1: 16 golden swords blooming outward from the seal
-        for (let i = 0; i < 16; i++) {
-          const a = (i / 16) * Math.PI * 2;
-          state.goldSwords.push({ x: ux + Math.cos(a) * 26, y: uy - 12 + Math.sin(a) * 20, angle: a, vx: Math.cos(a) * 285, vy: Math.sin(a) * 285, wait: 0.18 + (i % 4) * 0.05, life: 1.05, maxLife: 1.05, colors: pal.fire, dmg: ultDmg * 0.18 / 16 });
+        const gPal = ['#ffffff', '#fef08a', '#facc15', '#f59e0b', '#b45309'];
+        addSkyFlash('#fff5a8', 0.48); addShake(1.7, 5.4);
+        state.shockwaves.push({ x: ux, y: uy - 10, r: 10, maxR: 135, life: 0.62, maxLife: 0.62, colors: ['#ffffff', '#fef08a', '#facc15'] });
+        state.shockwaves.push({ x: ux, y: uy - 10, r: 8, maxR: 225, life: 0.95, maxLife: 0.95, colors: gPal });
+        state.shockwaves.push({ x: ux, y: uy - 10, r: 6, maxR: 315, life: 1.28, maxLife: 1.28, colors: ['#fef08a', '#f59e0b', '#b45309'] });
+        state.goldSeals.push({ x: ux, y: uy, r: 105, life: 2.25, maxLife: 2.25, colors: gPal, grand: true, tick: 0, tickDmg: ultDmg * 0.36 / 10 });
+        // 12 Giant Golden Celestial Meteors / Sacred Swords plunging from the heavens into the grand seal!
+        for (let m = 0; m < 12; m++) {
+          const a = (m / 12) * Math.PI * 2;
+          const rad = m < 4 ? 34 : 88;
+          const tx = ux + Math.cos(a) * rad, ty = uy + Math.sin(a) * rad * 0.68;
+          state.meteorTargets.push({ x: tx, y: ty, life: 0.62 + (m % 4) * 0.1, maxLife: 0.62 + (m % 4) * 0.1, colors: gPal });
+          state.meteors.push({ x: tx + 52, y: ty - 160 - (m % 4) * 26, vx: -68, vy: 205, targetY: ty, r: m < 4 ? 8.5 : 6.8, colors: gPal, dmg: ultDmg * 0.32 / 12 });
         }
-        // Wave 2: 16 golden swords hovering on the outer halo, converging INWARD to the center (Vạn Kiếm Quy Tông!)
-        for (let i = 0; i < 16; i++) {
-          const a = (i / 16) * Math.PI * 2 + 0.19;
-          const sx = ux + Math.cos(a) * 92, sy = uy - 10 + Math.sin(a) * 68;
+        // Wave 1: 12 blazing imperial swords blooming outward
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          state.goldSwords.push({ x: ux + Math.cos(a) * 28, y: uy - 12 + Math.sin(a) * 20, angle: a, vx: Math.cos(a) * 290, vy: Math.sin(a) * 290, wait: 0.16 + (i % 4) * 0.05, life: 1.05, maxLife: 1.05, colors: gPal, big: true, dmg: ultDmg * 0.14 / 12 });
+        }
+        // Wave 2: 12 giant golden swords hovering on the outer halo, converging INWARD to the center!
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2 + 0.26;
+          const sx = ux + Math.cos(a) * 102, sy = uy - 10 + Math.sin(a) * 74;
           const inA = Math.atan2((uy - 10) - sy, ux - sx);
-          state.goldSwords.push({ x: sx, y: sy, angle: inA, vx: Math.cos(inA) * 305, vy: Math.sin(inA) * 305, wait: 0.48 + (i % 4) * 0.04, life: 0.72, maxLife: 0.72, colors: ['#ffffff', '#fef08a', '#f59e0b'], dmg: ultDmg * 0.22 / 16 });
+          state.goldSwords.push({ x: sx, y: sy, angle: inA, vx: Math.cos(inA) * 315, vy: Math.sin(inA) * 315, wait: 0.45 + (i % 4) * 0.04, life: 0.72, maxLife: 0.72, colors: gPal, big: true, dmg: ultDmg * 0.16 / 12 });
         }
-        // 8 pure golden celestial lightning strikes around the grand seal perimeter
+        // 8 pure golden heavenly lightning strikes connected in a radiant octagon!
+        const gPts = [];
         for (let k = 0; k < 8; k++) {
           const a = (k / 8) * Math.PI * 2;
-          spawnSkyThunder(ux + Math.cos(a) * 96, uy + Math.sin(a) * 68, 0.12 + k * 0.055, ['#ffffff', '#fef08a', '#f59e0b', '#b45309'], ultDmg * 0.18 / 8);
+          const gx = ux + Math.cos(a) * 104, gy = uy + Math.sin(a) * 72;
+          gPts.push({ x: gx, y: gy });
+          spawnSkyThunder(gx, gy, 0.1 + k * 0.055, gPal, ultDmg * 0.16 / 8);
+        }
+        for (let k = 0; k < gPts.length; k++) {
+          const nxt = gPts[(k + 1) % gPts.length];
+          state.chainArcs.push({ x0: gPts[k].x, y0: gPts[k].y, x1: nxt.x, y1: nxt.y, delay: 0.14 + k * 0.05, life: 0.6, maxLife: 0.6, colors: gPal });
         }
       } else if (u.id === 'ult_void') {
         addSkyFlash('#991aff', 0.48); addShake(1.85, 5.6);
@@ -10456,7 +10472,7 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
         if (sk === 0) {
           skillTitle = '🔥 Hỏa Giáp Xung Kích!';
           en.dashTimer = 0.45;
-          en.vx = Math.cos(baseA) * 210; en.vy = Math.sin(baseA) * 210;
+          en.vx = Math.cos(baseA) * 170; en.vy = Math.sin(baseA) * 170;
           state.shockwaves.push({ x: en.x, y: en.y - 10, r: 6, maxR: 46, life: 0.35, maxLife: 0.35, colors: ['#ffffff', '#fef08a', '#f97316'] });
           for (let k = -1; k <= 1; k++) {
             const a = baseA + Math.PI + k * 0.4;
@@ -10544,7 +10560,7 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
         } else if (sk === 2) {
           skillTitle = '⚡ Lôi Quang Xung Kích!';
           en.dashTimer = 0.42;
-          en.vx = Math.cos(baseA) * 245; en.vy = Math.sin(baseA) * 245;
+          en.vx = Math.cos(baseA) * 185; en.vy = Math.sin(baseA) * 185;
           for (let k = 0; k < 8; k++) {
             const a = (k / 8) * Math.PI * 2;
             state.enemyShots.push({ kind: 'lightning', x: en.x, y: en.y - 8, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, r: 3.8, dmg: en.atk * BK / 8, attackerLevel: bLv, skillMult: 1.0, col: '#818cf8', life: 1.9 });
@@ -10562,7 +10578,7 @@ function damageEnemiesInCircle(cx,cy,radius,dmg,opts={}){
             state.bossHazards.push({ kind: 'sky_lightning', x: tx, y: ty, r: 26, timer: 0.82 + i * 0.11, maxTimer: 0.82 + i * 0.11, burst: 0.42, dmg: Math.round(en.atk * BK / 4.5), attackerLevel: bLv, skillMult: 1.5, col: '#facc15' });
           }
           for (let i = 0; i < lPts.length - 1; i++) state.chainArcs.push({ x0: lPts[i].x, y0: lPts[i].y, x1: lPts[i + 1].x, y1: lPts[i + 1].y, delay: 0.85 + i * 0.1, life: 0.55, maxLife: 0.55, colors: ['#ffffff', '#fde047', '#818cf8'] });
-          en.dashTimer = 0.42; en.vx = Math.cos(baseA) * 240; en.vy = Math.sin(baseA) * 240;
+          en.dashTimer = 0.38; en.vx = Math.cos(baseA) * 185; en.vy = Math.sin(baseA) * 185;
           for (let k = 0; k < 8; k++) { const a = baseA + (k / 8) * Math.PI * 2; state.enemyShots.push({ kind: 'lightning', x: en.x, y: en.y - 8, vx: Math.cos(a) * 165, vy: Math.sin(a) * 165, r: 4.6, dmg: en.atk * BK / 9, attackerLevel: bLv, skillMult: 1.0, col: k % 2 ? '#facc15' : '#818cf8', life: 2.2 }); }
         }
       } else if (en.species === 'thien_ha') {
@@ -11067,7 +11083,7 @@ function update(dtf){
       for (let i = state.goldSwords.length - 1; i >= 0; i--) {
         const sw = state.goldSwords[i]; if (sw.wait > 0) { sw.wait -= dt; continue; }
         sw.x += sw.vx * dt; sw.y += sw.vy * dt; sw.life -= dt;
-        for (const en of state.enemies) { if (Math.hypot(en.x - sw.x, en.y - sw.y) < en.r + 10) { damageEnemiesInCircle(sw.x, sw.y, 16, sw.dmg || 25, { isPet: !!sw.isPet }); sw.life = 0; break; } }
+        for (const en of state.enemies) { if (Math.hypot(en.x - sw.x, en.y - sw.y) < en.r + 12) { damageEnemiesInCircle(sw.x, sw.y, sw.big ? 24 : 16, sw.dmg || 25, { isPet: !!sw.isPet }); if (sw.big) spawnExplosion(sw.x, sw.y, sw.colors, 16); sw.life = 0; break; } }
         if (sw.life <= 0) state.goldSwords.splice(i, 1);
       }
       for (let i = state.goldSeals.length - 1; i >= 0; i--) {
@@ -11430,11 +11446,15 @@ function render(){
     }
   }
   for(const sw of state.goldSwords){
-    const sx=sw.x*S,sy=sw.y*S,cos=Math.cos(sw.angle),sin=Math.sin(sw.angle);
-    g.globalAlpha=0.55;g.strokeStyle=sw.colors[2];g.lineWidth=Math.max(5,S*3.2);
-    g.beginPath();g.moveTo(sx-cos*20*S,sy-sin*20*S);g.lineTo(sx+cos*8*S,sy+sin*8*S);g.stroke();
-    g.globalAlpha=0.9;g.strokeStyle=sw.colors[0];g.lineWidth=Math.max(2,S*1.2);g.stroke();
-    _dStar(sx+cos*8*S,sy+sin*8*S,Math.max(6,S*4.5),sw.colors[0],t*5,0.8);
+    const sx=sw.x*S,sy=sw.y*S,cos=Math.cos(sw.angle),sin=Math.sin(sw.angle),sc=sw.big?1.55:1.15;
+    const bx=sx-cos*24*S*sc,by=sy-sin*24*S*sc,fx=sx+cos*12*S*sc,fy=sy+sin*12*S*sc;
+    const pxL=-sin*5*S*sc,pyL=cos*5*S*sc;
+    g.globalAlpha=0.45;g.strokeStyle=sw.colors[2]||'#facc15';g.lineWidth=Math.max(8,S*5.2*sc);
+    g.beginPath();g.moveTo(bx,by);g.lineTo(fx,fy);g.stroke();
+    g.globalAlpha=0.95;g.strokeStyle=sw.colors[0]||'#ffffff';g.lineWidth=Math.max(2.6,S*1.8*sc);g.stroke();
+    g.globalAlpha=0.88;g.strokeStyle=sw.colors[1]||'#fef08a';g.lineWidth=Math.max(2.4,S*1.6*sc);
+    g.beginPath();g.moveTo(sx-cos*6*S*sc-pxL,sy-sin*6*S*sc-pyL);g.lineTo(sx-cos*6*S*sc+pxL,sy-sin*6*S*sc+pyL);g.stroke();
+    _dStar(fx,fy,Math.max(8,S*5.8*sc),sw.colors[0]||'#ffffff',t*6,0.92);
   }
   for(const ec of state.voidEclipses){
     const ex=ec.x*S,ey=ec.y*S,rr=(ec.r+5)*S;
@@ -11918,7 +11938,7 @@ const ED_ZONES=[
       {spr:'thanh-xa-yeu-luyen-khi', skill:'poison', name:'Thanh Xà Yêu (Luyện Khí)', lv:8,  lvMin:3,    lvMax:18,   hp:2100,   atk:30,  armor:0.10, xp:30,   gold:15,  spd:2.3},
       {spr:'thanh-xa-yeu-truc-co',   skill:'poison', name:'Thanh Xà Yêu (Trúc Cơ)',   lv:32, lvMin:22,   lvMax:45,   hp:10500,  atk:145, armor:0.10, xp:95,   gold:60,  spd:2.5}
     ],
-    boss:{spr:'boss-xich-giap-giao-long', elem:'fire', name:'Xích Giáp Giao Long', lv:50, hp:215000, atk:800, armor:0.34, xp:900, gold:300, spd:2.7}
+    boss:{spr:'boss-xich-giap-giao-long', elem:'fire', name:'Xích Giáp Giao Long', lv:50, hp:215000, atk:800, armor:0.34, xp:900, gold:300, spd:2.5}
   },
   {
     id:'drg_z2', bossMap:'drg_b2', name:'🔥 Khu 2: Hỏa Cốc Nham Thạch', bossRoomName:'⚡ Phòng Boss: Lôi Minh Long', pearlIdx:1,
@@ -11926,7 +11946,7 @@ const ED_ZONES=[
       {spr:'hoa-linh-giao-kim-dan',    skill:'fireball', name:'Hỏa Linh Giao (Kết Đan)',    lv:85,  lvMin:60,   lvMax:120,  hp:54000,   atk:440, armor:0.10, xp:320,  gold:400,  spd:2.6},
       {spr:'hoa-linh-giao-nguyen-anh', skill:'fireball', name:'Hỏa Linh Giao (Nguyên Anh)', lv:180, lvMin:140,  lvMax:230,  hp:135000,  atk:880, armor:0.10, xp:750,  gold:1200, spd:2.8}
     ],
-    boss:{spr:'boss-loi-minh-long', elem:'thunder', name:'Lôi Minh Long', lv:250, hp:7200000, atk:4700, armor:0.34, xp:6500, gold:10000, spd:2.9}
+    boss:{spr:'boss-loi-minh-long', elem:'thunder', name:'Lôi Minh Long', lv:250, hp:7200000, atk:4700, armor:0.34, xp:6500, gold:10000, spd:2.75}
   },
   {
     id:'drg_z3', bossMap:'drg_b3', name:'❄️ Khu 3: Phong Vân Thiên Đảo', bossRoomName:'❄️ Phòng Boss: Huyền Băng Long', pearlIdx:2,
@@ -11934,7 +11954,7 @@ const ED_ZONES=[
       {spr:'phong-van-thu-hoa-than', skill:'wind', name:'Phong Vân Thú (Hóa Thần)', lv:350, lvMin:280,  lvMax:450,  hp:300000, atk:1650, armor:0.10, xp:1800, gold:40000,  spd:2.9},
       {spr:'phong-van-thu-luyen-hu', skill:'wind', name:'Phong Vân Thú (Luyện Hư)', lv:600, lvMin:480,  lvMax:720,  hp:620000, atk:2850, armor:0.10, xp:3500, gold:120000, spd:3.1}
     ],
-    boss:{spr:'boss-huyen-bang-long', elem:'ice', name:'Huyền Băng Long', lv:750, hp:32000000, atk:16200, armor:0.34, xp:26000, gold:800000, spd:3.0}
+    boss:{spr:'boss-huyen-bang-long', elem:'ice', name:'Huyền Băng Long', lv:750, hp:32000000, atk:16200, armor:0.34, xp:26000, gold:800000, spd:2.9}
   },
   {
     id:'drg_z4', bossMap:'drg_b4', name:'🌊 Khu 4: Long Cung Hải Vực', bossRoomName:'🌟 Phòng Boss: Thiên Hà Thương Long', pearlIdx:3,
@@ -11942,7 +11962,7 @@ const ED_ZONES=[
       {spr:'dia-mach-long-quy-hop-the',  skill:'quake', name:'Địa Mạch Long Quy (Hợp Thể)',  lv:950,  lvMin:800,  lvMax:1180, hp:1250000, atk:4600, armor:0.10, xp:7500,  gold:4000000,  spd:2.2},
       {spr:'dia-mach-long-quy-dai-thua', skill:'quake', name:'Địa Mạch Long Quy (Đại Thừa)', lv:1500, lvMin:1250, lvMax:1800, hp:2200000, atk:7100, armor:0.10, xp:14000, gold:12000000, spd:2.4}
     ],
-    boss:{spr:'boss-thien-ha-thuong-long', elem:'star', name:'Thiên Hà Thương Long', lv:1900, hp:120000000, atk:42000, armor:0.34, xp:95000, gold:80000000, spd:3.1}
+    boss:{spr:'boss-thien-ha-thuong-long', elem:'star', name:'Thiên Hà Thương Long', lv:1900, hp:120000000, atk:42000, armor:0.34, xp:95000, gold:80000000, spd:3.05}
   },
   {
     id:'drg_z5', bossMap:'drg_b5', name:'🌌 Khu 5: Cửu Thiên Lôi Vực', bossRoomName:'👑 Phòng Boss: Cửu Tiêu Tiên Long', pearlIdx:4,
@@ -11967,7 +11987,7 @@ ED_ZONES.push(
       {spr:'thanh-xa-yeu-luyen-khi', skill:'poison', name:'U Minh Thanh Xà (Luyện Khí)', lv:8,  lvMin:3,    lvMax:18,   hp:2100,  atk:30,  armor:0.10, xp:30, gold:15, spd:2.3},
       {spr:'thanh-xa-yeu-truc-co',   skill:'poison', name:'U Minh Thanh Xà (Trúc Cơ)',   lv:32, lvMin:22,   lvMax:45,   hp:10500, atk:145, armor:0.10, xp:95, gold:60, spd:2.5}
     ],
-    boss:{spr:'boss-xich-giap-giao-long', elem:'fire', name:'Xích Giáp Giao Long Vương', lv:50, hp:215000, atk:800, armor:0.34, xp:900, gold:300, spd:2.7}
+    boss:{spr:'boss-xich-giap-giao-long', elem:'fire', name:'Xích Giáp Giao Long Vương', lv:50, hp:215000, atk:800, armor:0.34, xp:900, gold:300, spd:2.5}
   },
   {
     id:'drg2_z2', bossMap:'drg2_b2', w2:true, tiles:'drg_z2', bossTiles:'drg_b2', name:'🔥 Tân Khu 2: Viêm Long Hỏa Sơn', bossRoomName:'⚡ Phòng Boss: Lôi Minh Long Vương', pearlIdx:1,
@@ -11975,7 +11995,7 @@ ED_ZONES.push(
       {spr:'hoa-linh-giao-kim-dan',    skill:'fireball', name:'Viêm Linh Giao (Kết Đan)',    lv:85,  lvMin:60,   lvMax:120,  hp:54000,  atk:440, armor:0.10, xp:320, gold:400,  spd:2.6},
       {spr:'hoa-linh-giao-nguyen-anh', skill:'fireball', name:'Viêm Linh Giao (Nguyên Anh)', lv:180, lvMin:140,  lvMax:230,  hp:135000, atk:880, armor:0.10, xp:750, gold:1200, spd:2.8}
     ],
-    boss:{spr:'boss-loi-minh-long', elem:'thunder', name:'Lôi Minh Long Vương', lv:250, hp:7200000, atk:4700, armor:0.34, xp:6500, gold:10000, spd:2.9}
+    boss:{spr:'boss-loi-minh-long', elem:'thunder', name:'Lôi Minh Long Vương', lv:250, hp:7200000, atk:4700, armor:0.34, xp:6500, gold:10000, spd:2.75}
   },
   {
     id:'drg2_z3', bossMap:'drg2_b3', w2:true, tiles:'drg_z3', bossTiles:'drg_b3', name:'❄️ Tân Khu 3: Băng Phong Vân Lĩnh', bossRoomName:'❄️ Phòng Boss: Huyền Băng Long Vương', pearlIdx:2,
@@ -11983,7 +12003,7 @@ ED_ZONES.push(
       {spr:'phong-van-thu-hoa-than', skill:'wind', name:'Băng Phong Thú (Hóa Thần)', lv:350, lvMin:280,  lvMax:450,  hp:300000, atk:1650, armor:0.10, xp:1800, gold:40000,  spd:2.9},
       {spr:'phong-van-thu-luyen-hu', skill:'wind', name:'Băng Phong Thú (Luyện Hư)', lv:600, lvMin:480,  lvMax:720,  hp:620000, atk:2850, armor:0.10, xp:3500, gold:120000, spd:3.1}
     ],
-    boss:{spr:'boss-huyen-bang-long', elem:'ice', name:'Huyền Băng Long Vương', lv:750, hp:32000000, atk:16200, armor:0.34, xp:26000, gold:800000, spd:3.0}
+    boss:{spr:'boss-huyen-bang-long', elem:'ice', name:'Huyền Băng Long Vương', lv:750, hp:32000000, atk:16200, armor:0.34, xp:26000, gold:800000, spd:2.9}
   },
   {
     id:'drg2_z4', bossMap:'drg2_b4', w2:true, tiles:'drg_z4', bossTiles:'drg_b4', name:'🌊 Tân Khu 4: Thâm Hải Long Uyên', bossRoomName:'🌟 Phòng Boss: Thiên Hà Thương Long Vương', pearlIdx:3,
@@ -11991,7 +12011,7 @@ ED_ZONES.push(
       {spr:'dia-mach-long-quy-hop-the',  skill:'quake', name:'Thâm Hải Long Quy (Hợp Thể)',  lv:950,  lvMin:800,  lvMax:1180, hp:1250000, atk:4600, armor:0.10, xp:7500,  gold:4000000,  spd:2.2},
       {spr:'dia-mach-long-quy-dai-thua', skill:'quake', name:'Thâm Hải Long Quy (Đại Thừa)', lv:1500, lvMin:1250, lvMax:1800, hp:2200000, atk:7100, armor:0.10, xp:14000, gold:12000000, spd:2.4}
     ],
-    boss:{spr:'boss-thien-ha-thuong-long', elem:'star', name:'Thiên Hà Thương Long Vương', lv:1900, hp:120000000, atk:42000, armor:0.34, xp:95000, gold:80000000, spd:3.1}
+    boss:{spr:'boss-thien-ha-thuong-long', elem:'star', name:'Thiên Hà Thương Long Vương', lv:1900, hp:120000000, atk:42000, armor:0.34, xp:95000, gold:80000000, spd:3.05}
   },
   {
     id:'drg2_z5', bossMap:'drg2_b5', w2:true, tiles:'drg_z5', bossTiles:'drg_b5', name:'🌌 Tân Khu 5: Vạn Lôi Thiên Khuyết', bossRoomName:'👑 Phòng Boss: Cửu Tiêu Tiên Long Vương', pearlIdx:4,
@@ -12183,23 +12203,22 @@ function edCastMobSkill(n,ang){
   }
 }
 
-const EDB_WIND=17,EDB_GAP=10,EDB_COMBO_CD=60;   /* báo hiệu 0,28s • nghỉ giữa đòn 0,16s • nghỉ sau lượt 1,0s (nhanh hơn trước) */
+const EDB_WIND=24,EDB_GAP=16,EDB_COMBO_CD=95;   /* cân bằng: báo hiệu 0,4s • nghỉ giữa đòn 0,27s • hồi lượt 1,6s */
 const ED_ULT_WARN={
-  xich_giap:'Xích Giáp Giao Long đang gồng MƯA THIÊN THẠCH (-50% ST nhận)! Chuẩn bị né!',
-  huyen_bang:'Huyền Băng Long đang gồng BĂNG PHONG THẬP TỰ (-50% ST nhận)! Chuẩn bị né!',
-  loi_minh:'Lôi Minh Long đang gồng CỬU THIÊN LÔI VÕNG (-50% ST nhận)! Chuẩn bị né!',
-  thien_ha:'Thiên Hà Thương Long đang gồng TINH HÀ VẪN LẠC (-50% ST nhận)! Chuẩn bị né!',
-  cuu_tieu:'Cửu Tiêu Tiên Long đang gồng CỬU TIÊU THẦN LONG TRẬN (-50% ST nhận)! Chuẩn bị né!'
+  'boss-xich-giap-giao-long':'Xích Giáp Giao Long đang gồng MƯA THIÊN THẠCH (-50% ST nhận)! Chuẩn bị né!',
+  'boss-huyen-bang-long':'Huyền Băng Long đang gồng BĂNG PHONG THẬP TỰ (-50% ST nhận)! Chuẩn bị né!',
+  'boss-loi-minh-long':'Lôi Minh Long đang gồng CỬU THIÊN LÔI VÕNG (-50% ST nhận)! Chuẩn bị né!',
+  'boss-thien-ha-thuong-long':'Thiên Hà Thương Long đang gồng TINH HÀ VẪN LẠC (-50% ST nhận)! Chuẩn bị né!',
+  'boss-cuu-tieu-tien-long':'Cửu Tiêu Tiên Long đang gồng CỬU TIÊU THẦN LONG TRẬN (-50% ST nhận)! Chuẩn bị né!'
 };
 function edCastBossSkill(n,ang){
   const now=performance.now();
   if(!n.edUltT)n.edUltT=now+11000;
   if(now>=n.edUltT){
-    n.edUltT=now+24000;
-    n.edUltChg=105;
+    n.edUltT=now+26000;
+    n.edUltChg=115;
     n._ultChg=true;
-    const sp=(n.edSpr||'').replace('boss-','').replace(/-/g,'_');
-    const warnTxt=ED_ULT_WARN[sp]||'Boss Rồng đang gồng CHIÊU CUỐI (-50% ST nhận)! Chuẩn bị né!';
+    const warnTxt=ED_ULT_WARN[n.edSpr]||((n.edName||'Boss Rồng')+' đang gồng CHIÊU CUỐI (-50% ST nhận)! Chuẩn bị né!');
     if(typeof bossUltWarn==='function')bossUltWarn(warnTxt,4500);
     floats.push({x:n.x,y:n.y-230,txt:'⚡ ĐANG GỒNG CHIÊU CUỐI (-50% ST)!',c:'#fde047',life:100});
     shake=Math.max(shake,8);
@@ -12424,7 +12443,7 @@ updateWorld=function(dt){
       n.y=Math.max(80,Math.min(m.h-70,n.y+n.vy*dt));
       n.cd-=dt;n.scd-=dt;
       if(n.scd<=0&&P.dead<=0&&!n.bsPh){
-        if(n.edBoss){n.scd=65+Math.random()*35;edCastBossSkill(n,ang)}
+        if(n.edBoss){n.scd=125+Math.random()*45;edCastBossSkill(n,ang)}
         else if(dist<420){n.scd=165+Math.random()*85;edCastMobSkill(n,ang)}
       }
       /* ĐÒN ĐÁNH THƯỜNG BOSS: mỗi lượt 3 đòn liên hoàn; báo hiệu cung đỏ rồi mới chém, né ra là không trúng. Đòn 100% ATK */
