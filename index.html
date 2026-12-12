@@ -1523,7 +1523,32 @@ const SAY=[
  'Phía tây làng có Casino Phồn Hoa, khách giang hồ hay ghé thử vận may lúc rảnh rỗi!',
  'Tích tiểu thành đại, giữ vững đạo tâm, rồi sẽ có ngày đạo hữu phi thăng Tinh Vân Cổ Giới!'
 ];
-const SELLP=[1000,10000,100000,1000000,25000000,150000000],CHESTS=[{x:1500,y:900},{x:300,y:1000},{x:1850,y:1450},{x:950,y:720}].map(c=>({...c,open:false,t:0}));
+const SELLP=[1000,10000,100000,1000000,25000000,150000000];
+const _mkCh=(arr,tier=0)=>arr.map(c=>({...c,tier,open:false,t:0}));
+const MAP_CHESTS={
+ field:_mkCh([{x:1500,y:900},{x:300,y:1000},{x:1850,y:1450},{x:950,y:720}],0),
+ ice:_mkCh([{x:340,y:420},{x:1640,y:460},{x:1560,y:1180}],1),
+ cave:_mkCh([{x:360,y:440},{x:1640,y:460},{x:1520,y:1180}],2),
+ shrine:_mkCh([{x:420,y:420},{x:1580,y:1120}],1),
+ beach:_mkCh([{x:340,y:1140},{x:1640,y:1120}],1),
+ newland:_mkCh([{x:420,y:520},{x:1960,y:560},{x:1780,y:1360}],2),
+ xangu:_mkCh([{x:420,y:520},{x:2160,y:540},{x:2050,y:1560}],2),
+ xatre:_mkCh([{x:460,y:520},{x:1480,y:560},{x:1440,y:1140}],2),
+ mangxa:_mkCh([{x:360,y:460},{x:1640,y:1120}],3),
+ xavuong:_mkCh([{x:360,y:460},{x:1640,y:1120}],3),
+ vuitown:_mkCh([{x:520,y:620},{x:2100,y:620},{x:3400,y:1320}],2),
+ vuifarm:_mkCh([{x:520,y:760},{x:2560,y:780},{x:2460,y:1680}],3),
+ vuiforest:_mkCh([{x:920,y:640},{x:2400,y:720},{x:3700,y:1120}],3),
+ drg_z1:_mkCh([{x:420,y:480},{x:1480,y:960}],2),
+ drg_z2:_mkCh([{x:420,y:480},{x:1480,y:960}],3),
+ drg_z3:_mkCh([{x:420,y:480},{x:1480,y:960}],3),
+ drg2_z1:_mkCh([{x:420,y:480},{x:1480,y:960}],3),
+ drg2_z2:_mkCh([{x:420,y:480},{x:1480,y:960}],4),
+ drg2_z3:_mkCh([{x:420,y:480},{x:1480,y:960}],4),
+ phs_z1:_mkCh([{x:460,y:520},{x:1520,y:980}],4),
+ phs_z2:_mkCh([{x:460,y:520},{x:1520,y:980}],4)
+};
+const CHESTS=MAP_CHESTS.field;
 const BFLY={field:[[700,1000],[1500,800],[1000,1400],[1900,1100]],village:[[1000,780],[520,900],[1450,660],[1100,1200]]};
 let vil=[],chicks=[],petals=[];BFLY.ice=[];BFLY.casino=[];BFLY.beach=[];BFLY.shrine=[];
 function lifeInit(){
@@ -1605,17 +1630,20 @@ function wander(o,sp,dt,rx,ry,box,opts){
  }
 }
 function openChest(c){
- c.open=true;c.t=1800;const g=ltRoll(2.5,true);gold+=g;
- for(let i=0;i<50;i++){const a=Math.random()*6.28,v=(2+Math.random()*7)*1.6;coins.push({x:c.x,y:c.y-30,vx:Math.cos(a)*v,vy:Math.sin(a)*v-12,life:60+Math.random()*40,c:i%3?'#ffd966':'#fff3b0',r:3+Math.random()*3})}
+ const lvT=c.tier||0,mult=2.5+lvT*1.4;
+ c.open=true;c.t=1800+lvT*300;const g=ltRoll(mult,true);gold+=g;
+ for(let i=0;i<50;i++){const a=Math.random()*6.28,v=(2+Math.random()*7)*1.6;coins.push({x:c.x,y:c.y-30,vx:Math.cos(a)*v,vy:Math.sin(a)*v-12,life:60+Math.random()*40,c:i%3?(lvT>=3?'#c084fc':'#ffd966'):'#fff3b0',r:3+Math.random()*3})}
  const L=[{t:`🎁 Rương báu: 💠 +${ltTxt(g)}`,c:'#ffd966'}];
- if(Math.random()<.3){const ti=Math.random()<.7?0:1,k=['atk','def','rage'][Math.floor(Math.random()*3)],t=TIERS[ti],it={n:ITEMS[k][ti],s:k,t:ti,v:t.v[0]+Math.floor(Math.random()*(t.v[1]-t.v[0]+1))};bag.push(it);L.push({t:`📦 ${t.k}: ${it.n} +${it.v}% ${STAT[k]}`,c:t.c})}
+ if(lvT>=2&&Math.random()<.35){const sp=2+lvT;spins+=sp;L.push({t:`🎡 +${sp} Lượt quay`,c:'#fde68a'})}
+ if(lvT>=3&&Math.random()<.22){gems+=1;L.push({t:'💎 +1 Đá quý (Gem)',c:'#f472b6'})}
+ if(Math.random()<(.3+lvT*.06)){const ti=Math.min(3,Math.floor(lvT/2)+(Math.random()<.7?0:1)),k=['atk','def','rage'][Math.floor(Math.random()*3)],t=TIERS[ti],it={n:ITEMS[k][ti],s:k,t:ti,v:t.v[0]+Math.floor(Math.random()*(t.v[1]-t.v[0]+1))};bag.push(it);L.push({t:`📦 ${t.k}: ${it.n} +${it.v}% ${STAT[k]}`,c:t.c})}
  L.forEach((l,i)=>floats.push({x:c.x,y:c.y-110-i*34,txt:l.t,c:l.c,life:220}));save();refreshHud()}
 function lifeUpdate(dt){
  if(cur==='village'){
   for(const v of vil){v.t+=dt;wander(v,1.65,dt,780,540,[220,1800,440,1400])}
   for(const c of chicks){c.t+=dt;wander(c,1.15,dt,380,280,[280,1750,620,1380])}
   for(const p of petals){p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=.05*dt;if(p.y>1500||p.x>2000){p.x=Math.random()*2000-100;p.y=-20}}
- }else if(cur==='field'){for(const c of CHESTS){if(c.open){c.t-=dt;if(c.t<=0)c.open=false}else if(Math.hypot(c.x-W.x,c.y-W.y)<70)openChest(c)}}}
+ }const _mc=MAP_CHESTS[cur];if(_mc){for(const c of _mc){if(c.open){c.t-=dt;if(c.t<=0)c.open=false}else if(Math.hypot(c.x-W.x,c.y-W.y)<72)openChest(c)}}}
 function _npcHairOf(role,h){
  if(h)return h;
  if(role==='elder'||role==='tea'||role==='dragonlord')return '#eef2f7';
@@ -1906,8 +1934,8 @@ function drawChest(c,T){
  if(c.open){ctx.fillStyle='#ffd966';for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(x-22+i*9,y-44,6,0,7);ctx.fill()}ctx.fillStyle='#8a5a28';ctx.beginPath();ctx.moveTo(x-34,y-42);ctx.lineTo(x+34,y-42);ctx.lineTo(x+26,y-78);ctx.lineTo(x-26,y-78);ctx.fill()}
  else{ctx.fillStyle='#8a5a28';ctx.beginPath();ctx.moveTo(x-34,y-40);ctx.quadraticCurveTo(x,y-70,x+34,y-40);ctx.fill();ctx.fillStyle='#ffd966';ctx.fillRect(x-6,y-48,12,14);}}
 function lifeItems(items,T){
- if(cur==='field')CHESTS.forEach(c=>items.push({y:c.y,d:()=>drawChest(c,T)}));
- else{
+ if(MAP_CHESTS[cur])MAP_CHESTS[cur].forEach(c=>items.push({y:c.y,d:()=>drawChest(c,T)}));
+ if(cur==='village'){
   if(cur!=='village')return;let nv=null,nd=240;vil.forEach(v=>{const d=Math.hypot(v.x-W.x,v.y-W.y);if(d<nd){nd=d;nv=v}});vil.forEach(v=>items.push({y:v.y,d:()=>{person(v.x,v.y,v.c,v.h,v.mv?(v.wph/0.26):v.t,v.f,v.mv,1,v.role);if(v===nv)bubble(v.x,v.y-125,v.say)}}));
   chicks.forEach(c=>items.push({y:c.y,d:()=>drawChick(c)}));
   items.push({y:1000,d:()=>{
@@ -3042,9 +3070,10 @@ function enemyUpdate(n,dt){if(!n||n.peer||n.bmMob||n.bmBoss)return;if(n.dummy){d
       vfx.push({x:n.x,y:n.y-60,t:0,dur:40,k:'in'});aoes.push({x:W.x,y:W.y,r:105,delay:38,dur:3,dmg:95,lv:enemyLvOf(n),ticks:1,tk:0,kind:'swirl',own:'e',t:0})}
     return}
   if(n.stun>0){n.stun-=dt;return}
-  if(!n.aggro&&alive&&d<340)n.aggro=true;
-  if(n.aggro&&(!alive||d>780))n.aggro=false;
-  if(!n.aggro){const hx=n.hx-n.x,hy=n.hy-n.y,hd=Math.hypot(hx,hy);if(hd>10){moveE(n,hx/hd*2.2*dt,hy/hd*2.2*dt);n.face=hx>0?1:-1}window._enemyRegenTick(n,dt,false);return}n._hTick=0;
+  const _dH=Math.hypot(n.x-n.hx,n.y-n.hy),_pH=Math.hypot(W.x-n.hx,W.y-n.hy);
+  if(!n.aggro&&alive&&d<320&&_pH<=520)n.aggro=true;
+  if(n.aggro&&(!alive||d>480||_dH>520||(_dH>80&&_pH>540))){n.aggro=false;n.rush=0;n.wind=0;n.hide=0}
+  if(!n.aggro){const hx=n.hx-n.x,hy=n.hy-n.y,hd=Math.hypot(hx,hy);if(hd>12){moveE(n,hx/hd*3.2*dt,hy/hd*3.2*dt);n.face=hx>0?1:-1}window._enemyRegenTick(n,dt,false);return}n._hTick=0;
   n.face=dx>0?1:-1;n.cd-=dt;n.scd-=dt;
   if(n.rush>0){n.rush-=dt;if(d>70)moveE(n,dx/d*15*dt,dy/d*15*dt);if(n.rush<=0&&d<115){hurtPlayer(n.type===4?70:54,enemyLvOf(n));if(P.dead<=0&&P.hp>0&&P.hide<=0&&P.inv<=0)P.stun=45;for(let i=0;i<16;i++)coins.push({x:W.x,y:W.y-60,vx:(Math.random()-.5)*10,vy:(Math.random()-.5)*10,g:0,life:20,c:'#fff',r:3})}return}
   if(n.wind>0){n.wind-=dt;if(n.wind<=0&&d<105)hurtPlayer(n.type===4?40:30,enemyLvOf(n));return}
@@ -7124,8 +7153,9 @@ function glUpdate(n,dt){n.flash=Math.max(0,n.flash-dt);n.t+=dt;glDef(n);
   if(n.stT>=40){n.st='idle';n.stT=0;n.hit=false;n.cd=70}return}
  if(n.st==='bite'){n.stT+=dt;if(!n.jaw){n.jaw=1;XTS.J.push({x:W.x,y:W.y,t:0,dur:72,r:120,dmg:GL_BITE,lv:120})}
   if(n.stT>=75){n.st='idle';n.stT=0;n.jaw=0;n.cd=40;n.scd=300+Math.random()*180}return}
- if(!n.aggro&&alive&&d<520)n.aggro=true;if(n.aggro&&(!alive||d>1000))n.aggro=false;
- if(!n.aggro){const hx=n.hx-n.x,hy=n.hy-n.y,hd=Math.hypot(hx,hy);if(hd>10){moveE(n,hx/hd*2.2*dt,hy/hd*2.2*dt);n.face=hx>0?1:-1}window._enemyRegenTick(n,dt,false);n.dp=n.hp;return}n._hTick=0;
+ const _dH=Math.hypot(n.x-n.hx,n.y-n.hy),_pH=Math.hypot(W.x-n.hx,W.y-n.hy);
+ if(!n.aggro&&alive&&d<400&&_pH<=560)n.aggro=true;if(n.aggro&&(!alive||d>520||_dH>560||(_dH>80&&_pH>580))){n.aggro=false;n.st='idle';n.stT=0}
+ if(!n.aggro){const hx=n.hx-n.x,hy=n.hy-n.y,hd=Math.hypot(hx,hy);if(hd>12){moveE(n,hx/hd*3.2*dt,hy/hd*3.2*dt);n.face=hx>0?1:-1}window._enemyRegenTick(n,dt,false);n.dp=n.hp;return}n._hTick=0;
  n.face=dx>0?1:-1;n.cd-=dt;n.scd-=dt;
  if(n.scd<=0&&d<520){n.st='bite';n.stT=0;n.jaw=0;return}
  if(d>480)moveE(n,dx/d*3.2*dt,dy/d*3.2*dt);else if(d<260)moveE(n,-dx/d*2.2*dt,-dy/d*2.2*dt);else{moveE(n,-dy/d*1.4*dt*n.sd,dx/d*1.4*dt*n.sd);if(Math.random()<.01)n.sd*=-1}
@@ -7133,7 +7163,7 @@ function glUpdate(n,dt){n.flash=Math.max(0,n.flash-dt);n.t+=dt;glDef(n);
 function mxEnd(n){n.st='idle';n.stT=0;n.hit=false;n.cdA=40}
 function mxUpdate(n,dt){n.flash=Math.max(0,n.flash-dt);n.t+=dt;const A=n.v===2?BX_ATK:MX_ATK;glDef(n);n.mv=Math.max(0,(n.mv||0)-dt);
  const dx=W.x-n.x,dy=W.y-n.y,d=Math.hypot(dx,dy)||1,alive=P.dead<=0;
- if(!alive){window._enemyRegenTick(n,dt,true);n.st='idle';n.stT=0;return}n._hTick=0;
+ if(!alive||d>680){const hx=n.hx-n.x,hy=n.hy-n.y,hd=Math.hypot(hx,hy);if(hd>16){moveE(n,hx/hd*3.4*dt,hy/hd*3.4*dt);n.face=hx>0?1:-1}window._enemyRegenTick(n,dt,true);n.st='idle';n.stT=0;return}n._hTick=0;
  n.face=dx>0?1:-1;
  const mlv=n.v===2?706:201;
  if(n.st==='smash'){n.stT+=dt;if(n.stT>=28&&!n.hit){n.hit=true;shake=Math.max(shake,10);if(Math.hypot(dx,dy*1.2)<240){hurtPlayer(A,mlv);xtStun(20)}}if(n.stT>=50)mxEnd(n);return}
@@ -7862,7 +7892,8 @@ function sheepUpdate(n,dt){
   if(!n.hit&&alive&&Math.hypot(W.x-n.x,(W.y-n.y)*1.1)<64){n.hit=true;hurtPlayer(SHEEP.atk,1000);xtStun(18);shake=Math.max(shake,10)}
   if(n.stT>=n.rl||m<step*.35){n.st='rest';n.stT=0;if(m<step*.35)shake=Math.max(shake,4)}return}
  if(n.st==='rest'){n.stT+=dt;if(n.stT>=60){n.st='idle';n.stT=0;n.cd=70+Math.random()*70}return}
- if(!n.aggro&&alive&&d<620)n.aggro=true;if(n.aggro&&(!alive||d>1300))n.aggro=false;
+ const _dH=Math.hypot(n.x-n.hx,n.y-n.hy),_pH=Math.hypot(W.x-n.hx,W.y-n.hy);
+ if(!n.aggro&&alive&&d<420&&_pH<=560)n.aggro=true;if(n.aggro&&(!alive||d>540||_dH>600||(_dH>90&&_pH>620))){n.aggro=false;n.st='idle';n.stT=0}
  if(!n.aggro){n.wt-=dt;
   if(n.wt<=0){if(Math.random()<.35){n.wx=n.x;n.wy=n.y}else{const a=Math.random()*6.283,r=Math.random()*300;n.wx=n.hx+Math.cos(a)*r;n.wy=n.hy+Math.sin(a)*r}n.wt=120+Math.random()*200}
   const ex=n.wx-n.x,ey=n.wy-n.y,ed=Math.hypot(ex,ey);
@@ -8141,7 +8172,7 @@ function huUpdate(n,dt){n.flash=Math.max(0,n.flash-dt);n.t+=dt;glDef(n);n.mv=Mat
   if(p>=1){n.alt=0;n.hide=0;n.st='roar';n.intro=1;n.stT=0;n.hit=false;shake=Math.max(shake,24);xtBurst(n.x,n.y,70,'#9ff7e0','#ffffff');floats.push({x:n.x,y:n.y-340,txt:'🦌 HƯƠU TINH!',c:'#9ff7e0',life:170})}return}
  const dx=W.x-n.x,dy=W.y-n.y,d=Math.hypot(dx,dy)||1,alive=P.dead<=0;
  if(n.intro){n.stT+=dt;n.face=dx>0?1:-1;if(n.stT>=52){n.intro=0;huEnd(n)}return}
- if(!alive||d>1700){window._enemyRegenTick(n,dt,true);n.dp=n.hp;n.st='idle';n.stT=0;return}n._hTick=0;
+ if(!alive||d>720){const hx=n.hx-n.x,hy=n.hy-n.y,hd=Math.hypot(hx,hy);if(hd>18){moveE(n,hx/hd*3.8*dt,hy/hd*3.8*dt);n.face=hx>0?1:-1}window._enemyRegenTick(n,dt,true);n.dp=n.hp;n.st='idle';n.stT=0;return}n._hTick=0;
  if(n.st!=='dash')n.face=dx>0?1:-1;
  if(n.st==='swing'){n.stT+=dt;if(n.stT>=26&&!n.hit){n.hit=true;shake=Math.max(shake,12);if(Math.hypot(dx,dy*1.2)<290){hurtPlayer(A,4000);xtStun(22)}}if(n.stT>=52)huEnd(n);return}
  if(n.st==='spin'){n.stT+=dt;if(n.stT>=32&&!n.hit){n.hit=true;shake=Math.max(shake,16);if(Math.hypot(dx,dy*1.2)<400){hurtPlayer(Math.round(A*1.2),4000);xtStun(26)}}if(n.stT>=72)huEnd(n);return}
@@ -11712,8 +11743,10 @@ updateWorld=function(dt){
       if(dist<90&&n.cd<=0&&P.dead<=0){n.cd=36;hurtPlayer(Math.round(n.edAtk*(n.edBoss?1.5:1.2)),n.edLv)}
       continue;
     }
-    if(!n.edBoss&&n.aggro&&(P.dead>0||dist>980||Math.hypot(n.x-n.hx,n.y-n.hy)>900))n.aggro=false;
-    if((!n.edBoss&&P.dead<=0&&dist<560)||n.aggro||n.edBoss){
+    const _edDH=Math.hypot(n.x-n.hx,n.y-n.hy),_edPH=Math.hypot(W.x-n.hx,W.y-n.hy);
+    if(!n.edBoss&&n.aggro&&(P.dead>0||dist>520||_edDH>560||(_edDH>80&&_edPH>580)))n.aggro=false;
+    if(n.edBoss&&(P.dead>0||dist>680)){n.aggro=false;n.bsPh=0}
+    if((P.dead<=0&&((!n.edBoss&&dist<380&&_edPH<=560)||(n.edBoss&&dist<680)))||n.aggro){
       n.aggro=true;n.face=dx>=0?1:-1;
       const prefR=n.edBoss?145:110;
       const strafe=Math.sin(n.t*0.045)*n.sd;
@@ -11753,8 +11786,9 @@ updateWorld=function(dt){
       }else if(dist<85&&n.cd<=0&&P.dead<=0){n.cd=85;n.edActT=20;hurtPlayer(n.edAtk||25,n.edLv)}
     }else{
       window._enemyRegenTick(n,dt,!!n.edBoss);
+      if(typeof window._enemyRegenTick==='function')window._enemyRegenTick(n,dt,!!n.edBoss);
       const hdx=n.hx-n.x, hdy=n.hy-n.y, hd=Math.hypot(hdx,hdy);
-      if(hd>280){
+      if(hd>(n.edBoss?24:140)){
         const spd=n.edSpd*0.75;
         n.vx+=(hdx/hd*spd-n.vx)*0.12*dt;
         n.vy+=(hdy/hd*spd-n.vy)*0.12*dt;
@@ -26432,6 +26466,107 @@ window.showZoneBanner=showZoneBanner;
   }
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', syncKeyBadges);
   else syncKeyBadges();
+
+  // Di chuyển trên máy tính bằng WASD hoặc phím mũi tên (đọc cả e.code lẫn e.key, đồng bộ mỗi khung hình trong updateWorld)
+  const mvDirs = new Set();
+  const CODE_DIR = {
+    KeyW: 'up', ArrowUp: 'up',
+    KeyS: 'down', ArrowDown: 'down',
+    KeyA: 'left', ArrowLeft: 'left',
+    KeyD: 'right', ArrowRight: 'right'
+  };
+  const KEY_DIR = {
+    w: 'up', 'ư': 'up', arrowup: 'up',
+    s: 'down', arrowdown: 'down',
+    a: 'left', 'ă': 'left', 'â': 'left', arrowleft: 'left',
+    d: 'right', 'đ': 'right', arrowright: 'right'
+  };
+  const DIR_VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  let kbdMoving = false;
+  function dirFromEvt(e){
+    if (e.code && CODE_DIR[e.code]) return CODE_DIR[e.code];
+    const k = e.key ? e.key.toLowerCase() : '';
+    return KEY_DIR[k] || null;
+  }
+  function applyKbdMove(){
+    if (typeof state === 'undefined' || state !== 'world' || document.getElementById('authBox')) {
+      if (kbdMoving) {
+        kbdMoving = false;
+        mvDirs.clear();
+        if (typeof joyV !== 'undefined') joyV = {x: 0, y: 0};
+        const kn = document.getElementById('knob');
+        if (kn) kn.style.transform = '';
+      }
+      return;
+    }
+    let dx = 0, dy = 0;
+    mvDirs.forEach(d => { const v = DIR_VEC[d]; if (v) { dx += v[0]; dy += v[1]; } });
+    const kn = document.getElementById('knob');
+    if (dx !== 0 || dy !== 0) {
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = dx / len, ny = dy / len;
+      kbdMoving = true;
+      if (typeof joyV !== 'undefined') joyV = {x: nx, y: ny};
+      if (kn) kn.style.transform = `translate(${(nx * 34).toFixed(1)}px,${(ny * 34).toFixed(1)}px)`;
+    } else if (kbdMoving) {
+      kbdMoving = false;
+      if (typeof joyV !== 'undefined') joyV = {x: 0, y: 0};
+      if (kn) kn.style.transform = '';
+    }
+  }
+  function clearKbdMove(){
+    if (!mvDirs.size && !kbdMoving) return;
+    mvDirs.clear();
+    kbdMoving = false;
+    if (typeof joyV !== 'undefined') joyV = {x: 0, y: 0};
+    const kn = document.getElementById('knob');
+    if (kn) kn.style.transform = '';
+  }
+  // Bọc updateWorld để đảm bảo phím đang giữ luôn đẩy joyV ở mọi frame (không bị joyEnd/dash/changeMap xóa mất)
+  if (typeof updateWorld === 'function') {
+    const _uwKbd = updateWorld;
+    updateWorld = function(dt){
+      if (mvDirs.size > 0 || kbdMoving) applyKbdMove();
+      return _uwKbd.apply(this, arguments);
+    };
+  }
+  // Tự động lấy focus lại cho khung game khi bấm chuột vào màn hình chơi (tránh nút bấm chiếm phím)
+  const _gEl = document.getElementById('game');
+  if (_gEl) {
+    _gEl.tabIndex = -1;
+    _gEl.addEventListener('pointerdown', function(e){
+      const tg = e.target && e.target.tagName;
+      if (tg !== 'INPUT' && tg !== 'TEXTAREA' && tg !== 'SELECT') {
+        if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
+          try { document.activeElement.blur(); } catch(_){}
+        }
+        try { window.focus(); } catch(_){}
+      }
+    }, true);
+  }
+  window.addEventListener('keydown', function(e){
+    const tg = e.target && e.target.tagName;
+    if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
+    if (document.getElementById('authBox')) return;
+    const dir = dirFromEvt(e);
+    if (dir) {
+      e.preventDefault();
+      if (typeof state !== 'undefined' && state === 'world') {
+        mvDirs.add(dir);
+        applyKbdMove();
+      }
+    }
+  }, true);
+  window.addEventListener('keyup', function(e){
+    const dir = dirFromEvt(e);
+    if (dir) {
+      mvDirs.delete(dir);
+      applyKbdMove();
+    }
+  }, true);
+  window.addEventListener('blur', clearKbdMove);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clearKbdMove(); });
+
 
   addEventListener('keydown', function(e){
     const tg = e.target && e.target.tagName;
