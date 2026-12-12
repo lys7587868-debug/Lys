@@ -2961,7 +2961,7 @@ function swordItem(){return bag.find(i=>i.eq&&i.s==='atk'&&!(i.n==='Liềm Linh 
 function hlkOn(){if(typeof btActive==='function'&&btActive())return false;if((ride||onBoatNow()||wingOn)&&!swFly)return false;return isRideSword(swordItem())}
 function htkOn(){if(typeof btActive==='function'&&btActive())return false;if((ride||onBoatNow()||wingOn)&&!swFly)return false;const w=swordItem();return !!(w&&w.n==='Hỏa Thần Kiếm')}
 function tlkOn(){if(typeof btActive==='function'&&btActive())return false;if((ride||onBoatNow()||wingOn)&&!swFly)return false;const w=swordItem();return !!(w&&w.n==='Bạch Thiên Long Kiếm')}
-function equip(i){const it=bag[i];if(!it||it.s!=='atk')return;if(it.n==='Liềm Linh Hồn'&&lead===5){toast('⚔ Ezra đang cầm kiếm nên không cầm Liềm được!');return}if(!it.eq&&isRideSword(it)&&typeof btActive==='function'&&btActive()){toast('📜 Đang biến hình Côn Bằng — hủy biến hình trước khi cưỡi kiếm!');return}const was=it.eq;bag.forEach(b=>b.eq=false);it.eq=!was;if(it.eq&&isRideSword(it)){if(isWaterPt(W.x,W.y)&&isDragonFly()){toast('🐉 Đã trang bị '+it.n+' (giữ cưỡi Rồng vì đang bay trên mặt nước)!')}else if(wingOn){toast('🪽 Đã trang bị '+it.n+' (bay quanh/ẩn giống khi cưỡi Rồng — dùng nút 🗡 Bay/Ẩn)!')}else if(onBoatNow()){wingOn=false;toast('⛵ Đã trang bị '+it.n+' (hiển thị trên thuyền giống khi cưỡi Rồng — dùng nút 🗡 Bay/Ẩn)!')}else{ride=false;wingOn=false;toast('🐉 Bạn đang cưỡi '+it.n+'!')}}save();renderBag();refreshHud()}
+function equip(i){const it=bag[i];if(!it||it.s!=='atk')return;if(it.n==='Liềm Linh Hồn'&&lead===5){toast('⚔ Ezra đang cầm kiếm nên không cầm Liềm được!');return}if(!it.eq&&isRideSword(it)&&typeof btActive==='function'&&btActive()){toast('📜 Đang biến hình '+(typeof btActiveName==='function'?btActiveName():'Bảo Thuật')+' — hủy biến hình trước khi cưỡi kiếm!');return}const was=it.eq;bag.forEach(b=>b.eq=false);it.eq=!was;if(it.eq&&isRideSword(it)){if(isWaterPt(W.x,W.y)&&isDragonFly()){toast('🐉 Đã trang bị '+it.n+' (giữ cưỡi Rồng vì đang bay trên mặt nước)!')}else if(wingOn){toast('🪽 Đã trang bị '+it.n+' (bay quanh/ẩn giống khi cưỡi Rồng — dùng nút 🗡 Bay/Ẩn)!')}else if(onBoatNow()){wingOn=false;toast('⛵ Đã trang bị '+it.n+' (hiển thị trên thuyền giống khi cưỡi Rồng — dùng nút 🗡 Bay/Ẩn)!')}else{ride=false;wingOn=false;toast('🐉 Bạn đang cưỡi '+it.n+'!')}}save();renderBag();refreshHud()}
 const canAct=()=>P.dead<=0&&P.stun<=0&&!P.dash&&!P.rdash&&!P.rain&&!P.hdr&&!P.hspin&&!P.tdr&&!P.tspin&&!TNS.d&&!TNS.p&&arenaCan();
 let camBack=0,camP={x:0,y:0},camZk=1,rsl=[],rtrails=[],playerName='';
 function angd(a,b){return Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))}
@@ -4542,6 +4542,7 @@ function giveAllSwords(){for(let i=bag.length-1;i>=0;i--){const it=bag[i];if(for
 /* ---- Hỏa Thần: đổi Hỏa Thần Kiếm ---- */
 const FG_COST={gold:200000000,solar:40};
 function fgCount(n){return bag.filter(i=>i&&i.n===n).length}
+function fgTake(n,eq){let idx=bag.findIndex(i=>i&&i.n===n&&!i.eq);if(idx<0)idx=bag.findIndex(i=>i&&i.n===n);if(idx>=0){if(bag[idx].eq)eq=true;bag.splice(idx,1)}return eq}
 function drawFireGod(T){const x=600,y=520;
  ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(x,y,34,10,0,0,7);ctx.fill();
  const gl=ctx.createRadialGradient(x,y-40,5,x,y-40,120);gl.addColorStop(0,'rgba(255,120,30,.38)');gl.addColorStop(1,'rgba(255,120,30,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(x,y-40,120,0,7);ctx.fill();
@@ -7128,7 +7129,7 @@ function ascEnterNew(first){stash=npcs;npcs=[];cur='newland';W.x=NLS.x;W.y=NLS.y
 function ascDo(){ASC={done:true,w:'newland',at:Date.now(),old:{pts:JSON.parse(JSON.stringify(pts)),points:points,lvl:lvl,xp:xpCur}};ascStore();for(const k in pts)pts[k]=0;points=0;lvl=1;xpCur=0;P.maxHp=1000;P.hp=1000;
  try{maxLv=Math.max(maxLv,ASC_LV)}catch(e){}save();ascEnterNew(true)}
 /* ---------- khoá thế giới cũ, cô lập mạng ---------- */
-{const _cmA=changeMap;changeMap=function(n,f){const _edOk=(typeof window.isEdMap==='function'&&window.isEdMap(n))||((typeof window.isBmMap==='function'&&window.isBmMap(n))||(typeof window.isPhsMap==='function'&&window.isPhsMap(n)));if(ASC.done&&!ADM.old&&!_edOk&&n!==ASC_MAP())return;_cmA(n,f)}}
+{const _cmA=changeMap;changeMap=function(n,f){const _edOk=(typeof window.isEdMap==='function'&&window.isEdMap(n))||((typeof window.isBmMap==='function'&&window.isBmMap(n))||(typeof window.isPhsMap==='function'&&window.isPhsMap(n)));if(ASC.done&&!ADM.old&&!_edOk&&n!=='arena'&&!(n==='vuitown'&&f==='arena')&&n!==ASC_MAP())return;_cmA(n,f)}}
 {const _caA=calcAction;calcAction=function(){if(!F&&!BF){if(ascNpcShow()){const q=ascNpcPos();if(Math.hypot(W.x-q.x,W.y-q.y)<150)return{k:'ascTalk',l:'💬 Đại Thánh'}}if(cur==='newland'&&Math.hypot(W.x-NLG.x,W.y-NLG.y)<150)return{k:'ascGuide',l:'💬 Đại Thánh'}}return _caA()}}
 {const _daA=doAction;doAction=function(){if(state==='world'){if(actKey==='ascTalk'){ascTalk();return}if(actKey==='ascGuide'){ascGuide();return}}_daA()}}
 ACTM.ascTalk=['gem','Trò chuyện'];ACTM.ascGuide=['gem','Trò chuyện'];
@@ -7137,7 +7138,7 @@ ACTM.ascTalk=['gem','Trò chuyện'];ACTM.ascGuide=['gem','Trò chuyện'];
 
 /* ================= LÀNG XÀ NGỰ + Đại Thánh ================= */
 const ADM={old:false,btn:null};
-const XAS={x:1300,y:1830},XAC={x:1300,y:950},ASC_MAP=()=>(cur==='xatre'||cur==='mangxa'||cur==='xavuong'||(typeof window.isEdMap==='function'&&window.isEdMap(cur))||(typeof window.isBmMap==='function'&&window.isBmMap(cur))||(typeof window.isPhsMap==='function'&&window.isPhsMap(cur))?cur:ASC.w||'newland');
+const XAS={x:1300,y:1830},XAC={x:1300,y:950},ASC_MAP=()=>(cur==='arena'||cur==='xatre'||cur==='mangxa'||cur==='xavuong'||(typeof window.isEdMap==='function'&&window.isEdMap(cur))||(typeof window.isBmMap==='function'&&window.isBmMap(cur))||(typeof window.isPhsMap==='function'&&window.isPhsMap(cur))?cur:ASC.w||'newland');
 const dtImg=new Image();dtImg.src='daithanh.png';
 MAPD.xangu={w:2600,h:2000};BFLY.xangu=[];SOL.xangu=[];
 const XAH=[[700,640],[1900,640],[620,1290],[1980,1290],[1000,380],[1600,380],[1700,1560]].map(([x,y])=>({x,y,w:250,h:170}));
@@ -8954,8 +8955,9 @@ function tick(dt){if(window.edTickCompanion&&window.edTickCompanion(dt))return;
  if(P.dead>0||TL.mode==='follow'){D.tgt=null;return}
  if(D.assT>0){D.assT-=dt;if(D.assT<=0)D.assTgt=null}
  D.scan-=dt;
- if(TL.mode==='aggr'){if(D.scan<=0||!D.tgt||D.tgt.dead||!(D.tgt.hp>0)){D.scan=18;D.tgt=nearestPve(W.x,W.y-60,DRG_RANGE)}}
- else{const a=D.assTgt;D.tgt=(D.assT>0&&a&&!a.dead&&a.hp>0&&Math.hypot(a.x-W.x,a.y-W.y)<DRG_RANGE+200)?a:null}
+ const _cl=curNpcs(),_ok=n=>!!(n&&!n.dead&&n.hp>0&&!(n.hide>0)&&!(n.bmMob&&n.bmMob.dead)&&!(n.bossObj&&n.bossObj.dead)&&!(n.phsMob&&!n.phsMob.alive)&&!(n.phsBoss&&!n.phsBoss.alive)&&_cl.includes(n));
+ if(TL.mode==='aggr'){if(D.scan<=0||!_ok(D.tgt)){D.scan=18;D.tgt=nearestPve(W.x,W.y-60,DRG_RANGE)}}
+ else{const a=D.assTgt;D.tgt=(D.assT>0&&_ok(a)&&Math.hypot(a.x-W.x,a.y-W.y)<DRG_RANGE+200)?a:null}
  const t=D.tgt;
  if(t&&D.cd<=0&&!t.dead&&t.hp>0&&t.hide<=0){
   D.cd=DRG_CD;D.fire=18;const s=D.seg[0],mx=s.x+Math.cos(D.ang)*30,my=s.y+Math.sin(D.ang)*30;
@@ -10703,7 +10705,7 @@ function drawToLong(tl,tSec,bob){
   drawDragonBodyAndHead(bctx,en,PALETTES.gold,'gold',5,tSec,1.22);
   bctx.restore();
   if(window._VFX){
-    _VFX.runeSeal(G.ctx, n.x, n.y+12, 88, 36, tSec, en.col2||'#f97316', en.accent||'#fde047', 0.82, 8);
+    _VFX.runeSeal(G.ctx, tl.x, tl.y+12, 88, 36, tSec, en.col2||'#f97316', en.accent||'#fde047', 0.82, 8);
   }
   blit(bcv,G.ctx,280,200,{x:rx,y:ry});
   if(window._VFX){
@@ -11458,7 +11460,7 @@ const edProjs=[], edAoes=[], edDots=[], edBolts=[];
 function edTargets(ox,oy,maxR){
   const out=[];
   for(const n of curNpcs()){
-    if(!n||n.peer||n.dummy||n.dead||n.hide>0||!(n.hp>0))continue;
+    if(!n||n.peer||n.dummy||n.dead||n.hide>0||!(n.hp>0)||(n.bmMob&&n.bmMob.dead)||(n.bossObj&&n.bossObj.dead)||(n.phsMob&&!n.phsMob.alive)||(n.phsBoss&&!n.phsBoss.alive))continue;
     if(maxR===undefined||Math.hypot(n.x-ox,(n.y-50)-oy)<=maxR)out.push(n);
   }
   return out;
@@ -11582,7 +11584,9 @@ window.edTickCompanion=function(dt){
   D.fire=Math.max(0,D.fire-dt);
   if(D.assT>0){D.assT-=dt;if(D.assT<=0)D.assTgt=null}
 
-  const tgOk=n=>!!(n&&!n.dead&&n.hp>0&&Number.isFinite(n.x)&&Number.isFinite(n.y));
+  const _curL=curNpcs();
+  const tgOk=n=>!!(n&&!n.dead&&n.hp>0&&!(n.hide>0)&&!(n.bmMob&&n.bmMob.dead)&&!(n.bossObj&&n.bossObj.dead)&&!(n.phsMob&&!n.phsMob.alive)&&!(n.phsBoss&&!n.phsBoss.alive)&&_curL.includes(n)&&Number.isFinite(n.x)&&Number.isFinite(n.y));
+  if(D.assTgt&&!tgOk(D.assTgt)){D.assTgt=null;D.assT=0}
   if(P.dead>0||TL.mode==='follow'){D.tgt=null}
   else if(TL.mode==='aggr'){
     if(!tgOk(D.tgt)||Math.hypot(D.tgt.x-W.x,D.tgt.y-W.y)>920)D.tgt=edNearest(W.x,W.y-50,780);
@@ -16459,7 +16463,7 @@ function syncProxies(){
   const mobs=curData().mobs;
   for(let i=0;i<mobs.length;i++){
     const m=mobs[i];
-    if(m.dead)continue;
+    if(m.dead){if(m._px){m._px.dead=true;m._px.hp=0}continue;}
     let p=m._px;
     if(!p)p=m._px={bmMob:m,type:5,hide:0,red:m.armor||0.1,edLv:m.lv};
     p.x=m.x*BM_SC;p.y=m.y*BM_SC;p.hp=m.hp;p.maxHp=m.maxHp;p.dead=false;p.flash=m.hitFlash>0?4:0;
@@ -16470,7 +16474,7 @@ function syncProxies(){
     if(!bp)bp=boss._px={bmBoss:true,bossObj:boss,type:5,hide:0,red:0.45,edLv:7500};
     bp.x=boss.x*BM_SC;bp.y=boss.y*BM_SC;bp.hp=boss.hp;bp.maxHp=boss.maxHp;bp.dead=false;bp.flash=boss.hitFlash>0?4:0;
     _proxyList.push(bp);
-  }
+  }else if(boss._px){boss._px.dead=true;boss._px.hp=0}
 }
 
 function performSacrifice(){loadSavedFromStore();
@@ -17303,13 +17307,13 @@ function seaEnter(){
  SEAX.busy=true;SEAX.saveY=Math.max(420,Math.min(1800,W.y));
  if(xtLvNow()<5000)toast('⚠ Vùng biển Bắc Minh dành cho Lv 5001–7500 — rất nguy hiểm!');
  BMN.loadSavedFromStore();
- xgFade((typeof btActive==='function'&&btActive())?'🐋 Côn Bằng rẽ sóng ra khơi... Bắc Minh Hải Vực mênh mông hiện ra trước mắt!':seaDragon()?'Rồng tung cánh lướt sóng ra khơi... Bắc Minh Hải Vực mênh mông hiện ra trước mắt!':wingOn?'🪽 Đôi cánh Thiên Thần tung bay ra khơi... Bắc Minh Hải Vực mênh mông hiện ra trước mắt!':'Thuyền rẽ sóng ra khơi... Bắc Minh Hải Vực mênh mông hiện ra trước mắt!',()=>{
+ xgFade((typeof btActive==='function'&&btActive())?'✨ '+(typeof btActiveName==='function'?btActiveName():'Bảo Thuật')+' rẽ sóng ra khơi... Bắc Minh Hải Vực mênh mông hiện ra trước mắt!':seaDragon()?'Rồng tung cánh lướt sóng ra khơi... Bắc Minh Hải Vực mênh mông hiện ra trước mắt!':wingOn?'🪽 Đôi cánh Thiên Thần tung bay ra khơi... Bắc Minh Hải Vực mênh mông hiện ra trước mắt!':'Thuyền rẽ sóng ra khơi... Bắc Minh Hải Vực mênh mông hiện ra trước mắt!',()=>{
   BMN.enterZone(1,'south');
  },()=>{SEAX.busy=false;state='world';BMN.syncWidget(true);refreshHud()})}
 function seaLeave(){
  if(SEAX.leaving)return;SEAX.leaving=true;
  BMN.onLeaveSea();
- xgFade((typeof btActive==='function'&&btActive())?'🐋 Côn Bằng rời Bắc Minh Hải Vực, trở về lại Hồ Niềm Vui...':seaDragon()?'Rồng vỗ cánh rời Bắc Minh Hải Vực, bay về lại Hồ Niềm Vui...':wingOn?'🪽 Đôi cánh Thiên Thần rời Bắc Minh Hải Vực, bay về lại Hồ Niềm Vui...':'Bạn rời Bắc Minh Hải Vực, thuyền xuôi theo dòng về lại Hồ Niềm Vui...',()=>{
+ xgFade((typeof btActive==='function'&&btActive())?'✨ '+(typeof btActiveName==='function'?btActiveName():'Bảo Thuật')+' rời Bắc Minh Hải Vực, trở về lại Hồ Niềm Vui...':seaDragon()?'Rồng vỗ cánh rời Bắc Minh Hải Vực, bay về lại Hồ Niềm Vui...':wingOn?'🪽 Đôi cánh Thiên Thần rời Bắc Minh Hải Vực, bay về lại Hồ Niềm Vui...':'Bạn rời Bắc Minh Hải Vực, thuyền xuôi theo dòng về lại Hồ Niềm Vui...',()=>{
   cur='vuilake';W.x=3010;W.y=SEAX.saveY||1100;W.dir='left';SEAX.dirN=-1;save();refreshHud();BMN.syncWidget(true);
  },()=>{state='world';SEAX.leaving=false;BMN.syncWidget(true)})}
 function seaKill(d){
@@ -17867,7 +17871,7 @@ function btDrawOver(){
   respawnP=function(){_rp.apply(this,arguments);if(BT.restoreOnRespawn){BT.restoreOnRespawn=false;const m=btRestoreMount();if(m)toast('✨ Hồi sinh'+m);padKey=null;setPad();refreshHud()}};
   if(typeof castHlk==='function'){const _ch=castHlk;castHlk=function(){if(BT.form&&state==='world')return;return _ch.apply(this,arguments)}}
   if(typeof changeMap==='function'){const _cm=changeMap;changeMap=function(){BT.shots=[];BT.aoes=[];BT.waves=[];BT.sub=0;BT.subTgt=null;BT.dash=null;return _cm.apply(this,arguments)}}
-  const guardMount=(fn)=>function(){if(BT.form){toast('📜 Đang biến hình Côn Bằng — hủy biến hình trước khi dùng thú cưỡi/vật phẩm cưỡi!');return}return fn.apply(this,arguments)};
+  const guardMount=(fn)=>function(){if(typeof btActive==='function'?btActive():BT.form){toast('📜 Đang biến hình '+(typeof btActiveName==='function'?btActiveName():'Bảo Thuật')+' — hủy biến hình trước khi dùng thú cưỡi/vật phẩm cưỡi!');return}return fn.apply(this,arguments)};
   if(typeof window.edToggleRide==='function')window.edToggleRide=guardMount(window.edToggleRide);
   if(typeof toggleRide==='function')toggleRide=guardMount(toggleRide);
   if(typeof toggleTire==='function')toggleTire=guardMount(toggleTire);
@@ -18002,17 +18006,18 @@ html #select{z-index:9!important}
   let _lastMs=0;
   let _phfIdle=false;
   let _phfRaf=0;
+  function _isPhfVis(el){return !!(el&&el.isConnected&&(el.offsetParent!==null||el.getClientRects().length>0))}
   function _paintPhfAll(ms){
     const els=document.querySelectorAll('canvas.phf-ico');
     let vis=0;
-    for(let i=0;i<els.length;i++){if(els[i].offsetParent!==null){vis++;break}}
+    for(let i=0;i<els.length;i++){if(_isPhfVis(els[i])){vis++;break}}
     _phfIdle=(vis===0);
     if(vis){
       renderFrame((ms/1250)%1,(ms/3750)%1,_oc);
       for(let i=0;i<els.length;i++){
-        if(els[i].offsetParent===null)continue;
+        if(!_isPhfVis(els[i]))continue;
         const g=els[i].getContext('2d');
-        if(g){g.clearRect(0,0,N,N);g.drawImage(_off,0,0)}
+        if(g){g.imageSmoothingEnabled=false;g.clearRect(0,0,N,N);g.drawImage(_off,0,0)}
       }
     }
   }
@@ -18033,8 +18038,10 @@ html #select{z-index:9!important}
     if(!_phfIdle)_phfRaf=requestAnimationFrame(_tickPhf);
   }
   _startPhf();
+  setInterval(()=>{if(_phfIdle&&!document.hidden&&document.querySelector('canvas.phf-ico'))window.phfPaintNow()},300);
   window.phFeatherIcon=function(sz){
     sz=sz||20;
+    setTimeout(()=>{if(window.phfPaintNow)window.phfPaintNow()},0);
     return '<canvas class="phf-ico" width="28" height="28" style="width:'+sz+'px;height:'+sz+'px"></canvas>';
   };
   window.phFeatherCanvas=function(){
@@ -18178,6 +18185,7 @@ function btArtStore(){
   return b;
 }
 window.btArtInfo=function(id){return ART_CATALOG[id]||ART_CATALOG.kunpeng};
+window.btActiveName=function(){if(window.__PHS&&window.__PHS.isArtActive&&window.__PHS.isArtActive()){const id=typeof btEquippedId==='function'?btEquippedId():'';return (ART_CATALOG[id]&&ART_CATALOG[id].nm)||'Bảo Thuật'}if(typeof BT!=='undefined'&&BT&&BT.form)return ART_CATALOG.kunpeng.nm;const id=typeof btEquippedId==='function'?btEquippedId():'';return (ART_CATALOG[id]&&ART_CATALOG[id].nm)||'Bảo Thuật'};
 window.btOwnArt=function(id){const b=btArtStore();return !!(b&&b.arts&&b.arts[id])};
 window.btEquippedId=function(){const b=btArtStore();if(!b)return '';return (b.eqArt&&b.arts&&b.arts[b.eqArt])?b.eqArt:(b.a&&b.e?'kunpeng':'')};
 window.btListOwned=function(){
@@ -21547,6 +21555,8 @@ function playerBasicAttack(target = null) {
   const ang = aimAngle(pt);
   P.facing = Math.cos(ang) >= 0 ? 1 : -1;
   P.atkCount++;
+  state.shake = Math.max(state.shake, P.artActive ? 4.5 : 3.8);
+  try{const _mW=_gW();if(_mW)_mW.atk=10}catch(e){}
 
   if (P.artActive) {
     const art = curArt();
@@ -21649,7 +21659,8 @@ function playerSkill1(target = null) {
           spawnFeather('player', P.x, P.y - 14, ang + spread, P.form === 'fire' ? 600 : 560, P.form, Math.round(P.atk * 0.92), w * 0.12);
         }
       }
-      spawnWave(P.x, P.y - 10, 62, P.form === 'fire' ? '#f97316' : '#38bdf8', '#ffffff', 0.25);
+      state.shake = Math.max(state.shake, 8);
+      spawnWave(P.x, P.y - 10, 82, P.form === 'fire' ? '#f97316' : '#38bdf8', '#ffffff', 0.30);
     } else if (art.id === 'loide') {
       // Lôi Cổ: 360° Celestial Thunder Drum Shockwave + 8 Radial Forked Spokes!
       P.cd1 = state.noCd ? 0.4 : art.sk1.cd;
@@ -21667,6 +21678,7 @@ function playerSkill1(target = null) {
       P.cd1 = state.noCd ? 0.4 : art.sk1.cd;
       P.shieldT = 6.0;
       P.hp = Math.min(P.maxHp, P.hp + Math.round(P.maxHp * 0.25));
+      state.shake = Math.max(state.shake, 9);
       spawnWave(P.x, P.y, 195, '#2dd4bf', '#bae6fd', 0.45);
       addText(P.x, P.y - 42, '🔰 QUY GIÁP (+25% HP)', '#5eead4', true);
       damageEnemiesInRadius(P.x, P.y, 235, Math.round(P.atk * 2.8), false, '#5eead4');
@@ -21686,6 +21698,8 @@ function playerSkill1(target = null) {
   const wp = curWp();
   const cdMul = wp.id === 'hondon' ? 0.9 : 1.0;
   P.cd1 = state.noCd ? 0.4 : wp.sk1.cd * cdMul;
+  state.shake = Math.max(state.shake, 7.5);
+  spawnWave(P.x, P.y - 10, 74, wp.col || '#facc15', wp.col2 || '#ffffff', 0.28);
   playSfx('feather');
   if (wp.id === 'loikich') {
     for (let i = -1; i <= 1; i++) spawnFeather('player', P.x, P.y - 12, ang + i * 0.08, 780, 'thunder', Math.round(P.atk * 1.0), 0);
@@ -24365,9 +24379,11 @@ function drawBangHoaLongVuVFX(c, dr, t) {
           else if(status==='slow')n.phsMob.slowT=Math.max(n.phsMob.slowT||0,2.5);
           else if(status==='freeze')n.phsMob.freezeT=Math.max(n.phsMob.freezeT||0,1.4);
         }
+        if(hit<4)spawnParticles(n.x,n.y-(inPhs?12:42),isCrit?9:5,col||'#fef08a','#ffffff',isCrit?190:135);
         hit++;
       }
     }
+    if(hit>0)state.shake=Math.max(state.shake,isCrit?8.5:5.0);
     return hit;
   };
 
@@ -24377,7 +24393,7 @@ function drawBangHoaLongVuVFX(c, dr, t) {
     _proxyList.length=0;
     if(!isPhsMap(cur))return;
     for(const m of state.mobs){
-      if(!m.alive)continue;
+      if(!m.alive){if(m._proxy){m._proxy.dead=true;m._proxy.hp=0}continue;}
       const p=m._proxy||(m._proxy={
         phsMob:m,
         hurt:function(d,cr){damageMob(m,Math.max(1,Math.round(d)),!!cr,cr?'#fb923c':'#fef08a')}
@@ -24392,7 +24408,7 @@ function drawBangHoaLongVuVFX(c, dr, t) {
       });
       bp.x=B.x;bp.y=B.y;bp.hp=B.hp;bp.maxHp=B.maxHp;bp.dead=!B.alive;bp.hide=0;bp.r=72;bp.lv=5500;
       _proxyList.push(bp);
-    }
+    }else if(B&&B._proxy){B._proxy.dead=true;B._proxy.hp=0}
   }
 
   // Sync P.atk with main game player stats (for 5 new weapons OR 4 new Bảo Thuật)
@@ -24613,7 +24629,9 @@ function drawBangHoaLongVuVFX(c, dr, t) {
               if(pr.pierced)pr.pierced.add('boss');
               if(P.artActive)ARTHIT=1;else SWHIT=1;
               try{hurtEnemy(B._proxy,Math.max(1,Math.round(pr.dmg)))}finally{ARTHIT=0;SWHIT=0}
-              spawnParticles(pr.x,pr.y,5,pr.form==='ice'?'#38bdf8':'#f97316','#ffffff',90);
+              const _pc=pr.form==='ice'?'#38bdf8':pr.form==='thunder'?'#60a5fa':pr.form==='poison'?'#4ade80':pr.form==='cosmic'?'#c084fc':'#f97316';
+              spawnParticles(pr.x,pr.y,7,_pc,'#ffffff',145);
+              state.shake=Math.max(state.shake,4.8);
               if(pr.form==='human')pr.life=0;
             }
           }else if(state.curZone!==3){
@@ -24625,7 +24643,9 @@ function drawBangHoaLongVuVFX(c, dr, t) {
                 try{hurtEnemy(_m._proxy,Math.max(1,Math.round(pr.dmg)))}finally{ARTHIT=0;SWHIT=0}
                 if(pr.form==='fire')_m.burnT=Math.max(_m.burnT||0,3.0);
                 else if(pr.form==='ice')_m.slowT=Math.max(_m.slowT||0,2.5);
-                spawnParticles(pr.x,pr.y,5,pr.form==='ice'?'#38bdf8':'#f97316','#ffffff',90);
+                const _pc=pr.form==='ice'?'#38bdf8':pr.form==='thunder'?'#60a5fa':pr.form==='poison'?'#4ade80':pr.form==='cosmic'?'#c084fc':'#f97316';
+                spawnParticles(pr.x,pr.y,7,_pc,'#ffffff',145);
+                state.shake=Math.max(state.shake,4.8);
                 if(pr.form==='human'){pr.life=0;break}
               }
             }
@@ -24638,6 +24658,9 @@ function drawBangHoaLongVuVFX(c, dr, t) {
               if(pr.pierced)pr.pierced.add(n);
               if(P.artActive)ARTHIT=1;else SWHIT=1;
               try{hurtEnemy(n,Math.max(1,Math.round(pr.dmg)))}finally{ARTHIT=0;SWHIT=0}
+              const _pc=pr.form==='ice'?'#38bdf8':pr.form==='thunder'?'#60a5fa':pr.form==='poison'?'#4ade80':pr.form==='cosmic'?'#c084fc':'#f97316';
+              spawnParticles(pr.x,pr.y,7,_pc,'#ffffff',145);
+              state.shake=Math.max(state.shake,4.8);
               if(pr.form==='human'){pr.life=0;break}
             }
           }
@@ -24745,6 +24768,12 @@ function drawBangHoaLongVuVFX(c, dr, t) {
       if(state.curZone<3)updatePhsMobs(dtSec);
       syncProxies();
       if(!state._hudSyncT||state.t-state._hudSyncT>=0.25){state._hudSyncT=state.t;_phsSyncWidget();_phsSyncBossHud()}
+    }
+
+    // Forward PHS camera shake to main game shake so 5 new weapons & Bảo Thuật feel punchy!
+    if(state.shake>0){
+      try{if(typeof shake==='number')shake=Math.max(shake,Math.min(18,Math.round(state.shake*0.75)))}catch(e){}
+      state.shake=Math.max(0,state.shake-dtSec*34);
     }
 
     // Apply any movement/dash delta from PHS weapon/art skills back to main W
@@ -24950,9 +24979,15 @@ function drawBangHoaLongVuVFX(c, dr, t) {
       pxRect(ctx, lt.x - 4, by - 160, 8, 160, '#ffffff');
       ctx.restore();
     }
-    pxRing(ctx, lt.x, by, isArt ? 18 : 11, lt.col, 16, 2.5, state.t * 3);
-    pxCircle(ctx, lt.x, by, isArt ? 10 : 6, lt.col);
-    pxDot(ctx, lt.x, by, 3, '#ffffff');
+    pxRing(ctx, lt.x, by, isArt ? 18 : (lt.kind === 'feather' ? 16 : 11), lt.col, 16, 2.5, state.t * 3);
+    if (lt.kind === 'feather' && typeof window.phFeatherCanvas === 'function') {
+      ctx.save(); ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(window.phFeatherCanvas(), Math.round(lt.x - 16), Math.round(by - 16), 32, 32);
+      ctx.restore();
+    } else {
+      pxCircle(ctx, lt.x, by, isArt ? 10 : 6, lt.col);
+      pxDot(ctx, lt.x, by, 3, '#ffffff');
+    }
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = isArt ? '#fef08a' : '#e0f2fe';
