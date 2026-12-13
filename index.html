@@ -1324,7 +1324,11 @@ function mkGround(name){if(name==='beach')return mkBeachGround();if(name==='shri
 let _flyCheck=false;
 const _EMPTY_SOL=[];
 const RIDE_SWORDS=['Hỏa Long Kiếm','Bạch Thiên Long Kiếm','Gươm Vạn Kiếp','Hỏa Thần Kiếm','Thiên Thần Kiếm'];
+const EXTRA_RIDE_WEAPONS=['Thiết Kiếm','Thanh Phong Kiếm','Tử Điện Kiếm','Thiên Long Kiếm','Lôi Đình Kích','Bích Độc Xà Kiếm','Hàn Băng Thần Thương','Nhật Nguyệt Song Đao','Hỗn Độn Tinh Kiếm','Liềm Linh Hồn'];
 const isRideSword=w=>!!(w&&RIDE_SWORDS.includes(w.n));
+const wpCanRide=w=>!!(w&&(RIDE_SWORDS.includes(w.n)||EXTRA_RIDE_WEAPONS.includes(w.n)));
+function wpRidingNow(){if(typeof btActive==='function'&&btActive())return false;if(ride||onBoatNow()||wingOn||swFly)return false;return wpCanRide(swordItem())}
+function wpOrbitNow(){if(typeof btActive==='function'&&btActive())return false;if(!swFly)return false;return wpCanRide(swordItem())}
 const isDragonFly=()=>!!(ride&&rideKind==='edragon');
 const isFlyingMount=()=>!!(wingOn||isDragonFly()||(typeof btActive==='function'&&btActive()));
 function isWaterPt(x,y){
@@ -1616,12 +1620,12 @@ function drawWorld(){
  for(let i=0;i<_nList.length;i++){const n=_nList[i];if(!n.bmBoss&&(n.x<_nX0||n.x>_nX1||n.y<_nY0||n.y>_nY1))continue;const _ny=n.y+(n.peer&&(n.wg||(n.mount&&n.mk==='edragon'))?600:0);items.push({y:_ny,d:()=>{n.peer?drawPeer(n,T,z):drawEnemy(n,z)}})}
  const _pFlyZ=(flyH>20||(ride&&rideKind==='edragon')||(typeof BT!=='undefined'&&BT&&BT.form==='peng'))?600:0;
  items.push(
- {y:W.y+_pFlyZ,d:()=>{if(!P.vanish&&!(ride&&rideKind==='edragon')){ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(W.x,W.y,30,9,0,0,7);ctx.fill()}ctx.globalAlpha=P.vanish?0:P.hide>0?.35:(P.dead>0?.4:1);const _btOn=typeof btActive==='function'&&btActive(),_onBoat=onBoatNow(),_rb=ride||_onBoat||wingOn,_oy=_onBoat?W.y+42:(wingOn?W.y-flyH:W.y);const _of=!_btOn&&_rb&&!P.vanish&&hlkOn()?(vkOn()?3:htkOn()?4:ttkOn()?5:tlkOn()?2:1):0;orbSword(_of,W.x,_oy,T,0);if(ride&&!_btOn&&!P.vanish)drawMount(W.x,W.y,T);ctx.save();if(dogHide())ctx.globalAlpha=0;const _isRiding=!!(ride&&!_btOn&&!dogHide()),_isAirFly=!_btOn&&!ride&&(wingOn||hlkOn()),_rp=(_isRiding||_isAirFly)?_ridePose(ride?rideKind:'',W.dir,W.moving,W.anim,T,_isAirFly,true):{dy:0,tilt:0};if(ride&&!_btOn)ctx.translate(0,-rideHt(rideKind)+_rp.dy);ctx.translate(0,-flyH+(_isAirFly?_rp.dy:0));if(_isRiding&&!P.vanish){ctx.fillStyle='rgba(0,0,0,0.28)';ctx.beginPath();ctx.ellipse(W.x,W.y-2,21,6.5,0,0,7);ctx.fill()}if(!_btOn&&hlkOn()&&!_rb&&!P.vanish)drawRideSword(W.x,W.y,ttkOn()?ttkH(W):W.dir,T,W.moving,vkOn()?3:htkOn()?4:ttkOn()?5:tlkOn());if(_isRiding||_isAirFly){ctx.translate(W.x,W.y);if(_rp.tilt)ctx.rotate(_rp.tilt);if(_isRiding)ctx.scale(0.96,0.95);else if(_isAirFly){const _fb=Math.sin(T*.075)*0.012;ctx.scale(1-_fb,1+_fb);}ctx.translate(-W.x,-W.y)}if(!_btOn&&wingOn&&W.dir!=='up')drawWings(W.x,W.y,W.dir,T,W.moving);const _hasTS=typeof tsHas==='function'&&tsHas(lead);if(!_btOn&&!P.vanish&&typeof window._drawHeroPolish==='function')window._drawHeroPolish(ctx,W.x,W.y,lead,W.dir,W.moving,T,0,_isRiding,_isAirFly,_hasTS);const _lm=!_btOn&&liemOn()&&lead!==5&&!ride&&!P.vanish;if(_lm&&!LQ.out)drawLiem(W.x,W.y,W.dir,0,W.anim,W.moving,W.atk);if(typeof drawAllHeldWeapon==='function')drawAllHeldWeapon(ctx,0,T);
+ {y:W.y+_pFlyZ,d:()=>{if(!P.vanish&&!(ride&&rideKind==='edragon')){ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(W.x,W.y,30,9,0,0,7);ctx.fill()}ctx.globalAlpha=P.vanish?0:P.hide>0?.35:(P.dead>0?.4:1);const _btOn=typeof btActive==='function'&&btActive(),_onBoat=onBoatNow(),_rb=ride||_onBoat||wingOn,_oy=_onBoat?W.y+42:(wingOn?W.y-flyH:W.y);const _swCur=swordItem(),_of=(!_btOn&&!P.vanish&&wpOrbitNow())?(isRideSword(_swCur)?(vkOn()?3:htkOn()?4:ttkOn()?5:tlkOn()?2:1):_swCur):0;orbSword(_of,W.x,_oy,T,0);if(ride&&!_btOn&&!P.vanish)drawMount(W.x,W.y,T);ctx.save();if(dogHide())ctx.globalAlpha=0;const _wpRide=wpRidingNow(),_isRiding=!!(ride&&!_btOn&&!dogHide()),_isAirFly=!_btOn&&!ride&&(wingOn||_wpRide),_rp=(_isRiding||_isAirFly)?_ridePose(ride?rideKind:'',W.dir,W.moving,W.anim,T,_isAirFly,true):{dy:0,tilt:0};if(ride&&!_btOn)ctx.translate(0,-rideHt(rideKind)+_rp.dy);ctx.translate(0,-flyH+(_isAirFly?_rp.dy:0));if(_isRiding&&!P.vanish){ctx.fillStyle='rgba(0,0,0,0.28)';ctx.beginPath();ctx.ellipse(W.x,W.y-2,21,6.5,0,0,7);ctx.fill()}if(!_btOn&&_wpRide&&!P.vanish){if(isRideSword(_swCur))drawRideSword(W.x,W.y,ttkOn()?ttkH(W):W.dir,T,W.moving,vkOn()?3:htkOn()?4:ttkOn()?5:tlkOn());else drawCustomMount(_swCur,W.x,W.y,W.dir,T,W.moving)}if(_isRiding||_isAirFly){ctx.translate(W.x,W.y);if(_rp.tilt)ctx.rotate(_rp.tilt);if(_isRiding)ctx.scale(0.96,0.95);else if(_isAirFly){const _fb=Math.sin(T*.075)*0.012;ctx.scale(1-_fb,1+_fb);}ctx.translate(-W.x,-W.y)}if(!_btOn&&wingOn&&W.dir!=='up')drawWings(W.x,W.y,W.dir,T,W.moving);const _hasTS=typeof tsHas==='function'&&tsHas(lead);if(!_btOn&&!P.vanish&&typeof window._drawHeroPolish==='function')window._drawHeroPolish(ctx,W.x,W.y,lead,W.dir,W.moving,T,0,_isRiding,_isAirFly,_hasTS);const _lm=!_btOn&&liemOn()&&lead!==5&&!ride&&!P.vanish&&!wpRidingNow()&&!wpOrbitNow();if(_lm&&!LQ.out)drawLiem(W.x,W.y,W.dir,0,W.anim,W.moving,W.atk);if(typeof drawAllHeldWeapon==='function')drawAllHeldWeapon(ctx,0,T);
   const _pDir=(ride&&rideKind==='edragon'&&edRideLockPose)?(W.dir==='down'?(typeof joyV==='object'&&joyV&&Math.abs(joyV.x)>0.15?(edLastRideDir=joyV.x<0?'left':'right'):edLastRideDir):(edLastRideDir=W.dir)):(ride&&rideKind==='fox'&&(W.dir==='up'||W.dir==='down'))?(FOXF<0?'left':'right'):W.dir;
-  const _walkOn=!!(W.moving&&!(_rb||hlkOn()||wingOn||flyH>5)),_strideP=(W.anim/6.5)*Math.PI,_brS=_walkOn?Math.abs(Math.sin(_strideP))*0.024:Math.sin(T*.065)*0.014,_walkBob=_walkOn?Math.abs(Math.sin(_strideP))*2.5:0,_tgtWalkLean=_walkOn?(_pDir==='left'?-0.052:_pDir==='right'?0.052:Math.sin(_strideP)*0.018):0;window._wLean=(window._wLean||0)+(_tgtWalkLean-(window._wLean||0))*0.22;const _leanWalk=window._wLean;
+  const _walkOn=!!(W.moving&&!(_rb||wpRidingNow()||wingOn||flyH>5)),_strideP=(W.anim/6.5)*Math.PI,_brS=_walkOn?Math.abs(Math.sin(_strideP))*0.024:Math.sin(T*.065)*0.014,_walkBob=_walkOn?Math.abs(Math.sin(_strideP))*2.5:0,_tgtWalkLean=_walkOn?(_pDir==='left'?-0.052:_pDir==='right'?0.052:Math.sin(_strideP)*0.018):0;window._wLean=(window._wLean||0)+(_tgtWalkLean-(window._wLean||0))*0.22;const _leanWalk=window._wLean;
   ctx.save();if(!_btOn){ctx.translate(W.x,W.y-_walkBob);if(Math.abs(_leanWalk)>0.001)ctx.rotate(_leanWalk);ctx.scale(1-_brS*.45,1+_brS);ctx.translate(-W.x,-W.y)}
   if(false){const im=sprites[lead],h=150,w=im.naturalWidth/im.naturalHeight*h,bob=W.moving?Math.abs(Math.sin(W.anim*.25))*5:0,fl=((W.dir==='left'||W.dir==='right')?(lastL=W.dir==='left'):lastL)===(lead===4)?-1:1;ctx.save();ctx.translate(W.x+(W.atk>0?({left:-14,right:14}[W.dir]||0):0),W.y-bob);ctx.scale(fl,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
-  else if(typeof btActive==='function'&&btActive()){btDrawForm(W.x,W.y,T)}else if(lead===6&&tnReady()){drawTNSkin(W.x,W.y,_pDir,!!(W.moving&&!TNS.p&&!(_rb||hlkOn()||wingOn||flyH>5)),W.anim,W.atk>0?({left:-14,right:14}[_pDir]||0):0,TNA>0)}else if(HERO.naturalHeight||SHEETS[lead]){const row=_pDir,col=_walkOn?Math.floor(W.anim/6.5)%4:0,lx=W.atk>0?({left:-14,right:14}[_pDir]||0):0;heroDraw(lead,col,row,W.x-65+lx,W.y-146)}
+  else if(typeof btActive==='function'&&btActive()){btDrawForm(W.x,W.y,T)}else if(lead===6&&tnReady()){drawTNSkin(W.x,W.y,_pDir,!!(W.moving&&!TNS.p&&!(_rb||wpRidingNow()||wingOn||flyH>5)),W.anim,W.atk>0?({left:-14,right:14}[_pDir]||0):0,TNA>0)}else if(HERO.naturalHeight||SHEETS[lead]){const row=_pDir,col=_walkOn?Math.floor(W.anim/6.5)%4:0,lx=W.atk>0?({left:-14,right:14}[_pDir]||0):0;heroDraw(lead,col,row,W.x-65+lx,W.y-146)}
   ctx.restore();if(_lm&&!LQ.out)drawLiem(W.x,W.y,W.dir,1,W.anim,W.moving,W.atk);if(typeof drawAllHeldWeapon==='function')drawAllHeldWeapon(ctx,1,T);if(!_btOn&&!P.vanish&&typeof window._drawHeroPolish==='function')window._drawHeroPolish(ctx,W.x,W.y,lead,W.dir,W.moving,T,1,_isRiding,_isAirFly,_hasTS);if(!_btOn&&wingOn&&W.dir==='up')drawWings(W.x,W.y,W.dir,T,W.moving);ctx.restore();orbSword(_of,W.x,_oy,T,1);ctx.globalAlpha=1}});
  if(cur==='field'){items.push({y:TREE.y,d:()=>{drawAncient(TREE.x,TREE.y,T);ctx.font=`bold ${15/z}px system-ui`;ctx.textAlign='center';ctx.lineWidth=3/z;ctx.strokeStyle='#000';ctx.fillStyle='#ffe6a8';ctx.strokeText('🌳 Cổ Thụ',TREE.x,TREE.y+60);ctx.fillText('🌳 Cổ Thụ',TREE.x,TREE.y+60)}});
   items.push({y:170,d:()=>{ctx.fillStyle='#5a3a1a';ctx.fillRect(1090,60,16,110);ctx.fillRect(1294,60,16,110);ctx.fillRect(1070,50,260,22);ctx.font='bold 22px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#ffe6a8';ctx.strokeText('🏘 LÀNG',1200,118);ctx.fillText('🏘 LÀNG',1200,118)}})}
@@ -1656,7 +1660,84 @@ function drawWorld(){
  ctx.restore();ctx.restore();if(cur==='ice')drawSnow();if(cur==='cave')drawCaveDark();combatScreen();
   if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade/40})`;ctx.fillRect(0,0,VW,VH)}
 }
-/* kiếm bay quanh người khi cưỡi thú/rồng hoặc đi thuyền. front=0: nửa sau, 1: nửa trước */ function orbSword(t,x,y,T,front){if(!t)return;const a=performance.now()/650,s=Math.sin(a);if((s>0?1:0)!==front)return;  ctx.save();ctx.translate(x+Math.cos(a)*88,y-100+s*30);ctx.rotate(-Math.PI/2+Math.cos(a)*.25);ctx.scale(.55,.55);drawRideSword(0,5,'right',T,false,t===1?false:t===2?true:t);ctx.restore()} function onBoatNow(){if(ride||wingOn||(typeof btActive==='function'&&btActive()))return false;return typeof seaAfloat==='function'&&seaAfloat()&&typeof seaBoat==='function'&&!!seaBoat()} var swFly=false;try{swFly=localStorage.getItem('thdd_swfly')==='1'}catch(e){}let spins=0,renames=0,pets={},ride=false,rideKind='fox';let gold=0,bag=[],pts={atk:0,sword:0,def:0,hp:0,rage:0,spd:0,skill:0,pet:0,art:0,crit:0,cdmg:0,pen:0,regen:0},points=0,bonusTurn=false;
+/* vũ khí bay quanh người (khi bật Bay quanh hoặc khi cưỡi thú/rồng/thuyền). front=0: nửa sau, 1: nửa trước */
+function drawCustomMount(sw,x,y,dir,T,mv){
+  if(!sw)return;
+  const n=sw.n||'', f=dir==='left'?-1:1;
+  ctx.save();ctx.translate(x,y-5);ctx.scale(f,1);
+  if(dir==='up'||dir==='down')ctx.rotate(dir==='up'?-.05:.05);
+  const wave=mv?Math.sin(T*.35)*1.8:Math.sin(T*.12)*0.8;
+  ctx.translate(0,wave);
+
+  if(n==='Lôi Đình Kích'){
+    // Ngự Lôi Kích: cán kích dài ngang dưới chân, đầu kích lưỡi liềm sét hướng về trước
+    if(mv){ctx.strokeStyle='rgba(56,189,248,.65)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-62,-4);ctx.lineTo(-115,-8+Math.sin(T*.4)*4);ctx.moveTo(-62,4);ctx.lineTo(-115,8-Math.sin(T*.4)*4);ctx.stroke();}
+    ctx.fillStyle='#1e3a5f';ctx.strokeStyle='#0f172a';ctx.lineWidth=1.8;ctx.fillRect(-66,-3.5,112,7);ctx.strokeRect(-66,-3.5,112,7);
+    ctx.fillStyle='#38bdf8';ctx.fillRect(-44,-2,72,2.2);
+    // Đầu kích & lưỡi trăng khuyết
+    ctx.fillStyle='#e0f2fe';ctx.strokeStyle='#0284c7';ctx.beginPath();ctx.moveTo(46,-5);ctx.lineTo(94,0);ctx.lineTo(46,5);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.moveTo(38,-3);ctx.quadraticCurveTo(54,-26,72,-18);ctx.quadraticCurveTo(56,-8,54,-2);ctx.closePath();ctx.fill();ctx.stroke();
+    if(window._VFX){_VFX.bloom(ctx,58,0,46,18,'#38bdf8',.45);_VFX.star(ctx,92,0,10,'#e0f2fe',T*.18,.9);}
+  }else if(n==='Hàn Băng Thần Thương'){
+    // Ngự Băng Thương: thân thương pha lê băng giá lướt êm với mũi thương kim cương
+    if(mv){ctx.strokeStyle='rgba(186,230,253,.65)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-58,-5);ctx.lineTo(-112,-10);ctx.moveTo(-58,5);ctx.lineTo(-112,10);ctx.stroke();}
+    const bg=ctx.createLinearGradient(-64,0,94,0);bg.addColorStop(0,'#0284c7');bg.addColorStop(.5,'#7dd3fc');bg.addColorStop(1,'#ffffff');
+    ctx.fillStyle=bg;ctx.strokeStyle='#0c4a6e';ctx.lineWidth=1.8;ctx.fillRect(-66,-3.2,110,6.4);ctx.strokeRect(-66,-3.2,110,6.4);
+    ctx.fillStyle='#e0f2fe';ctx.beginPath();ctx.moveTo(42,-9);ctx.lineTo(96,0);ctx.lineTo(42,9);ctx.lineTo(52,0);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#bae6fd';ctx.beginPath();ctx.arc(-66,0,5.5,0,7);ctx.fill();ctx.stroke();
+    if(window._VFX){_VFX.bloom(ctx,52,0,50,18,'#7dd3fc',.42);_VFX.star(ctx,94,0,10,'#ffffff',T*.12,.9);}
+  }else if(n==='Bích Độc Xà Kiếm'){
+    // Ngự Độc Xà Kiếm: kiếm ngọc lục bảo uốn lượn với sương độc xanh
+    for(let i=0;i<4;i++){const L=20+i*7+Math.sin(T*.3+i)*5;ctx.fillStyle=`rgba(74,222,128,${.45-i*.08})`;ctx.beginPath();ctx.ellipse(-56-i*12,Math.sin(T*.25+i)*4,L*.35,5,0,0,7);ctx.fill();}
+    const g=ctx.createLinearGradient(-44,-7,88,7);g.addColorStop(0,'#14532d');g.addColorStop(.5,'#22c55e');g.addColorStop(1,'#bbf7d0');
+    ctx.fillStyle=g;ctx.strokeStyle='#052e16';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-42,-6);ctx.quadraticCurveTo(10,-11,64,-5);ctx.lineTo(90,0);ctx.lineTo(64,6);ctx.quadraticCurveTo(10,11,-42,6);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#4ade80';ctx.beginPath();ctx.moveTo(-42,-4);ctx.lineTo(-36,-20);ctx.lineTo(-30,-4);ctx.lineTo(-30,4);ctx.lineTo(-36,20);ctx.lineTo(-42,4);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#14532d';ctx.fillRect(-62,-3.5,20,7);
+    if(window._VFX)_VFX.bloom(ctx,24,0,52,18,'#4ade80',.38);
+  }else if(n==='Nhật Nguyệt Song Đao'){
+    // Ngự Song Đao: hai thanh đao Nhật (Vàng) & Nguyệt (Tím) bay song song dưới chân
+    for(const s of[-1,1]){
+      ctx.save();ctx.translate(s*4,s*9);
+      const col1=s<0?'#fbbf24':'#a855f7', col2=s<0?'#fef08a':'#e9d5ff', rim=s<0?'#78350f':'#3b0764';
+      const dg=ctx.createLinearGradient(-40,0,76,0);dg.addColorStop(0,col1);dg.addColorStop(1,col2);
+      ctx.fillStyle=dg;ctx.strokeStyle=rim;ctx.lineWidth=1.8;
+      ctx.beginPath();ctx.moveTo(-40,-4);ctx.quadraticCurveTo(22,-10,76,-2);ctx.quadraticCurveTo(56,8,-40,4);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle=col1;ctx.fillRect(-56,-3,16,6);
+      if(window._VFX)_VFX.bloom(ctx,18,0,40,12,col1,.34);
+      ctx.restore();
+    }
+  }else if(n==='Hỗn Độn Tinh Kiếm'){
+    // Ngự Tinh Kiếm: đại kiếm vũ trụ tím-vàng lấp lánh tinh quang
+    for(let i=0;i<4;i++){const L=26+i*8+Math.sin(T*.35+i)*5;ctx.fillStyle=`rgba(168,85,247,${.5-i*.09})`;ctx.beginPath();ctx.moveTo(-68,-4);ctx.quadraticCurveTo(-68-L*.5,-10,-68-L,0);ctx.quadraticCurveTo(-68-L*.5,10,-68,4);ctx.fill();}
+    const cg=ctx.createLinearGradient(-44,-9,96,9);cg.addColorStop(0,'#4c1d95');cg.addColorStop(.5,'#a855f7');cg.addColorStop(1,'#fde047');
+    ctx.fillStyle=cg;ctx.strokeStyle='#2e1065';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-44,-8);ctx.lineTo(72,-10);ctx.lineTo(98,0);ctx.lineTo(72,10);ctx.lineTo(-44,8);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle='#fef08a';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-36,0);ctx.lineTo(86,0);ctx.stroke();
+    ctx.fillStyle='#facc15';ctx.strokeStyle='#713f12';ctx.beginPath();ctx.moveTo(-44,-5);ctx.lineTo(-38,-24);ctx.lineTo(-30,-8);ctx.lineTo(-30,8);ctx.lineTo(-38,24);ctx.lineTo(-44,5);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#3b0764';ctx.fillRect(-66,-4,22,8);
+    if(window._VFX){_VFX.bloom(ctx,28,0,66,24,'#a855f7',.44);_VFX.star(ctx,95,0,12,'#fde047',T*.14,.92);}
+  }else if(n==='Liềm Linh Hồn'){
+    // Ngự Linh Liềm: đứng trên cán Liềm Linh Hồn lơ lửng tỏa hồn khí tím
+    ctx.fillStyle='#312e81';ctx.strokeStyle='#0f172a';ctx.lineWidth=1.8;ctx.fillRect(-68,-3.5,132,7);ctx.strokeRect(-68,-3.5,132,7);
+    ctx.fillStyle='#c084fc';ctx.strokeStyle='#3b0764';ctx.beginPath();ctx.moveTo(46,-4);ctx.quadraticCurveTo(88,-28,92,8);ctx.quadraticCurveTo(68,-4,44,4);ctx.closePath();ctx.fill();ctx.stroke();
+    if(window._VFX){_VFX.bloom(ctx,58,-4,44,18,'#c084fc',.42);_VFX.star(ctx,88,4,9,'#38bdf8',T*.15,.88);}
+  }else{
+    // 4 Kiếm Cửa Hàng: Thiết Kiếm, Thanh Phong Kiếm, Tử Điện Kiếm, Thiên Long Kiếm
+    const pal={
+      'Thiết Kiếm':      ['#94a3b8','#f8fafc','#334155','#cbd5e1'],
+      'Thanh Phong Kiếm':['#059669','#a7f3d0','#064e3b','#34d399'],
+      'Tử Điện Kiếm':    ['#7c3aed','#e9d5ff','#3b0764','#c084fc'],
+      'Thiên Long Kiếm': ['#d97706','#fef08a','#78350f','#fbbf24']
+    }[n]||['#94a3b8','#f8fafc','#334155','#cbd5e1'];
+    if(mv){ctx.strokeStyle=pal[3];ctx.globalAlpha=.55;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-54,-5);ctx.lineTo(-105,-8);ctx.moveTo(-54,5);ctx.lineTo(-105,8);ctx.stroke();ctx.globalAlpha=1;}
+    const g=ctx.createLinearGradient(-40,-6,84,6);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[1]);
+    ctx.fillStyle=g;ctx.strokeStyle=pal[2];ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-40,-6);ctx.lineTo(62,-7.5);ctx.lineTo(86,0);ctx.lineTo(62,7.5);ctx.lineTo(-40,6);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle=pal[0];ctx.fillRect(-44,-18,7,36);ctx.strokeRect(-44,-18,7,36);
+    ctx.fillStyle=pal[2];ctx.fillRect(-62,-3.5,18,7);
+    if(window._VFX)_VFX.bloom(ctx,22,0,48,16,pal[3],.36);
+  }
+  ctx.restore();
+}
+function orbSword(t,x,y,T,front){if(!t)return;const a=performance.now()/650,s=Math.sin(a);if((s>0?1:0)!==front)return;ctx.save();ctx.translate(x+Math.cos(a)*88,y-100+s*30);ctx.rotate(-Math.PI/2+Math.cos(a)*.25);ctx.scale(.55,.55);if(typeof t==='object')drawCustomMount(t,0,5,'right',T,false);else drawRideSword(0,5,'right',T,false,t===1?false:t===2?true:t);ctx.restore()} function onBoatNow(){if(ride||wingOn||(typeof btActive==='function'&&btActive()))return false;return typeof seaAfloat==='function'&&seaAfloat()&&typeof seaBoat==='function'&&!!seaBoat()} var swFly=false;try{swFly=localStorage.getItem('thdd_swfly')==='1'}catch(e){}let spins=0,renames=0,pets={},ride=false,rideKind='fox';let gold=0,bag=[],pts={atk:0,sword:0,def:0,hp:0,rage:0,spd:0,skill:0,pet:0,art:0,crit:0,cdmg:0,pen:0,regen:0},points=0,bonusTurn=false;
 const CAP={atk:9000,sword:13000,skill:14000,pet:14000,art:14000,def:50,rage:25,spd:25,hp:Infinity,crit:38,cdmg:70,pen:60,regen:45};const capOf=k=>{if(k==='hp')return Infinity;if(k==='crit')return Math.max(0,38-realmK()*2);if(k==='cdmg')return Math.max(0,70-realmK()*2);return CAP[k]};const STATS=[['atk','Sát thương cơ bản','+5 sát thương cơ bản mỗi điểm (tối đa 9.000đ) — tăng đều cho Đánh thường, Kiếm, Skill & Bảo Thuật (không gồm Thú)'],['sword','Kiếm','+8 sát thương cộng thêm mỗi điểm khi dùng Kiếm & 5 Vũ khí mới (cộng dồn với ST cơ bản)'],['skill','Skill','+12 sát thương cộng thêm mỗi điểm khi dùng Chiêu thức tướng (cộng dồn với ST cơ bản)'],['pet','Sát thương thú','+13 sát thương Rồng tính riêng mỗi điểm (không dùng ST cơ bản) — đòn thường & 4 kỹ năng'],['art','Bảo thuật','+18 sát thương cộng thêm mỗi điểm khi biến hình Bảo Thuật (cộng dồn với ST cơ bản)'],['def','Thủ (Giáp)','-1% sát thương nhận (tối đa 50%)'],['hp','Máu','+125 máu tối đa mỗi điểm (không giới hạn)'],['rage','Hồi chiêu','-2% thời gian hồi chiêu (tối đa -50%, +Phù tối đa 60%)'],['spd','Tốc','+2% tốc độ chạy (tối đa +50%)'],['crit','Tỉ lệ bạo','+2,5% tỉ lệ bạo (nền 5%, +5%/cảnh giới, tự giới hạn đúng 100% & hoàn điểm dư)'],['cdmg','ST Bạo','+5% ST bạo kích (nền 150%, +10%/cảnh giới, tối đa 500% & tự hoàn điểm dư)'],['pen','Xuyên giáp','+1% xuyên giáp của quái/boss (tối đa 60%)'],['regen','Hồi máu','+0,2% máu tối đa/giây khi ngừng giao tranh 15s (nền 1%, tối đa 10%)']];
 let trainOpen=false;
 function openPanel(id){trainOpen=false;state='select';joyV={x:0,y:0};joyEnd();$(id).style.display='flex'}
@@ -2785,7 +2866,7 @@ function onlHtml(){const L=[{n:(playerName||names[lead])+' (bạn)',map:cur,lead
 function renderOnline(){if(!isAdmin())return;$('train').innerHTML=`<h2 style="color:#ff8a8a;margin:0">👁 AI ĐANG TRONG MAP</h2>${admLvBox()}<div class="crow"><button onclick="admResetByName()" style="border-color:#ffd966;color:#ffd966">♻ Reset 9999 theo tên người online</button></div><div id="onlList" style="display:flex;flex-direction:column;align-items:center;gap:6px;width:100%">${onlHtml()}</div><div class="crow"><button onclick="renderAdmin()">Quay lại</button><button onclick="closePanel()">Đóng</button></div>`;
  clearInterval(onlT);netRoster();let _k=0;onlT=setInterval(()=>{if(++_k%5===0)netRoster();const e=$('onlList');if(!e||$('train').style.display==='none'||!isAdmin()){clearInterval(onlT);onlT=0;return}e.innerHTML=onlHtml()},1000)}
 let _svTm=0,_svFirst=0,_svErrT=0;function _saveFlush(){if(_svTm){clearTimeout(_svTm);_svTm=0}_svFirst=0;if(!curUser)return;try{gemCheck()}catch(e){}lbUpdate();const _svOk=window.Store.set(SAVEKEY,{kho,gold,bag,pts,points,fish,playerName,spins,renames,pets,ride,rideKind,cPlays,bdOwn,bdWear,angMat,wingOwn,wingOn,umWingOwn,wingSkin,tnOwn,skin,lead,tsStones,tsUsed,tsOff,usedCodes,gems,gemAch,bossKills,mobKills,edBossKills,bmKills,kpKills,spinTotal,celTk,celPity,lxCd,dailySt,gemBuff,evtClaims,cWins,rawSwords,forgePts,forgeSt,forgeFail,hdkPity,solarE,maxGold,maxLv,rodOwn,gwHit,gwStage,xpCur,ltWal,ttWal,pills,pBuffs,newAccGuide,lvl});if(!_svOk&&!window.Store.corrupt&&Date.now()-_svErrT>30000){_svErrT=Date.now();try{toast('⚠️ Không lưu được tiến trình vì bộ nhớ trình duyệt đã đầy. Bấm "Xuất file lưu" trong Hồ sơ để giữ lại bản hiện tại.')}catch(_){}}touchAcc()}function save(now){if(!curUser)return;if(now===true){_saveFlush();return}const t=Date.now();if(!_svFirst)_svFirst=t;if(t-_svFirst>=1400){_saveFlush();return}if(_svTm)clearTimeout(_svTm);_svTm=setTimeout(_saveFlush,420)}addEventListener('pagehide',()=>_saveFlush());addEventListener('beforeunload',()=>_saveFlush());document.addEventListener('visibilitychange',()=>{if(document.hidden&&_svTm)_saveFlush()});
-function loadSave(){gwHit=[];gwStage=0;gwMsg='';const _sn=(v,mn=0)=>Number.isFinite(+v)?Math.max(mn,Math.floor(+v)):mn;try{const d=window.Store.get(SAVEKEY);if(d&&d.__corrupt){setTimeout(()=>window.enterSafeMode('Dữ liệu lưu chính và bản sao lưu đều bị hỏng. Tự động lưu đã tắt để bảo vệ dữ liệu.'),350);return}if(d&&typeof d==='object'){kho=(d.kho&&typeof d.kho==='object')?d.kho:kho;gold=_sn(d.gold,0);bag=Array.isArray(d.bag)?d.bag.filter(i=>i&&typeof i==='object'&&typeof i.n==='string').map(i=>Object.assign({},i,{t:Math.max(0,Math.min(TIERS.length-1,Math.floor(+i.t)||0)),v:Number.isFinite(+i.v)?Math.max(0,+i.v):0})):[];bag.forEach(i=>{if(i.n==='Liềm')i.n='Liềm Linh Hồn';if(i.s==='atk'&&typeof SW_PCT==='object'&&SW_PCT[i.n])i.v=SW_PCT[i.n]});forgeFail=_sn(d.forgeFail,0);hdkPity=_sn(d.hdkPity,0);pts=Object.assign(pts,(d.pts&&typeof d.pts==='object')?d.pts:{});for(const k in pts)pts[k]=_sn(pts[k],0);points=_sn(d.points,0);if(Number.isFinite(+d.lvl)&&+d.lvl>0){lvl=Math.min(9999,Math.max(1,Math.floor(+d.lvl)))}else{lvl=1+Object.values(d.pts||{}).reduce((a,b)=>a+(+b||0),0);window.LVMIG=true}for(const k in CAP){const c=capOf(k);if(Number.isFinite(c)&&(pts[k]||0)>c){points+=pts[k]-c;pts[k]=c}}xpCur=Number.isFinite(+d.xpCur)?Math.max(0,+d.xpCur):0;ltWal=Array.isArray(d.ltWal)?d.ltWal.map(v=>Math.max(0,Math.floor(+v||0))):null;ltSnap=gold;ttWal=Array.isArray(d.ttWal)&&d.ttWal.length===4?d.ttWal.map(v=>Math.max(0,Math.floor(+v||0))):[0,0,0,0];pills=(d.pills&&typeof d.pills==='object')?Object.assign({},d.pills):{};pBuffs=(d.pBuffs&&typeof d.pBuffs==='object')?Object.assign({},d.pBuffs):{};newAccGuide=!!d.newAccGuide;fish=d.fish||{};playerName=d.playerName||'';spins=_sn(d.spins,0);renames=_sn(d.renames,0);pets=(d.pets&&typeof d.pets==='object')?d.pets:{};rideKind=(d.rideKind==='dog'&&pets.dog)?'dog':(d.rideKind==='tire'&&pets.tire)?'tire':'fox';ride=!!(d.ride&&(rideKind==='dog'?pets.dog:rideKind==='tire'?pets.tire:pets.fox));cPlays=_sn(d.cPlays,0);maxGold=_sn(d.maxGold,0);maxLv=_sn(d.maxLv,1);rodOwn=!!d.rodOwn;bdOwn=!!d.bdOwn;bdWear=!!d.bdWear;usedCodes=Array.isArray(d.usedCodes)?d.usedCodes:[];rawSwords=_sn(d.rawSwords,0);solarE=_sn(d.solarE,0);forgePts=_sn(d.forgePts,0);forgeSt=d.forgeSt&&typeof d.forgeSt.hit==='number'?d.forgeSt:null;angMat=_sn(d.angMat,0);wingOwn=!!d.wingOwn;umWingOwn=!!d.umWingOwn;wingSkin=(d.wingSkin==='uminh'&&umWingOwn)?'uminh':'angel';wingOn=!!(d.wingOn&&(wingSkin==='uminh'?umWingOwn:wingOwn))&&!ride;tnOwn=!!d.tnOwn;if(Array.isArray(d.tsUsed)||d.tsStones!==undefined){tsStones=_sn(d.tsStones,0);tsUsed=Array.isArray(d.tsUsed)?d.tsUsed.filter(Number.isInteger):[];tsOff=Array.isArray(d.tsOff)?d.tsOff.filter(Number.isInteger):[]}else{tsStones=0;tsOff=[];tsUsed=[];if(d.tsOwn){if(Number.isInteger(d.tsHero)&&d.tsHero>=0)tsUsed=[d.tsHero];else tsStones=1}}gems=_sn(d.gems,0);gwHit=Array.isArray(d.gwHit)?d.gwHit.filter(i=>Number.isInteger(i)&&i>=0&&i<6):[];gwStage=_sn(d.gwStage,0);if(gwHit.length>=6){gwStage++;gwHit=[]}gemAch=d.gemAch&&typeof d.gemAch==='object'?d.gemAch:{};if(!gemAch.f4)gemAch.f4={};bossKills=_sn(d.bossKills,0);mobKills=_sn(d.mobKills,0);edBossKills=_sn(d.edBossKills,0);bmKills=_sn(d.bmKills,0);kpKills=_sn(d.kpKills,0);spinTotal=_sn(d.spinTotal,0);celTk=_sn(d.celTk,0);celPity=_sn(d.celPity,0);lxCd=Math.max(0,+d.lxCd||0);if(d.dailySt&&typeof d.dailySt==='object')dailySt=Object.assign({day:'',streak:0,last:'',qM:0,qB:0,qS:0,c1:0,c2:0,c3:0},d.dailySt);gemBuff=d.gemBuff&&typeof d.gemBuff==='object'?{exp:Math.max(0,+d.gemBuff.exp||0),dmg:Math.max(0,+d.gemBuff.dmg||0),blood:Math.max(0,+d.gemBuff.blood||0),bone:Math.max(0,+d.gemBuff.bone||0)}:{exp:0,dmg:0,blood:0,bone:0};evtClaims=d.evtClaims&&typeof d.evtClaims==='object'?d.evtClaims:{};cWins=_sn(d.cWins,0);skin=(d.skin===1&&tnOwn)?1:0;if(tnOwn)kho[6]=1;for(const q in kho)kho[q]=Math.min(1,kho[q]||0);if(Number.isInteger(d.lead)&&d.lead>=0&&d.lead<=6&&kho[d.lead]>0)lead=d.lead}}catch(e){window.Report.log('loadSave',e)}}
+function loadSave(){gwHit=[];gwStage=0;gwMsg='';const _sn=(v,mn=0)=>Number.isFinite(+v)?Math.max(mn,Math.floor(+v)):mn;try{const d=window.Store.get(SAVEKEY);if(d&&d.__corrupt){setTimeout(()=>window.enterSafeMode('Dữ liệu lưu chính và bản sao lưu đều bị hỏng. Tự động lưu đã tắt để bảo vệ dữ liệu.'),350);return}if(d&&typeof d==='object'){kho=(d.kho&&typeof d.kho==='object')?d.kho:kho;gold=_sn(d.gold,0);bag=Array.isArray(d.bag)?d.bag.filter(i=>i&&typeof i==='object'&&typeof i.n==='string').map(i=>Object.assign({},i,{t:Math.max(0,Math.min(TIERS.length-1,Math.floor(+i.t)||0)),v:Number.isFinite(+i.v)?Math.max(0,+i.v):0})):[];bag.forEach(i=>{if(i.n==='Liềm')i.n='Liềm Linh Hồn';if(i.s==='atk'&&typeof SW_PCT==='object'&&SW_PCT[i.n])i.v=SW_PCT[i.n]});forgeFail=_sn(d.forgeFail,0);hdkPity=_sn(d.hdkPity,0);pts=Object.assign(pts,(d.pts&&typeof d.pts==='object')?d.pts:{});for(const k in pts)pts[k]=_sn(pts[k],0);points=_sn(d.points,0);if(Number.isFinite(+d.lvl)&&+d.lvl>0){lvl=Math.min(9999,Math.max(1,Math.floor(+d.lvl)))}else{lvl=1+Object.values(d.pts||{}).reduce((a,b)=>a+(+b||0),0);window.LVMIG=true}for(const k in CAP){const c=capOf(k);if(Number.isFinite(c)&&(pts[k]||0)>c){points+=pts[k]-c;pts[k]=c}}xpCur=Number.isFinite(+d.xpCur)?Math.max(0,+d.xpCur):0;ltWal=Array.isArray(d.ltWal)?d.ltWal.map(v=>Math.max(0,Math.floor(+v||0))):null;ltSnap=gold;ttWal=Array.isArray(d.ttWal)&&d.ttWal.length===4?d.ttWal.map(v=>Math.max(0,Math.floor(+v||0))):[0,0,0,0];pills=(d.pills&&typeof d.pills==='object')?Object.assign({},d.pills):{};pBuffs=(d.pBuffs&&typeof d.pBuffs==='object')?Object.assign({},d.pBuffs):{};newAccGuide=!!d.newAccGuide;fish=d.fish||{};playerName=d.playerName||'';spins=_sn(d.spins,0);renames=_sn(d.renames,0);pets=(d.pets&&typeof d.pets==='object')?d.pets:{};rideKind=(d.rideKind==='edragon')?'edragon':(d.rideKind==='dog'&&pets.dog)?'dog':(d.rideKind==='tire'&&pets.tire)?'tire':'fox';ride=!!(d.ride&&(rideKind==='edragon'||(rideKind==='dog'?pets.dog:rideKind==='tire'?pets.tire:pets.fox)));cPlays=_sn(d.cPlays,0);maxGold=_sn(d.maxGold,0);maxLv=_sn(d.maxLv,1);rodOwn=!!d.rodOwn;bdOwn=!!d.bdOwn;bdWear=!!d.bdWear;usedCodes=Array.isArray(d.usedCodes)?d.usedCodes:[];rawSwords=_sn(d.rawSwords,0);solarE=_sn(d.solarE,0);forgePts=_sn(d.forgePts,0);forgeSt=d.forgeSt&&typeof d.forgeSt.hit==='number'?d.forgeSt:null;angMat=_sn(d.angMat,0);wingOwn=!!d.wingOwn;umWingOwn=!!d.umWingOwn;wingSkin=(d.wingSkin==='uminh'&&umWingOwn)?'uminh':'angel';wingOn=!!(d.wingOn&&(wingSkin==='uminh'?umWingOwn:wingOwn))&&!ride;tnOwn=!!d.tnOwn;if(Array.isArray(d.tsUsed)||d.tsStones!==undefined){tsStones=_sn(d.tsStones,0);tsUsed=Array.isArray(d.tsUsed)?d.tsUsed.filter(Number.isInteger):[];tsOff=Array.isArray(d.tsOff)?d.tsOff.filter(Number.isInteger):[]}else{tsStones=0;tsOff=[];tsUsed=[];if(d.tsOwn){if(Number.isInteger(d.tsHero)&&d.tsHero>=0)tsUsed=[d.tsHero];else tsStones=1}}gems=_sn(d.gems,0);gwHit=Array.isArray(d.gwHit)?d.gwHit.filter(i=>Number.isInteger(i)&&i>=0&&i<6):[];gwStage=_sn(d.gwStage,0);if(gwHit.length>=6){gwStage++;gwHit=[]}gemAch=d.gemAch&&typeof d.gemAch==='object'?d.gemAch:{};if(!gemAch.f4)gemAch.f4={};bossKills=_sn(d.bossKills,0);mobKills=_sn(d.mobKills,0);edBossKills=_sn(d.edBossKills,0);bmKills=_sn(d.bmKills,0);kpKills=_sn(d.kpKills,0);spinTotal=_sn(d.spinTotal,0);celTk=_sn(d.celTk,0);celPity=_sn(d.celPity,0);lxCd=Math.max(0,+d.lxCd||0);if(d.dailySt&&typeof d.dailySt==='object')dailySt=Object.assign({day:'',streak:0,last:'',qM:0,qB:0,qS:0,c1:0,c2:0,c3:0},d.dailySt);gemBuff=d.gemBuff&&typeof d.gemBuff==='object'?{exp:Math.max(0,+d.gemBuff.exp||0),dmg:Math.max(0,+d.gemBuff.dmg||0),blood:Math.max(0,+d.gemBuff.blood||0),bone:Math.max(0,+d.gemBuff.bone||0)}:{exp:0,dmg:0,blood:0,bone:0};evtClaims=d.evtClaims&&typeof d.evtClaims==='object'?d.evtClaims:{};cWins=_sn(d.cWins,0);skin=(d.skin===1&&tnOwn)?1:0;if(tnOwn)kho[6]=1;for(const q in kho)kho[q]=Math.min(1,kho[q]||0);if(Number.isInteger(d.lead)&&d.lead>=0&&d.lead<=6&&kho[d.lead]>0)lead=d.lead}}catch(e){window.Report.log('loadSave',e)}}
 let SWHIT=0,ARTHIT=0,admGod=false,admNoCd=false,admOneHit=false,admSpeed=false;
 /* ===== CÂN BẰNG KIẾM / TƯỚNG (chỉnh 3 số này) =====
    SW_SCALE   : nhân sát thương mọi đòn bằng kiếm (giảm nếu kiếm còn mạnh)
@@ -4860,7 +4941,7 @@ function drawWings(x,y,dir,T,mv,sk){
   ctx.restore();
  }
  ctx.restore()};
-function flyUpdate(dt){const _bt=typeof btActive==='function'&&btActive();if(_bt){flyH=0;return}const tg=wingOn?58+Math.sin(performance.now()/520)*5:(hlkOn()&&!(ride||onBoatNow())?17+Math.sin(performance.now()/380)*2:0);flyH+=(tg-flyH)*Math.min(1,.1*dt);
+function flyUpdate(dt){const _bt=typeof btActive==='function'&&btActive();if(_bt){flyH=0;return}const tg=wingOn?58+Math.sin(performance.now()/520)*5:(wpRidingNow()?17+Math.sin(performance.now()/380)*2:0);flyH+=(tg-flyH)*Math.min(1,.1*dt);
  if(wingOn&&W.moving&&Math.random()<.28*dt){const isUM=typeof wingSkin!=='undefined'&&wingSkin==='uminh';coins.push({x:W.x+(Math.random()-.5)*34,y:W.y-flyH-60+Math.random()*30,vx:(Math.random()-.5)*1.4,vy:.45,g:.035,life:32,c:isUM?(Math.random()<.45?'#e879f9':Math.random()<.75?'#f43f5e':'#fde047'):(Math.random()<.5?'#fff':'#bfe9ff'),r:isUM?3.2:2.5})}};
 
 /* ================= HỎA LONG KIẾM ================= */
@@ -12762,6 +12843,8 @@ function edLoad(){
     ED.blood=Math.max(0,d.blood|0);ED.bone=Math.max(0,d.bone|0);ED.riding=!!d.riding;ED.soulLv=Math.max(0,Math.min(20,d.soulLv|0));
     /* người chơi cũ đã có nhiều rồng / đã tiến hóa thì coi như đã chọn trứng đầu tiên */
     ED.eggPicked=!!d.eggPicked||Object.keys(ED.owned).length>1||Object.values(ED.owned).some(v=>v>1);
+    if(ED.riding&&(ED.eggPicked||Object.keys(ED.owned).length>0)){ride=true;rideKind='edragon';wingOn=false;if(window.__TL){window.__TL.got=true;window.__TL.out=true}}
+    else if(!ED.riding&&rideKind==='edragon'){ride=false;rideKind=pets.fox?'fox':(pets.tire?'tire':(pets.dog?'dog':'fox'))}
   }
 }
 function edCurDragon(){return ED_DRAGONS.find(x=>x.key===ED.active)||ED_DRAGONS[2]}
@@ -13964,7 +14047,7 @@ window.edRecall=function(){
 window.edToggleRide=function(){
   if(ride&&rideKind==='edragon'){if(!canLandHere())return;ride=false;ED.riding=false;toast('🚶 Xuống rồng! Rồng tự bay & thi triển kỹ năng')}
   else{ride=true;rideKind='edragon';wingOn=false;ED.riding=true;if(window.__TL){window.__TL.got=true;window.__TL.out=true}toast('🐉 Đang cưỡi '+edCurDragon().name+' (Sinh vật bay: vượt địa hình & đi trên biển/nước) — dùng 4 kỹ năng Rồng (phím 1–4)!')}
-  edSave();save();
+  edSave();save(true);
   const _tpT=document.getElementById('train');if(state!=='world'&&_tpT&&_tpT.style.display==='flex')edRenderDragons();
 };
 function edRenderDragons(){
@@ -14300,9 +14383,12 @@ const _t=toggleChat;toggleChat=function(f){_t(f);draw()};setInterval(()=>{if(!do
 const _r=netRecv;netRecv=function(o){_r(o);if(o&&o.t==='pos'){const p=NET.peers[o.id];if(!p)return;p.of=Math.max(0,Math.min(5,o.of|0));if(o.mk==='edragon'){p.mk='edragon';p.dk=/^[a-z]{1,12}$/.test(o.dk)?o.dk:'gold';p.ds=Math.max(1,Math.min(5,o.ds|0));p.da=+o.da||0}}}}
 {const st=document.createElement('style');st.textContent='#swModeBtn{display:none;position:absolute;right:46px;top:76px;z-index:8;width:34px;height:34px;min-width:0;padding:0;border-radius:50%;flex-direction:column;align-items:center;justify-content:center;font:800 7px/1 system-ui;border:2px solid #7ff0e0;background:#14263c;color:#fff;cursor:pointer;box-shadow:0 2px 0 #080d1b}#game.bf #swModeBtn{display:none!important}@media(orientation:portrait){#swModeBtn{top:148px}}';document.head.appendChild(st);
 const b=document.createElement('button');b.id='swModeBtn';document.getElementById('game').appendChild(b);
-const sync=()=>{const w=swordItem(),show=state==='world'&&(ride||onBoatNow()||wingOn)&&w&&['Hỏa Long Kiếm','Bạch Thiên Long Kiếm','Gươm Vạn Kiếp','Hỏa Thần Kiếm','Thiên Thần Kiếm'].includes(w.n);const d=show?'flex':'none';if(b.style.display!==d)b.style.display=d;
- const h='<span style="font-size:13px">🗡</span>'+(swFly?'Bay':'Ẩn');if(b._h!==h){b._h=h;b.innerHTML=h}};
-b.onclick=()=>{swFly=!swFly;try{localStorage.setItem('thdd_swfly',swFly?'1':'0')}catch(e){}padKey=null;setPad();toast(swFly?'🗡 Vũ khí bay theo — dùng được kỹ năng vũ khí':'🗡 Đã ẩn vũ khí');sync()};setInterval(()=>{if(!_bgIdle()&&state==='world')sync()},220)}
+const sync=()=>{const w=swordItem(),show=state==='world'&&typeof wpCanRide==='function'&&wpCanRide(w);const d=show?'flex':'none';if(b.style.display!==d)b.style.display=d;
+ if(!show)return;
+ const onM=!!(ride||onBoatNow()||wingOn);
+ const h=onM?('<span style="font-size:13px">🗡</span>'+(swFly?'Bay':'Ẩn')):(swFly?'<span style="font-size:13px">🌀</span>Quanh':'<span style="font-size:13px">⚔</span>Cưỡi');
+ if(b._h!==h){b._h=h;b.innerHTML=h}};
+b.onclick=()=>{swFly=!swFly;try{localStorage.setItem('thdd_swfly',swFly?'1':'0')}catch(e){}padKey=null;setPad();const onM=!!(ride||onBoatNow()||wingOn);toast(onM?(swFly?'🗡 Vũ khí bay xung quanh — dùng được kỹ năng vũ khí':'🗡 Đã ẩn vũ khí'):(swFly?'🌀 Vũ khí bay xung quanh — đi bộ & chiến đấu tự do':'⚔ Đã chuyển sang Cưỡi vũ khí!'));sync()};setInterval(()=>{if(!_bgIdle()&&state==='world')sync()},220)}
 </script>
 <script>
 window._enemyRegenTick=function(n,dt,showFloat){
@@ -21141,7 +21227,7 @@ function drawPhuongHoangSon(c, t, cx, cy, vw, vh) {
 // =========================================================================
 const WEAPONS_DATA = [
   {
-    id:'loikich', name:'Lôi Đình Kích', ico:'⚡', col:'#38bdf8', col2:'#e0f2fe', tier:'Thần Khí', ride:false,
+    id:'loikich', name:'Lôi Đình Kích', ico:'⚡', col:'#38bdf8', col2:'#e0f2fe', tier:'Thần Khí', ride:true,
     passive:'Đánh thường phóng kích lôi + giật sét phụ • +10% tốc đánh.',
     basic:{ name:'Kích Lôi', ico:'⚡', sub:'Giật sét', cd:0.26 },
     sk1:{ name:'Phá Lôi Kích', ico:'⚡', sub:'Xuyên + choáng', cd:2.8 },
@@ -21149,7 +21235,7 @@ const WEAPONS_DATA = [
     sk3:{ name:'Lôi Bộ', ico:'💨', sub:'Lướt 5 điểm sét', cd:7.5 },
   },
   {
-    id:'docxa', name:'Bích Độc Xà Kiếm', ico:'🐍', col:'#4ade80', col2:'#bbf7d0', tier:'Huyền Khí', ride:false,
+    id:'docxa', name:'Bích Độc Xà Kiếm', ico:'🐍', col:'#4ade80', col2:'#bbf7d0', tier:'Huyền Khí', ride:true,
     passive:'Đòn đánh phủ Độc Xà rút máu liên tục • Phá giáp mục tiêu.',
     basic:{ name:'Xà Kiếm', ico:'🐍', sub:'Độc Xà', cd:0.28 },
     sk1:{ name:'Độc Nha', ico:'🧪', sub:'5 phi tiêu độc', cd:2.8 },
@@ -21157,7 +21243,7 @@ const WEAPONS_DATA = [
     sk3:{ name:'Vạn Xà', ico:'🐍', sub:'3 linh xà cắn', cd:7.5 },
   },
   {
-    id:'hanbang', name:'Hàn Băng Thần Thương', ico:'❄️', col:'#67e8f9', col2:'#ffffff', tier:'Thần Khí', ride:false,
+    id:'hanbang', name:'Hàn Băng Thần Thương', ico:'❄️', col:'#67e8f9', col2:'#ffffff', tier:'Thần Khí', ride:true,
     passive:'Mỗi 4 đòn kích nổ Hàn Sương đóng băng 0.8s • +15% Xuyên giáp.',
     basic:{ name:'Băng Thứ', ico:'❄️', sub:'4 đòn đóng băng', cd:0.29 },
     sk1:{ name:'Băng Thương', ico:'🧊', sub:'3 mũi thương băng', cd:3.0 },
@@ -21165,7 +21251,7 @@ const WEAPONS_DATA = [
     sk3:{ name:'Băng Phượng', ico:'🕊️', sub:'Sóng băng diện rộng', cd:8.0 },
   },
   {
-    id:'nhatnguyet', name:'Nhật Nguyệt Song Đao', ico:'🌓', col:'#f59e0b', col2:'#c084fc', tier:'Tiên Khí', ride:false,
+    id:'nhatnguyet', name:'Nhật Nguyệt Song Đao', ico:'🌓', col:'#f59e0b', col2:'#c084fc', tier:'Tiên Khí', ride:true,
     passive:'Chém Nhật (Vàng) nổ AoE • Chém Nguyệt (Tím) hồi máu 4% ST.',
     basic:{ name:'Nhật Nguyệt', ico:'🌓', sub:'Nổ / Hồi máu', cd:0.25 },
     sk1:{ name:'Song Luân', ico:'🌀', sub:'2 đao boomerang', cd:3.0 },
@@ -28258,7 +28344,7 @@ const PHS_TOWN_PORTAL={x:3920,y:1200};
     if (lay === 1) syncSwingCombo(sw, dir);
 
     // Riding flying swords (hlkOn) or Liềm Linh Hồn: draw dramatic slash phantom blade + slash arcs when attacking!
-    if ((typeof hlkOn === 'function' && hlkOn()) || sw.n === 'Liềm Linh Hồn') {
+    if ((typeof wpRidingNow === 'function' && wpRidingNow()) || (typeof wpOrbitNow === 'function' && wpOrbitNow()) || (typeof hlkOn === 'function' && hlkOn()) || sw.n === 'Liềm Linh Hồn') {
       if (lay === 1) {
         const atkR = (W.atk > 0) ? W.atk : 0;
         if (atkR > 0 && sw.n !== 'Liềm Linh Hồn') {
