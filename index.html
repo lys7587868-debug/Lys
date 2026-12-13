@@ -18670,56 +18670,73 @@ function btCastSkill(i,pt){
   floats.push({x:W.x,y:W.y-175,txt:sk.ic+' '+sk.n+'!',c:isP?'#fef08a':'#7dd3fc',life:65});
   if(!isP){
     if(i===0){
-      BT.waves.push({x:W.x,y:W.y-45,r:22,mr:230,t:0,dur:28,c:'#38bdf8'});
-      BT.waves.push({x:W.x,y:W.y-45,r:14,mr:158,t:0,dur:22,c:'#bae6fd'});
-      BT.waves.push({x:W.x,y:W.y-45,r:8,mr:98,t:0,dur:16,c:'#ffffff'});
+      // Thái Côn S1: Hải Khiếu Bắc Minh — 9 Trăng Khuyết Hải Triều + 2 Thủy Long uốn lượn!
+      BT.waves.push({x:W.x,y:W.y-45,r:24,mr:245,t:0,dur:28,c:'#38bdf8'});
+      BT.waves.push({x:W.x,y:W.y-45,r:14,mr:168,t:0,dur:22,c:'#bae6fd'});
+      BT.waves.push({x:W.x,y:W.y-45,r:8,mr:104,t:0,dur:16,c:'#ffffff'});
       for(let k=-4;k<=4;k++){
         const aa=a+k*0.125;
-        BT.shots.push({k:'tide',x:W.x+Math.cos(aa)*32,y:W.y-50+Math.sin(aa)*20,vx:Math.cos(aa)*17,vy:Math.sin(aa)*17,r:30,dmg:Math.round(base*sk.mult/3.1),life:60,c:k%2?'#38bdf8':'#0ea5e9',hit:new Set()});
+        BT.shots.push({k:'tide',x:W.x+Math.cos(aa)*34,y:W.y-50+Math.sin(aa)*20,vx:Math.cos(aa)*18,vy:Math.sin(aa)*18,r:32,dmg:Math.round(base*sk.mult/3.2),life:62,c:k%2?'#38bdf8':'#0ea5e9',hit:new Set()});
       }
-      shake=Math.max(shake,10);
-    }else if(i===1){
-      BT.aoes.push({k:'vortex',x:tx,y:ty,r:205,t:0,delay:14,dur:66,ticks:3,tk:0,dmg:Math.round(base*sk.mult/2.5),c:'#38bdf8'});
-      BT.waves.push({x:tx,y:ty,r:20,mr:230,t:0,dur:30,c:'#38bdf8'});
-      BT.waves.push({x:tx,y:ty,r:14,mr:160,t:0,dur:24,c:'#e0f2fe'});
-      BT.waves.push({x:tx,y:ty,r:8,mr:98,t:0,dur:18,c:'#ffffff'});
+      for(const sg of [-1,1]){
+        const aa=a+sg*0.24;
+        BT.shots.push({k:'serpent',x:W.x+Math.cos(aa)*30,y:W.y-50+Math.sin(aa)*18,vx:Math.cos(aa)*15,vy:Math.sin(aa)*15,r:28,dmg:Math.round(base*sk.mult*.32),life:66,c:'#7dd3fc',sg,age:0,hit:new Set()});
+      }
       shake=Math.max(shake,11);
+    }else if(i===1){
+      // Thái Côn S2: Đại Trận Hắc Hải Bát Quái — Xoáy vực thẳm 12 ấn + 10 cột thủy trụ!
+      BT.aoes.push({k:'vortex',x:tx,y:ty,r:225,t:0,delay:12,dur:72,ticks:3,tk:0,dmg:Math.round(base*sk.mult/2.5),c:'#38bdf8'});
+      BT.waves.push({x:tx,y:ty,r:22,mr:255,t:0,dur:32,c:'#38bdf8'});
+      BT.waves.push({x:tx,y:ty,r:14,mr:180,t:0,dur:26,c:'#e0f2fe'});
+      BT.waves.push({x:tx,y:ty,r:8,mr:110,t:0,dur:20,c:'#ffffff'});
+      shake=Math.max(shake,12);
     }else{
-      BT.sub=28;BT.subTgt={x:tx,y:ty,dmg:Math.round(base*sk.mult)};P.inv=Math.max(P.inv,38);
-      BT.waves.push({x:W.x,y:W.y-20,r:18,mr:180,t:0,dur:26,c:'#0284c7'});
-      BT.waves.push({x:W.x,y:W.y-20,r:10,mr:120,t:0,dur:20,c:'#bae6fd'});
+      // Thái Côn S3: Côn Thôn Thiên Địa — Lặn xuống & trồi lên triệu hồi Cột Đại Hồng Thủy + Song Côn!
+      BT.sub=26;BT.subTgt={x:tx,y:ty,dmg:Math.round(base*sk.mult)};P.inv=Math.max(P.inv,42);
+      BT.waves.push({x:W.x,y:W.y-20,r:20,mr:200,t:0,dur:26,c:'#0284c7'});
+      BT.waves.push({x:W.x,y:W.y-20,r:12,mr:135,t:0,dur:20,c:'#bae6fd'});
     }
   }else{
     if(i===0){
-      BT.waves.push({x:W.x,y:W.y-48,r:20,mr:205,t:0,dur:24,c:'#facc15'});
-      BT.waves.push({x:W.x,y:W.y-48,r:12,mr:135,t:0,dur:18,c:'#fef08a'});
+      // Thái Bằng S1: Vạn Vũ Xuyên Vân — 22 Kim Vũ Thần Đao + 2 Nhát Trảm Cánh Đại Bằng chữ V!
+      BT.waves.push({x:W.x,y:W.y-48,r:22,mr:220,t:0,dur:26,c:'#facc15'});
+      BT.waves.push({x:W.x,y:W.y-48,r:12,mr:145,t:0,dur:20,c:'#fef08a'});
       for(let w=0;w<2;w++)for(let k=-5;k<=5;k++){
         const aa=a+k*0.105+(w?0.05:0);
-        BT.shots.push({k:'feather',x:W.x+Math.cos(aa)*30,y:W.y-56+Math.sin(aa)*16,vx:Math.cos(aa)*20,vy:Math.sin(aa)*20,r:22,delay:w*5,dmg:Math.round(base*sk.mult/4.8),life:58,c:w?'#fef08a':'#facc15',hit:new Set()});
+        BT.shots.push({k:'feather',x:W.x+Math.cos(aa)*30,y:W.y-56+Math.sin(aa)*16,vx:Math.cos(aa)*21,vy:Math.sin(aa)*21,r:23,delay:w*5,dmg:Math.round(base*sk.mult/5.0),life:60,c:w?'#fef08a':'#facc15',hit:new Set()});
       }
-      shake=Math.max(shake,10);
+      for(const sg of [-1,1]){
+        const aa=a+sg*0.18;
+        BT.shots.push({k:'wing_slash',x:W.x+Math.cos(aa)*36,y:W.y-54+Math.sin(aa)*20,vx:Math.cos(aa)*19,vy:Math.sin(aa)*19,r:46,dmg:Math.round(base*sk.mult*.36),life:44,c:sg>0?'#facc15':'#fb923c',sg,hit:new Set()});
+      }
+      shake=Math.max(shake,11);
     }else if(i===1){
-      BT.dash={vx:Math.cos(a)*24,vy:Math.sin(a)*19,t:16,dmg:Math.round(base*sk.mult*.55),hit:new Set()};
-      P.inv=Math.max(P.inv,28);
-      BT.waves.push({x:W.x,y:W.y-40,r:20,mr:215,t:0,dur:26,c:'#facc15'});
-      BT.waves.push({x:W.x,y:W.y-40,r:12,mr:145,t:0,dur:20,c:'#38bdf8'});
+      // Thái Bằng S2: Cửu Thiên Lôi Sí — Lướt Kim Quang + 6 Cột Thiên Lôi nối Lưới Lục Giác!
+      BT.dash={vx:Math.cos(a)*25,vy:Math.sin(a)*20,t:16,dmg:Math.round(base*sk.mult*.55),hit:new Set()};
+      P.inv=Math.max(P.inv,30);
+      BT.waves.push({x:W.x,y:W.y-40,r:22,mr:230,t:0,dur:26,c:'#facc15'});
+      BT.waves.push({x:W.x,y:W.y-40,r:14,mr:155,t:0,dur:20,c:'#38bdf8'});
+      const webPts=[];
       for(let k=0;k<6;k++){
-        const oa=k*(Math.PI/3), d=k===0?0:98;
-        BT.aoes.push({k:'thunder',x:tx+Math.cos(oa)*d,y:ty+Math.sin(oa)*d*.72,r:128,t:0,delay:8+k*3,dur:38,ticks:1,tk:0,dmg:Math.round(base*sk.mult*.38),c:k%2?'#38bdf8':'#facc15'});
+        const oa=k*(Math.PI/3), d=k===0?0:115;
+        const px=tx+Math.cos(oa)*d, py=ty+Math.sin(oa)*d*.72;
+        if(k>0)webPts.push([px,py]);
+        BT.aoes.push({k:'thunder',x:px,y:py,r:135,t:0,delay:7+k*3,dur:42,ticks:1,tk:0,dmg:Math.round(base*sk.mult*.38),c:k%2?'#38bdf8':'#facc15',webPts:k===0?webPts:null});
       }
-      shake=Math.max(shake,13);
+      shake=Math.max(shake,14);
     }else{
+      // Thái Bằng S3: CÔN BẰNG PHÁ THIÊN TRẬN — Đại Trận Thái Cực Xanh-Vàng + Song Linh Côn Bằng bay lượn!
       const ax=manual?tx:W.x, ay=manual?ty:W.y;
-      BT.aoes.push({k:'apoc',x:ax,y:ay,r:295,t:0,delay:10,dur:50,ticks:2,tk:0,dmg:Math.round(base*sk.mult*.62),c:'#fb7185'});
+      BT.aoes.push({k:'apoc',x:ax,y:ay,r:315,t:0,delay:8,dur:76,ticks:3,tk:0,dmg:Math.round(base*sk.mult*.48),c:'#facc15'});
       for(let k=0;k<24;k++){
         const aa=(k/24)*Math.PI*2;
-        BT.shots.push({k:'feather',x:ax+Math.cos(aa)*32,y:ay-50+Math.sin(aa)*20,vx:Math.cos(aa)*18,vy:Math.sin(aa)*18,r:24,dmg:Math.round(base*sk.mult*.24),life:56,c:k%3===0?'#38bdf8':(k%2?'#fb7185':'#facc15'),hit:new Set()});
+        BT.shots.push({k:'feather',x:ax+Math.cos(aa)*34,y:ay-50+Math.sin(aa)*20,vx:Math.cos(aa)*19,vy:Math.sin(aa)*19,r:25,dmg:Math.round(base*sk.mult*.22),life:60,c:k%3===0?'#38bdf8':(k%2?'#fb923c':'#facc15'),hit:new Set()});
       }
-      BT.waves.push({x:ax,y:ay-45,r:24,mr:340,t:0,dur:36,c:'#fb7185'});
-      BT.waves.push({x:ax,y:ay-45,r:18,mr:260,t:0,dur:30,c:'#facc15'});
-      BT.waves.push({x:ax,y:ay-45,r:12,mr:185,t:0,dur:24,c:'#38bdf8'});
-      BT.waves.push({x:ax,y:ay-45,r:8,mr:115,t:0,dur:18,c:'#ffffff'});
-      shake=Math.max(shake,17);
+      BT.waves.push({x:ax,y:ay-45,r:26,mr:360,t:0,dur:38,c:'#facc15'});
+      BT.waves.push({x:ax,y:ay-45,r:18,mr:280,t:0,dur:32,c:'#38bdf8'});
+      BT.waves.push({x:ax,y:ay-45,r:12,mr:200,t:0,dur:26,c:'#fb7185'});
+      BT.waves.push({x:ax,y:ay-45,r:8,mr:125,t:0,dur:20,c:'#ffffff'});
+      shake=Math.max(shake,18);
     }
   }
 }
@@ -18827,10 +18844,11 @@ function btUpdate(dt){
       const tg=BT.subTgt;BT.subTgt=null;
       const FR=isFlyingMount()?freeFly:free;
       if(FR(tg.x,tg.y)){W.x=tg.x;W.y=tg.y}
-      BT.waves.push({x:W.x,y:W.y-30,r:24,mr:280,t:0,dur:32,c:'#38bdf8'});
-      BT.waves.push({x:W.x,y:W.y-30,r:16,mr:200,t:0,dur:26,c:'#e0f2fe'});
-      BT.waves.push({x:W.x,y:W.y-30,r:10,mr:130,t:0,dur:20,c:'#ffffff'});
-      for(let k=0;k<14;k++){const aa=(k/14)*Math.PI*2;BT.shots.push({k:'tide',x:W.x+Math.cos(aa)*28,y:W.y-30+Math.sin(aa)*18,vx:Math.cos(aa)*14,vy:Math.sin(aa)*14,r:25,dmg:Math.round(tg.dmg*0.16),life:36,c:k%2?'#38bdf8':'#bae6fd',hit:new Set()});}
+      BT.aoes.push({k:'tsunami',x:W.x,y:W.y,r:245,t:0,delay:0,dur:58,ticks:2,tk:0,dmg:Math.round(tg.dmg*0.35),c:'#38bdf8'});
+      BT.waves.push({x:W.x,y:W.y-30,r:26,mr:310,t:0,dur:34,c:'#38bdf8'});
+      BT.waves.push({x:W.x,y:W.y-30,r:18,mr:225,t:0,dur:28,c:'#e0f2fe'});
+      BT.waves.push({x:W.x,y:W.y-30,r:10,mr:145,t:0,dur:22,c:'#ffffff'});
+      for(let k=0;k<16;k++){const aa=(k/16)*Math.PI*2;BT.shots.push({k:'tide',x:W.x+Math.cos(aa)*30,y:W.y-30+Math.sin(aa)*18,vx:Math.cos(aa)*15,vy:Math.sin(aa)*15,r:27,dmg:Math.round(tg.dmg*0.15),life:42,c:k%2?'#38bdf8':'#bae6fd',hit:new Set()});}
       shake=Math.max(shake,12);
       for(const n of curNpcs()){if(!n||n.dead||n.hide>0)continue;if(Math.hypot(n.x-W.x,n.y-W.y)<=185)btHurt(n,tg.dmg)}
     }
@@ -18847,7 +18865,7 @@ function btUpdate(dt){
   }
   for(const s of BT.shots){
     if(s.delay>0){s.delay-=dt;continue}
-    s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;
+    if(s.k==='serpent'){s.age=(s.age||0)+dt;const perp=Math.atan2(s.vy,s.vx)+Math.PI/2,wv=Math.cos(s.age*0.42)*(s.sg||1)*7.5;s.x+=(s.vx+Math.cos(perp)*wv)*dt;s.y+=(s.vy+Math.sin(perp)*wv)*dt;}else{s.x+=s.vx*dt;s.y+=s.vy*dt;}s.life-=dt;
     for(const n of curNpcs()){
       if(!n||n.dead||n.hide>0||s.hit.has(n))continue;
       if(Math.hypot(n.x-s.x,(n.y-50)-s.y)<=s.r+34){s.hit.add(n);btHurt(n,s.dmg)}
@@ -18912,48 +18930,110 @@ function btDrawOver(){if(BT.shots.length>72)BT.shots.splice(0,BT.shots.length-72
       }
       ctx.strokeStyle=arm%2?'#ffffffcc':a.c;ctx.lineWidth=arm%2?2.2:3.6;ctx.stroke();
     }
-    if(a.k==='vortex'){
-      // Thái Côn: Đại Hải Tuyền Bắc Minh — Ấn nước + 8 cột thủy triều phun xoáy + Mắt vực thẳm
-      if(window._VFX)_VFX.runeSeal(ctx,a.x,a.y,a.r*0.94,a.r*0.58,-tNow*0.9,'#38bdf8','#e0f2fe',al*0.78,8);
-      for(let k=0;k<8;k++){
-        const oa=tNow*2.2+k*(Math.PI/4), sx=a.x+Math.cos(oa)*a.r*0.80, sy=a.y+Math.sin(oa)*a.r*0.50;
-        const sh=(48+Math.sin(tNow*11+k)*18)*al;
-        ctx.strokeStyle='#0284c7';ctx.lineWidth=8*al+2;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx,sy-sh);ctx.stroke();
-        ctx.strokeStyle='#e0f2fe';ctx.lineWidth=3*al+1;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx,sy-sh*0.95);ctx.stroke();
-        if(window._VFX)_VFX.star(ctx,sx,sy-sh,8*al+2,'#bae6fd',tNow*4+k,al);
+    const _drawBtPhantom=(cx,cy,rx,ry,ang,isP,phAl)=>{
+      const px=cx+Math.cos(ang)*rx, py=cy+Math.sin(ang)*ry, tang=ang+Math.PI/2;
+      ctx.save();ctx.translate(px,py);ctx.rotate(tang);ctx.globalAlpha=phAl;
+      if(isP){
+        // Hư Ảnh Thái Bằng Hoàng Kim (swept golden wings + blazing tail)
+        ctx.fillStyle='rgba(250,204,21,0.75)';
+        ctx.beginPath();ctx.moveTo(26,0);ctx.quadraticCurveTo(4,-14,-24,-34);ctx.quadraticCurveTo(-12,-10,-32,0);ctx.quadraticCurveTo(-12,10,-24,34);ctx.quadraticCurveTo(4,14,26,0);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='#fef08a';ctx.lineWidth=2.5;ctx.stroke();
+        ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(10,0,10,4,0,0,7);ctx.fill();
+      }else{
+        // Hư Ảnh Thái Côn Bắc Minh (sinuous azure ocean leviathan body + fins)
+        ctx.fillStyle='rgba(56,189,248,0.75)';
+        ctx.beginPath();ctx.moveTo(28,0);ctx.quadraticCurveTo(8,-18,-18,-10);ctx.lineTo(-34,-20);ctx.lineTo(-24,0);ctx.lineTo(-34,20);ctx.lineTo(-18,10);ctx.quadraticCurveTo(8,18,28,0);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='#e0f2fe';ctx.lineWidth=2.4;ctx.stroke();
+        ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(12,0,9,4.5,0,0,7);ctx.fill();
       }
-      ctx.fillStyle='#0c4a6e';ctx.beginPath();ctx.ellipse(a.x,a.y,a.r*0.24,a.r*0.15,0,0,7);ctx.fill();
-    }else if(window._VFX){_VFX.runeSeal(ctx,a.x,a.y,a.r*0.94,a.r*0.58,tNow*0.85,a.c,'#fef08a',al*0.82,a.k==='apoc'?12:8);}
-    if(act&&a.k==='thunder'){
-      // Thái Bằng S2: Cột Thiên Lôi Hoàng Kim rẽ nhánh + 3 vòng xung điện + lôi ấn
-      ctx.strokeStyle=a.c;ctx.lineWidth=11*al+3;ctx.beginPath();ctx.moveTo(a.x,a.y-390);
-      let mx=a.x,my=a.y-190;
-      for(let s=1;s<=7;s++){const u=s/7, nx=a.x+(s<7?Math.sin(tNow*22+s*3.3+a.x)*28:0), ny=a.y-390*(1-u);ctx.lineTo(nx,ny);if(s===3){mx=nx;my=ny;}}
-      ctx.stroke();
-      ctx.strokeStyle='#ffffff';ctx.lineWidth=4.2*al+1.2;ctx.stroke();
-      ctx.strokeStyle='#fef08a';ctx.lineWidth=2.6*al+1;
-      ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx+44,my+52);ctx.moveTo(mx,my);ctx.lineTo(mx-38,my+64);
-      ctx.moveTo(a.x,a.y-100);ctx.lineTo(a.x+50,a.y-42);ctx.moveTo(a.x,a.y-100);ctx.lineTo(a.x-46,a.y-35);ctx.stroke();
-      if(window._VFX){_VFX.bloom(ctx,a.x,a.y,a.r*0.85,a.r*0.52,'#facc15',al*0.72);_VFX.star(ctx,a.x,a.y,48*al,'#fef08a',tNow*3.5,al);}
-    }else if(act&&a.k==='apoc'){
-      // Thái Bằng S3: Đại Trụ Bắc Minh Diệt Thế + dải xoắn kép vàng-đỏ + 6 cánh Bằng khổng lồ
-      const bw=64*al;
-      ctx.fillStyle='#fb718566';ctx.fillRect(a.x-bw,a.y-460,bw*2,468);
-      ctx.fillStyle='#facc15aa';ctx.fillRect(a.x-bw*0.56,a.y-460,bw*1.12,465);
-      ctx.fillStyle='#ffffffee';ctx.fillRect(a.x-bw*0.24,a.y-460,bw*0.48,462);
-      // Twin rising plasma helix ribbons around judgment pillar
+      ctx.restore();
+    };
+    if(a.k==='vortex'){
+      // Thái Côn S2: Đại Trận Hắc Hải Bát Quái — 12 phù văn + 10 cột thủy trụ + Mắt vực thẳm!
+      if(window._VFX)_VFX.runeSeal(ctx,a.x,a.y,a.r*0.96,a.r*0.60,-tNow*1.1,'#38bdf8','#e0f2fe',al*0.86,12);
+      for(let k=0;k<10;k++){
+        const oa=tNow*2.4+k*(Math.PI/5), sx=a.x+Math.cos(oa)*a.r*0.82, sy=a.y+Math.sin(oa)*a.r*0.51;
+        const sh=(68+Math.sin(tNow*12+k)*22)*al;
+        ctx.strokeStyle='#0284c7';ctx.lineWidth=10*al+2;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx,sy-sh);ctx.stroke();
+        ctx.strokeStyle='#e0f2fe';ctx.lineWidth=3.6*al+1;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx,sy-sh*0.95);ctx.stroke();
+        if(window._VFX)_VFX.star(ctx,sx,sy-sh,10*al+2,'#bae6fd',tNow*4.5+k,al);
+      }
+      ctx.fillStyle='rgba(8,47,73,0.92)';ctx.beginPath();ctx.ellipse(a.x,a.y,a.r*0.28,a.r*0.17,0,0,7);ctx.fill();
+      ctx.strokeStyle='#7dd3fc';ctx.lineWidth=3*al;ctx.beginPath();ctx.ellipse(a.x,a.y,a.r*0.28,a.r*0.17,0,0,7);ctx.stroke();
+      _drawBtPhantom(a.x,a.y,a.r*0.56,a.r*0.35,-tNow*2.6,false,al*0.92);
+    }else if(a.k==='tsunami'){
+      // Thái Côn S3: Cột Đại Hồng Thủy Thông Thiên + Dải Xoắn Thủy Long Kép + 2 Hư Ảnh Thái Côn!
+      const bw=58*al;
+      ctx.fillStyle='rgba(2,132,199,0.52)';ctx.fillRect(a.x-bw,a.y-460,bw*2,468);
+      ctx.fillStyle='rgba(56,189,248,0.72)';ctx.fillRect(a.x-bw*0.56,a.y-460,bw*1.12,465);
+      ctx.fillStyle='rgba(224,242,254,0.94)';ctx.fillRect(a.x-bw*0.22,a.y-460,bw*0.44,462);
       for(let h=0;h<2;h++){
-        ctx.strokeStyle=h?'#fef08a':'#fb7185';ctx.lineWidth=5*al+1.5;ctx.beginPath();
-        for(let s=0;s<=14;s++){const u=s/14, rx=a.x+Math.sin(tNow*6+s*0.85+h*Math.PI)*(bw*1.15), ry=a.y-u*440;s?ctx.lineTo(rx,ry):ctx.moveTo(rx,ry);}
+        ctx.strokeStyle=h?'#ffffff':'#7dd3fc';ctx.lineWidth=5.5*al+1.5;ctx.beginPath();
+        for(let s=0;s<=14;s++){const u=s/14, rx=a.x+Math.sin(tNow*7+s*0.9+h*Math.PI)*(bw*1.35), ry=a.y-u*440;s?ctx.lineTo(rx,ry):ctx.moveTo(rx,ry);}
         ctx.stroke();
       }
-      ctx.strokeStyle='#fef08a';ctx.lineWidth=5.5*al+1.5;
-      for(let k=0;k<6;k++){
-        const wa=tNow*1.9+k*(Math.PI/3);
-        ctx.beginPath();ctx.arc(a.x,a.y,a.r*0.78,wa,wa+0.62);ctx.stroke();
-        if(window._VFX)_VFX.star(ctx,a.x+Math.cos(wa)*a.r*0.78,a.y+Math.sin(wa)*a.r*0.48,14*al,'#fef08a',tNow*4+k,al);
+      if(window._VFX){_VFX.runeSeal(ctx,a.x,a.y,a.r*0.95,a.r*0.58,-tNow*0.9,'#38bdf8','#e0f2fe',al*0.9,12);_VFX.star(ctx,a.x,a.y,62*al,'#e0f2fe',tNow*3.2,al);}
+      _drawBtPhantom(a.x,a.y,a.r*0.66,a.r*0.40,-tNow*2.4,false,al*0.95);
+      _drawBtPhantom(a.x,a.y,a.r*0.66,a.r*0.40,-tNow*2.4+Math.PI,false,al*0.95);
+    }else if(window._VFX){_VFX.runeSeal(ctx,a.x,a.y,a.r*0.96,a.r*0.60,tNow*0.95,a.c,'#fef08a',al*0.86,a.k==='apoc'?12:8);}
+    if(act&&a.k==='thunder'){
+      // Thái Bằng S2: Cột Thiên Lôi Hoàng Kim rẽ nhánh + Lưới Lục Giác Sấm Sét!
+      ctx.strokeStyle=a.c;ctx.lineWidth=13*al+3.5;ctx.beginPath();ctx.moveTo(a.x,a.y-420);
+      let mx=a.x,my=a.y-200;
+      for(let s=1;s<=7;s++){const u=s/7, nx=a.x+(s<7?Math.sin(tNow*24+s*3.3+a.x)*32:0), ny=a.y-420*(1-u);ctx.lineTo(nx,ny);if(s===3){mx=nx;my=ny;}}
+      ctx.stroke();
+      ctx.strokeStyle='#ffffff';ctx.lineWidth=5*al+1.4;ctx.stroke();
+      ctx.strokeStyle='#fef08a';ctx.lineWidth=3*al+1;
+      ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx+52,my+58);ctx.moveTo(mx,my);ctx.lineTo(mx-46,my+68);
+      ctx.moveTo(a.x,a.y-110);ctx.lineTo(a.x+56,a.y-44);ctx.moveTo(a.x,a.y-110);ctx.lineTo(a.x-52,a.y-36);ctx.stroke();
+      if(a.webPts&&a.webPts.length>=5){
+        ctx.strokeStyle='#facc15';ctx.lineWidth=4.5*al+1;ctx.beginPath();
+        for(let k=0;k<a.webPts.length;k++){
+          const p0=a.webPts[k], p1=a.webPts[(k+1)%a.webPts.length];
+          ctx.moveTo(a.x,a.y-16);ctx.lineTo(p0[0],p0[1]-16);
+          ctx.moveTo(p0[0],p0[1]-16);ctx.lineTo(p1[0],p1[1]-16);
+        }
+        ctx.stroke();
+        ctx.strokeStyle='#ffffff';ctx.lineWidth=1.8*al;ctx.stroke();
       }
-      if(window._VFX){_VFX.bloom(ctx,a.x,a.y,a.r*1.15,a.r*0.74,'#fb7185',al*0.72);_VFX.star(ctx,a.x,a.y,72*al,'#fef08a',tNow*2.8,al);}
+      if(window._VFX){_VFX.bloom(ctx,a.x,a.y,a.r*0.92,a.r*0.56,'#facc15',al*0.78);_VFX.star(ctx,a.x,a.y,54*al,'#fef08a',tNow*3.8,al);}
+    }else if(act&&a.k==='apoc'){
+      // Thái Bằng S3: ĐẠI TRẬN THÁI CỰC CÔN BẰNG (Âm Thủy Xanh Biếc ⇄ Dương Kim Hoàng Kim) + Song Linh Côn Bằng!
+      ctx.save();
+      ctx.globalCompositeOperation='source-over';
+      ctx.translate(a.x,a.y);ctx.scale(1,0.62);ctx.rotate(tNow*1.15);
+      const tr=a.r*0.86;
+      ctx.globalAlpha=al*0.42;
+      ctx.fillStyle='#0284c7';ctx.beginPath();ctx.arc(0,0,tr,Math.PI/2,Math.PI*1.5);ctx.arc(0,-tr/2,tr/2,-Math.PI/2,Math.PI/2);ctx.arc(0,tr/2,tr/2,Math.PI/2,-Math.PI/2,true);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(0,0,tr,-Math.PI/2,Math.PI/2);ctx.arc(0,tr/2,tr/2,Math.PI/2,-Math.PI/2);ctx.arc(0,-tr/2,tr/2,-Math.PI/2,Math.PI/2,true);ctx.closePath();ctx.fill();
+      ctx.globalAlpha=al*0.9;
+      ctx.fillStyle='#fef08a';ctx.beginPath();ctx.arc(0,-tr/2,tr*0.14,0,7);ctx.fill();
+      ctx.fillStyle='#7dd3fc';ctx.beginPath();ctx.arc(0,tr/2,tr*0.14,0,7);ctx.fill();
+      ctx.strokeStyle='#fef08a';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,tr,0,7);ctx.stroke();
+      ctx.strokeStyle='#38bdf8';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,tr*1.06,0,7);ctx.stroke();
+      ctx.restore();
+      // 12 perimeter spirit pillars alternating Blue (Thái Côn) & Gold (Thái Bằng)
+      for(let k=0;k<12;k++){
+        const pa=tNow*0.85+k*(Math.PI/6), px0=a.x+Math.cos(pa)*a.r*0.92, py0=a.y+Math.sin(pa)*a.r*0.57;
+        const ph=(56+Math.sin(tNow*10+k)*14)*al;
+        ctx.strokeStyle=k%2?'#38bdf8':'#facc15';ctx.lineWidth=7*al+1.5;ctx.beginPath();ctx.moveTo(px0,py0);ctx.lineTo(px0,py0-ph);ctx.stroke();
+        ctx.strokeStyle='#ffffff';ctx.lineWidth=2.6*al;ctx.beginPath();ctx.moveTo(px0,py0);ctx.lineTo(px0,py0-ph*0.9);ctx.stroke();
+        if(window._VFX)_VFX.star(ctx,px0,py0-ph,10*al,k%2?'#bae6fd':'#fef08a',tNow*4+k,al);
+      }
+      // Central Heaven-Piercing Kun-Peng Pillar + twin gold-blue plasma helixes
+      const bw=76*al;
+      ctx.fillStyle='rgba(56,189,248,0.45)';ctx.fillRect(a.x-bw,a.y-520,bw*2,528);
+      ctx.fillStyle='rgba(250,204,21,0.72)';ctx.fillRect(a.x-bw*0.56,a.y-520,bw*1.12,525);
+      ctx.fillStyle='rgba(255,255,255,0.96)';ctx.fillRect(a.x-bw*0.22,a.y-520,bw*0.44,522);
+      for(let h=0;h<2;h++){
+        ctx.strokeStyle=h?'#facc15':'#38bdf8';ctx.lineWidth=6*al+1.8;ctx.beginPath();
+        for(let s=0;s<=14;s++){const u=s/14, rx=a.x+Math.sin(tNow*7+s*0.85+h*Math.PI)*(bw*1.28), ry=a.y-u*500;s?ctx.lineTo(rx,ry):ctx.moveTo(rx,ry);}
+        ctx.stroke();
+      }
+      // Twin orbiting Song Linh Phantoms (Thái Côn Xanh & Thái Bằng Vàng)
+      _drawBtPhantom(a.x,a.y,a.r*0.72,a.r*0.44,tNow*2.3,true,al*0.98);
+      _drawBtPhantom(a.x,a.y,a.r*0.72,a.r*0.44,tNow*2.3+Math.PI,false,al*0.98);
+      if(window._VFX){_VFX.bloom(ctx,a.x,a.y,a.r*1.2,a.r*0.76,'#facc15',al*0.76);_VFX.star(ctx,a.x,a.y,82*al,'#fef08a',tNow*3.0,al);}
     }
     ctx.restore();
   }
@@ -18967,7 +19047,21 @@ function btDrawOver(){if(BT.shots.length>72)BT.shots.splice(0,BT.shots.length-72
     ctx.globalAlpha=0.64;ctx.fillStyle=s.c;
     ctx.beginPath();ctx.moveTo(s.r*1.15,0);ctx.lineTo(-s.r*5.2,-s.r*0.76);ctx.lineTo(-s.r*3.4,0);ctx.lineTo(-s.r*5.2,s.r*0.76);ctx.closePath();ctx.fill();
     ctx.globalAlpha=0.96;
-    if(s.k==='tide'){
+    if(s.k==='wing_slash'){
+      // Thái Bằng S1: Trảm Cánh Đại Bằng khổng lồ hình trăng khuyết vàng-cam
+      ctx.strokeStyle='#fb923c';ctx.lineWidth=14;ctx.beginPath();ctx.arc(-s.r*0.4,0,s.r*1.2,-1.1,1.1);ctx.stroke();
+      ctx.strokeStyle='#facc15';ctx.lineWidth=7.5;ctx.beginPath();ctx.arc(-s.r*0.3,0,s.r*1.22,-1.05,1.05);ctx.stroke();
+      ctx.strokeStyle='#ffffff';ctx.lineWidth=3.2;ctx.beginPath();ctx.arc(-s.r*0.2,0,s.r*1.25,-0.9,0.9);ctx.stroke();
+      if(window._VFX)_VFX.star(ctx,s.r*1.0,0,s.r*0.45,'#fef08a',tNow*6,0.95);
+    }else if(s.k==='serpent'){
+      // Thái Côn S1: Dải Thủy Long Bắc Minh uốn lượn phát sáng
+      ctx.strokeStyle='#0284c7';ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(s.r*1.1,0);
+      for(let k=1;k<=5;k++)ctx.lineTo(s.r*(1.1-k*0.95),Math.sin(tNow*12+k*1.3)*s.r*0.45);
+      ctx.stroke();
+      ctx.strokeStyle='#7dd3fc';ctx.lineWidth=7;ctx.stroke();
+      ctx.strokeStyle='#ffffff';ctx.lineWidth=2.8;ctx.stroke();
+      if(window._VFX)_VFX.star(ctx,s.r*1.1,0,s.r*0.55,'#e0f2fe',tNow*6,0.95);
+    }else if(s.k==='tide'){
       // Thái Côn: Trăng Khuyết Hải Triều 2 lớp bọt sóng phát quang
       ctx.fillStyle=s.c;ctx.beginPath();ctx.ellipse(0,0,s.r*1.38,s.r*.76,0,0,7);ctx.fill();
       ctx.strokeStyle='#7dd3fc';ctx.lineWidth=4;ctx.beginPath();ctx.arc(s.r*0.18,0,s.r*1.15,-1.2,1.2);ctx.stroke();
@@ -23176,7 +23270,7 @@ function playerSkill3(target = null) {
       P.cd3 = state.noCd ? 1.0 : sk.cd;
       spawnBangHoaLongVu(cx, cy, 300, P.form);
       addText(cx, cy - 54, '🔥❄️ BĂNG HỎA SONG PHƯỢNG!', '#fef08a', true);
-      _phsToast('🔥❄️ BĂNG HỎA SONG PHƯỢNG — Song Phượng Băng Hỏa xuất kích!');
+      /* skill toast removed */
     } else if (art.id === 'loide') {
       // Lôi Hàng: 3 rapid thunder-blink strikes through target!
       P.cd3 = state.noCd ? 1.0 : art.sk3.cd;
@@ -23390,7 +23484,7 @@ function finishPlayerChannel() {
       life: 4.8, maxLife: 4.8, tickT: 0.35, dmg: Math.round(P.atk * 2.2),
     });
     damageEnemiesInRadius(cx, cy, ch.radius + 55, Math.round(P.atk * 13.5), true, c2, !isF ? 'freeze' : 'burn');
-    _phsToast(isF ? '☄️ PHẦN THIÊN DIỆT THẾ BÙNG NỔ!' : '💎 VĨNH HẰNG BĂNG VỰC ĐÓNG BĂNG ĐỈNH NÚI!');
+    /* skill toast removed */
   }
 }
 
