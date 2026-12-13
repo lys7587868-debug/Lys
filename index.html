@@ -27588,17 +27588,17 @@ html #bhInfo{
   width:fit-content!important;
   max-width:100%!important;
   margin:0 auto 2px!important;
-  padding:2px 7px!important;
-  background:linear-gradient(180deg,rgba(15,23,48,.88),rgba(8,14,32,.86))!important;
-  border:1px solid rgba(250,204,21,.45)!important;
-  border-radius:7px!important;
-  box-shadow:0 2px 8px rgba(0,0,0,.45)!important;
+  padding:2px 8px!important;
+  background:rgba(12,20,42,.44)!important;
+  border:1px solid rgba(250,204,21,.42)!important;
+  border-radius:999px!important;
+  box-shadow:0 1px 6px rgba(0,0,0,.28)!important;
   white-space:nowrap!important;
   overflow:hidden!important;
 }
 html #bossHud.is-elite #bhInfo{
-  background:linear-gradient(180deg,rgba(36,16,58,.88),rgba(18,9,34,.86))!important;
-  border-color:rgba(192,132,252,.55)!important;
+  background:rgba(36,14,58,.46)!important;
+  border-color:rgba(192,132,252,.5)!important;
 }
 .bhTop{display:inline-flex;align-items:center;justify-content:center;gap:4px;max-width:100%;line-height:1.15}
 .bhTag{font:900 8px/1 system-ui,sans-serif;padding:1.5px 4px;border-radius:4px;letter-spacing:.25px;flex-shrink:0;text-transform:uppercase}
@@ -27607,7 +27607,7 @@ html #bossHud.is-elite #bhInfo{
 .bhNm{font:800 10.5px/1.1 system-ui,sans-serif;color:#fff7ed;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px}
 html #bossHud.is-elite .bhNm{color:#f5d0fe}
 .bhMeta{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;font:700 8.5px/1.1 system-ui,sans-serif}
-.bhChip{padding:1px 4px;border-radius:4px;background:rgba(30,41,59,.85);border:1px solid rgba(148,163,184,.3);color:#cbd5e1;white-space:nowrap}
+.bhChip{padding:1px 4.5px;border-radius:4px;background:rgba(18,28,50,.48);border:1px solid rgba(148,163,184,.32);color:#e2e8f0;white-space:nowrap;text-shadow:0 1px 2px #000}
 .bhChip.lv{color:#7dd3fc;border-color:rgba(56,189,248,.42);background:rgba(12,74,110,.45)}
 .bhChip.rlm{color:#fde68a;border-color:rgba(250,204,21,.38);background:rgba(113,63,18,.38)}
 .bhChip.arm{color:#e2e8f0;border-color:rgba(148,163,184,.45)}
@@ -27618,7 +27618,7 @@ html #bhBar{
   width:100%!important;
   height:13px!important;
   border-radius:7px!important;
-  background:rgba(20,6,10,.86)!important;
+  background:rgba(20,6,10,.52)!important;
   border:1.5px solid #ef4444!important;
   overflow:hidden!important;
   box-shadow:0 2px 8px rgba(0,0,0,.48),inset 0 1px 2px rgba(0,0,0,.6)!important;
@@ -27643,15 +27643,22 @@ html #bhTx{
   color:#fff!important;
   text-shadow:0 1px 2px #000,0 0 3px #000!important;
 }
-/* Compact, zoom-adaptive gameplay controls & side HUD */
+/* Lighter translucent HUD frames (avoid heavy black boxes) + bigger joystick */
+html #profile{background:linear-gradient(135deg,rgba(16,24,52,.52),rgba(24,36,72,.46))!important;box-shadow:0 2px 10px rgba(0,0,0,.28)!important}
+html #perfMon{background:rgba(10,16,34,.46)!important;border-color:rgba(148,163,184,.3)!important}
+html #bmWidget,html #phsWidget{background:rgba(10,18,40,.5)!important}
+html #bmChargeHud{background:rgba(30,8,16,.58)!important}
+html #lootFeed .lfRow{background:linear-gradient(135deg,rgba(12,20,44,.52),rgba(16,26,56,.46))!important}
+html #chatLog div{background:rgba(10,16,34,.48)!important}
+html #arenaHud{background:rgba(10,16,34,.5)!important}
 html #joy{
-  width:calc(104px * var(--ui-s,1))!important;
-  height:calc(104px * var(--ui-s,1))!important;
-  left:clamp(10px,2vw,26px)!important;
-  bottom:clamp(10px,2.2vh,24px)!important;
+  width:max(134px,calc(168px * var(--ui-s,1)))!important;
+  height:max(134px,calc(168px * var(--ui-s,1)))!important;
+  left:clamp(14px,2.4vw,34px)!important;
+  bottom:clamp(14px,2.6vh,30px)!important;
 }
 html #knob{
-  width:44%!important;height:44%!important;left:28%!important;top:28%!important;
+  width:46%!important;height:46%!important;left:27%!important;top:27%!important;
 }
 html #pad{
   transform:scale(calc(0.64 * var(--ui-s,1)))!important;
@@ -27682,7 +27689,7 @@ html #lootFeed{
   overflow:hidden!important;
 }
 html #chat{
-  bottom:calc(104px * var(--ui-s,1) + 20px)!important;
+  bottom:calc(max(134px,calc(168px * var(--ui-s,1))) + 24px)!important;
   width:min(270px,42vw)!important;
 }
 @media (orientation:landscape){
@@ -27693,7 +27700,7 @@ html #chat{
     bottom:clamp(8px,1.8vh,16px)!important;
   }
   html #hlBtn{
-    left:calc(104px * var(--ui-s,1) + clamp(18px,3vw,34px))!important;
+    left:calc(max(134px,calc(168px * var(--ui-s,1))) + clamp(22px,3.2vw,42px))!important;
     bottom:clamp(14px,2.5vh,28px)!important;
     transform:scale(var(--ui-s,1))!important;
     transform-origin:0 100%!important;
@@ -28831,8 +28838,16 @@ window.showZoneBanner=showZoneBanner;
     const vw=Math.max(320,window.innerWidth||document.documentElement.clientWidth||960);
     const vh=Math.max(240,window.innerHeight||document.documentElement.clientHeight||540);
     const land=vw>vh;
-    const rawU=land?Math.max(0.56,Math.min(1.0,Math.min(vw/960,vh/520))):Math.max(0.58,Math.min(0.95,Math.min(vw/430,vh/760)));const u=Math.round(rawU*50)/50;
-    const bhTop=land?Math.round(Math.max(36,Math.min(48,vh*0.075))):Math.round(Math.max(88,Math.min(118,vh*0.13)));
+    const rawU=land?Math.max(0.56,Math.min(1.0,Math.min(vw/960,vh/520))):Math.max(0.58,Math.min(0.95,Math.min(vw/430,vh/760)));
+    const u=Math.round(rawU*50)/50;
+    let topFloor=land?52:102;
+    const gEl=document.getElementById('game');
+    const gTop=gEl?gEl.getBoundingClientRect().top:0;
+    const mt=document.getElementById('menuTop');
+    if(mt&&mt.offsetWidth>0){const mr=mt.getBoundingClientRect();if(mr.height>0)topFloor=Math.max(topFloor,Math.ceil(mr.bottom-gTop)+6);}
+    const pr=document.getElementById('profile');
+    if(!land&&pr&&pr.offsetWidth>0){const prr=pr.getBoundingClientRect();if(prr.height>0)topFloor=Math.max(topFloor,Math.ceil(prr.bottom-gTop)+6);}
+    const bhTop=Math.min(Math.round(vh*0.26),topFloor);
     const k=vw+'|'+vh+'|'+u.toFixed(3)+'|'+bhTop;
     if(_last===k)return;_last=k;
     const r=document.documentElement.style;
@@ -28840,6 +28855,7 @@ window.showZoneBanner=showZoneBanner;
     r.setProperty('--bh-top',bhTop+'px');
   }
   syncHudScale();
+  setInterval(()=>{if(!document.hidden)syncHudScale()},900);
   addEventListener('resize',syncHudScale,{passive:true});
   addEventListener('orientationchange',()=>setTimeout(syncHudScale,180),{passive:true});
   if(window.visualViewport)window.visualViewport.addEventListener('resize',syncHudScale,{passive:true});
