@@ -10127,15 +10127,15 @@ tlLoad();
 /* ===== v15: DỊCH CHUYỂN NHANH giữa các bản đồ (nút 🌀 góc phải trên hoặc phím M) =====
    Chỉnh nhanh: TRV_MAPS (danh sách điểm đến), TRV_CD (thời gian chờ giữa 2 lần dịch chuyển, giây). */
 (function(){
-const TRV_MAPS=['field','village','beach','casino','dojo','shrine','ice','cave','forge','sword','akaza','cloud','vuitown','vuilake','vuifarm','vuisheep','vuiforest','xangu','newland','xatre','mangxa','xavuong','bm_z1','phs_z1','dragon_island','drg_z1','drg_z2','drg_z3','drg_z4','drg_z5','drg_b1','drg_b2','drg_b3','drg_b4','drg_b5','drg2_island','drg2_z1','drg2_z2','drg2_z3','drg2_z4','drg2_z5','drg2_b1','drg2_b2','drg2_b3','drg2_b4','drg2_b5'];
+const TRV_MAPS=['field','village','beach','casino','dojo','shrine','ice','cave','forge','sword','akaza','vuitown','vuilake','vuifarm','vuisheep','vuiforest','xangu','newland','xatre','mangxa','xavuong','bm_z1','phs_z1','dragon_island','drg_z1','drg_z2','drg_z3','drg_z4','drg_z5','drg_b1','drg_b2','drg_b3','drg_b4','drg_b5','drg2_island','drg2_z1','drg2_z2','drg2_z3','drg2_z4','drg2_z5','drg2_b1','drg2_b2','drg2_b3','drg2_b4','drg2_b5'];
 const TRV_CD=5;
 let last=0;
 const $e=id=>document.getElementById(id);
 const SHD_MAPN={phs_z1:'🔥 Phượng Hoàng Sơn · Khu 1',bm_z1:'🌊 Bắc Minh Hải Vực',dragon_island:'🐉 Đảo Rồng',drg2_island:'🐉 Tân Đảo Rồng',drg_z1:'🐉 Đảo Rồng · Khu 1',drg_z2:'🐉 Đảo Rồng · Khu 2',drg_z3:'🐉 Đảo Rồng · Khu 3',drg_z4:'🐉 Đảo Rồng · Khu 4',drg_z5:'🐉 Đảo Rồng · Khu 5',drg_b1:'🔥 Boss Rồng · Khu 1',drg_b2:'🔥 Boss Rồng · Khu 2',drg_b3:'🔥 Boss Rồng · Khu 3',drg_b4:'🔥 Boss Rồng · Khu 4',drg_b5:'🔥 Boss Rồng · Khu 5',drg2_z1:'🐉 Tân Đảo Rồng · Khu 1',drg2_z2:'🐉 Tân Đảo Rồng · Khu 2',drg2_z3:'🐉 Tân Đảo Rồng · Khu 3',drg2_z4:'🐉 Tân Đảo Rồng · Khu 4',drg2_z5:'🐉 Tân Đảo Rồng · Khu 5',drg2_b1:'🔥 Tân Boss Rồng · Khu 1',drg2_b2:'🔥 Tân Boss Rồng · Khu 2',drg2_b3:'🔥 Tân Boss Rồng · Khu 3',drg2_b4:'🔥 Tân Boss Rồng · Khu 4',drg2_b5:'🔥 Tân Boss Rồng · Khu 5'};
 const mapName=k=>SHD_MAPN[k]||(typeof MAPN!=='undefined'&&MAPN[k])||k;
 const NEW_WORLD_MAPS=['xangu','newland','vuitown','vuilake','vuifarm','vuisheep','vuiforest','xatre','mangxa','xavuong'];const here=()=>TRV_MAPS.includes(cur)||NEW_WORLD_MAPS.includes(cur)||(typeof isBmMap==='function'&&isBmMap(cur))||(typeof isPhsMap==='function'&&isPhsMap(cur));
-function why(){
- if(state!=='world')return'';
+function why(inPanel){
+ if(!inPanel&&state!=='world')return'';
  if(P.dead>0)return'Bạn đang bị hạ gục';
  if(F||BF)return'Hãy thu cần câu trước';
  if(!here())return'Không thể dịch chuyển ở khu vực này';
@@ -10167,11 +10167,40 @@ window.trvGo=function(k){
  if(typeof window.edTrvMap==='function')k=window.edTrvMap(k);
  const lk=trvLockReason(k);if(lk){toast(lk);return}
  if(k===cur)return;
- const m=why();if(m){render();toast(m);return}
+ const m=why(true);if(m){toast(m);return}
  const s0=stash,from=cur;
  closePanel();
- if(k==='phs_z1'){if(window.__PHS&&typeof window.__PHS.enterZone==='function'){window.__PHS.enterZone(1,480,1040);last=Date.now();P.cbt=0;P.inv=Math.max(P.inv||0,60);try{floats.push({x:W.x,y:W.y-250,txt:'🌀 Phượng Hoàng Sơn · Khu 1',c:'#fb923c',life:90})}catch(e){}return}}
- changeMap(k);
+ if(typeof isBmMap==='function'&&isBmMap(from)&&window.__BMN){try{window.__BMN.onLeaveSea();window.__BMN.syncWidget(true)}catch(e){}}
+ if(typeof isEdMap==='function'&&isEdMap(from)&&window.PXD&&typeof window.PXD.clear==='function'){try{window.PXD.clear()}catch(e){}}
+ if(typeof BT!=='undefined'&&BT){BT.shots=[];BT.aoes=[];BT.waves=[];BT.sub=0;BT.subTgt=null;BT.dash=null}
+ if(k==='phs_z1'){
+  if(window.__PHS&&typeof window.__PHS.enterZone==='function'){
+   window.__PHS.enterZone(1,480,1040);
+   last=Date.now();P.cbt=0;P.inv=Math.max(P.inv||0,60);
+   try{floats.push({x:W.x,y:W.y-250,txt:'🌀 Phượng Hoàng Sơn · Khu 1',c:'#fb923c',life:90})}catch(e){}
+   return;
+  }
+ }else if(k==='xatre'||k==='mangxa'||k==='xavuong'){
+  if(typeof xtGo==='function')xtGo(k);
+  if(window.__PHS){try{window.__PHS.syncWidget();window.__PHS.syncBossHud()}catch(e){}}
+ }else if(NEW_WORLD_MAPS.includes(k)){
+  const nwCfg={
+   xangu:{p:typeof XAS!=='undefined'?XAS:{x:1300,y:1830},lb:'🐍 Làng Xà Ngự',dir:'up'},
+   newland:{p:typeof NLS!=='undefined'?NLS:{x:1000,y:800},lb:'🌌 Tinh Vân Cổ Giới',dir:'up'},
+   vuitown:{p:typeof VUI!=='undefined'?{x:VUI.sx,y:VUI.sy}:{x:440,y:1200},lb:'🏙 Thị Trấn Niềm Vui',dir:'right'},
+   vuilake:{p:typeof LAKE!=='undefined'?{x:LAKE.sx,y:LAKE.sy}:{x:1600,y:2500},lb:'🌊 Hồ Niềm Vui',dir:'up'},
+   vuifarm:{p:typeof FARM!=='undefined'?{x:FARM.sx,y:FARM.sy}:{x:1600,y:2080},lb:'🐑 Nông Trại Thả Rông',dir:'up'},
+   vuisheep:{p:typeof VG!=='undefined'?{x:VG.sx,y:VG.sy}:{x:1600,y:2060},lb:'🐑 Làng Cừu Vui Vẻ',dir:'up'},
+   vuiforest:{p:typeof HF!=='undefined'?{x:HF.sx,y:HF.sy}:{x:200,y:900},lb:'🌲 Rừng Thần',dir:'right'}
+  }[k];
+  if(k==='vuiforest'&&typeof HF!=='undefined'){HF.Pj=[];HF.J=[];HF.boss=null;HF.rs=0}
+  if(typeof XTS!=='undefined'){XTS.J=[];XTS.Pj=[];XTS.boss=null}
+  if(typeof ASC!=='undefined'&&ASC&&ASC.done){ASC.w=k;try{ascStore()}catch(e){}}
+  if(nwCfg&&typeof ascTo==='function'){ascTo(k,nwCfg.p,nwCfg.lb,false);W.dir=nwCfg.dir}
+  if(window.__PHS){try{window.__PHS.syncWidget();window.__PHS.syncBossHud()}catch(e){}}
+ }else{
+  changeMap(k);
+ }
  if(cur===from){toast('Không thể dịch chuyển tới đó lúc này');return}
  if(cur!=='field'&&Array.isArray(s0)&&s0.length&&(!Array.isArray(stash)||!stash.length))stash=s0;/* giữ quái Đồng Cỏ đã cất */
  last=Date.now();P.cbt=0;P.inv=Math.max(P.inv||0,60);
