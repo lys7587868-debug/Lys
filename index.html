@@ -1728,16 +1728,22 @@ function drawCustomMount(sw,x,y,dir,T,mv){
       ctx.restore();
     }
   }else if(n==='Hỗn Độn Tinh Kiếm'){
-    // Ngự Tinh Kiếm thon gọn: lưỡi ngân hà thanh mảnh dài 98px + chòm sao & tinh bàn tinh xảo
-    for(let i=0;i<4;i++){const L=24+i*8+Math.sin(T*.35+i)*5;ctx.fillStyle=`rgba(192,132,252,${.48-i*.09})`;ctx.beginPath();ctx.moveTo(-64,-3.5);ctx.quadraticCurveTo(-64-L*.5,-8,-64-L,0);ctx.quadraticCurveTo(-64-L*.5,8,-64,3.5);ctx.fill();}
-    const cg=ctx.createLinearGradient(-40,-7,98,7);cg.addColorStop(0,'#1e0a3c');cg.addColorStop(.35,'#7e22ce');cg.addColorStop(.72,'#e879f9');cg.addColorStop(.92,'#fde047');cg.addColorStop(1,'#ffffff');
-    ctx.fillStyle=cg;ctx.strokeStyle='#fde047';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-40,-6.0);ctx.lineTo(76,-6.5);ctx.lineTo(98,0);ctx.lineTo(76,6.5);ctx.lineTo(-40,6.0);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.strokeStyle='#fef08a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-32,0);ctx.lineTo(88,0);ctx.stroke();
-    for(let k=0;k<5;k++){const sx=-14+k*21,sy=(k%2?2.2:-2.2);ctx.fillStyle=k>=3?'#fef08a':'#ffffff';ctx.beginPath();ctx.arc(sx,sy,1.4+Math.sin(T*.2+k)*.45,0,7);ctx.fill();}
-    ctx.fillStyle='#facc15';ctx.strokeStyle='#713f12';ctx.beginPath();ctx.moveTo(-48,-6);ctx.lineTo(-40,-27);ctx.lineTo(-30,-9);ctx.lineTo(-30,9);ctx.lineTo(-40,27);ctx.lineTo(-48,6);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.save();ctx.translate(-39,0);ctx.rotate(T*.06);ctx.strokeStyle='#fde047';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.stroke();ctx.setLineDash([]);ctx.restore();
-    ctx.fillStyle='#3b0764';ctx.fillRect(-74,-4.5,26,9);ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(-77,0,6.5,0,7);ctx.fill();
-    if(window._VFX){_VFX.bloom(ctx,28,0,66,24,'#a855f7',.44);_VFX.star(ctx,95,0,12,'#fde047',T*.14,.92);}
+    // Ngự Tinh Kiếm thanh thoát: chuôi nhỏ gọn + lưỡi ngân hà dài sắc bén 156px & tinh bàn xoay tinh xảo
+    for(let i=0;i<4;i++){const L=22+i*8+Math.sin(T*.35+i)*5;ctx.fillStyle=`rgba(192,132,252,${.46-i*.09})`;ctx.beginPath();ctx.moveTo(-60,-2.6);ctx.quadraticCurveTo(-60-L*.5,-6.5,-60-L,0);ctx.quadraticCurveTo(-60-L*.5,6.5,-60,2.6);ctx.fill();}
+    const cg=ctx.createLinearGradient(-42,-6,114,6);cg.addColorStop(0,'#14072b');cg.addColorStop(.28,'#6b21a8');cg.addColorStop(.68,'#e879f9');cg.addColorStop(.90,'#fde047');cg.addColorStop(1,'#ffffff');
+    ctx.fillStyle=cg;ctx.strokeStyle='#fde047';ctx.lineWidth=1.35;ctx.beginPath();ctx.moveTo(-42,-5.2);ctx.lineTo(-20,-5.8);ctx.lineTo(88,-4.0);ctx.lineTo(114,0);ctx.lineTo(88,4.0);ctx.lineTo(-20,5.8);ctx.lineTo(-42,5.2);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(12,5,36,.30)';ctx.beginPath();ctx.moveTo(-36,0);ctx.lineTo(111,0);ctx.lineTo(88,3.9);ctx.lineTo(-20,5.6);ctx.lineTo(-40,5.0);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#fef08a';ctx.lineWidth=1.35;ctx.beginPath();ctx.moveTo(-34,0);ctx.lineTo(106,0);ctx.stroke();
+    const rStars=[[-24,-1.8],[-6,1.6],[14,-1.5],[34,1.4],[54,-1.2],[74,1.0],[94,0]];
+    ctx.strokeStyle='rgba(254,240,138,.55)';ctx.lineWidth=.9;ctx.beginPath();rStars.forEach(([sx,sy],i)=>i?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy));ctx.stroke();
+    rStars.forEach(([sx,sy],k)=>{ctx.fillStyle=k>=4?'#fef08a':'#ffffff';ctx.beginPath();ctx.arc(sx,sy,1.25+Math.sin(T*.2+k)*.4,0,7);ctx.fill();});
+    ctx.fillStyle='#facc15';ctx.strokeStyle='#713f12';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-44,-21);ctx.lineTo(-30,-7);ctx.lineTo(-33,0);ctx.lineTo(-30,7);ctx.lineTo(-44,21);ctx.lineTo(-49,7);ctx.lineTo(-47,0);ctx.lineTo(-49,-7);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.save();ctx.translate(-42,0);ctx.rotate(T*.06);ctx.strokeStyle='#fde047';ctx.lineWidth=1.3;ctx.setLineDash([4,3]);ctx.beginPath();ctx.arc(0,0,10.5,0,7);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+    ctx.save();ctx.translate(-42,0);ctx.rotate(-T*.045);ctx.strokeStyle='rgba(232,121,249,.75)';ctx.lineWidth=1.0;ctx.setLineDash([3,3.5]);ctx.beginPath();ctx.arc(0,0,13.5,0,7);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+    ctx.fillStyle='#1e1b4b';ctx.beginPath();ctx.arc(-42,0,4.2,0,7);ctx.fill();ctx.fillStyle='#e879f9';ctx.beginPath();ctx.arc(-42,0,2.4,0,7);ctx.fill();
+    ctx.fillStyle='#2e1065';ctx.fillRect(-62,-2.7,16,5.4);ctx.strokeStyle='#fde047';ctx.lineWidth=1.0;for(let x=-60;x<=-48;x+=3.8){ctx.beginPath();ctx.moveTo(x,-2.6);ctx.lineTo(x+2,2.6);ctx.stroke();}
+    ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(-64.5,0,3.8,0,7);ctx.fill();ctx.fillStyle='#9333ea';ctx.beginPath();ctx.arc(-64.5,0,2.1,0,7);ctx.fill();
+    if(window._VFX){_VFX.bloom(ctx,34,0,74,22,'#a855f7',.44);_VFX.star(ctx,111,0,12,'#fde047',T*.14,.92);}
   }else if(n==='Liềm Linh Hồn'){
     // Ngự Linh Liềm: đứng trên cán Liềm Linh Hồn lơ lửng tỏa hồn khí tím
     ctx.fillStyle='#312e81';ctx.strokeStyle='#0f172a';ctx.lineWidth=1.8;ctx.fillRect(-68,-3.5,132,7);ctx.strokeRect(-68,-3.5,132,7);
@@ -4596,8 +4602,8 @@ function claimHunt(id){
 }
 function evtHasDot(tab){
  try{
-  syncDaily();const k=todayKey();
-  const dOk=dailySt.last!==k||(!dailySt.c1&&dailySt.qM>=25)||(!dailySt.c2&&dailySt.qB>=3)||(!dailySt.c3&&dailySt.qS>=5)||(!dailySt.c4&&dailySt.qM>=80)||(!dailySt.c5&&dailySt.qB>=8)||(!dailySt.cAll&&dailySt.c1&&dailySt.c2&&dailySt.c3&&dailySt.c4&&dailySt.c5);
+  syncDaily();const k=todayKey(),_dqL=dqTodayList(k);
+  const dOk=dailySt.last!==k||_dqL.some(q=>!dailySt['c'+q.id]&&(dailySt[q.key]||0)>=q.req)||(!dailySt.cAll&&_dqL.every(q=>!!dailySt['c'+q.id]));
   const hOk=HUNT_MS.some(m=>!evtClaims[m.id]&&m.cur()>=m.req);
   const lxOk=Date.now()>=lxCd;
   if(tab==='daily')return dOk;if(tab==='hunt')return hOk;if(tab==='lixi')return lxOk;
@@ -25973,61 +25979,71 @@ function drawWeaponArt(g, id, scale, t, handMode){
     else { drawSun(-4); drawMoon(4); }
 
   }else if(id === 'hondon'){
-    // Hỗn Độn Tinh Kiếm (Bản thon gọn thanh thoát): lưỡi tinh kiếm mảnh sắc nét dài 74px + chòm sao & tinh bàn gọn tinh xảo
+    // Hỗn Độn Tinh Kiếm (Cân chỉnh thanh thoát): chuôi nhỏ gọn + lưỡi tinh kiếm dài sắc bén 99px & chòm sao tinh bàn
     if(highGfx){ g.shadowColor = '#c084fc'; g.shadowBlur = 14; }
-    // Hào quang tinh vân mảnh ôm sát thân kiếm
-    const neb = g.createLinearGradient(0, 0, 76, 0);
-    neb.addColorStop(0, 'rgba(88,28,135,0.22)'); neb.addColorStop(0.55, 'rgba(192,132,252,0.28)'); neb.addColorStop(1, 'rgba(253,224,71,0.14)');
+    // Hào quang tinh vân mảnh ôm dọc lưỡi kiếm dài
+    const neb = g.createLinearGradient(0, 0, 102, 0);
+    neb.addColorStop(0, 'rgba(88,28,135,0.22)'); neb.addColorStop(0.58, 'rgba(192,132,252,0.28)'); neb.addColorStop(1, 'rgba(253,224,71,0.14)');
     g.fillStyle = neb;
-    g.beginPath(); g.moveTo(-2, -7.8); g.lineTo(58, -6.2); g.lineTo(76, 0); g.lineTo(58, 6.2); g.lineTo(-2, 7.8); g.closePath(); g.fill();
-    // Lưỡi tinh kiếm thon gọn sắc bén (-2 -> 74)
-    const gv = g.createLinearGradient(-4, 0, 74, 0);
+    g.beginPath(); g.moveTo(-1, -6.8); g.lineTo(78, -4.4); g.lineTo(102, 0); g.lineTo(78, 4.4); g.lineTo(-1, 6.8); g.closePath(); g.fill();
+    // Lưỡi tinh kiếm dài thanh thoát sắc bén (-1 -> 98)
+    const gv = g.createLinearGradient(-2, 0, 98, 0);
     gv.addColorStop(0, '#0c0524'); gv.addColorStop(0.24, '#3b0764'); gv.addColorStop(0.58, '#9333ea'); gv.addColorStop(0.84, '#e879f9'); gv.addColorStop(0.95, '#fde047'); gv.addColorStop(1, '#ffffff');
-    g.fillStyle = gv; g.strokeStyle = '#fde047'; g.lineWidth = 1.4;
+    g.fillStyle = gv; g.strokeStyle = '#fde047'; g.lineWidth = 1.25;
     g.beginPath();
-    g.moveTo(-2, -6.0); g.lineTo(14, -6.4); g.lineTo(56, -4.2); g.lineTo(74, 0);
-    g.lineTo(56, 4.2); g.lineTo(14, 6.4); g.lineTo(-2, 6.0); g.closePath(); g.fill(); g.stroke();
+    g.moveTo(-1, -4.8); g.lineTo(14, -5.4); g.lineTo(76, -3.5); g.lineTo(98, 0);
+    g.lineTo(76, 3.5); g.lineTo(14, 5.4); g.lineTo(-1, 4.8); g.closePath(); g.fill(); g.stroke();
+    // Mặt vát dưới tạo khối 3D cho lưỡi kiếm
+    g.fillStyle = 'rgba(12,5,36,0.32)';
+    g.beginPath();
+    g.moveTo(2, 0); g.lineTo(96, 0); g.lineTo(76, 3.4); g.lineTo(14, 5.2); g.lineTo(0, 4.6); g.closePath(); g.fill();
     // Rãnh kiếm ánh sao thanh mảnh chạy dọc tâm
-    const fg = g.createLinearGradient(6, 0, 68, 0);
-    fg.addColorStop(0, '#312e81'); fg.addColorStop(0.5, '#c084fc'); fg.addColorStop(1, '#ffffff');
-    g.strokeStyle = fg; g.lineWidth = 1.5;
-    g.beginPath(); g.moveTo(6, 0); g.lineTo(66, 0); g.stroke();
-    // Chòm sao 5 ngôi lấp lánh chạy dọc thân kiếm thon
-    const starPts = [[12,-1.8],[25,1.6],[38,-1.5],[51,1.2],[63,0]];
-    g.strokeStyle = 'rgba(254,240,138,.6)'; g.lineWidth = 0.9;
+    const fg = g.createLinearGradient(7, 0, 92, 0);
+    fg.addColorStop(0, '#4338ca'); fg.addColorStop(0.55, '#e879f9'); fg.addColorStop(0.88, '#fef08a'); fg.addColorStop(1, '#ffffff');
+    g.strokeStyle = fg; g.lineWidth = 1.3;
+    g.beginPath(); g.moveTo(7, 0); g.lineTo(92, 0); g.stroke();
+    // Chòm sao 7 ngôi lấp lánh chạy dọc thân kiếm dài
+    const starPts = [[14,-1.5],[27,1.4],[40,-1.3],[53,1.2],[66,-1.0],[79,0.8],[90,0]];
+    g.strokeStyle = 'rgba(254,240,138,.58)'; g.lineWidth = 0.85;
     g.beginPath(); starPts.forEach(([sx,sy],i)=>i?g.lineTo(sx,sy):g.moveTo(sx,sy)); g.stroke();
     starPts.forEach(([sx,sy],i)=>{
-      const sr = 1.1 + 0.55*Math.sin(t*0.18 + i*1.15);
-      g.fillStyle = i>=3 ? '#fef08a' : '#ffffff';
+      const sr = 1.0 + 0.48*Math.sin(t*0.18 + i*1.1);
+      g.fillStyle = i>=4 ? '#fef08a' : '#ffffff';
       g.beginPath(); g.arc(sx, sy, sr, 0, Math.PI*2); g.fill();
     });
-    // Hộ thủ cánh phượng hoàng kim thon gọn tinh tế
-    const ag = g.createLinearGradient(-8, -16, 8, 16);
+    // Tia sao nhọn ở mũi kiếm
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.moveTo(96,-4.2); g.lineTo(97.1,-1.1); g.lineTo(100.5,0); g.lineTo(97.1,1.1); g.lineTo(96,4.2); g.lineTo(94.9,1.1); g.lineTo(91.5,0); g.lineTo(94.9,-1.1); g.closePath(); g.fill();
+    // Hộ thủ cánh phượng hoàng kim vát xuôi tinh tế
+    const ag = g.createLinearGradient(-6, -13.5, 9, 13.5);
     ag.addColorStop(0, '#fef9c3'); ag.addColorStop(0.5, '#eab308'); ag.addColorStop(1, '#78350f');
-    g.fillStyle = ag; g.strokeStyle = '#fef9c3'; g.lineWidth = 1.1;
+    g.fillStyle = ag; g.strokeStyle = '#fef9c3'; g.lineWidth = 1.0;
     g.beginPath();
-    g.moveTo(-2, -15.5); g.lineTo(7, -6.5); g.lineTo(5.5, 0); g.lineTo(7, 6.5); g.lineTo(-2, 15.5);
-    g.lineTo(-7.5, 6.5); g.lineTo(-5.5, 0); g.lineTo(-7.5, -6.5); g.closePath(); g.fill(); g.stroke();
+    g.moveTo(-2, -13.5); g.lineTo(9, -5.2); g.lineTo(6.5, 0); g.lineTo(9, 5.2); g.lineTo(-2, 13.5);
+    g.lineTo(-6, 5.5); g.lineTo(-4.5, 0); g.lineTo(-6, -5.5); g.closePath(); g.fill(); g.stroke();
     // Song vòng tinh bàn hoàng kim gọn nhẹ xoay ngược chiều
     g.save(); g.rotate(t * 0.06);
-    g.strokeStyle = '#fde047'; g.lineWidth = 1.2; g.setLineDash([4, 3]);
-    g.beginPath(); g.arc(0, 0, 9.8, 0, Math.PI*2); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = '#fde047'; g.lineWidth = 1.1; g.setLineDash([3.5, 2.8]);
+    g.beginPath(); g.arc(0, 0, 8.2, 0, Math.PI*2); g.stroke(); g.setLineDash([]);
     g.restore();
     g.save(); g.rotate(-t * 0.045);
-    g.strokeStyle = 'rgba(232,121,249,.75)'; g.lineWidth = 0.95; g.setLineDash([3, 3.5]);
-    g.beginPath(); g.arc(0, 0, 12.6, 0, Math.PI*2); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = 'rgba(232,121,249,.75)'; g.lineWidth = 0.85; g.setLineDash([2.8, 3.2]);
+    g.beginPath(); g.arc(0, 0, 10.6, 0, Math.PI*2); g.stroke(); g.setLineDash([]);
     g.restore();
     // Lõi tinh cầu hố đen tím-vàng nhỏ sắc nét
-    g.fillStyle = '#1e1b4b'; g.beginPath(); g.arc(0, 0, 4.0, 0, Math.PI*2); g.fill();
-    g.fillStyle = '#e879f9'; g.beginPath(); g.arc(0, 0, 2.5 + pulse*0.5, 0, Math.PI*2); g.fill();
-    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(-1, -1, 1.5, 0, Math.PI*2); g.fill();
-    // Chuôi kiếm dài bọc kim tuyến & đuôi trăng sao
-    g.shadowBlur = 0; g.fillStyle = '#2e1065'; g.fillRect(-34, -4.4, 25, 8.8);
-    g.strokeStyle = '#fde047'; g.lineWidth = 1.4;
-    for(let x=-31;x<=-12;x+=5){ g.beginPath(); g.moveTo(x, -4.2); g.lineTo(x+2.6, 4.2); g.stroke(); }
-    g.fillStyle = '#fde047'; g.beginPath(); g.arc(-38, 0, 6.8, 0, Math.PI*2); g.fill();
-    g.fillStyle = '#9333ea'; g.beginPath(); g.arc(-38, 0, 3.6, 0, Math.PI*2); g.fill();
-    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(-39, -1, 1.3, 0, Math.PI*2); g.fill();
+    g.fillStyle = '#1e1b4b'; g.beginPath(); g.arc(0, 0, 3.4, 0, Math.PI*2); g.fill();
+    g.fillStyle = '#e879f9'; g.beginPath(); g.arc(0, 0, 2.0 + pulse*0.4, 0, Math.PI*2); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(-0.8, -0.8, 1.1, 0, Math.PI*2); g.fill();
+    // Chuôi kiếm nhỏ gọn bọc kim tuyến & đuôi ngọc tinh xảo
+    g.shadowBlur = 0;
+    const hg = g.createLinearGradient(-21, 0, -5, 0);
+    hg.addColorStop(0, '#1e0a3c'); hg.addColorStop(1, '#4c1d95');
+    g.fillStyle = hg; g.fillRect(-21, -2.3, 16, 4.6);
+    g.strokeStyle = '#fde047'; g.lineWidth = 1.0;
+    for(let x=-19;x<=-8;x+=3.5){ g.beginPath(); g.moveTo(x, -2.2); g.lineTo(x+1.8, 2.2); g.stroke(); }
+    g.fillStyle = '#fde047'; g.beginPath(); g.arc(-23, 0, 3.4, 0, Math.PI*2); g.fill();
+    g.fillStyle = '#9333ea'; g.beginPath(); g.arc(-23, 0, 1.9, 0, Math.PI*2); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(-23.6, -0.6, 0.8, 0, Math.PI*2); g.fill();
   }
   if(window._VFX){
     const wpPal = {
@@ -26035,7 +26051,7 @@ function drawWeaponArt(g, id, scale, t, handMode){
       bangthuong: ['#7dd3fc', '#ffffff', -18, 52],
       docnhan:    ['#4ade80', '#dcfce7', -12, 40],
       nhatnguyet: ['#facc15', '#7dd3fc', -16, 44],
-      hondon:     ['#c084fc', '#fef08a', -14, 86],
+      hondon:     ['#c084fc', '#fef08a', 4, 100],
     }[id];
     if(wpPal){
       _VFX.bloom(g, (wpPal[2]+wpPal[3])*0.5, 0, 34, 14, wpPal[0], 0.28 + pulse * 0.14);
@@ -28524,7 +28540,7 @@ const PHS_TOWN_PORTAL={x:3920,y:1200};
     'Bích Độc Xà Kiếm':     { id:'docxa',      cls:'sword',   pivotX:-17, pivotY:0,    sc:0.92, arc:'#4ade80', arc2:'#16a34a' },
     'Hàn Băng Thần Thương': { id:'hanbang',    cls:'spear',   pivotX:-4,  pivotY:0,    sc:0.94, arc:'#7dd3fc', arc2:'#e0f2fe' },
     'Nhật Nguyệt Song Đao': { id:'nhatnguyet', cls:'dual',    pivotX:-18, pivotY:4.5,  sc:0.84, arc:'#fde047', arc2:'#c084fc' },
-    'Hỗn Độn Tinh Kiếm':    { id:'hondon',     cls:'sword',   pivotX:-17, pivotY:0,    sc:0.88, arc:'#c084fc', arc2:'#fde047' }
+    'Hỗn Độn Tinh Kiếm':    { id:'hondon',     cls:'sword',   pivotX:-13, pivotY:0,    sc:0.90, arc:'#c084fc', arc2:'#fde047' }
   };
 
   const RIDE_ARC = {
