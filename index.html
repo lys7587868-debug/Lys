@@ -2421,7 +2421,7 @@ function renderGuideHtml(){
    +card('✧ Hệ Thống Tiên Thạch (4 Phẩm Giai)','<ul>'
    +'<li><b>Tỉ lệ quy đổi chuẩn:</b> <b>Linh Thạch ↔ Linh Thạch = 100 : 1</b> • <b>Linh Thạch Tiên phẩm ↔ Tiên Thạch Hạ phẩm = 10 : 1</b> • <b>Tiên Thạch ↔ Tiên Thạch = 10 : 1</b> (1 Cực = 10 Thượng = 100 Trung = 1.000 Hạ).</li>'
    +'<li><b>Công dụng:</b> Hấp thu lấy EXP cực lớn (1 Tiên Hạ = 1 tỷ EXP → 1 Tiên Cực = 1.000 tỷ EXP), đổi hai chiều không hao hụt trong <b>Tu Luyện → Linh Thạch &amp; Tiên Thạch</b>, mua Đan/Bùa Tiên phẩm ở Đan Các, mua Lôi Đình Kích và giao dịch.</li>'
-   +'<li><b>Nguồn săn Tiên Thạch:</b> Rơi từ <b>Bắc Minh Côn Bằng</b> (15–25 TT Hạ + 30% rơi 1–2 TT Trung), Tinh Anh Bắc Minh K1–K4 (25%→85%), quái thường K3–K4 (8%→12%), <b>Băng Hỏa Phượng Hoàng</b>, <b>Cửu Tiêu Tiên Long (Vương)</b>, <b>Hươu Tinh</b>, <b>Akaza</b>, Điểm Danh Ngày 7 &amp; Vòng Quay Tiên Giới.</li></ul>');
+   +'<li><b>Nguồn săn Tiên Thạch:</b> Rơi từ <b>Bắc Minh Côn Bằng</b> (18–28 TT Hạ + 45% rơi 1–2 TT Trung), <b>Băng Hỏa Phượng Hoàng</b> (10–16 TT Hạ + 25% rơi 1 TT Trung), <b>Cửu Tiêu Tiên Long</b> (4–6 TT Hạ; Vương 6–9 TT Hạ + 15% TT Trung), <b>Hươu Tinh</b> (3–6 TT Hạ), <b>Akaza</b> (3–5 TT Hạ), <b>Thiên Hà Thương Long</b> (25–45% rơi 1–3 TT Hạ), Tinh Anh Bắc Minh K1–K4 (45%→95%), Tinh Anh Phượng Hoàng Sơn (60%), quái thường Bắc Minh K3–K4 (8%→12%), Điểm Danh Ngày 7 &amp; Vòng Quay Tiên Giới.</li></ul>');
  }else if(gdSec==='cult'){
   c=card('🔒 Điều Kiện Đánh Boss Mở Khóa Giới Hạn Level','<div style="font-size:12px;color:#cbd5e1;margin-bottom:5px">Khi chạm trần cấp hiện tại, EXP vẫn được tích lũy (không mất) và tự động đột phá ngay khi hạ Boss tương ứng:</div>'
    +'<b>Thế Giới 1 (Lv 1 → 10.000):</b><table class="gdTbl"><tr><th>Trần Lv</th><th>Boss cần hạ</th><th>Bản đồ</th><th>Mở tới</th></tr>'
@@ -3447,7 +3447,7 @@ function respawnP(){
   floats.push({x:W.x,y:W.y-200,txt:'✨ Hồi sinh',c:'#bfe9ff',life:90})}
 function killEnemy(n){
   if(n&&(n.bmMob||n.bmBoss))return;
-  n.dead=true;const mlv=typeof enemyLvOf==='function'?enemyLvOf(n):XP_BASE_ML;const had=kho[n.type]>0;if(!n.ed)kho[n.type]=1;const lt=n.ed?rollLoot(mlv,n.edBoss?10:1):rollLoot(mlv);gold+=lt.g;bag.push(...lt.got);if(!n.ed)xpKill(1,n.x,n.y,mlv);save();
+  n.dead=true;const mlv=typeof enemyLvOf==='function'?enemyLvOf(n):XP_BASE_ML;const had=kho[n.type]>0;if(!n.ed)kho[n.type]=1;const lt=n.ed?rollLoot(mlv,n.edBoss?10:1):rollLoot(mlv);if(n.ed&&n.edBoss){const _pi=n.edPearl|0,_w2=typeof edIsW2==='function'&&edIsW2(cur),_lm=pBuffLtMul();lt.g=_pi===0?Math.round(ltRoll(12,true,50)*_lm):_pi===1?Math.round(ltRoll(10,true,260)*_lm):_pi===2?Math.round(ltRoll(12,true,800)*_lm):_pi===3?Math.round(ltRoll(_w2?12:10,true,2000)*_lm):Math.round((_w2?(200+Math.floor(Math.random()*121)):(150+Math.floor(Math.random()*91)))*LT_V[4]*_lm);}gold+=lt.g;bag.push(...lt.got);if(!n.ed)xpKill(1,n.x,n.y,mlv);save();
   const cN=n.edBoss?32:18;
   for(let i=0;i<cN&&coins.length<220;i++){const a=Math.random()*6.28,v=(3+Math.random()*7)*1.8;coins.push({x:n.x,y:n.y-60,vx:Math.cos(a)*v,vy:Math.sin(a)*v-12,life:55+Math.random()*35,c:i%3?'#ffd966':'#fff3b0',r:2.6+Math.random()*3})}
   try{rollBuffDrop(n.edBoss?(n.edPearl===4?'worldboss':'boss'):(n.cave?'elite':'mob'),mlv,n.x,n.y)}catch(e){}
@@ -6540,7 +6540,7 @@ function ezUpdate(n,dt){n.flash=Math.max(0,n.flash-dt);
  n.stT-=dt;if(n.stT<=0)ezPick(n)}
 {const _eu=enemyUpdate;enemyUpdate=function(n,dt){if(n.ezb){ezUpdate(n,dt);return}_eu(n,dt)}}
 function ezDie(n){if(n._ultChg){n._ultChg=false;bossUltWarnClear()}n.dead=true;snpcs=snpcs.filter(q=>q!==n);EZ.p=[];EZ.t=[];EZ.c=[];EZ.rs=1800;VK.rings=VK.rings.filter(r=>r.pid!=='ezb');
- const had=kho[5]>0;kho[5]=1;const lg=ltRoll(10,true,150);gold+=lg;const ex=xpKill(10,0,0,150);const drop=Math.random()<.07;if(drop)bag.push({n:'Gươm Vạn Kiếp',s:'atk',t:5,v:84});save();
+ const had=kho[5]>0;kho[5]=1;const lg=Math.round(ltRoll(12,true,250)*pBuffLtMul());gold+=lg;const ex=xpKill(10,0,0,150);const drop=Math.random()<.07;if(drop)bag.push({n:'Gươm Vạn Kiếp',s:'atk',t:5,v:84});save();
  for(let i=0;i<38;i++){const a=Math.random()*6.28,v=(3+Math.random()*8)*1.8;coins.push({x:n.x,y:n.y-120,vx:Math.cos(a)*v,vy:Math.sin(a)*v-12,life:60+Math.random()*40,c:i%3?'#ffd966':'#e9d6ff',r:3+Math.random()*3.5})}
  lootFloat(n.x,n.y-200,'🏆 Hạ gục Erza!','#ffe6a8',{rare:true});
  if(!had){lootPush({key:'hero_5',ico:'🦸',txt:'Nhận tướng '+names[5]+'!',col:'#7dd3fc',rare:true,hideCnt:true});lootFloat(n.x,n.y-238,'🦸 Nhận '+names[5]+'!', '#7dd3fc',{rare:true})}
@@ -7796,10 +7796,10 @@ function akzUpdate(n,dt){if(n.ghost||AKZ.role==='c'){akzGhost(n,dt);return}n.fla
  if(d>130)moveE(n,dx/d*4.2*dt,dy/d*4.2*dt);else if(n.cdA<=0){n.st='atk';n.atkT=0;n.hit=false}}
 
 {const _euK=enemyUpdate;enemyUpdate=function(n,dt){if(n.akz){if(!n.ghost&&AKZ.role!=='c')akzDef(n);akzUpdate(n,dt);n.dp=n.hp;return}_euK(n,dt)}}
-function akzDie(n){if(n._ultChg){n._ultChg=false;bossUltWarnClear()}if(AKZ.role==='h')akzSend({k:'die',inst:AKZ.inst});AKZ.locked=false;if(P.dead>0)P.dead=1;n.dead=true;anpcs=anpcs.filter(q=>q!==n);AKZ.rs=1800;AKZ.p=[];AKZ.cmp=null;const lg=ltRoll(10,true,700);gold+=lg;const ex=xpKill(10,0,0,700);if(Math.random()<0.08*(typeof pBuffDropMul==='function'?pBuffDropMul():1)){bag.push({n:'Hàn Băng Thần Thương',s:'atk',t:5,v:76});toast('❄️ RƠI THẦN KHÍ: HÀN BĂNG THẦN THƯƠNG (+76% ST)!');lootPush({key:'wp_hb',ico:'❄️',txt:'Hàn Băng Thần Thương',sub:'+76% ST',col:'#67e8f9',rare:true,hideCnt:true})}save();
+function akzDie(n){if(n._ultChg){n._ultChg=false;bossUltWarnClear()}if(AKZ.role==='h')akzSend({k:'die',inst:AKZ.inst});AKZ.locked=false;if(P.dead>0)P.dead=1;n.dead=true;anpcs=anpcs.filter(q=>q!==n);AKZ.rs=1800;AKZ.p=[];AKZ.cmp=null;const lg=Math.round((120+Math.floor(Math.random()*81))*LT_V[4]*pBuffLtMul());gold+=lg;const ex=xpKill(10,0,0,700);if(Math.random()<0.08*(typeof pBuffDropMul==='function'?pBuffDropMul():1)){bag.push({n:'Hàn Băng Thần Thương',s:'atk',t:5,v:76});toast('❄️ RƠI THẦN KHÍ: HÀN BĂNG THẦN THƯƠNG (+76% ST)!');lootPush({key:'wp_hb',ico:'❄️',txt:'Hàn Băng Thần Thương',sub:'+76% ST',col:'#67e8f9',rare:true,hideCnt:true})}save();
  for(let i=0;i<38;i++){const a=Math.random()*6.28,v=(3+Math.random()*8)*1.8;coins.push({x:n.x,y:n.y-120,vx:Math.cos(a)*v,vy:Math.sin(a)*v-12,life:60+Math.random()*40,c:i%3?'#8fe6ff':'#ff9ad0',r:3+Math.random()*3.5})}
  lootFloat(n.x,n.y-200,'🏆 Hạ gục Akaza! Cửa đã mở','#9fe8ff',{rare:true});
- try{rollBuffDrop('worldboss',9999,n.x,n.y);if(Math.random()<0.30*pBuffDropMul())ttDropGrant(0,2+(Math.random()<0.5?1:0),n.x,n.y)}catch(e){}
+ try{rollBuffDrop('worldboss',9999,n.x,n.y);ttDropGrant(0,3+Math.floor(Math.random()*3),n.x,n.y)}catch(e){}
  {const tt=ltTopTier(lg);lootPush({key:'lt',ico:ltIco(tt,15),ltVal:lg,col:LT_C[tt]||'#ffd966',rare:true,hideCnt:true});lootFloat(n.x,n.y-165,'💠 +'+ltCompact(lg),LT_C[tt]||'#ffd966')}refreshHud()}
 {const _kA=killEnemy;killEnemy=function(n){if(n&&n.akz){if(n.ghost||AKZ.role==='c'){const d=(n.akzPrev||n.hp)-n.hp;if(d>0)AKZ.pend+=d;n.hp=Math.max(1,(n.akzPrev||1)-Math.max(0,d)*(1-AKZ_RED));n.akzPrev=n.hp;return}akzDef(n);if(n.hp>0)return;akzDie(n);return}_kA(n)}}
 function drawAkaza(n,z){const T=performance.now()/16,x=n.x,y=n.y,h=198;ctx.save();
@@ -8377,8 +8377,8 @@ function glDie(n){n.dead=true;npcs=npcs.filter(q=>q!==n);if(Math.random()<0.03*(
  ascStore();xtBurst(n.x,n.y,25,'#8fd27a','#c9f0b0');L.forEach((l,i)=>floats.push({x:n.x,y:n.y-160-i*34,txt:l.t,c:l.c,life:200}));refreshHud()}
 function xtGain(g){if(g<=0)return;lvUp(g)}
 function mxDie(n){if(n._ultChg){n._ultChg=false;bossUltWarnClear()}n.dead=true;npcs=npcs.filter(q=>q!==n);XTS.boss=null;XTS.Pj=[];const L=[];if(Math.random()<0.03*(typeof pBuffDropMul==='function'?pBuffDropMul():1)){bag.push({n:'Bích Độc Xà Kiếm',s:'atk',t:4,v:60});toast('🐍 RƠI HUYỀN KHÍ: BÍCH ĐỘC XÀ KIẾM (+60% ST)!');lootPush({key:'wp_dx',ico:'🐍',txt:'Bích Độc Xà Kiếm',sub:'+60% ST',col:'#4ade80',rare:true,hideCnt:true})}
- if(n.v===2){const firstXv=!ASC.xv;ASC.xv=1;const need=Math.max(0,Math.min(XV_GAIN,XV_LV-xtLv()));xtGain(need);const lg=ltRoll(10,true,900);gold+=lg;XTS.rs2=1200;L.push({t:'🏆 Đã hạ gục Bạch Xà Vương!',c:'#b6ff9a'});if(need>0)L.push({t:'⭐ +'+(need*5)+' điểm kĩ năng (+'+need+' Lv)',c:'#ffe6a8'},{t:'⬆ Đạt Lv '+xtLv()+'!',c:'#fff3b0'});L.push({t:'💠 +'+ltTxt(lg),c:'#ffd966'},{t:'⏳ Tái xuất sau 20 giây',c:'#a5f3fc'});if(firstXv){try{xvScene.t=140}catch(e){}}}
- else{ASC.mxk=1;XTS.rs=1200;const g=Math.max(0,Math.min(MX_GAIN,MX_LV_CAP-xtLv()));xtGain(g);const lg=ltRoll(10,true,706);gold+=lg;L.push({t:'🏆 Đã hạ gục Mãng Xà!',c:'#b6ff9a'},{t:g>0?'⭐ +'+(g*5)+' điểm kĩ năng (+'+g+' Lv)':'⭐ Đã đạt Lv tối đa '+MX_LV_CAP+' của Mãng Xà',c:'#ffe6a8'},{t:'💠 +'+ltTxt(lg),c:'#ffd966'},{t:'⏳ Tái xuất sau 20 giây',c:'#a5f3fc'});if(xtLv()>=MX_LV_CAP)L.push({t:'➡ Hãy đến Đầm Lầy Xà Vương!',c:'#ff9a7a'})}
+ if(n.v===2){const firstXv=!ASC.xv;ASC.xv=1;const need=Math.max(0,Math.min(XV_GAIN,XV_LV-xtLv()));xtGain(need);const lg=Math.round(ltRoll(10,true,900)*pBuffLtMul());gold+=lg;XTS.rs2=1200;L.push({t:'🏆 Đã hạ gục Bạch Xà Vương!',c:'#b6ff9a'});if(need>0)L.push({t:'⭐ +'+(need*5)+' điểm kĩ năng (+'+need+' Lv)',c:'#ffe6a8'},{t:'⬆ Đạt Lv '+xtLv()+'!',c:'#fff3b0'});L.push({t:'💠 +'+ltTxt(lg),c:'#ffd966'},{t:'⏳ Tái xuất sau 20 giây',c:'#a5f3fc'});if(firstXv){try{xvScene.t=140}catch(e){}}}
+ else{ASC.mxk=1;XTS.rs=1200;const g=Math.max(0,Math.min(MX_GAIN,MX_LV_CAP-xtLv()));xtGain(g);const lg=Math.round(ltRoll(10,true,706)*pBuffLtMul());gold+=lg;L.push({t:'🏆 Đã hạ gục Mãng Xà!',c:'#b6ff9a'},{t:g>0?'⭐ +'+(g*5)+' điểm kĩ năng (+'+g+' Lv)':'⭐ Đã đạt Lv tối đa '+MX_LV_CAP+' của Mãng Xà',c:'#ffe6a8'},{t:'💠 +'+ltTxt(lg),c:'#ffd966'},{t:'⏳ Tái xuất sau 20 giây',c:'#a5f3fc'});if(xtLv()>=MX_LV_CAP)L.push({t:'➡ Hãy đến Đầm Lầy Xà Vương!',c:'#ff9a7a'})}
  try{rollBuffDrop('boss',n.v===2?900:706,n.x,n.y);grantAngMat(n.v===2?8:4,n.x,n.y)}catch(e){}
  save();ascStore();xtBurst(n.x,n.y-60,120,'#8fe69a','#ffd966');L.forEach((l,i)=>floats.push({x:n.x,y:n.y-220-i*34,txt:l.t,c:l.c,life:300}));refreshHud()}
 {const _kT=killEnemy;killEnemy=function(n){if(n&&(n.gl||n.mx)){glDef(n);if(n.hp>0)return;n.gl?glDie(n):mxDie(n);return}_kT(n)}}
@@ -9406,10 +9406,10 @@ function huUpdate(n,dt){n.flash=Math.max(0,n.flash-dt);n.t+=dt;glDef(n);n.mv=Mat
  if(n.skT<=0){const now=performance.now();if(!n.ultT)n.ultT=now+12000;const L=['spin','roar','dash'].filter(k=>k!==n.last),k=now>=n.ultT?(n.ultT=now+24000,'ult'):L[Math.floor(Math.random()*L.length)];n.last=k;n.st=k;n.stT=0;n.hit=false;n.f=0;n.skT=k==='ult'?270:210+Math.random()*90;
   floats.push({x:n.x,y:n.y-350,txt:{spin:'🌀 Phủ Phong Xoáy!',roar:'👁 Tiếng Gầm Linh Hồn!',dash:'💨 Lao Thân Như Gió!',ult:'🌿 TUYỆT KỸ: LINH LỘC THẦN PHẠT!'}[k],c:k==='ult'?'#fde047':'#9ff7e0',life:k==='ult'?115:70});return}
  if(d>240){moveE(n,dx/d*3.6*dt,dy/d*3.6*dt);n.mv=6}else if(n.cdA<=0){n.st='swing';n.stT=0;n.hit=false}}
-function huDie(n){if(n._ultChg){n._ultChg=false;bossUltWarnClear()}n.dead=true;npcs=npcs.filter(q=>q!==n);HF.boss=null;HF.Pj=[];HF.J=[];const firstHu=!ASC.hu;ASC.hu=1;HF.rs=1200;try{ascStore();setTimeout(()=>onGateBossDefeat('Hươu Tinh'),50)}catch(e){}const lg=ltRoll(10,true,4000);gold+=lg;try{xpKill(XP_BOSS,n.x,n.y,3500)}catch(e){}try{bossAdd();gemOnce('huou',4,'Hạ Hươu Tinh Rừng Thần lần đầu');if(Math.random()<0.06*(typeof pBuffDropMul==='function'?pBuffDropMul():1)){bag.push({n:'Hàn Băng Thần Thương',s:'atk',t:5,v:76});toast('❄️ RƠI THẦN KHÍ: HÀN BĂNG THẦN THƯƠNG (+76% ST)!');lootPush({key:'wp_hb',ico:'❄️',txt:'Hàn Băng Thần Thương',sub:'+76% ST',col:'#67e8f9',rare:true,hideCnt:true})}}catch(e){}save();ascStore();
+function huDie(n){if(n._ultChg){n._ultChg=false;bossUltWarnClear()}n.dead=true;npcs=npcs.filter(q=>q!==n);HF.boss=null;HF.Pj=[];HF.J=[];const firstHu=!ASC.hu;ASC.hu=1;HF.rs=1200;try{ascStore();setTimeout(()=>onGateBossDefeat('Hươu Tinh'),50)}catch(e){}const lg=Math.round((140+Math.floor(Math.random()*81))*LT_V[4]*pBuffLtMul());gold+=lg;try{xpKill(XP_BOSS,n.x,n.y,3500)}catch(e){}try{bossAdd();gemOnce('huou',4,'Hạ Hươu Tinh Rừng Thần lần đầu');if(Math.random()<0.06*(typeof pBuffDropMul==='function'?pBuffDropMul():1)){bag.push({n:'Hàn Băng Thần Thương',s:'atk',t:5,v:76});toast('❄️ RƠI THẦN KHÍ: HÀN BĂNG THẦN THƯƠNG (+76% ST)!');lootPush({key:'wp_hb',ico:'❄️',txt:'Hàn Băng Thần Thương',sub:'+76% ST',col:'#67e8f9',rare:true,hideCnt:true})}}catch(e){}save();ascStore();
  xtBurst(n.x,n.y-60,110,'#9ff7e0','#ffffff');shake=Math.max(shake,26);
  {const tt=ltTopTier(lg);lootPush({key:'lt',ico:ltIco(tt,15),ltVal:lg,col:LT_C[tt]||'#ffd966',rare:true,hideCnt:true});lootFloat(n.x,n.y-220,'🏆 Hạ Hươu Tinh!','#9ff7e0',{rare:true});lootFloat(n.x,n.y-180,'💠 +'+ltCompact(lg),LT_C[tt]||'#ffd966')}
- try{rollBuffDrop('boss',4000,n.x,n.y);grantAngMat(12,n.x,n.y);if(Math.random()<0.45*pBuffDropMul())ttDropGrant(0,2+Math.floor(Math.random()*3),n.x,n.y)}catch(e){}refreshHud();
+ try{rollBuffDrop('boss',4000,n.x,n.y);grantAngMat(12,n.x,n.y);ttDropGrant(0,3+Math.floor(Math.random()*4),n.x,n.y)}catch(e){}refreshHud();
  lootFloat(n.x,n.y-145,'⏳ Hươu Tinh tái xuất sau 20 giây','#a5f3fc');if(firstHu)setTimeout(()=>{if(state==='world'&&cur==='vuiforest')ascSay('Truyền thuyết',['Hươu Tinh gục xuống, mùi gỗ mục tan vào gió. Ngọn lửa xanh trong đền tắt dần.','Từ nay, Làng Cừu Vui Vẻ không còn mất một con vật nào mỗi đêm nữa. Hãy trở về báo tin cho dân làng, '+pnm()+'.'],ascClose)},1600)}
 {const _euH=enemyUpdate;enemyUpdate=function(n,dt){if(n&&n.hu){huUpdate(n,dt);return}_euH(n,dt)}}
 {const _kH=killEnemy;killEnemy=function(n){if(n&&n.hu){glDef(n);if(n.hp>0)return;huDie(n);return}_kH(n)}}
@@ -13765,7 +13765,7 @@ killEnemy=function(n){
       try{bossAdd(true);const pi=n.edPearl|0,isW2=typeof edIsW2==='function'&&edIsW2(cur);const enN=['Xích Giáp Giao Long','Lôi Minh Long','Huyền Băng Long','Thiên Hà Thương Long','Cửu Tiêu Tiên Long'][pi]||'Boss Rồng';if(isW2&&typeof ASC!=='undefined'&&ASC){if(!ASC.ed2)ASC.ed2={};ASC.ed2[pi]=1;ascStore()}gemOnce('edb'+pi,pi+1,'Hạ '+enN+' lần đầu');onGateBossDefeat(enN+(isW2?' Vương':''));const _dm=typeof pBuffDropMul==='function'?pBuffDropMul():1;const _clR=[0.005,0.01,0.02,0.035,0.05][pi]||0.01;if(Math.random()<_clR*_dm&&typeof btGrantArt==='function'&&!btOwnArt('chanlong')){btGrantArt('chanlong',false);toast('🐉 RƠI TUYỆT PHẨM: CHÂN LONG BẢO THUẬT! Vào Túi đồ trang bị!');lootPush({key:'art_cl',ico:'🐉',txt:'Chân Long Bảo Thuật!',sub:'[Tuyệt Phẩm]',col:'#facc15',rare:true,hideCnt:true})}if(pi===1&&Math.random()<0.05*_dm&&typeof btGrantArt==='function'&&!btOwnArt('loide')){btGrantArt('loide',false);toast('⚡ RƠI THẦN PHẨM: LÔI ĐẾ BẢO THUẬT! Vào Túi đồ trang bị!');lootPush({key:'art_ld',ico:'⚡',txt:'Lôi Đế Bảo Thuật!',sub:'[Thần Phẩm]',col:'#60a5fa',rare:true,hideCnt:true})}if(pi===2&&Math.random()<0.06*_dm){bag.push({n:'Hàn Băng Thần Thương',s:'atk',t:5,v:76});toast('❄️ RƠI THẦN KHÍ: HÀN BĂNG THẦN THƯƠNG (+76% ST)!');lootPush({key:'wp_hb',ico:'❄️',txt:'Hàn Băng Thần Thương',sub:'+76% ST',col:'#67e8f9',rare:true,hideCnt:true})}}catch(e){}
       const TL=window.__TL;
       if(TL&&Array.isArray(TL.pr)&&Math.random()<0.3){const pi=n.edPearl|0,diId=DI_PEARLS[pi]||DI_PEARLS[0],pNm=(typeof PEARLS!=='undefined'&&PEARLS[pi])?PEARLS[pi].n:'Long Châu';TL.pr[pi]=(TL.pr[pi]||0)+1;lootPush({key:'pr_'+pi,ico:diIco(diId,16,true),numVal:1,unit:pNm,col:'#fde047',rare:true,hideCnt:true});lootFloat(n.x,n.y-245,'+1 '+pNm,'#fde047',{di:diId,rare:true})}
-      {const pi=n.edPearl|0,isW2=typeof edIsW2==='function'&&edIsW2(cur);if(isW2)grantAngMat([5,6,7,8,10][pi]||5,n.x,n.y);if(pi===4&&Math.random()<(isW2?0.50:0.20)*pBuffDropMul())ttDropGrant(0,isW2?(3+Math.floor(Math.random()*3)):2,n.x,n.y)}
+      {const pi=n.edPearl|0,isW2=typeof edIsW2==='function'&&edIsW2(cur),dm=pBuffDropMul();if(isW2)grantAngMat([5,6,7,8,10][pi]||5,n.x,n.y);if(pi===3&&Math.random()<(isW2?0.45:0.25)*dm)ttDropGrant(0,isW2?(2+Math.floor(Math.random()*2)):(1+Math.floor(Math.random()*2)),n.x,n.y);if(pi===4){ttDropGrant(0,isW2?(6+Math.floor(Math.random()*4)):(4+Math.floor(Math.random()*3)),n.x,n.y);if(isW2&&Math.random()<0.15*dm)ttDropGrant(1,1,n.x+24,n.y-20)}}
     }else{
       const z=getZoneByMap(n.edZone);
       if(z){
@@ -15214,7 +15214,7 @@ function seaStall(c, time) {
 }
 
 const SEA_ZONE_CAP=[5500,6000,6500,7000,9999];
-const SEA_LT_ZONE=[null,{r:.40,q:[18,42],e:[35,65]},{r:.42,q:[28,60],e:[50,90]},{r:.44,q:[40,84],e:[75,125]},{r:.45,q:[55,115],e:[105,175]},{r:1,q:[550,750],e:[550,750],b:[550,750]}];
+const SEA_LT_ZONE=[null,{r:.40,q:[18,42],e:[35,65]},{r:.42,q:[28,60],e:[50,90]},{r:.44,q:[40,84],e:[75,125]},{r:.45,q:[55,115],e:[105,175]},{r:1,q:[650,950],e:[650,950],b:[650,950]}];
 const SEAX={hz:[{kind:'whirlpool',x:700,y:900,r:140,pull:2.3,vx:.6,vy:.35,x0:240,x1:1380,ph:0},
  {kind:'waterspout',x:2400,y:700,r:110,pull:2.9,vx:-.9,vy:.5,x0:1860,x1:2900,ph:1.8},
  {kind:'whirlpool',x:2300,y:1500,r:130,pull:2.3,vx:.5,vy:-.45,x0:1860,x1:2900,ph:3.1}],
@@ -19276,14 +19276,14 @@ function seaKill(d){
  }else if(lv0<cap){xpKill(mult,W.x,W.y,ml)}
  else if(!SEAX.warned[z]){SEAX.warned[z]=1;toast('⭐ Khu '+z+' chỉ cho tới Lv '+cap+' — hãy tiến lên khu cao hơn!')}
  const sz=SEA_LT_ZONE[z]||SEA_LT_ZONE[1];let lg=0;
- if(d.boss){const a=sz.b||[550,750];lg=(a[0]+Math.floor(Math.random()*(a[1]-a[0]+1)))*LT_V[4]}
+ if(d.boss){const a=sz.b||[650,950];lg=(a[0]+Math.floor(Math.random()*(a[1]-a[0]+1)))*LT_V[4]}
  else if(d.elite){const a=sz.e;lg=(a[0]+Math.floor(Math.random()*(a[1]-a[0]+1)))*LT_V[4]}
  else if(Math.random()<sz.r){const a=sz.q;lg=(a[0]+Math.floor(Math.random()*(a[1]-a[0]+1)))*LT_V[4]}
  if(lg>0){lg=Math.round(lg*pBuffLtMul());gold+=lg;const tt=ltTopTier(lg);lootPush({key:'lt',ico:ltIco(tt,15),ltVal:lg,col:LT_C[tt]||'#7ff0e0',rare:!!(d.boss||d.elite),hideCnt:true});lootFloat(W.x,W.y-175,'💠 +'+ltCompact(lg),LT_C[tt]||'#7ff0e0',{rare:!!d.boss})}
  try{
   rollBuffDrop(d.boss?'worldboss':d.elite?'elite':'mob',ml,W.x,W.y);
   const dm=pBuffDropMul();
-  if(d.boss){ttDropGrant(0,15+Math.floor(Math.random()*11),W.x,W.y);grantAngMat(20,W.x-24,W.y-10);if(Math.random()<0.30*dm)ttDropGrant(1,1+(Math.random()<0.35?1:0),W.x+24,W.y-20)}
+  if(d.boss){ttDropGrant(0,18+Math.floor(Math.random()*11),W.x,W.y);grantAngMat(20,W.x-24,W.y-10);if(Math.random()<0.45*dm)ttDropGrant(1,1+(Math.random()<0.35?1:0),W.x+24,W.y-20)}
   else if(d.elite){const ep=[0,.45,.60,.78,.95][z]||.45;if(Math.random()<0.75*dm)grantAngMat(4,W.x-20,W.y-10);if(Math.random()<0.08*dm){bag.push({n:'Bích Độc Xà Kiếm',s:'atk',t:4,v:60});toast('🐍 RƠI HUYỀN KHÍ: BÍCH ĐỘC XÀ KIẾM (+60% ST)!');lootPush({key:'wp_dx',ico:'🐍',txt:'Bích Độc Xà Kiếm',sub:'+60% ST',col:'#4ade80',rare:true,hideCnt:true})}if(z===3&&Math.random()<0.08*dm&&typeof btGrantArt==='function'&&!btOwnArt('loide')){btGrantArt('loide',false);toast('⚡ RƠI THẦN PHẨM: LÔI ĐẾ BẢO THUẬT! Vào Túi đồ trang bị!');lootPush({key:'art_ld',ico:'⚡',txt:'Lôi Đế Bảo Thuật!',sub:'[Thần Phẩm]',col:'#60a5fa',rare:true,hideCnt:true})}if(Math.random()<ep*dm)ttDropGrant(0,z>=4?(4+Math.floor(Math.random()*3)):z>=3?(2+Math.floor(Math.random()*3)):(1+Math.floor(Math.random()*2)),W.x,W.y)}
   else if(z>=3&&Math.random()<(z===4?.12:.08)*dm){ttDropGrant(0,z===4&&Math.random()<.35?2:1,W.x,W.y)}
  }catch(e){}
@@ -21708,7 +21708,7 @@ const PHS_ZONE_CAP = { 1: 4650, 2: 5300, 3: 9999 };
 const PHS_LT_ZONE = {
   1: { r: 0.40, q: [18, 38], e: [45, 75] },
   2: { r: 0.42, q: [24, 52], e: [60, 95] },
-  3: { r: 1.00, b: [550, 750] }
+  3: { r: 1.00, b: [380, 560] }
 };
 function ltRealmIdx(lv) { let k = 0; for (let i = 0; i < LT_RLM.length; i++) if (lv >= LT_RLM[i][1]) k = i; return k; }
 function ltRealmName(lv) { return LT_RLM[ltRealmIdx(lv)][0]; }
@@ -26838,9 +26838,11 @@ function drawBangHoaLongVuVFX(c, dr, t) {
       bossAdd();mobAdd(1);
       try{const _sd=seaD();if(_sd){if(!_sd.phs)_sd.phs={o:{fire:0,ice:0},feathers:0,kills:0,mobs:0};_sd.phs.kills=(_sd.phs.kills|0)+1;ascStore()}}catch(e){}
       xpKill(XP_BOSS*2,B?B.x:ALTAR_X,B?B.y:ALTAR_Y,5500);
-      const lg=(300+Math.floor(Math.random()*201))*LT_V[4];
-      gold+=Math.round(lg*pBuffLtMul());
-      ttDropGrant(0,8+Math.floor(Math.random()*6),B?B.x:ALTAR_X,B?B.y:ALTAR_Y);
+      const lg=Math.round((380+Math.floor(Math.random()*181))*LT_V[4]*pBuffLtMul());
+      gold+=lg;
+      {const tt=ltTopTier(lg),bx=B?B.x:ALTAR_X,by=B?B.y:ALTAR_Y;lootPush({key:'lt',ico:ltIco(tt,15),ltVal:lg,col:LT_C[tt]||'#7ff0e0',rare:true,hideCnt:true});lootFloat(bx,by-185,'💠 +'+ltCompact(lg),LT_C[tt]||'#7ff0e0',{rare:true})}
+      ttDropGrant(0,10+Math.floor(Math.random()*7),B?B.x:ALTAR_X,B?B.y:ALTAR_Y);
+      if(Math.random()<0.25*(typeof pBuffDropMul==='function'?pBuffDropMul():1))ttDropGrant(1,1,(B?B.x:ALTAR_X)+24,(B?B.y:ALTAR_Y)-20);
       grantAngMat(10,(B?B.x:ALTAR_X)-20,(B?B.y:ALTAR_Y)-10);
       lootPush({key:'phs_f',ico:(typeof phFeatherIcon==='function'?phFeatherIcon(18):'🪶'),numVal:gotFeathers,unit:'Lông Vũ Phượng Hoàng',col:'#fb923c',rare:true,hideCnt:true});
       const dropMul=typeof pBuffDropMul==='function'?pBuffDropMul():1;
