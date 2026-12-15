@@ -741,21 +741,33 @@
     }
   }
 
+  function isInViewport(cv) {
+    if (!cv || !cv.getBoundingClientRect) return false;
+    const r = cv.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return false;
+    const vw = typeof innerWidth === 'number' ? innerWidth : 1920;
+    const vh = typeof innerHeight === 'number' ? innerHeight : 1080;
+    return r.bottom >= -24 && r.top <= vh + 24 && r.right >= -24 && r.left <= vw + 24;
+  }
+
   function paintVisible(tm) {
     if (typeof document.querySelectorAll !== 'function') return;
+    if (typeof document !== 'undefined' && document.hidden) return;
     const list = document.querySelectorAll('canvas[data-px-anim]');
     const now = tm || (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    let painted = 0;
     for (let i = 0; i < list.length; i++) {
       const cv = list[i];
-      if (cv.offsetWidth === 0 && cv.offsetHeight === 0) continue;
+      if (!isInViewport(cv)) continue;
       paintAnimCanvas(cv, now);
+      if (++painted >= 40) break;
     }
   }
 
   if (typeof requestAnimationFrame === 'function') {
     let lastTick = 0;
     function animLoop(tm) {
-      if (!document.hidden && tm - lastTick >= 75) {
+      if (!document.hidden && tm - lastTick >= 100) {
         lastTick = tm;
         paintVisible(tm);
       }
@@ -770,9 +782,14 @@
       const list = document.querySelectorAll('canvas[data-px-anim]:not([data-px-init])');
       if (!list.length) return;
       const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      let painted = 0;
       for (let i = 0; i < list.length; i++) {
-        list[i].dataset.pxInit = '1';
-        paintAnimCanvas(list[i], now);
+        const cv = list[i];
+        cv.dataset.pxInit = '1';
+        if (painted < 32 && isInViewport(cv)) {
+          paintAnimCanvas(cv, now);
+          painted++;
+        }
       }
     };
     const startObs = () => {
