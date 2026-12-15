@@ -4608,18 +4608,18 @@ const HUNT_MS=[
 const GEM_SHOP=[
  {id:'exp',  ico:'⚡',n:'Bùa Tu Luyện ×1.5 EXP',   cost:4,  desc:'Tăng +50% EXP nhận được khi diệt quái & Boss trong 30 phút (cộng dồn với Tổ Long & Long Châu).', fn:()=>{const now=Date.now();gemBuff.exp=Math.max(now,gemBuff.exp||0)+30*60e3;return '⚡ Kích hoạt +50% EXP (+30 phút)!'}},
  {id:'dmg',  ico:'🔥',n:'Chiến Hồn Đan (+15% ST)', cost:5,  desc:'Tăng +15% toàn bộ sát thương PvE (gộp cùng Tổ Long/Đan, trần tổng ×1.45) trong 20 phút.', fn:()=>{const now=Date.now();gemBuff.dmg=Math.max(now,gemBuff.dmg||0)+20*60e3;return '🔥 Kích hoạt +15% Sát Thương PvE (+20 phút)!'}},
- {id:'prl',  ico:'🔮',n:'Hộp Long Châu ×2',        cost:5,  desc:'Nhận ngay 2 viên Long Châu theo Đại Cảnh Giới hiện tại (buff EXP tới ×2.0 & tiến hóa Rồng).', fn:()=>{const pi=giveRealmPearl(2);return '🔮 +2 Long Châu '+LT_N[pi]+'!'}},
- {id:'pr4',  ico:'✨',n:'Long Châu Tiên Phẩm ×1',  cost:10, desc:'Long Châu phẩm cao nhất (buff EXP ×2.0, mở cổng Phượng Hoàng Sơn & triệu hồi Bắc Minh Côn Bằng).', fn:()=>{givePearlIdx(4,1);return '✨ +1 Long Châu Tiên Phẩm!'}},
- {id:'phs_o',ico:'🔥',n:'Gói Lễ Vật Phượng Hoàng', cost:8,  desc:'Nhận ngay +1 🔥 Hỏa Phượng Chân Vũ & +1 ❄️ Băng Phượng Hàn Tinh (đủ 1 lượt triệu hồi Boss Phượng Hoàng Lv.5500).', fn:()=>{try{const s=seaD();if(s){if(!s.phs)s.phs={o:{fire:0,ice:0},feathers:0,kills:0,mobs:0};if(!s.phs.o)s.phs.o={fire:0,ice:0};s.phs.o.fire=(s.phs.o.fire|0)+1;s.phs.o.ice=(s.phs.o.ice|0)+1;ascStore();if(window.__PHS&&window.__PHS.syncFromStore)window.__PHS.syncFromStore()}}catch(e){}return '🔥❄️ +1 Hỏa Phượng Chân Vũ & +1 Băng Phượng Hàn Tinh!'}},
- {id:'phs_f',ico:'<canvas class="phf-ico" width="28" height="28" style="width:36px;height:36px"></canvas>',n:'Lông Vũ Phượng Hoàng ×1', cost:6,  desc:'Nguyên liệu triệu hồi Boss Thế Giới Bắc Minh Côn Bằng (cần 3 lông vũ tại Khu 4 Bắc Minh).', fn:()=>{try{const s=seaD();if(s){if(!s.phs)s.phs={o:{fire:0,ice:0},feathers:0,kills:0,mobs:0};s.phs.feathers=(s.phs.feathers|0)+1;ascStore();if(window.__PHS&&window.__PHS.syncFromStore)window.__PHS.syncFromStore()}}catch(e){}return '🪶 +1 Lông Vũ Phượng Hoàng!'}},
- {id:'bm_o', ico:'🌊',n:'Gói 4 Lễ Vật Bắc Minh',   cost:12, desc:'Nhận +1 mỗi loại trong 4 Lễ Vật Tinh Anh Bắc Minh (đủ 4 lễ vật cúng tế triệu hồi Bắc Minh Côn Bằng).', fn:()=>{try{const s=seaD();if(s){if(!s.bm)s.bm={};if(!s.bm.o)s.bm.o={m1:0,m2:0,m3:0,m4:0};for(const k of ['m1','m2','m3','m4'])s.bm.o[k]=(s.bm.o[k]|0)+1;ascStore()}}catch(e){}return '🌊 +1 mỗi loại trong 4 Lễ Vật Tinh Anh Bắc Minh!'}},
- {id:'dmat', ico:'🩸',n:'Gói Tiến Hóa Rồng ×15',   cost:6,  desc:'Nhận +15 Long Huyết và +15 Long Cốt (tiến hóa Rồng & Luyện Hóa Long Lực).', fn:()=>{giveDragonMat(15,15);return '🩸 +15 Long Huyết & 🦴 +15 Long Cốt!'}},
+ {id:'prl',  ico:'🔮',n:'Hộp Long Châu ×2',        cost:5,  desc:'Nhận ngay 2 viên Long Châu theo Đại Cảnh Giới hiện tại (buff EXP tới ×2.0 & tiến hóa Rồng).', fn:()=>{const pi=giveRealmPearl(2);if(pi<0)return '';return '🔮 +2 Long Châu '+LT_N[pi]+'!'}},
+ {id:'pr4',  ico:'✨',n:'Long Châu Tiên Phẩm ×1',  cost:10, desc:'Long Châu phẩm cao nhất (buff EXP ×2.0, mở cổng Phượng Hoàng Sơn & triệu hồi Bắc Minh Côn Bằng).', fn:()=>{if(!givePearlIdx(4,1))return '';return '✨ +1 Long Châu Tiên Phẩm!'}},
+ {id:'phs_o',ico:'🔥',n:'Gói Lễ Vật Phượng Hoàng', cost:8,  desc:'Nhận ngay +1 🔥 Hỏa Phượng Chân Vũ & +1 ❄️ Băng Phượng Hàn Tinh (đủ 1 lượt triệu hồi Boss Phượng Hoàng Lv.5500).', fn:()=>{if(typeof seaD!=='function')return '';const s=seaD();if(!s)return '';if(!s.phs)s.phs={o:{fire:0,ice:0},feathers:0,kills:0,mobs:0};if(!s.phs.o)s.phs.o={fire:0,ice:0};s.phs.o.fire=(s.phs.o.fire|0)+1;s.phs.o.ice=(s.phs.o.ice|0)+1;ascStore();if(window.__PHS&&window.__PHS.syncFromStore)window.__PHS.syncFromStore();return '🔥❄️ +1 Hỏa Phượng Chân Vũ & +1 Băng Phượng Hàn Tinh!'}},
+ {id:'phs_f',ico:'<canvas class="phf-ico" width="28" height="28" style="width:36px;height:36px"></canvas>',n:'Lông Vũ Phượng Hoàng ×1', cost:6,  desc:'Nguyên liệu triệu hồi Boss Thế Giới Bắc Minh Côn Bằng (cần 3 lông vũ tại Khu 4 Bắc Minh).', fn:()=>{if(typeof seaD!=='function')return '';const s=seaD();if(!s)return '';if(!s.phs)s.phs={o:{fire:0,ice:0},feathers:0,kills:0,mobs:0};s.phs.feathers=(s.phs.feathers|0)+1;ascStore();if(window.__PHS&&window.__PHS.syncFromStore)window.__PHS.syncFromStore();return '🪶 +1 Lông Vũ Phượng Hoàng!'}},
+ {id:'bm_o', ico:'🌊',n:'Gói 4 Lễ Vật Bắc Minh',   cost:12, desc:'Nhận +1 mỗi loại trong 4 Lễ Vật Tinh Anh Bắc Minh (đủ 4 lễ vật cúng tế triệu hồi Bắc Minh Côn Bằng).', fn:()=>{if(typeof seaD!=='function')return '';const s=seaD();if(!s)return '';if(!s.bm)s.bm={};if(!s.bm.o)s.bm.o={m1:0,m2:0,m3:0,m4:0};for(const k of ['m1','m2','m3','m4'])s.bm.o[k]=(s.bm.o[k]|0)+1;ascStore();if(window.__BMN&&window.__BMN.syncFromStore)window.__BMN.syncFromStore();return '🌊 +1 mỗi loại trong 4 Lễ Vật Tinh Anh Bắc Minh!'}},
+ {id:'dmat', ico:'🩸',n:'Gói Tiến Hóa Rồng ×15',   cost:6,  desc:'Nhận +15 Long Huyết và +15 Long Cốt (tiến hóa Rồng & Luyện Hóa Long Lực).', fn:()=>{if(!giveDragonMat(15,15))return '';return '🩸 +15 Long Huyết & 🦴 +15 Long Cốt!'}},
  {id:'ts',   ico:'⏳',n:'Đá Thời Gian ×1',         cost:18, desc:'Thức tỉnh tướng (hào quang 7 sắc, -2s hồi chiêu, Tuyệt Kỹ tối thượng), kích hoạt buff Thời Không 15p, xóa toàn bộ hồi chiêu hoặc quy đổi Kho Báu!', fn:()=>{tsStones++;return '⏳ +1 Đá Thời Gian! Mở 🎒 Túi Đồ để dùng.'}},
  {id:'tk5',  ico:'🎫',n:'Gói 5 Vé Tiên Giới',      cost:8,  desc:'Tiết kiệm 20% so với đổi lẻ (2 Gem/vé)! Dùng quay Vòng Quay Tiên Giới (bảo hiểm Jackpot 20/20).', fn:()=>{celTk+=5;return '🎫 +5 Vé Tiên Giới!'}},
  {id:'cd',   ico:'🔄',n:'Lệnh Hồi Chiêu Tức Thì',  cost:3,  desc:'Xóa ngay thời gian chờ của Chúc Phúc Tổ Long, Rút Lì Xì miễn phí & Bảo Thuật.', fn:()=>{if(window.__TL){window.__TL.cd=0;try{window.tlSave()}catch(e){}}if(typeof BT!=='undefined'){BT.cd=0;BT.scd=[0,0,0]}lxCd=0;return '🔄 Đã xóa sạch hồi chiêu Tổ Long, Lì Xì & Bảo Thuật!'}},
  {id:'ang',  ico:'🪽',n:'Tinh Hoa Thiên Thần ×30', cost:5,  desc:'Nhận ngay +30 Vật Chất Thiên Thần để sớm đổi Cánh Thiên Thần bay lượn.', fn:()=>{angMat+=30;return '🪽 +30 Vật Chất Thiên Thần ('+angMat+'/120)!'}},
- {id:'hv_art',ico:'🛡️',n:'Huyền Vũ Bảo Thuật',     cost:30, desc:'Thần Phẩm • Biến hình Huyền Vũ (30s • hồi 45s), tạo khiên giáp hấp thụ & phản đòn. Sát thương theo cột Bảo thuật.', fn:()=>{if(typeof btOwnArt==='function'&&btOwnArt('huyenvu')){gems+=30;return '🛡️ Bạn đã sở hữu Huyền Vũ Bảo Thuật (đã hoàn 30 Gem)!'};if(typeof btGrantArt==='function')btGrantArt('huyenvu',false);return '🛡️ Đã mở khóa Huyền Vũ Bảo Thuật! Vào Túi đồ để trang bị!'}},
- {id:'ld_art',ico:'⚡',n:'Lôi Đế Bảo Thuật',       cost:35, desc:'Thần Phẩm • Hóa thân Lôi Đế Pháp Tướng (30s • hồi 45s), +30% tốc chạy & +15% Xuyên giáp, gọi Thiên Lôi diện rộng.', fn:()=>{if(typeof btOwnArt==='function'&&btOwnArt('loide')){gems+=35;return '⚡ Bạn đã sở hữu Lôi Đế Bảo Thuật (đã hoàn 35 Gem)!'};if(typeof btGrantArt==='function')btGrantArt('loide',false);return '⚡ Đã mở khóa Lôi Đế Bảo Thuật! Vào Túi đồ để trang bị!'}},
+ {id:'hv_art',ico:'🛡️',n:'Huyền Vũ Bảo Thuật',     cost:30, desc:'Thần Phẩm • Biến hình Huyền Vũ (30s • hồi 45s), tạo khiên giáp hấp thụ & phản đòn. Sát thương theo cột Bảo thuật.', fn:()=>{if(typeof btOwnArt==='function'&&btOwnArt('huyenvu')){gems+=30;return '🛡️ Bạn đã sở hữu Huyền Vũ Bảo Thuật (đã hoàn 30 Gem)!'};if(typeof btGrantArt!=='function')return '';btGrantArt('huyenvu',false);if(typeof btOwnArt==='function'&&!btOwnArt('huyenvu'))return '';return '🛡️ Đã mở khóa Huyền Vũ Bảo Thuật! Vào Túi đồ → 📜 Bảo Thuật để trang bị!'}},
+ {id:'ld_art',ico:'⚡',n:'Lôi Đế Bảo Thuật',       cost:35, desc:'Thần Phẩm • Hóa thân Lôi Đế Pháp Tướng (30s • hồi 45s), +30% tốc chạy & +15% Xuyên giáp, gọi Thiên Lôi diện rộng.', fn:()=>{if(typeof btOwnArt==='function'&&btOwnArt('loide')){gems+=35;return '⚡ Bạn đã sở hữu Lôi Đế Bảo Thuật (đã hoàn 35 Gem)!'};if(typeof btGrantArt!=='function')return '';btGrantArt('loide',false);if(typeof btOwnArt==='function'&&!btOwnArt('loide'))return '';return '⚡ Đã mở khóa Lôi Đế Bảo Thuật! Vào Túi đồ → 📜 Bảo Thuật để trang bị!'}},
  {id:'sp30', ico:'🎡',n:'Túi 30 Lượt Quay Cáo',    cost:3,  desc:'Nhận +30 lượt Quay Cáo (săn Cáo 9 Đuôi, Kiếm Vàng, Vé Tiên Giới & Linh Thạch).', fn:()=>{spins+=30;return '🎡 +30 Lượt Quay Cáo!'}},
  {id:'pillpk',ico:'🧪',n:'Hộp Đan & Bùa Tiên Phẩm ×3',cost:7, desc:'Mở nhận ngay 3 viên Đan Dược / Bùa Chú / Hương Buff phẩm Tiên ngẫu nhiên (cất vào Túi đồ, giao dịch được).', fn:()=>{const got=[];for(let k=0;k<3;k++){const d=PILL_DEFS[Math.floor(Math.random()*PILL_DEFS.length)];pillAdd(d.id,4,1,true);got.push(d.ico+d.n)}return '🧪 Nhận 3 Tiên Phẩm: '+got.join(', ')}},
  {id:'tt1',  ico:'✧', n:'Tiên Thạch Hạ Phẩm ×20',  cost:8,  desc:'Nhận +20 Tiên Thạch Hạ phẩm (1 viên = 10 LT Tiên = 1 tỷ EXP, dùng mua Đan Tiên phẩm ở Đan Các).', fn:()=>{ttAdd(0,20);return '✧ +20 Tiên Thạch Hạ Phẩm!'}},
@@ -4629,8 +4629,20 @@ const GEM_SHOP=[
 function buyGemShop(id){
  const it=GEM_SHOP.find(x=>x.id===id);if(!it)return;
  if(gems<it.cost){toast('Không đủ Đá Quý! Cần '+it.cost+' 💎 Gem');return}
- gems-=it.cost;const msg=it.fn();
- save();refreshHud();renderGemShop();toast(msg);
+ const beforeGems=gems;
+ gems-=it.cost;
+ let msg='';
+ try{
+  msg=it.fn();
+  if(!msg)throw new Error('grant_failed');
+ }catch(e){
+  gems=beforeGems;
+  refreshHud();renderGemShop();
+  toast('⚠️ Mua vật phẩm thất bại — đã hoàn lại '+it.cost+' 💎 Gem!');
+  if(window.Report)window.Report.log('buyGemShop:'+id,e);
+  return;
+ }
+ save(true);refreshHud();renderGemShop();toast(msg);
 }
 function claimHunt(id){
  const m=HUNT_MS.find(x=>x.id===id);if(!m||evtClaims[id]||m.cur()<m.req)return;
@@ -4653,7 +4665,7 @@ function renderGemShop(){
  const bExp=gemBuff.exp>now?'⚡ +50% EXP: '+fT(gemBuff.exp-now):'';
  const bDmg=gemBuff.dmg>now?'🔥 +15% ST PvE: '+fT(gemBuff.dmg-now):'';
  const bRow=(bExp||bDmg)?`<div class="crow" style="gap:6px">${bExp?`<span class="gbTag">${bExp}</span>`:''}${bDmg?`<span class="gbTag dmg">${bDmg}</span>`:''}</div>`:'';
- const cards=GEM_SHOP.map(it=>`<div class="gItem"><div class="gItemTop"><div class="gIco">${it.ico}</div><div style="flex:1;min-width:0"><b style="color:#fde68a;font-size:13px">${it.n}</b><div style="font-size:11.5px;color:#cbd5e1;line-height:1.4;margin-top:2px">${it.desc}</div></div></div><div class="gFoot"><span style="color:#ff8ad0;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;gap:3px">${gemIco(14)} ${it.cost} Gem</span>${(()=>{const _ow=it.id==='hv_art'&&typeof btOwnArt==='function'&&btOwnArt('huyenvu');return `<button onclick="buyGemShop('${it.id}')" ${(_ow||gems<it.cost)?'disabled':''} style="min-width:0;padding:6px 12px;font-size:12px;border-color:${_ow?'#64748b':'#ff8ad0'}">${_ow?'Đã có':'Mua'}</button>`})()}</div></div>`).join('');
+ const cards=GEM_SHOP.map(it=>`<div class="gItem"><div class="gItemTop"><div class="gIco">${it.ico}</div><div style="flex:1;min-width:0"><b style="color:#fde68a;font-size:13px">${it.n}</b><div style="font-size:11.5px;color:#cbd5e1;line-height:1.4;margin-top:2px">${it.desc}</div></div></div><div class="gFoot"><span style="color:#ff8ad0;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;gap:3px">${gemIco(14)} ${it.cost} Gem</span>${(()=>{const _ow=(it.id==='hv_art'&&typeof btOwnArt==='function'&&btOwnArt('huyenvu'))||(it.id==='ld_art'&&typeof btOwnArt==='function'&&btOwnArt('loide'))||(it.id==='tn_hero'&&kho[6]>0)||(it.id==='um_wing'&&umWingOwn);return `<button onclick="buyGemShop('${it.id}')" ${(_ow||gems<it.cost)?'disabled':''} style="min-width:0;padding:6px 12px;font-size:12px;border-color:${_ow?'#64748b':'#ff8ad0'}">${_ow?'Đã có':'Mua'}</button>`})()}</div></div>`).join('');
  $('train').innerHTML=evtTabs()+`<h2 style="color:#ff8ad0;margin:0">💎 TIỆM ĐÁ QUÝ</h2>
  <div style="color:#ff8ad0;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:5px">${gemIco(16)} Hiện có: ${gems} Đá Quý • <small style="color:#c4c9dc;font-weight:600">Kiếm thêm từ Thành Tựu, Điểm Danh, Lì Xì &amp; Săn Boss</small></div>${bRow}
  <div class="gemCard">${cards}</div><div class="crow"><button onclick="openDragonCraft()" style="border-color:#fb7185;color:#fecdd3">🩸 Luyện Hóa Long Huyết &amp; Cốt</button><button onclick="closePanel()">Đóng</button></div>`;
@@ -4680,9 +4692,9 @@ const DAILY7=[
  {d:6,l:'💎 +4 Gem • 🎫 +6 Vé Tiên Giới • 🦴 Long Cốt/Huyết ×8',fn:()=>{gems+=4;celTk+=6;giveDragonMat(8,8)}},
  {d:7,l:'👑 +8 Gem • +20 ✧ Tiên Thạch Hạ • +10 Vé • +2 Đan Tiên',fn:()=>{gems+=8;celTk+=10;if(typeof ttAdd==='function')ttAdd(0,20);pillAdd('dmg_pill',4,1,true);pillAdd('exp_pill',4,1,true)}}
 ];
-function givePearlIdx(idx,q){const TL=window.__TL;if(TL&&Array.isArray(TL.pr)){TL.pr[idx]=(TL.pr[idx]||0)+q;try{if(typeof tlSave==='function')tlSave()}catch(e){}}}
-function giveRealmPearl(q){const k=realmK(),pi=Math.min(4,Math.floor(k*5/LT_RLM.length));givePearlIdx(pi,q);return pi}
-function giveDragonMat(b,bo){const E=window.__ED;if(E){E.blood=(E.blood||0)+b;E.bone=(E.bone||0)+bo;try{if(typeof window.__edSave==='function')window.__edSave()}catch(e){}}}
+function givePearlIdx(idx,q){const TL=window.__TL;if(TL&&Array.isArray(TL.pr)){TL.pr[idx]=(TL.pr[idx]||0)+q;try{if(typeof window.tlSave==='function')window.tlSave()}catch(e){}return true}return false}
+function giveRealmPearl(q){const k=realmK(),pi=Math.min(4,Math.floor(k*5/LT_RLM.length));return givePearlIdx(pi,q)?pi:-1}
+function giveDragonMat(b,bo){const E=window.__ED;if(E){E.blood=(E.blood||0)+b;E.bone=(E.bone||0)+bo;try{if(typeof window.__edSave==='function')window.__edSave()}catch(e){}return true}return false}
 function claimDaily7(){
  syncDaily();const k=todayKey();if(dailySt.last===k)return;
  const idx=dailySt.streak%7;DAILY7[idx].fn();dailySt.last=k;dailySt.streak++;
@@ -8026,9 +8038,10 @@ function akzMates(){let best=null,bd=1e9;for(const id in NET.peers){const p=NET.
 const ASC_LV=10000,NLC={x:1200,y:900},NLS={x:1200,y:1470},NLG={x:1200,y:1030};
 let ASC={done:false},ascNpc=null;
 const ascKey=()=>SAVEKEY+':asc',ascLvNow=()=>xtLvNow();
-function ascLoad(){try{const d=JSON.parse(localStorage.getItem(ascKey()));ASC=d&&d.done?d:{done:false}}catch(e){ASC={done:false}}}
+function ascLoad(){try{const d=JSON.parse(localStorage.getItem(ascKey()));ASC=(d&&typeof d==='object')?Object.assign({done:false},d,{done:!!d.done}):{done:false}}catch(e){ASC={done:false}}}
 function ascStore(){try{localStorage.setItem(ascKey(),JSON.stringify(ASC))}catch(e){}}
 {const _lsA=loadSave;loadSave=function(){const r=_lsA.apply(this,arguments);ascLoad();return r}}
+{const _svA=save;save=function(){const r=_svA.apply(this,arguments);try{ascStore()}catch(e){}return r}}
 (function(){const st=document.createElement('style');st.textContent='#avLv.ascLv{padding:1px 9px!important;border-radius:10px;border:1.5px solid #ffd36a;background:linear-gradient(180deg,#43308f,#1a1040);color:#fff!important;font-weight:800;text-shadow:0 0 5px #ffd36a;box-shadow:0 0 9px #ffd36acc,inset 0 0 6px #9fe8ff99}#avLv.ascLv:before{content:"✦ ";color:#ffd36a}#avLv.ascLv:after{content:" ✦";color:#ffd36a}';document.head.appendChild(st)})();
 {const _rhA=refreshHud;refreshHud=function(){_rhA();const e=$('avLv');if(e)e.classList.toggle('ascLv',!!ASC.done)}}
 const ascNpcShow=()=>cur==='village'&&!ASC.done&&ascLvNow()>=ASC_LV;
@@ -8173,7 +8186,7 @@ function ascCinema(){if(state==='cinema')return;state='cinema';joyV={x:0,y:0};tr
  raf=requestAnimationFrame(frame)}
 function ascEnterNew(first){stash=npcs;npcs=[];cur='newland';W.x=NLS.x;W.y=NLS.y;W.dir='up';P.hspin=null;try{if(P.hdr)hlkFinish(true)}catch(e){}try{if(typeof tlkAbort==='function')tlkAbort()}catch(e){}P.dead=0;P.inv=Math.max(P.inv,120);fade=40;coins=[];floats=[];waves=[];drops=[];smashes=[];actKey='';$('actBtn').style.display='none';
  refreshHud()}
-function ascDo(){ASC={done:true,w:'newland',at:Date.now(),old:{pts:JSON.parse(JSON.stringify(pts)),points:points,lvl:lvl,xp:xpCur}};ascStore();for(const k in pts)pts[k]=0;points=0;lvl=1;xpCur=0;P.maxHp=1000;P.hp=1000;
+function ascDo(){const _prevSea=(ASC&&ASC.sea)?ASC.sea:null;ASC={done:true,w:'newland',at:Date.now(),old:{pts:JSON.parse(JSON.stringify(pts)),points:points,lvl:lvl,xp:xpCur}};if(_prevSea)ASC.sea=_prevSea;ascStore();for(const k in pts)pts[k]=0;points=0;lvl=1;xpCur=0;P.maxHp=1000;P.hp=1000;
  try{maxLv=Math.max(maxLv,ASC_LV)}catch(e){}save();ascEnterNew(true)}
 /* ---------- khoá thế giới cũ, cô lập mạng ---------- */
 {const _cmA=changeMap;changeMap=function(n,f){const _edOk=(typeof window.isEdMap==='function'&&window.isEdMap(n))||((typeof window.isBmMap==='function'&&window.isBmMap(n))||(typeof window.isPhsMap==='function'&&window.isPhsMap(n)));if(ASC.done&&!ADM.old&&!_edOk&&n!=='arena'&&!(n==='vuitown'&&f==='arena')&&n!==ASC_MAP())return;_cmA(n,f)}}
