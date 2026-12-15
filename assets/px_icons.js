@@ -741,8 +741,15 @@
     }
   }
 
+  let _pxList = [], _pxDirty = true;
+  function refreshPxList() {
+    if (!_pxDirty || typeof document.querySelectorAll !== 'function') return;
+    _pxDirty = false;
+    _pxList = Array.from(document.querySelectorAll('canvas[data-px-anim]'));
+  }
+
   function isInViewport(cv) {
-    if (!cv || !cv.getBoundingClientRect) return false;
+    if (!cv || !cv.isConnected || cv.offsetParent === null || !cv.getBoundingClientRect) return false;
     const r = cv.getBoundingClientRect();
     if (r.width <= 0 || r.height <= 0) return false;
     const vw = typeof innerWidth === 'number' ? innerWidth : 1920;
@@ -751,33 +758,28 @@
   }
 
   function paintVisible(tm) {
-    if (typeof document.querySelectorAll !== 'function') return;
-    if (typeof document !== 'undefined' && document.hidden) return;
-    const list = document.querySelectorAll('canvas[data-px-anim]');
+    if (typeof document === 'undefined' || document.hidden) return;
+    refreshPxList();
+    if (!_pxList.length) return;
     const now = tm || (typeof performance !== 'undefined' ? performance.now() : Date.now());
     let painted = 0;
-    for (let i = 0; i < list.length; i++) {
-      const cv = list[i];
+    for (let i = 0; i < _pxList.length; i++) {
+      const cv = _pxList[i];
       if (!isInViewport(cv)) continue;
       paintAnimCanvas(cv, now);
-      if (++painted >= 40) break;
+      if (++painted >= 36) break;
     }
   }
 
-  if (typeof requestAnimationFrame === 'function') {
-    let lastTick = 0;
-    function animLoop(tm) {
-      if (!document.hidden && tm - lastTick >= 100) {
-        lastTick = tm;
-        paintVisible(tm);
-      }
-      requestAnimationFrame(animLoop);
-    }
-    requestAnimationFrame(animLoop);
+  if (typeof setInterval === 'function' && typeof document !== 'undefined') {
+    setInterval(() => {
+      if (!document.hidden) paintVisible();
+    }, 140);
   }
 
   if (typeof MutationObserver === 'function') {
     const paintFresh = () => {
+      _pxDirty = true;
       if (typeof document.querySelectorAll !== 'function') return;
       const list = document.querySelectorAll('canvas[data-px-anim]:not([data-px-init])');
       if (!list.length) return;
@@ -786,7 +788,7 @@
       for (let i = 0; i < list.length; i++) {
         const cv = list[i];
         cv.dataset.pxInit = '1';
-        if (painted < 32 && isInViewport(cv)) {
+        if (painted < 24 && isInViewport(cv)) {
           paintAnimCanvas(cv, now);
           painted++;
         }

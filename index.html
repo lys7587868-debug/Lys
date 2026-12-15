@@ -67,10 +67,10 @@ html,body{width:100%;height:100%;overflow:hidden;margin:0;padding:0;background:#
 #bottom .controls{gap:10px!important;align-items:flex-end!important}
 #bottom .controls .ib{width:58px;height:58px;min-width:58px!important;max-width:58px;flex:none!important;padding:0!important;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid #d9b873;background:radial-gradient(circle at 35% 28%,#52659f,#1b2543 72%);box-shadow:0 4px 0 #080d1b,0 0 14px #000a;color:#fff;font-size:9px;font-weight:800;line-height:1;position:relative}
 #bottom .controls .ib:active{transform:translateY(3px);box-shadow:0 1px 0 #080d1b}
-.ib svg,.ib img.px-ico{width:26px!important;height:26px!important;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #000a)}
+.ib svg,.ib .px-ico{width:26px!important;height:26px!important;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #000a)}
 .ib span{font-size:9px;letter-spacing:.2px;text-shadow:0 1px 2px #000}
 #bottom .controls .ib.big{width:72px;height:72px;min-width:72px!important;max-width:72px;border-color:#ffe08a;background:radial-gradient(circle at 35% 28%,#8a6bd0,#38285f 72%);animation:ibglow 1.6s infinite}
-#bottom .controls .ib.big svg,#bottom .controls .ib.big img.px-ico{width:32px!important;height:32px!important}
+#bottom .controls .ib.big svg,#bottom .controls .ib.big .px-ico{width:32px!important;height:32px!important}
 #bottom .controls .ib.t1{border-color:#7be0a0}
 #bottom .controls .ib.t2{border-color:#ffd966}
 #bottom .controls .ib.t3{border-color:#8fc6ff}
@@ -98,7 +98,7 @@ html,body{width:100%;height:100%;overflow:hidden;margin:0;padding:0;background:#
 .pb .cdv{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(0,0,0,.72) var(--cd,0%),transparent 0);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
 #menuTop{position:absolute;left:300px;top:10px;z-index:8;gap:8px}
 #menuTop .ib{width:42px;height:42px;min-width:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #d9b873;background:radial-gradient(circle at 35% 28%,#52659f,#1b2543 72%);color:#fff;box-shadow:0 3px 0 #080d1b}
-#menuTop .ib svg,#menuTop .ib img.px-ico{width:22px!important;height:22px!important}#menuTop .ib span{display:none}
+#menuTop .ib svg,#menuTop .ib .px-ico{width:24px!important;height:24px!important;margin:0}#menuTop .ib span{display:none}
 #menuTop .ib.t1{border-color:#7be0a0}#menuTop .ib.t2{border-color:#ffd966}#menuTop .ib.t3{border-color:#8fc6ff}
 #actBtn{position:absolute;right:338px;bottom:22px;z-index:8;width:72px;height:72px;min-width:0;padding:0;border-radius:50%;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid #ffe08a;background:radial-gradient(circle at 35% 28%,#8a6bd0,#38285f 72%);color:#fff;font-weight:800;box-shadow:0 4px 0 #080d1b,0 0 14px #000a;animation:ibglow 1.6s infinite}
 #actBtn svg{width:30px;height:30px}#actBtn span{font-size:9px}
@@ -189,8 +189,8 @@ input:focus{outline:none;border-color:#f5dfaa!important;box-shadow:0 0 0 2px rgb
 /* ===== HUD gọn: nhỏ hơn, không che tầm nhìn bản đồ ===== */
 html #profile{transform:scale(.7);transform-origin:0 0;left:6px!important;top:5px!important}
 html #menuTop{gap:4px!important}
-html #menuTop .ib{width:30px!important;height:30px!important}
-html #menuTop .ib svg,html #menuTop .ib img.px-ico{width:18px!important;height:18px!important}
+html #menuTop .ib{width:32px!important;height:32px!important;padding:0!important;justify-content:center!important;align-items:center!important}
+html #menuTop .ib svg,html #menuTop .ib .px-ico{width:22px!important;height:22px!important}
 html #tlHud{transform:scale(.72);transform-origin:0 0}
 html #pad{transform:scale(.82);transform-origin:100% 100%}
 html #joy{left:12px!important;bottom:12px!important;width:92px!important;height:92px!important}
@@ -205,7 +205,7 @@ html .ed-sk .ed-nm{font-size:8px!important;margin-top:1px!important}
 html .ed-sk .ed-cd{font-size:12px!important}
 @media(orientation:landscape){
   html #actBtn{width:54px!important;height:54px!important;right:286px!important;bottom:14px!important}
-  html #actBtn svg,html #actBtn img.px-ico{width:24px!important;height:24px!important}
+  html #actBtn svg,html #actBtn .px-ico{width:24px!important;height:24px!important}
   html #hlBtn{left:108px!important;bottom:12px!important;width:50px!important;height:50px!important}
   html #qpBtn{left:108px!important;bottom:68px!important;width:50px!important;height:50px!important}
 }
@@ -1305,7 +1305,7 @@ const IC={
   cup:'<svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 14v4M8 21h8M9 18h6"/></svg>',
  flame:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c.8 4.2 6 6.2 6 12a6 6 0 01-12 0c0-3 1.8-4.4 3-6.5.9 1.8 1.7 2.2 3-5.5z"/></svg>'};
 const ACTM={bfFish:['fish','Câu biển'],bfCancel:['fish','Thu cần'],rodShop:['gem','Bán cần'],bfNoRod:['fish','Cần câu'],fish:['fish','Câu cá'],wait:['fish','Thu cần'],reel:['fish','GIẬT!'],smash:['hammer','Đập băng'],tree:['fist','Đánh cây'],weapon:['sword','Vũ khí'],armor:['shield','Giáp'],charm:['gem','Linh phù'],general:['flag','Chợ tướng'],pill:['gem','Đan Các'],luck:['gem','Thử vận may'],cLoto:['gift','Loto'],cStock:['flag','Chứng khoán'],cSlot:['gem','Quay 777']};
-function icoBtn(b,ic,l){if(!b)return;b.dataset.ic=ic;b.dataset.l=l;const pxOn=!window.isPxIconMode||window.isPxIconMode();const u=pxOn&&window.PX_UI67&&window.PX_UI67.uiUrl(ic);const icoHtml=u?window.PX_UI67.imgHtml(u,24,l||ic):IC[ic];b.innerHTML=icoHtml+'<span>'+l+'</span>'}
+function icoBtn(b,ic,l){if(!b)return;b.dataset.ic=ic;b.dataset.l=l;const pxOn=!window.isPxIconMode||window.isPxIconMode();const h=pxOn&&window.PX_UI67&&window.PX_UI67.uiHtml(ic,24,l||ic);b.innerHTML=(h||IC[ic])+'<span>'+l+'</span>'}
 function initIcons(){document.querySelectorAll('[data-ic]').forEach(b=>icoBtn(b,b.dataset.ic,b.dataset.l))}
 const OAok=()=>OA.img&&OA.eye&&OA.tk;
 function fixBtn(){$('fixObito').style.display='none'}
@@ -2652,7 +2652,7 @@ function bagCss(){
 .bgG{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;align-content:start;contain:layout style}
 .bgT{position:relative;border-radius:9px;overflow:hidden;background:#e9e5da;cursor:pointer;border:2px solid transparent;display:flex;flex-direction:column;aspect-ratio:.82;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;contain:layout style paint;content-visibility:auto;contain-intrinsic-size:74px 90px}
 .bgT.sel{border-color:#fff;box-shadow:0 0 0 2px #fde04788}
-.bgA{flex:1;display:flex;align-items:center;justify-content:center;font-size:32px;position:relative;line-height:1;min-height:0}
+.bgA{flex:1;display:flex;align-items:center;justify-content:center;font-size:32px;position:relative;line-height:1;min-height:0;padding-bottom:6px}
 .bgA>*{position:relative}
 .bgS{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:10px;line-height:1;color:#ffd24a;letter-spacing:-1px;text-shadow:0 1px 1px #000}
 .bgN{height:20px;flex:none;background:#e9e5da;color:#4b5563;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
@@ -3072,17 +3072,18 @@ function bagHtml(){return `<div style="color:#ffd966;font-weight:700">${ltHtml(g
 let VS=1,VW=900,VH=500,fsTried=false,VOX=0,VOY=0,VSW=900,VSH=500;
 $('game').appendChild($('bottom'));
 function fit(){
- const rawDpr=Math.max(1,window.devicePixelRatio||1);
- const vvScale=(window.visualViewport&&window.visualViewport.scale>1)?window.visualViewport.scale:1;
- const camBoost=(typeof camViewScale==='number'&&camViewScale>1.4)?1.12:1;
- const _at=typeof window._autoTier==='number'?window._autoTier:2;
- const maxDpr=gfxMode==='low'?Math.min(1.25,rawDpr):gfxMode==='med'?1.75:gfxMode==='high'?2.5:(_at<=0?Math.min(1.5,rawDpr):Math.min(2.0,rawDpr));
- const targetDpr=gfxMode==='high'?Math.min(maxDpr,Math.max(rawDpr,rawDpr*Math.min(1.12,vvScale*camBoost))):gfxMode==='low'?Math.min(maxDpr,rawDpr):Math.min(maxDpr,rawDpr*Math.min(1.08,vvScale*((gfxMode==='med'||_at>=2)?camBoost:1)));
- const d=Math.round(Math.max(1.0,Math.min(maxDpr,targetDpr))*20)/20;
  const gEl=document.getElementById('game');
  const rc=gEl?gEl.getBoundingClientRect():null;
  const w=Math.max(1,Math.round((rc&&rc.width>0)?rc.width:innerWidth));
  const h=Math.max(1,Math.round((rc&&rc.height>0)?rc.height:innerHeight));
+ const bigScreen=(w*h)>900000;
+ const rawDpr=Math.max(1,window.devicePixelRatio||1);
+ const vvScale=(window.visualViewport&&window.visualViewport.scale>1)?window.visualViewport.scale:1;
+ const camBoost=(typeof camViewScale==='number'&&camViewScale>1.4)?1.10:1;
+ const _at=typeof window._autoTier==='number'?window._autoTier:2;
+ const maxDpr=gfxMode==='low'?Math.min(1.2,rawDpr):gfxMode==='med'?(bigScreen?1.35:1.65):gfxMode==='high'?(bigScreen?2.0:2.5):(bigScreen?(_at<=0?1.15:(_at===1?1.30:1.50)):(_at<=0?1.35:1.85));
+ const targetDpr=gfxMode==='high'?Math.min(maxDpr,Math.max(rawDpr,rawDpr*Math.min(1.10,vvScale*camBoost))):gfxMode==='low'?Math.min(maxDpr,rawDpr):Math.min(maxDpr,rawDpr*Math.min(1.06,vvScale*((gfxMode==='med'||_at>=2)?camBoost:1)));
+ const d=Math.round(Math.max(1.0,Math.min(maxDpr,targetDpr))*20)/20;
  const cw=Math.round(w*d),ch=Math.round(h*d);
  if(w===VW&&h===VH&&VS===d&&c.width===cw&&c.height===ch)return;
  VW=w;VH=h;VS=d;c.style.width='100%';c.style.height='100%';c.width=cw;c.height=ch;
@@ -8658,7 +8659,7 @@ function drawVillager(v,T,elder){
 /* ---- Hồ Lô của Đại Thánh ---- */
 const HL={n:HL_MAX,next:0,btn:null};
 const hlOwn=()=>!!(ASC&&ASC.hl),hlOn=()=>hlOwn()&&!!ASC.hlOn,hlHealVal=()=>Math.max(HL_HEAL,Math.round(P.maxHp*.35));
-function hlIcon(sz){sz=sz||40;const pxOn=!window.isPxIconMode||window.isPxIconMode();if(pxOn&&window.PX_UI67){const u=window.PX_UI67.hlUrl();if(u)return window.PX_UI67.imgHtml(u,sz,'Hồ Lô')}return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64"><path d="M32 6c-4 0-6 3-6 6 0 2 1 4 2 6-8 3-12 11-12 20 0 11 8 20 16 20s16-9 16-20c0-9-4-17-12-20 1-2 2-4 2-6 0-3-2-6-6-6z" fill="#d89a2b" stroke="#6b3d0c" stroke-width="3"/><path d="M26 18c4 2 8 2 12 0" stroke="#6b3d0c" stroke-width="3" fill="none"/><ellipse cx="24" cy="38" rx="4" ry="8" fill="#ffe08a" opacity=".5"/><rect x="28" y="2" width="8" height="6" rx="2" fill="#8a4a1a" stroke="#4a2808" stroke-width="2"/></svg>`}
+function hlIcon(sz){sz=sz||36;const pxOn=!window.isPxIconMode||window.isPxIconMode();if(pxOn&&window.PX_UI67){const h=window.PX_UI67.hlHtml(sz);if(h)return h}return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64"><path d="M32 6c-4 0-6 3-6 6 0 2 1 4 2 6-8 3-12 11-12 20 0 11 8 20 16 20s16-9 16-20c0-9-4-17-12-20 1-2 2-4 2-6 0-3-2-6-6-6z" fill="#d89a2b" stroke="#6b3d0c" stroke-width="3"/><path d="M26 18c4 2 8 2 12 0" stroke="#6b3d0c" stroke-width="3" fill="none"/><ellipse cx="24" cy="38" rx="4" ry="8" fill="#ffe08a" opacity=".5"/><rect x="28" y="2" width="8" height="6" rx="2" fill="#8a4a1a" stroke="#4a2808" stroke-width="2"/></svg>`}
 function hlTick(){const now=Date.now();
  if(HL.n<HL_MAX){if(!HL.next)HL.next=now+HL_CD;while(HL.n<HL_MAX&&now>=HL.next){HL.n++;HL.next+=HL_CD}if(HL.n>=HL_MAX)HL.next=0}
  let b=HL.btn;
@@ -8666,7 +8667,7 @@ function hlTick(){const now=Date.now();
  if(!b){b=HL.btn=document.createElement('button');b.id='hlBtn';b.style.cssText='position:absolute;left:156px;bottom:18px;z-index:9;width:76px;height:76px;min-width:0;padding:0;border-radius:50%;border:2px solid #ffd36a;background:radial-gradient(circle at 35% 28%,#6b8f3a,#243818 72%);color:#fff;font:800 13px system-ui;box-shadow:0 4px 0 #080d1b,0 0 14px #000a;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation';b.onclick=e=>{e.stopPropagation();hlUse()};b.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});$('game').appendChild(b);
   const st=document.createElement('style');st.textContent='@media(orientation:portrait){#hlBtn{left:auto!important;right:20px;bottom:326px!important}}';document.head.appendChild(st)}
  b.style.display='flex';const sec=HL.n<HL_MAX?Math.max(0,Math.ceil((HL.next-now)/1000)):0,key=HL.n+'|'+sec;
- if(b.dataset.k!==key){b.dataset.k=key;b.style.opacity=HL.n>0?1:.55;b.innerHTML=hlIcon(40)+`<span>${HL.n}/${HL_MAX}${HL.n<HL_MAX?' • '+sec+'s':''}</span>`}}
+ if(b.dataset.k!==key){b.dataset.k=key;b.style.opacity=HL.n>0?1:.55;b.innerHTML=hlIcon(30)+`<span style="font-size:10px;line-height:1.1">${HL.n}/${HL_MAX}${HL.n<HL_MAX?' • '+sec+'s':''}</span>`}}
 function hlUse(){if(state!=='world'||!hlOn())return;
  if(P.dead>0)return;
  if(HL.n<=0){toast('🏺 Hồ lô cạn! Chờ '+Math.max(0,Math.ceil((HL.next-Date.now())/1000))+'s để dùng tiếp');return}
@@ -15732,12 +15733,12 @@ function updateKunDragonSegments(en, dt, t, scale) {
     en.swimAngle = (en.swimAngle || 0) + diff * Math.min(1, dt * 11);
     if (Math.abs(en.vx) > 6) en.facing = en.vx >= 0 ? 1 : -1;
   } else {
-    // Khi đứng yên: nhẹ nhàng xoay về hướng facing
+    // Khi đứng yên: nhẹ nhàng xoay về hướng facing (giữ hướng lâu hơn để không giật ngang đột ngột)
     const restAng = (en.facing || 1) >= 0 ? 0 : Math.PI;
     let diff = restAng - (en.swimAngle || 0);
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
-    en.swimAngle = (en.swimAngle || 0) + diff * Math.min(1, dt * 3.5);
+    en.swimAngle = (en.swimAngle || 0) + diff * Math.min(1, dt * 1.6);
   }
 
   const headAng = en.swimAngle || 0;
@@ -15811,12 +15812,14 @@ function updatePengFlightSegments(en, dt, t, scale) {
     let diff = restAng - (en.flightAngle || 0);
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
-    en.flightAngle = (en.flightAngle || 0) + diff * Math.min(1, dt * 4.5);
+    en.flightAngle = (en.flightAngle || 0) + diff * Math.min(1, dt * 1.8);
   }
 
-  // Độ nghiêng cánh/thân (pitch/bank) mượt theo vận tốc dọc
-  const targetTilt = Math.max(-0.34, Math.min(0.34, ((en.vy || 0) / 230) * (en.facing || 1)));
-  en.bankTilt = (en.bankTilt || 0) + (targetTilt - (en.bankTilt || 0)) * Math.min(1, dt * 10);
+  // Độ nghiêng hướng bay 360° (lên / xuống / chéo) theo flightAngle
+  const fAngP = en.flightAngle || 0;
+  const rawTiltP = Math.atan2(Math.sin(fAngP), Math.abs(Math.cos(fAngP)));
+  const targetTilt = Math.max(-1.28, Math.min(1.28, rawTiltP));
+  en.bankTilt = (en.bankTilt || 0) + (targetTilt - (en.bankTilt || 0)) * Math.min(1, dt * 12);
 
   const dir = en.facing || 1;
   const flapSpeed = spd > 30 ? 9.6 : 7.0;
@@ -19817,7 +19820,7 @@ function btCastSkill(i,pt){
 }
 const _btKpEnt={x:0,y:0,vx:0,vy:0,facing:1,form:'kun',swimAngle:0,flightAngle:0,bankTilt:0,kunSegs:null,pengSegs:null,afterimages:[],hitFlash:0,mouthOpenTimer:0,submergeTimer:0,charging:null,lastT:-1,_init:false,_prevForm:''};
 function btDrawForm(x,y,T){
-  const isP=BT.form==='peng', fl=(W.dir==='left')?-1:1, tSec=T/60, KP_SC=1.28;
+  const isP=BT.form==='peng', fl=(W.dir==='left')?-1:(W.dir==='right'?1:(_btKpEnt.facing||1)), tSec=T/60, KP_SC=1.28;
   const bmn=window.__BMN;
   if(bmn&&typeof bmn.drawKunpengEntity==='function'){
     const dt=_btKpEnt.lastT<0?1/60:Math.max(0.001,Math.min(0.05,tSec-_btKpEnt.lastT));
@@ -20294,7 +20297,8 @@ html #select{z-index:9!important}
   var o=m.offsetParent.getBoundingClientRect(),limit=o.right-6;
   ['perfMon','edBtn','ftBtn'].forEach(function(i){var e=document.getElementById(i),r=e&&e.getBoundingClientRect();
    if(r&&r.width&&r.top<o.top+46&&r.left>o.left+o.width/2)limit=Math.min(limit,r.left-6)});
-  var k=Math.max(.45,Math.min(.58,(limit-o.left-p.offsetLeft-8-m.offsetWidth)/p.offsetWidth));
+  var kCap=innerWidth>=1200?0.88:(innerWidth>=960?0.74:0.58);
+  var k=Math.max(.45,Math.min(kCap,(limit-o.left-p.offsetLeft-8-m.offsetWidth)/p.offsetWidth));
   set(p,'transform','scale('+k.toFixed(3)+')');
   var x=Math.min(p.offsetLeft+p.offsetWidth*k+8,limit-o.left-m.offsetWidth);
   set(m,'left',x+'px');set(m,'top','7px');
@@ -20307,8 +20311,8 @@ html #select{z-index:9!important}
 
 <style>
 .phf-ico{image-rendering:pixelated;display:inline-block;vertical-align:middle;border-radius:4px}
-.bgA svg,.bgA canvas.phf-ico{width:44px;height:44px;display:block}
-.bgD .bgT .bgA svg,.bgD .bgT .bgA canvas.phf-ico{width:36px;height:36px}
+.bgA svg,.bgA canvas.phf-ico,.bgA .px-ico{width:44px;height:44px;display:block}
+.bgD .bgT .bgA svg,.bgD .bgT .bgA canvas.phf-ico,.bgD .bgT .bgA .px-ico{width:36px;height:36px}
 </style>
 <script>
 /* ===== VERBATIM ANIMATED PIXEL ART: LÔNG VŨ BĂNG HỎA PHƯỢNG HOÀNG ===== */
@@ -20492,8 +20496,8 @@ html #select{z-index:9!important}
     sz=sz||42;
     if((!window.isPxIconMode||window.isPxIconMode())&&window.PX_UI67){
       const nm=(it&&it.n)||'';
-      const u=window.PX_UI67.itemUrl(nm)||window.PX_UI67.itemUrl(it&&it.s==='def'?'Giáp Hộ Thân':(it&&it.s==='rage'?'Hộ Phù':'Thiết Kiếm'));
-      if(u)return window.PX_UI67.imgHtml(u,sz,nm||'item');
+      const h=window.PX_UI67.itemHtml(nm,sz,nm||'item')||window.PX_UI67.itemHtml(it&&it.s==='def'?'Giáp Hộ Thân':(it&&it.s==='rage'?'Hộ Phù':'Thiết Kiếm'),sz,nm||'item');
+      if(h)return h;
     }
     if(!it)return W(WP_SVG['Thiết Kiếm'](),sz);
     if(WP_SVG[it.n])return W(WP_SVG[it.n](),sz);
@@ -25917,15 +25921,25 @@ const PXD_MODEL = (() => {
     if (id === 'chanlong') {
       const S = 1.48, st = 5, hover = 12 + st * 1.5, sd = 4.6;
       const mvSpd = Math.hypot(opts.vx || 0, opts.vy || 0);
-      const lookAng = mvSpd > 0.6 ? Math.atan2(opts.vy, opts.vx) : (opts.aim !== undefined ? opts.aim : 0);
+      let lookAng;
+      if (mvSpd > 0.35) {
+        lookAng = Math.atan2(opts.vy || 0, opts.vx || 0);
+        worldEnt._lastMoveAng = lookAng;
+        worldEnt._idleKeepT = 22;
+      } else if ((worldEnt._idleKeepT || 0) > 0 && worldEnt._lastMoveAng !== undefined) {
+        worldEnt._idleKeepT--;
+        lookAng = worldEnt._lastMoveAng;
+      } else {
+        lookAng = opts.aim !== undefined ? opts.aim : 0;
+      }
       const da = Math.atan2(Math.sin(lookAng - worldEnt.angle), Math.cos(lookAng - worldEnt.angle));
-      worldEnt.angle += da * 0.38;
+      worldEnt.angle += da * (mvSpd > 0.35 ? 0.38 : 0.14);
       const dir = Math.abs(Math.cos(lookAng)) > 0.10 ? (Math.cos(lookAng) >= 0 ? 1 : -1) : (worldEnt.facing || 1);
       const tx = wx / S, ty = wy / S + hover;
       moveChain(worldEnt, tx, ty, dir, sd, tSec);
 
       const rawTilt = Math.atan2(Math.sin(worldEnt.angle), Math.abs(Math.cos(worldEnt.angle))) * dir;
-      const tgtTilt = Math.max(-1.15, Math.min(1.15, rawTilt)) + Math.sin(tSec * 5.2) * 0.045 * dir;
+      const tgtTilt = Math.max(-1.42, Math.min(1.42, rawTilt)) + Math.sin(tSec * 5.2) * 0.045 * dir;
       worldEnt.headTilt += (tgtTilt - worldEnt.headTilt) * 0.36;
       worldEnt.mouthOpenTimer = opts.mouthOpen || 0;
       worldEnt.dashTimer = opts.dashT || 0;
@@ -25963,7 +25977,16 @@ const PXD_MODEL = (() => {
     dctx.setTransform(1, 0, 0, 1, 0, 0);
     dctx.clearRect(0, 0, dcv.width, dcv.height);
     dctx.save();
-    const leanRot = (id === 'huyenvu' || id === 'loide') ? 0 : Math.max(-0.24, Math.min(0.24, (opts.vx || 0) * 0.018 + (opts.vy || 0) * 0.012 * dir));
+    const mvSpd2 = Math.hypot(opts.vx || 0, opts.vy || 0);
+    let tgtPitch = 0;
+    if (mvSpd2 > 0.35) {
+      const mAng = Math.atan2(opts.vy || 0, opts.vx || 0);
+      const rawP = Math.atan2(Math.sin(mAng), Math.abs(Math.cos(mAng)));
+      const maxP = (id === 'huyenvu' || id === 'loide') ? 1.18 : 1.25;
+      tgtPitch = Math.max(-maxP, Math.min(maxP, rawP)) * (dir >= 0 ? 1 : -1);
+    }
+    worldEnt._artPitch = (worldEnt._artPitch || 0) + (tgtPitch - (worldEnt._artPitch || 0)) * (mvSpd2 > 0.35 ? 0.24 : 0.12);
+    const leanRot = worldEnt._artPitch;
     dctx.translate(240, 160);
     if (leanRot) dctx.rotate(leanRot);
     dctx.translate(-rx, -ry);
@@ -29316,6 +29339,20 @@ html #chat{
     bottom:calc(242px * var(--ui-s,1) + 14px)!important;
   }
 }
+@media (min-width:1024px) and (min-height:560px){
+  html #menuTop{gap:7px!important}
+  html #menuTop .ib{width:40px!important;height:40px!important}
+  html #menuTop .ib svg,html #menuTop .ib .px-ico{width:28px!important;height:28px!important}
+  html #ftBtn,html #edBtn,html #edRideBtn,html #swModeBtn{width:42px!important;height:42px!important}
+  html #ftBtn,html #edRideBtn{right:10px!important}
+  html #edBtn,html #swModeBtn{right:58px!important}
+  html #ftBtn,html #edBtn{top:40px!important}
+  html #edRideBtn,html #swModeBtn{top:88px!important}
+  html #ftBtn canvas,html #ftBtn img{width:34px!important;height:34px!important}
+  html #hlBtn,html #qpBtn{width:56px!important;height:56px!important}
+  html #qpBtn{bottom:calc(clamp(36px,7.5vh,68px) + 64px * var(--ui-s,1))!important}
+  html #hlBtn .px-ico,html #qpBtn .px-ico{width:34px!important;height:34px!important}
+}
 /* Clean multi-line weapon description inside Bag detail bar */
 .bgD .bgDi .d .wpMeta{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 4px}
 .bgD .bgDi .d .wpTag{font-size:10.5px;padding:1px 7px;border-radius:6px;background:rgba(30,41,78,.9);border:1px solid rgba(148,163,184,.35);color:#e2e8f0;font-weight:600}
@@ -30577,7 +30614,7 @@ window.showZoneBanner=showZoneBanner;
     if(!force&&_lastDim===dimK)return;
     _lastDim=dimK;
     const land=vw>vh;
-    const rawU=land?Math.max(0.56,Math.min(1.0,Math.min(vw/960,vh/520))):Math.max(0.58,Math.min(0.95,Math.min(vw/430,vh/760)));
+    const rawU=land?(vw>=1100&&vh>=620?Math.max(0.75,Math.min(1.15,Math.min(vw/1040,vh/600))):Math.max(0.56,Math.min(1.0,Math.min(vw/960,vh/520)))):Math.max(0.58,Math.min(0.95,Math.min(vw/430,vh/760)));
     const u=Math.round(rawU*50)/50;
     let topFloor=land?52:102;
     const gEl=document.getElementById('game');

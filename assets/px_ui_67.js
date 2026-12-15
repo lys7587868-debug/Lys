@@ -488,10 +488,22 @@
     ], { R: '#be123c', L: '#fda4af', M: '#fb7185', W: '#ffffff', K: '#0f172a' })
   };
 
+  const SPRITE_CACHE = new Map();
   const CACHE = new Map();
-  function renderToUrl(key, fn, uiPad) {
-    if (CACHE.has(key)) return CACHE.get(key);
-    if (typeof document === 'undefined' || !fn) return '';
+
+  const UI_SPARK = { train: 1, gift: 1, cup: 1, medal: 1, flame: 1, gem: 1 };
+  const ITEM_CLS = {
+    'Kiếm Của Satan': 'q4', 'Bích Độc Xà Kiếm': 'q4',
+    'Hỏa Long Kiếm': 'q5', 'Bạch Thiên Long Kiếm': 'q5', 'Liềm Linh Hồn': 'q5', 'Hàn Băng Thần Thương': 'q5', 'Lôi Đình Kích': 'q5',
+    'Gươm Vạn Kiếp': 'q6', 'Thiên Thần Kiếm': 'q6', 'Hỏa Thần Kiếm': 'q6', 'Nhật Nguyệt Song Đao': 'q6',
+    'Hỗn Độn Tinh Kiếm': 'q7'
+  };
+  const GLOW = { q4: '#ff6b6b', q5: '#ffb45a', q6: '#fde047', q7: '#e879f9' };
+  const SP = [[3, 4], [25, 5], [4, 24], [24, 23], [14, 2], [26, 14]];
+
+  function buildSprite(key, fn) {
+    if (SPRITE_CACHE.has(key)) return SPRITE_CACHE.get(key);
+    if (typeof document === 'undefined' || !fn) return null;
     try {
       const s = document.createElement('canvas');
       s.width = s.height = 24;
@@ -500,11 +512,51 @@
       fn(sx);
       outline(s, sx, '#141628');
 
+      let minX = 24, minY = 24, maxX = -1, maxY = -1;
+      try {
+        const d = sx.getImageData(0, 0, 24, 24).data;
+        for (let y = 0; y < 24; y++) {
+          for (let x = 0; x < 24; x++) {
+            if (d[(y * 24 + x) * 4 + 3] > 10) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+      } catch (_) {}
+      if (maxX < minX || maxY < minY) { minX = 0; minY = 0; maxX = 23; maxY = 23; }
+      const bw = maxX - minX + 1, bh = maxY - minY + 1;
+
+      const sp = document.createElement('canvas');
+      sp.width = bw;
+      sp.height = bh;
+      const spx = sp.getContext('2d');
+      spx.imageSmoothingEnabled = false;
+      spx.drawImage(s, minX, minY, bw, bh, 0, 0, bw, bh);
+
+      const entry = { cv: sp, w: bw, h: bh };
+      SPRITE_CACHE.set(key, entry);
+      return entry;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function renderToUrl(key, fn, uiPad) {
+    if (CACHE.has(key)) return CACHE.get(key);
+    const sp = buildSprite(key, fn);
+    if (!sp) return '';
+    try {
+      const sz = Math.max(20, Math.min(28, Math.max(sp.w, sp.h) + (uiPad ? 2 : 3)));
       const out = document.createElement('canvas');
-      out.width = out.height = 32;
+      out.width = out.height = sz;
       const ox = out.getContext('2d');
       ox.imageSmoothingEnabled = false;
-      ox.drawImage(s, 4, uiPad ? 4 : 3);
+      const dx = Math.floor((sz - sp.w) / 2);
+      const dy = Math.floor((sz - sp.h) / 2);
+      ox.drawImage(sp.cv, dx, dy);
       const url = out.toDataURL('image/png');
       CACHE.set(key, url);
       return url;
@@ -513,10 +565,127 @@
     }
   }
 
+  function paintAnimCanvas(cv, tm) {
+    const spec = cv && cv.dataset ? cv.dataset.px67Anim : '';
+    if (!spec) return;
+    let sp = null, cls = '', spark = false;
+    if (spec.startsWith('ui:')) {
+      const k = spec.slice(3);
+      sp = UI_DEFS[k] ? buildSprite('ui:' + k, UI_DEFS[k]) : null;
+      spark = !!UI_SPARK[k];
+    } else if (spec === 'sp:hl') {
+      sp = buildSprite('sp:hl', drawHoLo);
+      cls = 'q6';
+    } else if (spec.startsWith('it:')) {
+      const nm = spec.slice(3);
+      sp = ITEM_DEFS[nm] ? buildSprite('it:' + nm, ITEM_DEFS[nm]) : null;
+      cls = ITEM_CLS[nm] || '';
+    }
+    if (!sp) return;
+    const x = cv.getContext('2d');
+    if (!x) return;
+    const W = cv.width || 30, H = cv.height || 30;
+    x.imageSmoothingEnabled = false;
+    x.clearRect(0, 0, W, H);
+
+    const tierNum = cls === 'q7' ? 7 : cls === 'q6' ? 6 : cls === 'q5' ? 5 : cls === 'q4' ? 4 : 0;
+    const bob = (tierNum >= 5 || spark) ? Math.round(Math.sin(tm / 460)) : 0;
+
+    if (tierNum >= 5) {
+      const N = tierNum === 7 ? 20 : tierNum === 6 ? 16 : 10;
+      const cx = W * 0.5, cy = H * 0.5, rad = Math.min(cx, cy) - 2.2;
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * 6.283 + (tierNum >= 6 ? tm / 1600 : 0);
+        x.globalAlpha = 0.35 + 0.35 * Math.sin(tm / 320 + i);
+        x.fillStyle = tierNum === 7 ? 'hsl(' + ((tm / 22 + i * 15) % 360) + ',100%,74%)' : GLOW[cls];
+        x.fillRect(Math.round(cx + rad * Math.cos(a)), Math.round(cy + rad * Math.sin(a)), 1, 1);
+      }
+      x.globalAlpha = 1;
+    }
+
+    const dx = Math.floor((W - sp.w) / 2);
+    const dy = Math.floor((H - sp.h) / 2) + bob;
+    x.drawImage(sp.cv, dx, dy);
+
+    if (tierNum >= 4 || spark) {
+      const count = tierNum === 7 ? 6 : tierNum === 6 ? 5 : tierNum === 5 ? 4 : spark ? 3 : 2;
+      x.fillStyle = tierNum === 7 ? '#ffffff' : '#fef08a';
+      for (let i = 0; i < count; i++) {
+        const f = Math.sin(tm / 280 + i * 1.9);
+        if (f < 0.15) continue;
+        const sx = SP[i][0], sy = SP[i][1];
+        x.fillRect(sx, sy, 1, 1);
+        if (f > 0.68) {
+          x.fillRect(sx - 1, sy, 1, 1); x.fillRect(sx + 1, sy, 1, 1);
+          x.fillRect(sx, sy - 1, 1, 1); x.fillRect(sx, sy + 1, 1, 1);
+        }
+      }
+    }
+  }
+
+  let _animList = [], _animDirty = true;
+  function refreshAnimList() {
+    if (!_animDirty || typeof document.querySelectorAll !== 'function') return;
+    _animDirty = false;
+    _animList = Array.from(document.querySelectorAll('canvas[data-px67-anim]'));
+  }
+  function paintVisible(tm) {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    refreshAnimList();
+    if (!_animList.length) return;
+    const now = tm || (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    const vw = typeof innerWidth === 'number' ? innerWidth : 1920;
+    const vh = typeof innerHeight === 'number' ? innerHeight : 1080;
+    let painted = 0;
+    for (let i = 0; i < _animList.length; i++) {
+      const cv = _animList[i];
+      if (!cv || !cv.isConnected || cv.offsetParent === null) continue;
+      const r = cv.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0 || r.bottom < -24 || r.top > vh + 24 || r.right < -24 || r.left > vw + 24) continue;
+      paintAnimCanvas(cv, now);
+      if (++painted >= 36) break;
+    }
+  }
+
+  if (typeof setInterval === 'function' && typeof document !== 'undefined') {
+    setInterval(function() { paintVisible(); }, 140);
+  }
+  if (typeof MutationObserver === 'function') {
+    const paintFresh = function() {
+      _animDirty = true;
+      if (typeof document.querySelectorAll !== 'function') return;
+      const list = document.querySelectorAll('canvas[data-px67-anim]:not([data-px67-init])');
+      if (!list.length) return;
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      let painted = 0;
+      for (let i = 0; i < list.length; i++) {
+        const cv = list[i];
+        cv.dataset.px67Init = '1';
+        if (painted < 24 && cv.offsetParent !== null) {
+          paintAnimCanvas(cv, now);
+          painted++;
+        }
+      }
+    };
+    const startObs = function() {
+      if (!document.body) return;
+      paintFresh();
+      const obs = new MutationObserver(paintFresh);
+      obs.observe(document.body, { childList: true, subtree: true });
+    };
+    if (document.body) startObs();
+    else if (typeof addEventListener === 'function') addEventListener('DOMContentLoaded', startObs, { once: true });
+  }
+
   function imgHtml(url, sz, alt, cls) {
     if (!url) return '';
     sz = sz || 24;
     return '<img class="px-ico' + (cls ? ' ' + cls : '') + '" src="' + url + '" width="' + sz + '" height="' + sz + '" alt="' + (alt || '').replace(/"/g, '&quot;') + '" style="width:' + sz + 'px;height:' + sz + 'px;image-rendering:pixelated;image-rendering:crisp-edges;display:block;flex:none;pointer-events:none">';
+  }
+
+  function animHtml(spec, sz, alt, cls) {
+    sz = sz || 24;
+    return '<canvas class="px-ico' + (cls ? ' ' + cls : '') + '" data-px67-anim="' + spec.replace(/"/g, '&quot;') + '" width="30" height="30" aria-label="' + (alt || '').replace(/"/g, '&quot;') + '" style="width:' + sz + 'px;height:' + sz + 'px;image-rendering:pixelated;image-rendering:crisp-edges;display:block;flex:none;pointer-events:none"></canvas>';
   }
 
   window.PX_UI67 = {
@@ -535,6 +704,20 @@
     fishUrl: function(name) {
       return FISH_DEFS[name] ? renderToUrl('fs:' + name, FISH_DEFS[name], false) : '';
     },
-    imgHtml: imgHtml
+    uiHtml: function(key, sz, alt) {
+      if (!UI_DEFS[key]) return '';
+      if (UI_SPARK[key]) return animHtml('ui:' + key, sz, alt || key);
+      return imgHtml(this.uiUrl(key), sz, alt || key);
+    },
+    itemHtml: function(name, sz, alt) {
+      if (!ITEM_DEFS[name]) return '';
+      if (ITEM_CLS[name]) return animHtml('it:' + name, sz, alt || name);
+      return imgHtml(this.itemUrl(name), sz, alt || name);
+    },
+    hlHtml: function(sz) {
+      return animHtml('sp:hl', sz || 36, 'Hồ Lô Đại Thánh');
+    },
+    imgHtml: imgHtml,
+    animHtml: animHtml
   };
 })();
