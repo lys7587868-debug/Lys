@@ -1385,7 +1385,8 @@ function free(x,y){return !blockedPt(x,y)&&!blockedPt(x-16,y)&&!blockedPt(x+16,y
 function spawnNpc(type){if(cur!=='field')return;const taken=npcs.map(n=>n.sp),o=SPOTS.map((_,i)=>i).filter(i=>!taken.includes(i)&&Math.hypot(SPOTS[i][0]-W.x,SPOTS[i][1]-W.y)>400);if(!o.length)return;const i=o[Math.floor(Math.random()*o.length)];npcs.push(mkEnemy(type,SPOTS[i][0],SPOTS[i][1],i))}
 W.x=400;W.y=1500;[0,1,2,1].forEach(spawnNpc);
 let vnpcs=[];let cnpcs=[];let tnpcs=[];let snpcs=[];var AR={slot:-1,phase:'wait',cnt:0,ids:[null,null],names:['',''],oppId:null,me:false,lock:false,own:[null,null],toastT:0,last:-1,retMap:'shrine'};
-const curNpcs=(all)=>{const b=(typeof isBmMap==='function'&&isBmMap(cur)&&window.__BMN)?window.__BMN.getNpcs():(typeof isPhsMap==='function'&&isPhsMap(cur)&&window.__PHS)?window.__PHS.getNpcs():cur==='arena'?[]:cur==='village'?vnpcs:cur==='cave'?cnpcs:cur==='dojo'?tnpcs:cur==='sword'?snpcs:cur==='akaza'?anpcs:npcs;if(typeof NET==='undefined'||!NET)return b;const a=[];for(const id in NET.peers){const p=NET.peers[id];if(p.map===cur&&!p.dead){if(cur==='arena'&&!all&&!(AR.phase==='fight'&&AR.me&&p.pid===AR.oppId))continue;a.push(p)}}return a.length?b.concat(a):b};
+const NO_PVE_MAPS=new Set(['arena','beach','casino','shrine','ice','forge','cloud','heaven','angel','dragon_island','drg2_island','newland','xangu','vuitown','vuilake','vuisheep']);
+const curNpcs=(all)=>{let b=[];if(typeof isBmMap==='function'&&isBmMap(cur)&&window.__BMN)b=window.__BMN.getNpcs();else if(typeof isPhsMap==='function'&&isPhsMap(cur)&&window.__PHS)b=window.__PHS.getNpcs();else if(cur==='village')b=vnpcs;else if(cur==='cave')b=cnpcs;else if(cur==='dojo')b=tnpcs;else if(cur==='sword')b=snpcs;else if(cur==='akaza')b=anpcs;else if(NO_PVE_MAPS.has(cur))b=[];else if(cur==='field')b=npcs.filter(n=>n&&!n.ed&&!n.gl&&!n.mx&&!n.sheep&&!n.hu);else if(cur==='xatre')b=npcs.filter(n=>n&&n.gl);else if(cur==='mangxa'||cur==='xavuong')b=npcs.filter(n=>n&&n.mx);else if(cur==='vuifarm')b=npcs.filter(n=>n&&n.sheep);else if(cur==='vuiforest')b=npcs.filter(n=>n&&n.hu);else if(typeof isEdMap==='function'&&isEdMap(cur))b=npcs.filter(n=>n&&n.ed&&(!n.edMap||n.edMap===cur));if(typeof NET==='undefined'||!NET)return b;const a=[];for(const id in NET.peers){const p=NET.peers[id];if(p.map===cur&&!p.dead){if(cur==='arena'&&!all&&!(AR.phase==='fight'&&AR.me&&p.pid===AR.oppId))continue;a.push(p)}}return a.length?b.concat(a):b};
 function spawnObito(){if(vnpcs.length)return;vnpcs.push(mkEnemy(3,1720,760,-1,1))}
 spawnObito();
 function phSprite(x,y,h){ctx.save();ctx.fillStyle='#3b3f4f';ctx.beginPath();ctx.moveTo(x-h*.22,y);ctx.lineTo(x-h*.14,y-h*.62);ctx.lineTo(x+h*.14,y-h*.62);ctx.lineTo(x+h*.22,y);ctx.fill();ctx.fillStyle='#5a5f73';ctx.beginPath();ctx.arc(x,y-h*.72,h*.12,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=`bold ${h*.2}px system-ui`;ctx.textAlign='center';ctx.fillText('?',x,y-h*.3);ctx.restore()}
@@ -1401,8 +1402,9 @@ function refreshHud(){setPad();const lv=xtLvNow();
  const ttA=ttEnsure(),ttTot=ttTotalHa(),ttK=ttA.join(',');if(_hudC.tt!==ttK){_hudC.tt=ttK;const te=$('avTT');if(te){if(ttTot>0){te.style.display='inline-flex';te.innerHTML=ttHtml(ttA,14,2)}else{te.style.display='none';te.innerHTML=''}}}
  const gmK=String(gems|0);if(_hudC.gm!==gmK){_hudC.gm=gmK;const ge=$('avGem');if(ge)ge.innerHTML=gemIco(15)+gems}
  const im=$('avImg');if(im&&im.dataset.t!==''+lead){im.src=(typeof HERO_AVATARS==='object'&&HERO_AVATARS[lead])?HERO_AVATARS[lead]:sprites[lead].src;im.dataset.t=lead}}
+function stashFieldNpcs(){if(cur==='field'&&Array.isArray(npcs)&&npcs.length)stash=npcs.filter(n=>n&&!n.ed&&!n.gl&&!n.mx&&!n.sheep&&!n.hu)}
 function changeMap(n,from){
- if(n==='village'){if(from==='beach'){cur='village';W.x=1000;W.y=190;W.dir='down'}else if(from==='casino'){cur='village';W.x=110;W.y=760;W.dir='right'}else if(from==='dragon_island'){cur='village';W.x=1720;W.y=760;W.dir='left'}else{stash=npcs;npcs=[];cur='village';W.x=1000;W.y=1370;W.dir='up'}}else if(n==='beach'){cur='beach';W.x=1000;W.y=1380;W.dir='up'}else if(n==='casino'){cur='casino';W.x=1880;W.y=750;W.dir='left'}else if(n==='dojo'){cur='dojo';W.x=1000;W.y=1340;W.dir='up';fillDojo()}else if(n==='shrine'){if(from==='dojo'){cur='shrine';W.x=1000;W.y=210;W.dir='down'}else{stash=npcs;npcs=[];cur='shrine';W.x=110;W.y=750;W.dir='right'}}else if(n==='ice'){if(cur==='field'){stash=npcs;npcs=[]}cur='ice';if(from==='cave'){W.x=1000;W.y=1360;W.dir='up'}else{W.x=1000;W.y=260;W.dir='down'}}else if(n==='cave'){cur='cave';W.x=1000;W.y=270;W.dir='down';fillCave()}else{npcs=stash||npcs;cur='field';if(from==='ice'){W.x=1200;W.y=1650;W.dir='up'}else if(from==='shrine'){W.x=2250;W.y=1000;W.dir='left'}else{W.x=1200;W.y=275;W.dir='down'}}
+ if(n==='village'){if(from==='beach'){cur='village';W.x=1000;W.y=190;W.dir='down'}else if(from==='casino'){cur='village';W.x=110;W.y=760;W.dir='right'}else if(from==='dragon_island'){cur='village';W.x=1720;W.y=760;W.dir='left'}else{stashFieldNpcs();npcs=[];cur='village';W.x=1000;W.y=1370;W.dir='up'}}else if(n==='beach'){stashFieldNpcs();npcs=[];cur='beach';W.x=1000;W.y=1380;W.dir='up'}else if(n==='casino'){stashFieldNpcs();npcs=[];cur='casino';W.x=1880;W.y=750;W.dir='left'}else if(n==='dojo'){stashFieldNpcs();npcs=[];cur='dojo';W.x=1000;W.y=1340;W.dir='up';fillDojo()}else if(n==='shrine'){if(from==='dojo'){cur='shrine';W.x=1000;W.y=210;W.dir='down'}else{stashFieldNpcs();npcs=[];cur='shrine';W.x=110;W.y=750;W.dir='right'}}else if(n==='ice'){stashFieldNpcs();npcs=[];cur='ice';if(from==='cave'){W.x=1000;W.y=1360;W.dir='up'}else{W.x=1000;W.y=260;W.dir='down'}}else if(n==='cave'){stashFieldNpcs();npcs=[];cur='cave';W.x=1000;W.y=270;W.dir='down';fillCave()}else{npcs=Array.isArray(stash)?stash.filter(q=>q&&!q.ed&&!q.gl&&!q.mx&&!q.sheep&&!q.hu):[];cur='field';if(from==='ice'){W.x=1200;W.y=1650;W.dir='up'}else if(from==='shrine'){W.x=2250;W.y=1000;W.dir='left'}else{W.x=1200;W.y=275;W.dir='down'}}
  fade=40;coins=[];floats=[];waves=[];actKey='';F=null;BF=null;try{bfUI(false)}catch(e){}drops=[];smashes=[];$('actBtn').style.display='none';
  refreshHud()}
 {const _cmS=changeMap;changeMap=function(n,f){if(n==='sword'||(n==='shrine'&&f==='sword'))swordGo(n);else _cmS(n,f)}}
@@ -2788,15 +2790,17 @@ function admGo(m){
  if(!isAdmin())return;
  if(admBusy()||cur==='arena'){toast('Hãy rời Đấu Trường / Thiên Giới trước');return}
  closePanel();
+ stashFieldNpcs();
  try{
-  if(m==='bm'){seaEnter()}
-  else if(m==='sword'){changeMap('sword')}
-  else if(m==='akaza'){AKZ.role='s';AKZ.inst='S'+NET.id;AKZ.my=null;changeMap('akaza')}
-  else if(m==='xavuong'){xtGo('xavuong');fade=0;refreshHud()}
-  else if(m==='vuiforest'){ASC.w='vuiforest';try{ascStore()}catch(e){}ascTo('vuiforest',{x:HF.sx,y:HF.sy},'🌲 Rừng Thần',true);fade=0;W.dir='right';refreshHud()}
-  else if(m==='phs_z1'){if(typeof ASC!=='undefined'&&ASC){ASC.done=true;ASC.phsOpen=true;try{ascStore()}catch(e){}}if(window.__PHS&&window.__PHS.enterFromMain)window.__PHS.enterFromMain();else changeMap('phs_z1')}
-  else if(m==='dragon_island'){const k=typeof window.edTrvMap==='function'?window.edTrvMap('dragon_island'):'dragon_island';changeMap(k)}
-  else changeMap(m);
+  if(m==='bm'){ADM.old=false;npcs=[];seaEnter()}
+  else if(m==='sword'){ADM.old=true;npcs=[];changeMap('sword')}
+  else if(m==='akaza'){ADM.old=true;npcs=[];AKZ.role='s';AKZ.inst='S'+NET.id;AKZ.my=null;changeMap('akaza')}
+  else if(m==='xavuong'){ADM.old=false;xtGo('xavuong');fade=0;refreshHud()}
+  else if(m==='vuiforest'){ADM.old=false;ASC.w='vuiforest';try{ascStore()}catch(e){}ascTo('vuiforest',{x:HF.sx,y:HF.sy},'🌲 Rừng Thần',true);fade=0;W.dir='right';refreshHud()}
+  else if(m==='phs_z1'){ADM.old=false;npcs=[];if(typeof ASC!=='undefined'&&ASC){ASC.done=true;ASC.phsOpen=true;try{ascStore()}catch(e){}}if(window.__PHS&&window.__PHS.enterFromMain)window.__PHS.enterFromMain();else changeMap('phs_z1')}
+  else if(m==='dragon_island'){ADM.old=true;const k=typeof window.edTrvMap==='function'?window.edTrvMap('dragon_island'):'dragon_island';changeMap(k)}
+  else if(m==='drg2_island'){ADM.old=false;changeMap('drg2_island')}
+  else{ADM.old=true;changeMap(m)}
  }catch(e){toast('Không thể dịch chuyển tới '+m+' lúc này')}
 }
 function adm(t){
@@ -5481,6 +5485,7 @@ function forgeAction(){
  if(cur==='forge'){if(Math.hypot(W.x-400,W.y-345)<130)return{k:'smith'};if(Math.hypot(W.x-600,W.y-520)<130)return{k:'fgod'};if(Math.hypot(W.x-900,W.y-376)<115)return{k:'anvil'}}
  return null}
 function forgeGo(n,from){
+ stashFieldNpcs();npcs=[];
  if(n==='forge'){cur='forge';W.x=700;W.y=760;W.dir='up'}else{cur='village';W.x=250;W.y=410;W.dir='down'}
  fade=40;coins=[];floats=[];waves=[];actKey='';F=null;drops=[];smashes=[];$('actBtn').style.display='none';
  refreshHud()}
@@ -5740,6 +5745,7 @@ function arenaDeny(){const n=performance.now();if(n-AR.toastT<1400)return;AR.toa
  toast(AR.phase==='fight'?'👀 Bạn đang xem trận — chỉ 2 người đã đứng trong vệt vàng mới được đánh':AR.phase==='count'&&AR.me?'⏳ Trận đấu sắp bắt đầu...':'Hãy đứng vào vệt vàng và chờ đối thủ để thi đấu')}
 
 function arenaGo(n,f){
+ stashFieldNpcs();npcs=[];
  P.hspin=null;if(P.hdr)hlkFinish(true);if(typeof tlkAbort==='function')tlkAbort();
  if(n==='arena'){AR.retMap=(f==='vuitown'||cur==='vuitown')?'vuitown':'shrine';cur='arena';W.x=ARENA.spawn.x;W.y=ARENA.spawn.y;W.dir='right'}
  else if(n==='vuitown'||AR.retMap==='vuitown'){cur='vuitown';W.x=VUI_ARENA_PORTAL.rx;W.y=VUI_ARENA_PORTAL.ry;W.dir='down';if(typeof ASC!=='undefined'&&ASC&&ASC.done){ASC.w='vuitown';if(typeof ascStore==='function')ascStore()}}
@@ -7638,7 +7644,25 @@ const ADM_NOTP=['arena','casino','heaven','angel','cloud'];
 const admOkMap=m=>typeof m==='string'&&!m.startsWith('cloud:')&&!ADM_NOTP.includes(m)&&!!MAPD[m];
 function admBusy(){return !!(TT.realm||TT.pend||(typeof HV!=='undefined'&&HV.on)||(typeof FGA!=='undefined'&&FGA.on)||P.dead>0)}
 function admLand(map,x,y){
- if(map!==cur)changeMap(map);
+ if(map!==cur){
+  stashFieldNpcs();
+  const w2Asc=['vuitown','vuilake','vuifarm','vuisheep','vuiforest','xangu','newland'];
+  if(w2Asc.includes(map)){
+   ADM.old=false;
+   if(typeof ASC!=='undefined'&&ASC){ASC.w=map;try{ascStore()}catch(e){}}
+   if(typeof ascTo==='function')ascTo(map,{x:x||1000,y:y||800},MAPN[map]||map,false);
+  }else if(map==='xatre'||map==='mangxa'||map==='xavuong'){
+   ADM.old=false;if(typeof xtGo==='function')xtGo(map);
+  }else if(typeof isBmMap==='function'&&isBmMap(map)&&window.__BMN){
+   ADM.old=false;npcs=[];window.__BMN.enterZone(Math.max(1,Math.min(5,+String(map).slice(4)||1)),'south');
+  }else if(typeof isPhsMap==='function'&&isPhsMap(map)&&window.__PHS){
+   ADM.old=false;npcs=[];window.__PHS.enterZone(Math.max(1,Math.min(3,+String(map).slice(5)||1)),x||480,y||1040);
+  }else{
+   if(typeof edIsW2==='function'&&edIsW2(map))ADM.old=false;
+   else if(typeof ADM!=='undefined')ADM.old=true;
+   changeMap(map);
+  }
+ }
  let px=x+70,py=y;for(const [dx,dy] of [[70,0],[-70,0],[0,70],[0,-70],[110,50],[-110,50],[110,-50],[-110,-50],[0,0]]){if(free(x+dx,y+dy)){px=x+dx;py=y+dy;break}}
  W.x=px;W.y=py;W.moving=false;fade=30;P.inv=Math.max(P.inv,60)}
 function admPlayer(pid){if(!isAdmin())return;const p=NET.peers[pid];
@@ -7704,7 +7728,7 @@ const admSender=o=>{if(!o||o._srvAd!==true)return false;const p=NET.peers[o.id];
 function admWorld(to){if(!isAdmin())return;
  if(admBusy()||cur==='arena'||cur==='casino'){toast('Hãy rời Đấu Trường / Casino / Thiên Giới trước');return}
  if(cur===to){toast('Bạn đang ở map này rồi');return}
- closePanel();ADM.old=true;
+ closePanel();ADM.old=(to!=='vuitown');
  if(to==='vuitown'){ASC.w='vuitown';try{ascStore()}catch(e){}ascTo('vuitown',{x:VUI.sx,y:VUI.sy},'🏙 Thị Trấn Niềm Vui',true);W.dir='right'}
  else{changeMap('field');fade=0;cur='field';W.x=1200;W.y=275;W.dir='down';P.inv=Math.max(P.inv,120);
   if(!npcs||!npcs.length){try{for(let i=0;i<6;i++)spawnNpc(Math.floor(Math.random()*3))}catch(e){}}
@@ -8184,7 +8208,7 @@ function ascCinema(){if(state==='cinema')return;state='cinema';joyV={x:0,y:0};tr
   if(t>T6){el.style.transition='opacity .8s';el.style.opacity='0';setTimeout(()=>{el.style.display='none';el.style.transition='';state='world'},850);cancelAnimationFrame(raf);return}
   raf=requestAnimationFrame(frame)};
  raf=requestAnimationFrame(frame)}
-function ascEnterNew(first){stash=npcs;npcs=[];cur='newland';W.x=NLS.x;W.y=NLS.y;W.dir='up';P.hspin=null;try{if(P.hdr)hlkFinish(true)}catch(e){}try{if(typeof tlkAbort==='function')tlkAbort()}catch(e){}P.dead=0;P.inv=Math.max(P.inv,120);fade=40;coins=[];floats=[];waves=[];drops=[];smashes=[];actKey='';$('actBtn').style.display='none';
+function ascEnterNew(first){stashFieldNpcs();npcs=[];cur='newland';W.x=NLS.x;W.y=NLS.y;W.dir='up';P.hspin=null;try{if(P.hdr)hlkFinish(true)}catch(e){}try{if(typeof tlkAbort==='function')tlkAbort()}catch(e){}P.dead=0;P.inv=Math.max(P.inv,120);fade=40;coins=[];floats=[];waves=[];drops=[];smashes=[];actKey='';$('actBtn').style.display='none';
  refreshHud()}
 function ascDo(){const _prevSea=(ASC&&ASC.sea)?ASC.sea:null;ASC={done:true,w:'newland',at:Date.now(),old:{pts:JSON.parse(JSON.stringify(pts)),points:points,lvl:lvl,xp:xpCur}};if(_prevSea)ASC.sea=_prevSea;ascStore();for(const k in pts)pts[k]=0;points=0;lvl=1;xpCur=0;P.maxHp=1000;P.hp=1000;
  try{maxLv=Math.max(maxLv,ASC_LV)}catch(e){}save();ascEnterNew(true)}
@@ -8320,7 +8344,7 @@ function drawXaVillager(v,T){
   ctx.strokeText(v.n,v.x,v.y+ny-bob);ctx.fillText(v.n,v.x,v.y+ny-bob);ctx.restore();
  }
 }
-function ascTo(map,p,label,first){stash=npcs;npcs=[];cur=map;W.x=p.x;W.y=p.y;W.dir='up';P.hspin=null;try{if(P.hdr)hlkFinish(true)}catch(e){}try{if(typeof tlkAbort==='function')tlkAbort()}catch(e){}P.dead=0;P.inv=Math.max(P.inv,120);fade=40;coins=[];floats=[];waves=[];drops=[];smashes=[];actKey='';$('actBtn').style.display='none';
+function ascTo(map,p,label,first){stashFieldNpcs();npcs=[];cur=map;W.x=p.x;W.y=p.y;W.dir='up';P.hspin=null;try{if(P.hdr)hlkFinish(true)}catch(e){}try{if(typeof tlkAbort==='function')tlkAbort()}catch(e){}P.dead=0;P.inv=Math.max(P.inv,120);fade=40;coins=[];floats=[];waves=[];drops=[];smashes=[];actKey='';$('actBtn').style.display='none';
  refreshHud()}
 function ascGoto(first){ASC.w==='xangu'?ascTo('xangu',XAS,'🐍 Làng Xà Ngự',first):ascTo('newland',NLS,'🌌 Tinh Vân Cổ Giới',first)}
 function ascReady(){ascClose();state='cinema';let el=$('ascF');if(!el){el=document.createElement('div');el.id='ascF';el.style.cssText='position:absolute;inset:0;z-index:50;background:#fff;opacity:0;pointer-events:all;display:flex;align-items:center;justify-content:center;font:bold 26px system-ui;color:#2a1a66;text-align:center;transition:opacity .9s';el.textContent='Nhiệm vụ cứu nhân gian bắt đầu...';$('game').appendChild(el)}
@@ -8377,7 +8401,7 @@ function mkMxGround(){const w=2000,h=1500,c=document.createElement('canvas');c.w
  for(let i=0;i<200;i++){const t=R();if(t<.4)bamb(g,R()*w,R()*130+60,200+R()*240);else if(t<.7)bamb(g,R()*w,1420+R()*80+40,200+R()*240);else bamb(g,R()*130,R()*h,200+R()*240)}
  return c}
 function xtGo(to,from){P.hspin=null;try{if(P.hdr)hlkFinish(true)}catch(e){}try{if(typeof tlkAbort==='function')tlkAbort()}catch(e){}
- npcs=[];cur=to;XTS.J=[];XTS.Pj=[];XTS.boss=null;
+ stashFieldNpcs();npcs=[];cur=to;XTS.J=[];XTS.Pj=[];XTS.boss=null;
  if(to==='xatre'){if(from==='mangxa'){W.x=300;W.y=XT.sy;W.dir='right'}else{W.x=XT.sx;W.y=XT.sy;W.dir='left'}XTS.t=0;for(let i=0;i<8;i++)xtSpawnGl()}
  else if(to==='xavuong'){W.x=1800;W.y=750;W.dir='left';if((XTS.rs2||0)<=0){XTS.boss=mkMx(2);npcs.push(XTS.boss)}}
  else if(to==='mangxa'){W.x=1800;W.y=750;W.dir='left';if((XTS.rs||0)<=0){XTS.boss=mkMx();npcs.push(XTS.boss)}}
@@ -9028,7 +9052,7 @@ setInterval(()=>{try{if(!EG.init&&curUser){EG.init=true;if(egSeen()){EG.hide=fal
   if(actKey==='vuiForge'){FGB='vuitown';forgeGo('forge');return}
   if(actKey==='eastGirl'){ascChoice('Tiểu Nhãn · U Minh Giám Chủ','Đôi mắt này luôn dõi theo bình yên của cả thị trấn. Tiên nhân tìm ta có việc gì?',[['👁 Chiêu mộ Tiểu Nhãn (U Minh Giám Chủ)',()=>{if(kho[6]>0){ascSay('Tiểu Nhãn · U Minh Giám Chủ',['Ta đã đồng hành cùng tiên nhân rồi! Hãy mở mục 🦸 Tướng để chọn ta ra trận bất cứ lúc nào.'],ascClose);return}const okTrial=bossKills>=30&&mobKills>=300;ascChoice('Thử Thách U Minh Giám Chủ',`Muốn ta đồng hành ra trận, tiên nhân hãy chứng minh thực lực qua Thử Thách U Minh (Boss: ${bossKills}/30 • Quái: ${mobKills}/300) hoặc dùng 12 💎 Gem chiêu mộ nhanh.`,[[okTrial?'✅ Hoàn thành Thử Thách — Nhận Tướng Tiểu Nhãn':`⚔️ Chưa đủ điều kiện (Boss ${bossKills}/30 • Quái ${mobKills}/300)`,()=>{if(!okTrial){toast('Cần hạ đủ 30 Boss và diệt 300 Quái để vượt Thử Thách U Minh!');return}kho[6]=1;tnOwn=true;save();refreshHud();ascSay('Tiểu Nhãn · U Minh Giám Chủ',['Thực lực của tiên nhân quả thực bất phàm! Từ nay ta — Tiểu Nhãn (U Minh Giám Chủ) — sẽ kề vai chiến đấu cùng ngài. Hãy vào 🦸 Tướng để chọn ta ra trận!'],ascClose)}],['💎 Chiêu mộ nhanh (12 Gem)',()=>{if(gems<12){toast('Chưa đủ 12 💎 Gem!');return}gems-=12;kho[6]=1;tnOwn=true;save();refreshHud();ascSay('Tiểu Nhãn · U Minh Giám Chủ',['Đã tiếp nhận 12 💎 Gem! Từ nay Tướng Tiểu Nhãn (U Minh Giám Chủ) đã sẵn sàng trong 🦸 Tướng của tiên nhân!'],ascClose)}],['Để sau',ascClose]])}],['📜 Giới thiệu lại các gian hàng Chợ Đông',()=>{ascClose();egIntro(false)}],['👁 Hỏi về thân thế của Tiểu Nhãn',()=>ascSay('Tiểu Nhãn · Giám Thủ',['Ta là Tiểu Nhãn — kẻ canh giữ ranh giới bình yên cho Chợ Phía Đông và Thị Trấn Niềm Vui.','Thiên hạ đồn rằng ta có muôn ngàn con mắt trong bóng tối. Thực ra, ta chỉ không bao giờ nhắm mắt trước kẻ có ý đồ xâm phạm chốn này mà thôi.'],ascClose)],['Ta chỉ ghé qua chào hỏi',ascClose]]);return}}
  _daE()}}
-{const _cmF=changeMap;changeMap=function(n,f){if(n==='village'&&f==='forge'&&FGB==='vuitown'){FGB='village';cur='vuitown';W.x=EFG.x;W.y=EFG.y+70;W.dir='down';fade=40;coins=[];floats=[];waves=[];actKey='';$('actBtn').style.display='none';refreshHud();return}_cmF(n,f)}}
+{const _cmF=changeMap;changeMap=function(n,f){if(n==='village'&&f==='forge'&&FGB==='vuitown'){npcs=[];FGB='village';cur='vuitown';W.x=EFG.x;W.y=EFG.y+70;W.dir='down';fade=40;coins=[];floats=[];waves=[];actKey='';$('actBtn').style.display='none';refreshHud();return}_cmF(n,f)}}
 {const _agF=ascGoto;ascGoto=function(first){if(cur==='forge'&&FGB==='vuitown')return;_agF(first)}}
 
 
@@ -13659,7 +13683,7 @@ blockedPt=function(x,y){
 function mkEdMob(def,x,y,isBoss,zone){
   const edLv=isBoss?def.lv:(def.lvMin!=null&&def.lvMax!=null?Math.floor(def.lvMin+Math.random()*(def.lvMax-def.lvMin+1)):Math.max(1,Math.round(def.lv*(0.85+Math.random()*0.30))));
   return {
-    type:0, ed:true, edSpr:def.spr, edBoss:!!isBoss, edZone:zone.id, edPearl:zone.pearlIdx,
+    type:0, ed:true, edSpr:def.spr, edBoss:!!isBoss, edZone:zone.id, edMap:isBoss?zone.bossMap:zone.id, edPearl:zone.pearlIdx,
     edName:def.name, edLv, edAtk:def.atk, edArmor:def.armor, edXp:def.xp, edGold:def.gold,
     edSpd:def.spd||2.3, edSkill:def.skill||'', edElem:def.elem||'', edActT:0, edSkIdx:0,
     vx:0, vy:0, wA:Math.random()*6.28, wT:60+Math.random()*90, dashT:0, dashVx:0, dashVy:0,
@@ -18383,6 +18407,7 @@ function enterZone(zId,side){
     boss.hitFlash=0;cancelBossCharge();boss.submergeTimer=0;boss.dashTimer=0;boss.dashHitCd=0;boss.vx=0;boss.vy=0;
     boss.healing=true;boss.healTick=0;
   }
+  if(typeof stashFieldNpcs==='function')stashFieldNpcs();npcs=[];
   state.zoneId=zId;
   cur='bm_z'+zId;
   state.transitionCd=0.85;
@@ -19330,7 +19355,8 @@ function seaLeave(){
  if(SEAX.leaving)return;SEAX.leaving=true;
  BMN.onLeaveSea();
  xgFade((typeof btActive==='function'&&btActive())?'✨ '+(typeof btActiveName==='function'?btActiveName():'Bảo Thuật')+' rời Bắc Minh Hải Vực, trở về lại Hồ Niềm Vui...':seaDragon()?'Rồng vỗ cánh rời Bắc Minh Hải Vực, bay về lại Hồ Niềm Vui...':wingOn?'🪽 Đôi cánh Thiên Thần rời Bắc Minh Hải Vực, bay về lại Hồ Niềm Vui...':'Bạn rời Bắc Minh Hải Vực, thuyền xuôi theo dòng về lại Hồ Niềm Vui...',()=>{
-  cur='vuilake';W.x=3010;W.y=SEAX.saveY||1100;W.dir='left';SEAX.dirN=-1;save();refreshHud();BMN.syncWidget(true);
+  if(typeof stashFieldNpcs==='function')stashFieldNpcs();
+  npcs=[];cur='vuilake';W.x=3010;W.y=SEAX.saveY||1100;W.dir='left';SEAX.dirN=-1;save();refreshHud();BMN.syncWidget(true);
  },()=>{state='world';SEAX.leaving=false;BMN.syncWidget(true)})}
 function seaKill(d){
  try{mobAdd(1);bmKills++;if(d.boss){kpKills++;bossAdd();gemOnce('kunpeng',8,'Hạ Boss Thế Giới Bắc Minh Côn Bằng lần đầu');onGateBossDefeat('Bắc Minh Côn Bằng')}}catch(e){}
@@ -27083,6 +27109,7 @@ function drawBangHoaLongVuVFX(c, dr, t) {
   function enterZoneFromMain(zId,sx,sy){
     resize();
     loadFromStore();
+    if(typeof stashFieldNpcs==='function')stashFieldNpcs();npcs=[];
     state.curZone=zId;
     const mapId='phs_z'+zId;
     cur=mapId;
@@ -28192,7 +28219,7 @@ window.__PHS=PHS;
 
 window.phsLeaveToTown=function(){
   if(typeof ASC!=='undefined'&&ASC&&ASC.done){ASC.w='vuitown';try{ascStore()}catch(e){}}
-  cur='vuitown';W.x=4150;W.y=1140;W.dir='down';
+  npcs=[];cur='vuitown';W.x=4150;W.y=1140;W.dir='down';
   fade=35;coins=[];floats=[];waves=[];actKey='';try{$('actBtn').style.display='none'}catch(e){}
   PHS.syncWidget();PHS.syncBossHud();save();refreshHud();
   /* zoneBanner handles area arrival display */
