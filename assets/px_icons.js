@@ -35,7 +35,7 @@
       const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w||1,h||1);};
       const plus=(cx,cy,r)=>{R('#fff',cx-r,cy,2*r+1,1);R('#fff',cx,cy-r,1,2*r+1);};
       x.clearRect(0,0,48,48);
-      const bob=0, sweep=(tm/18)%110-30;
+      const bob=Math.round(Math.sin(tm/500)), sweep=(tm/18)%110-30;
       for(let py=0;py<48;py++)for(let px=0;px<48;px++){
         const k=K(px,py); if(k<0)continue; let c;
         if(K(px-1,py)<0||K(px+1,py)<0||K(px,py-1)<0||K(px,py+1)<0)c='#26325a';
@@ -45,8 +45,9 @@
         R(c,px,py+bob);
       }
       R('#fff',15,14+bob,3,1);R('#fff',14,15+bob);R('#fff',30,27+bob,2,1);
-      plus(6,13,2); plus(41,11,2);
-      [[10,34],[38,30],[24,3],[4,26],[44,22]].forEach(([a,b])=>R('#fff',a,b));
+      const p=1+Math.round(1+Math.sin(tm/300));
+      plus(6,13,p); plus(41,11,2-p+1);
+      [[10,34],[38,30],[24,3],[4,26],[44,22]].forEach(([a,b],i)=>{if(Math.sin(tm/250+i*1.7)>.1)R('#fff',a,b);});
     };
   })();
 
@@ -727,6 +728,63 @@
     return { drawMainIcon, drawMainBg, drawRealmIcon, drawLocIcon, drawLocBg };
   })();
 
+  function paintAnimCanvas(cv, tm) {
+    const spec = cv && cv.dataset ? cv.dataset.pxAnim : '';
+    if (!spec) return;
+    if (spec === 'ts') renderTimeStone(cv, tm);
+    else if (spec === 'shd_main') SHD.drawMainIcon(cv, tm);
+    else if (spec.startsWith('art:')) renderBook(cv, spec.slice(4), tm);
+    else if (spec.startsWith('sum:')) renderSummon(cv, spec.slice(4), ((tm % 2400) / 2400));
+    else if (spec.startsWith('pill:')) {
+      const pts = spec.split(':');
+      renderPill(cv, pts[1], pts[2] | 0, tm);
+    }
+  }
+
+  function paintVisible(tm) {
+    if (typeof document.querySelectorAll !== 'function') return;
+    const list = document.querySelectorAll('canvas[data-px-anim]');
+    const now = tm || (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    for (let i = 0; i < list.length; i++) {
+      const cv = list[i];
+      if (cv.offsetWidth === 0 && cv.offsetHeight === 0) continue;
+      paintAnimCanvas(cv, now);
+    }
+  }
+
+  if (typeof requestAnimationFrame === 'function') {
+    let lastTick = 0;
+    function animLoop(tm) {
+      if (!document.hidden && tm - lastTick >= 75) {
+        lastTick = tm;
+        paintVisible(tm);
+      }
+      requestAnimationFrame(animLoop);
+    }
+    requestAnimationFrame(animLoop);
+  }
+
+  if (typeof MutationObserver === 'function') {
+    const paintFresh = () => {
+      if (typeof document.querySelectorAll !== 'function') return;
+      const list = document.querySelectorAll('canvas[data-px-anim]:not([data-px-init])');
+      if (!list.length) return;
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      for (let i = 0; i < list.length; i++) {
+        list[i].dataset.pxInit = '1';
+        paintAnimCanvas(list[i], now);
+      }
+    };
+    const startObs = () => {
+      if (!document.body) return;
+      paintFresh();
+      const obs = new MutationObserver(paintFresh);
+      obs.observe(document.body, { childList: true, subtree: true });
+    };
+    if (document.body) startObs();
+    else if (typeof addEventListener === 'function') addEventListener('DOMContentLoaded', startObs, { once: true });
+  }
+
   window.PX_ICONS = {
     pillUrl: function(id, t) {
       const k = 'pill:' + id + ':' + (t | 0);
@@ -755,6 +813,10 @@
     },
     locBgUrl: function(id) {
       return cached('shd:locbg:' + id, 160, 56, cv => SHD.drawLocBg(cv, id));
-    }
+    },
+    animHtml: function(spec, natW, natH, cssSz, extraStyle) {
+      return '<canvas data-px-anim="' + spec + '" width="' + natW + '" height="' + natH + '" style="width:' + cssSz + 'px;height:' + cssSz + 'px;image-rendering:pixelated;display:inline-block;flex:none;' + (extraStyle || '') + '"></canvas>';
+    },
+    paintVisible: paintVisible
   };
 })();
