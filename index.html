@@ -710,16 +710,22 @@ function xpBar(){
  return '<div style="width:100%;max-width:460px;align-self:center"><div style="font-size:13px;color:#c1c9df;text-align:center">EXP tu luyện: <b style="color:#ffe6a8">'+ltF(xpCur)+'</b> / '+ltF(need)+' (Lv '+lv+' / Trần '+gi.cap+')'+(gemExpMul()>1?' • <b style="color:#fde047">⚡×1.5 EXP Gem</b>':'')+'</div><div style="height:10px;border-radius:6px;background:#0f1530;overflow:hidden;margin-top:4px;border:1px solid rgba(255,255,255,.12)"><div style="height:100%;width:'+p+'%;background:'+(locked?'linear-gradient(90deg,#fb7185,#f43f5e)':'linear-gradient(90deg,#38bdf8,#6fe58a)')+'"></div></div>'+gHtml+'</div>';
 }
 function lvUp(g){g=Math.max(0,Math.floor(g));if(!(typeof isAdmin==='function'&&isAdmin())){const lim=lvGate();g=Math.max(0,Math.min(g,lim-xtLvNow()))}if(!g)return;lvl+=g;points+=10*g;syncStatCaps(true)}
-/* ===== CÂN BẰNG EXP v2: EXP theo cấp quái, khó hơn ===== */
-const XP_K0=12,XP_KR=1.2;          /* số quái cùng cảnh giới cần giết để lên 1 cấp = min(24, 12 + 1.2 × chỉ số cảnh giới) */
+/* ===== CÂN BẰNG EXP v5: Đầu/giữa game mượt, cuối game (Kim Tiên–Đạo Tổ) tăng dần độ khó ===== */
+const XP_K0=12,XP_KR=1.2;
+const W1_XP_KPL=[8,9,9,8,7,7,6.5,6.5,7,7.5,8.5,9.5,10.5,12];      /* Map 1: cuối game tăng dần lên 8.5 -> 12 quái/cấp */
+const W2_XP_KPL=[9,10,10,9,8.5,8.5,8.5,9,9.5,10.5,12,13.5,15,17]; /* Map 2: cuối game thử thách hơn 12 -> 17 quái/cấp (vẫn nhẹ hơn mức cũ 24) */
 const XP_BOSS=16,XP_ELITE=7;       /* 1 boss = 16 quái thường, 1 tinh anh = 7 quái thường */
-const XP_DOWN=0.35;                /* quái thấp hơn người chơi 1 đại cảnh giới: EXP nhân 0.35 (cộng dồn theo cấp số nhân) */
+const XP_DOWN=0.45,W1_XP_DOWN=0.45;/* Quái thấp hơn 1 đại cảnh giới: ×0.45 EXP (khuyến khích lên khu cao hơn) */
 const XP_UP=1.25,XP_UPMAX=2;       /* quái cao hơn 1 đại cảnh giới: EXP ×1.25 (tối đa ×2) */
 const XP_BASE_ML=6;                /* quái thường ở làng/ruộng không có cấp: coi như cấp 6 (Luyện Khí) */
-function xpKillsPerLv(lv){return Math.min(24,Math.round(XP_K0+XP_KR*ltRealmIdx(lv)))}
+function _xpIsW1(){return !(typeof ASC!=='undefined'&&ASC&&ASC.done)}
+function xpKillsPerLv(lv){
+  const k=ltRealmIdx(lv);
+  return (_xpIsW1()?W1_XP_KPL[k]:W2_XP_KPL[k])||2.2;
+}
 function xpLvFactor(pl,ml){
   const kp=ltRealmIdx(pl),km=ltRealmIdx(ml),r=kp-km;
-  if(r>0)return Math.max(0.0005,Math.pow(XP_DOWN,r));
+  if(r>0)return Math.max(0.0005,Math.pow(_xpIsW1()?W1_XP_DOWN:XP_DOWN,r));
   if(r<0)return Math.min(XP_UPMAX,Math.pow(XP_UP,-r));
   const R=LT_RLM[kp],span=Math.max(1,R[2]-R[1]);
   return Math.max(0.7,Math.min(1.3,1+0.6*(ml-pl)/span))   /* cùng cảnh giới: cấp quái cao hơn một chút thì nhiều EXP hơn */
@@ -3559,7 +3565,7 @@ function respawnP(){
   floats.push({x:W.x,y:W.y-200,txt:'✨ Hồi sinh',c:'#bfe9ff',life:90})}
 function killEnemy(n){
   if(n&&(n.bmMob||n.bmBoss))return;
-  n.dead=true;const mlv=typeof enemyLvOf==='function'?enemyLvOf(n):XP_BASE_ML;const had=kho[n.type]>0;if(!n.ed)kho[n.type]=1;const _edW2=n.ed&&typeof edIsW2==='function'&&edIsW2(cur);const lt=n.ed?rollLoot(mlv,n.edBoss?10:(_edW2?1.6:1.3)):rollLoot(mlv,n.cave?3:1.2);if(n.ed&&n.edBoss){const _pi=n.edPearl|0,_lm=pBuffLtMul();lt.g=_pi===0?Math.round(ltRoll(12,true,50)*_lm):_pi===1?Math.round(ltRoll(10,true,260)*_lm):_pi===2?Math.round(ltRoll(12,true,800)*_lm):_pi===3?Math.round(ltRoll(_edW2?12:10,true,2000)*_lm):Math.round((_edW2?(200+Math.floor(Math.random()*121)):(150+Math.floor(Math.random()*91)))*LT_V[4]*_lm);}gold+=lt.g;bag.push(...lt.got);if(!n.ed)xpKill(n.cave?XP_ELITE:1,n.x,n.y,mlv);save();
+  n.dead=true;const mlv=typeof enemyLvOf==='function'?enemyLvOf(n):XP_BASE_ML;const had=kho[n.type]>0;if(!n.ed)kho[n.type]=1;const _edW2=n.ed&&typeof edIsW2==='function'&&edIsW2(cur);const lt=n.ed?rollLoot(mlv,n.edBoss?10:(_edW2?1.6:1.3)):rollLoot(mlv,n.cave?3:1.2);if(n.ed&&n.edBoss){const _pi=n.edPearl|0,_lm=pBuffLtMul();lt.g=_pi===0?Math.round(ltRoll(12,true,_edW2?50:mlv)*_lm):_pi===1?Math.round(ltRoll(10,true,_edW2?260:mlv)*_lm):_pi===2?Math.round(ltRoll(12,true,_edW2?800:mlv)*_lm):_pi===3?Math.round(ltRoll(_edW2?12:10,true,_edW2?2000:mlv)*_lm):Math.round((_edW2?(200+Math.floor(Math.random()*121)):(150+Math.floor(Math.random()*91)))*LT_V[4]*_lm);}gold+=lt.g;bag.push(...lt.got);if(!n.ed)xpKill(n.cave?XP_ELITE:1,n.x,n.y,mlv);save();
   const cN=n.edBoss?32:18;
   for(let i=0;i<cN&&coins.length<220;i++){const a=Math.random()*6.28,v=(3+Math.random()*7)*1.8;coins.push({x:n.x,y:n.y-60,vx:Math.cos(a)*v,vy:Math.sin(a)*v-12,life:55+Math.random()*35,c:i%3?'#ffd966':'#fff3b0',r:2.6+Math.random()*3})}
   try{rollBuffDrop(n.edBoss?(n.edPearl===4?'worldboss':'boss'):(n.cave?'elite':'mob'),mlv,n.x,n.y)}catch(e){}
@@ -12113,7 +12119,7 @@ function drawDragonEnt(bodyWX,bodyWY,faceLeft,key,st,seat,lookAng,visSt){
   moveChain(dragon,tx,ty,dir,sd);
   const tt=state.time;
   const rawTilt=Math.atan2(Math.sin(dragon.angle||0),Math.abs(Math.cos(dragon.angle||0)))*dir;
-  const tgt=Math.max(-1.15,Math.min(1.15,rawTilt))+Math.sin(tt*4.2)*0.03*dir;
+  const tgt=Math.max(-1.15,Math.min(1.15,rawTilt))-(seat?0.18*dir:0)+Math.sin(tt*4.2)*0.03*dir;
   dragon.headTilt+=(tgt-dragon.headTilt)*0.22;
   state.paletteKey=key;state.activeDragonKey=key;state.evoStage=st;lastDrawT=state.time;
   const pal=PALETTES[key],rx=Math.round(dragon.x),ry=Math.round(dragon.y);
@@ -12148,7 +12154,7 @@ function bossEnt(n){
   let en=BOSSENT.get(n);
   if(!en){
     const sp=SPECIES[n.edElem]||'xich_giap',lk=BOSS_LOOK[sp];
-    en={isBoss:true,species:sp,level:lk.level,name:n.edName,x:0,y:0,vx:0,vy:0,facing:-1,angle:Math.PI,headTilt:0,
+    en={isBoss:true,species:sp,level:n.edLv||lk.level,name:n.edName,x:0,y:0,vx:0,vy:0,facing:-1,angle:Math.PI,headTilt:0,
         mouthOpenTimer:0,dashTimer:0,segments:[],hp:1,maxHp:1,atk:100,atkMult:1,r:22,col1:lk.col1,col2:lk.col2,accent:lk.accent,
         hitFlash:0,skillIdx:0,_init:false};
     for(let i=0;i<MAX_SEGS;i++)en.segments.push({x:0,y:0});
@@ -13235,8 +13241,10 @@ function edDrawSprite(key,action,tSec,x,y,facingLeft,mult){
   const s=edCharScale()*(mult||1);
   const dw=(fc[2]/4)*s, dh=(fc[3]/4)*s;
   const ax=(m.ax/4)*s, ay=(m.ay/4)*s;
+  const _edImgPath=ED_PNGS[a.image||m.img]||'';
+  const _edIsPx=_edImgPath.includes('/creature_')||_edImgPath.includes('atlas-effects')||_edImgPath.includes('atlas-props');
   ctx.save();
-  ctx.imageSmoothingEnabled=false;
+  if(_edIsPx){ctx.imageSmoothingEnabled=false}else{ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'}
   ctx.translate(Math.round(x),Math.round(y));
   if(facingLeft)ctx.scale(-1,1);
   ctx.drawImage(im,fc[0],fc[1],fc[2],fc[3],-ax,-ay,dw,dh);
@@ -13252,8 +13260,10 @@ function edDrawFxSprite(fxName,tSec,x,y,rot,scaleMult,alpha){
   const fc=f.fc[fi];
   const s=edCharScale()*(scaleMult||1);
   const dw=(fc[2]/4)*s, dh=(fc[3]/4)*s;
+  const _edImgPath=ED_PNGS[a.image||m.img]||'';
+  const _edIsPx=_edImgPath.includes('/creature_')||_edImgPath.includes('atlas-effects')||_edImgPath.includes('atlas-props');
   ctx.save();
-  ctx.imageSmoothingEnabled=false;
+  if(_edIsPx){ctx.imageSmoothingEnabled=false}else{ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'}
   if(alpha!==undefined)ctx.globalAlpha=alpha;
   ctx.translate(Math.round(x),Math.round(y));
   if(rot)ctx.rotate(rot);
@@ -13587,42 +13597,42 @@ const ED_ZONES=[
   {
     id:'drg_z1', bossMap:'drg_b1', name:'🌿 Khu 1: Đầm Lầy Độc Xà', bossRoomName:'🔴 Phòng Boss: Xích Giáp Giao Long', pearlIdx:0,
     mobs:[
-      {spr:'thanh-xa-yeu-luyen-khi', skill:'poison', name:'Thanh Xà Yêu (Luyện Khí)', lv:8,  lvMin:3,    lvMax:18,   hp:2100,   atk:30,  armor:0.10, xp:30,   gold:15,  spd:2.3},
-      {spr:'thanh-xa-yeu-truc-co',   skill:'poison', name:'Thanh Xà Yêu (Trúc Cơ)',   lv:32, lvMin:22,   lvMax:45,   hp:10500,  atk:145, armor:0.10, xp:95,   gold:60,  spd:2.5}
+      {spr:'thanh-xa-yeu-luyen-khi', skill:'poison', name:'Thanh Xà Yêu (Trúc Cơ)',  lv:35,  lvMin:20,   lvMax:50,   hp:10500,  atk:145, armor:0.10, xp:95,   gold:60,   spd:2.4},
+      {spr:'thanh-xa-yeu-truc-co',   skill:'poison', name:'Thanh Xà Yêu (Kết Đan)',  lv:90,  lvMin:55,   lvMax:120,  hp:46000,  atk:380, armor:0.10, xp:320,  gold:350,  spd:2.5}
     ],
-    boss:{spr:'boss-xich-giap-giao-long', elem:'fire', name:'Xích Giáp Giao Long', lv:50, hp:215000, atk:800, armor:0.34, xp:900, gold:300, spd:2.5}
+    boss:{spr:'boss-xich-giap-giao-long', elem:'fire', name:'Xích Giáp Giao Long', lv:120, hp:420000, atk:1050, armor:0.34, xp:1800, gold:1200, spd:2.5}
   },
   {
     id:'drg_z2', bossMap:'drg_b2', name:'🔥 Khu 2: Hỏa Cốc Nham Thạch', bossRoomName:'⚡ Phòng Boss: Lôi Minh Long', pearlIdx:1,
     mobs:[
-      {spr:'hoa-linh-giao-kim-dan',    skill:'fireball', name:'Hỏa Linh Giao (Kết Đan)',    lv:85,  lvMin:60,   lvMax:120,  hp:54000,   atk:440, armor:0.10, xp:320,  gold:400,  spd:2.6},
-      {spr:'hoa-linh-giao-nguyen-anh', skill:'fireball', name:'Hỏa Linh Giao (Nguyên Anh)', lv:180, lvMin:140,  lvMax:230,  hp:135000,  atk:880, armor:0.10, xp:750,  gold:1200, spd:2.8}
+      {spr:'hoa-linh-giao-kim-dan',    skill:'fireball', name:'Hỏa Linh Giao (Nguyên Anh)', lv:190, lvMin:130,  lvMax:250,  hp:135000, atk:880,  armor:0.10, xp:750,  gold:1200,  spd:2.6},
+      {spr:'hoa-linh-giao-nguyen-anh', skill:'fireball', name:'Hỏa Linh Giao (Hóa Thần)',   lv:360, lvMin:265,  lvMax:450,  hp:310000, atk:1650, armor:0.10, xp:1800, gold:35000, spd:2.8}
     ],
-    boss:{spr:'boss-loi-minh-long', elem:'thunder', name:'Lôi Minh Long', lv:250, hp:7200000, atk:4700, armor:0.34, xp:6500, gold:10000, spd:2.75}
+    boss:{spr:'boss-loi-minh-long', elem:'thunder', name:'Lôi Minh Long', lv:450, hp:8200000, atk:5100, armor:0.34, xp:12000, gold:120000, spd:2.75}
   },
   {
     id:'drg_z3', bossMap:'drg_b3', name:'❄️ Khu 3: Phong Vân Thiên Đảo', bossRoomName:'❄️ Phòng Boss: Huyền Băng Long', pearlIdx:2,
     mobs:[
-      {spr:'phong-van-thu-hoa-than', skill:'wind', name:'Phong Vân Thú (Hóa Thần)', lv:350, lvMin:280,  lvMax:450,  hp:300000, atk:1650, armor:0.10, xp:1800, gold:40000,  spd:2.9},
-      {spr:'phong-van-thu-luyen-hu', skill:'wind', name:'Phong Vân Thú (Luyện Hư)', lv:600, lvMin:480,  lvMax:720,  hp:620000, atk:2850, armor:0.10, xp:3500, gold:120000, spd:3.1}
+      {spr:'phong-van-thu-hoa-than', skill:'wind', name:'Phong Vân Thú (Luyện Hư)', lv:620,  lvMin:470,  lvMax:750,  hp:640000,  atk:2850, armor:0.10, xp:3500, gold:120000,  spd:2.9},
+      {spr:'phong-van-thu-luyen-hu', skill:'wind', name:'Phong Vân Thú (Hợp Thể)',  lv:990,  lvMin:780,  lvMax:1200, hp:1300000, atk:4700, armor:0.10, xp:7500, gold:3800000, spd:3.1}
     ],
-    boss:{spr:'boss-huyen-bang-long', elem:'ice', name:'Huyền Băng Long', lv:750, hp:32000000, atk:16200, armor:0.34, xp:26000, gold:800000, spd:2.9}
+    boss:{spr:'boss-huyen-bang-long', elem:'ice', name:'Huyền Băng Long', lv:1200, hp:35000000, atk:17000, armor:0.34, xp:45000, gold:12000000, spd:2.9}
   },
   {
     id:'drg_z4', bossMap:'drg_b4', name:'🌊 Khu 4: Long Cung Hải Vực', bossRoomName:'🌟 Phòng Boss: Thiên Hà Thương Long', pearlIdx:3,
     mobs:[
-      {spr:'dia-mach-long-quy-hop-the',  skill:'quake', name:'Địa Mạch Long Quy (Hợp Thể)',  lv:950,  lvMin:800,  lvMax:1180, hp:1250000, atk:4600, armor:0.10, xp:7500,  gold:4000000,  spd:2.2},
-      {spr:'dia-mach-long-quy-dai-thua', skill:'quake', name:'Địa Mạch Long Quy (Đại Thừa)', lv:1500, lvMin:1250, lvMax:1800, hp:2200000, atk:7100, armor:0.10, xp:14000, gold:12000000, spd:2.4}
+      {spr:'dia-mach-long-quy-hop-the',  skill:'quake', name:'Địa Mạch Long Quy (Đại Thừa–Độ Kiếp)', lv:1850, lvMin:1250, lvMax:2750, hp:3200000, atk:9200,  armor:0.10, xp:22000, gold:180000000,  spd:2.3},
+      {spr:'dia-mach-long-quy-dai-thua', skill:'quake', name:'Địa Mạch Long Quy (Chân Tiên)',        lv:3450, lvMin:2850, lvMax:4000, hp:7200000, atk:18500, armor:0.10, xp:52000, gold:1000000000, spd:2.5}
     ],
-    boss:{spr:'boss-thien-ha-thuong-long', elem:'star', name:'Thiên Hà Thương Long', lv:1900, hp:120000000, atk:42000, armor:0.34, xp:95000, gold:80000000, spd:3.05}
+    boss:{spr:'boss-thien-ha-thuong-long', elem:'star', name:'Thiên Hà Thương Long', lv:2800, hp:120000000, atk:42000, armor:0.34, xp:140000, gold:2400000000, spd:3.05}
   },
   {
     id:'drg_z5', bossMap:'drg_b5', name:'🌌 Khu 5: Cửu Thiên Lôi Vực', bossRoomName:'👑 Phòng Boss: Cửu Tiêu Tiên Long', pearlIdx:4,
     mobs:[
-      {spr:'loi-kiep-long-anh-do-kiep',   skill:'bolt', name:'Lôi Kiếp Long Ảnh (Độ Kiếp)',   lv:2300, lvMin:2000, lvMax:2800, hp:4600000, atk:13000, armor:0.10, xp:28000, gold:400000000,  spd:3.1},
-      {spr:'loi-kiep-long-anh-chan-tien', skill:'bolt', name:'Lôi Kiếp Long Ảnh (Chân Tiên)', lv:3400, lvMin:2900, lvMax:3900, hp:8200000, atk:21000, armor:0.10, xp:52000, gold:1200000000, spd:3.3}
+      {spr:'loi-kiep-long-anh-do-kiep',   skill:'bolt', name:'Lôi Kiếp Long Ảnh (Kim Tiên–Thái Ất)', lv:5600, lvMin:4100, lvMax:7000, hp:16500000, atk:36000, armor:0.10, xp:120000, gold:2600000000, spd:3.1},
+      {spr:'loi-kiep-long-anh-chan-tien', skill:'bolt', name:'Lôi Kiếp Long Ảnh (Đại La–Đạo Tổ)',   lv:8600, lvMin:7100, lvMax:9800, hp:32000000, atk:58000, armor:0.10, xp:240000, gold:4800000000, spd:3.3}
     ],
-    boss:{spr:'boss-cuu-tieu-tien-long', elem:'celestial', name:'Cửu Tiêu Tiên Long', lv:4000, hp:320000000, atk:79000, armor:0.34, xp:320000, gold:6000000000, spd:3.2}
+    boss:{spr:'boss-cuu-tieu-tien-long', elem:'celestial', name:'Cửu Tiêu Tiên Long', lv:5400, hp:320000000, atk:79000, armor:0.34, xp:420000, gold:6000000000, spd:3.2}
   }
 ];
 
@@ -13775,7 +13785,15 @@ blockedPt=function(x,y){
 };
 
 function mkEdMob(def,x,y,isBoss,zone){
-  const edLv=isBoss?def.lv:(def.lvMin!=null&&def.lvMax!=null?Math.floor(def.lvMin+Math.random()*(def.lvMax-def.lvMin+1)):Math.max(1,Math.round(def.lv*(0.85+Math.random()*0.30))));
+  let edLv;
+  if(isBoss)edLv=def.lv;
+  else if(def.lvMin!=null&&def.lvMax!=null){
+    if(!zone.w2&&(def.lvMax-def.lvMin)>=1200){
+      const _pl=Math.max(def.lvMin,Math.min(def.lvMax,xtLvNow()));
+      const _lo=Math.max(def.lvMin,_pl-380),_hi=Math.min(def.lvMax,_pl+380);
+      edLv=Math.floor(_lo+Math.random()*(_hi-_lo+1));
+    }else edLv=Math.floor(def.lvMin+Math.random()*(def.lvMax-def.lvMin+1));
+  }else edLv=Math.max(1,Math.round(def.lv*(0.85+Math.random()*0.30)));
   return {
     type:0, ed:true, edSpr:def.spr, edBoss:!!isBoss, edZone:zone.id, edMap:isBoss?zone.bossMap:zone.id, edPearl:zone.pearlIdx,
     edName:def.name, edLv, edAtk:def.atk, edArmor:def.armor, edXp:def.xp, edGold:def.gold,
@@ -15417,7 +15435,7 @@ function seaStall(c, time) {
   c.fillText('⛵ XƯỞNG THUYỀN BẮC MINH', x, y - 144);
 }
 
-const SEA_ZONE_CAP=[5500,6000,6500,7000,9999];
+const SEA_ZONE_CAP=[5500,6000,6500,9999,9999];
 const SEA_LT_ZONE=[null,{r:.48,q:[28,56],e:[80,125]},{r:.50,q:[38,74],e:[105,160]},{r:.52,q:[50,96],e:[135,205]},{r:.55,q:[65,125],e:[175,265]},{r:1,q:[650,950],e:[650,950],b:[650,950]}];
 const SEAX={hz:[{kind:'whirlpool',x:700,y:900,r:140,pull:2.3,vx:.6,vy:.35,x0:240,x1:1380,ph:0},
  {kind:'waterspout',x:2400,y:700,r:110,pull:2.9,vx:-.9,vy:.5,x0:1860,x1:2900,ph:1.8},
@@ -16239,7 +16257,7 @@ function drawKunDragonWorld(c, en, t, pal, col, scale) {
   const mouth = (en.mouthOpenTimer > 0 || en.charging) ? 4.6 * scale : 0;
   const headAng = Math.atan2(segs[0].y - segs[2].y, segs[0].x - segs[2].x);
   const vertFactor = Math.abs(Math.sin(headAng));
-  const isVertical = vertFactor > 0.62; // Chuyển sang góc nhìn lưng-đỉnh mượt khi bơi lên/xuống!
+  const isVertical = !en.playerHead && vertFactor > 0.62; // Chuyển sang góc nhìn lưng-đỉnh mượt khi bơi lên/xuống!
   const dir = Math.abs(Math.cos(headAng)) > 0.15 ? (Math.cos(headAng) >= 0 ? 1 : -1) : (en.facing || 1);
 
   // 1. Bóng mặt đất dọc theo từng đốt thân
@@ -16338,7 +16356,12 @@ function drawKunDragonWorld(c, en, t, pal, col, scale) {
   if (isVertical) {
     drawKunHeadVertical(c, head, nose, headAng, mouth, t, pal, col, scale);
   } else {
-    drawKunHeadSide(c, head, nose, headAng, dir, mouth, t, pal, col, scale);
+    let sideAng = headAng;
+    if (en.playerHead) {
+      const tl = Math.max(-1.15, Math.min(1.15, Math.atan2(Math.sin(headAng), Math.abs(Math.cos(headAng))))) - 0.18;
+      sideAng = dir > 0 ? tl : Math.PI - tl;
+    }
+    drawKunHeadSide(c, head, nose, sideAng, dir, mouth, t, pal, col, scale);
   }
 
   // 8. Vây ngực gần (xoay theo góc thân)
@@ -16453,6 +16476,13 @@ function drawPengFormLocal(c, en, dir, t, pal, col) {
     drawPixelLine(c, lx + dir * 2.5, clY, lx + dir * 4, clY + 5, col('#fef08a'));
   }
 
+  c.save();
+  if (en.playerHead) {
+    const vx = en.vx || 0, vy = en.vy || 0;
+    const aim = Math.hypot(vx, vy) > 18 ? Math.max(-1.15, Math.min(1.15, Math.atan2(vy, Math.abs(vx)))) : 0;
+    en._headTilt = (en._headTilt || 0) + (aim - 0.18 - (en._headTilt || 0)) * 0.22;
+    c.translate(dir * 9, cy - 4); c.rotate(en._headTilt * dir); c.translate(-dir * 9, -(cy - 4));
+  }
   const hx = dir * 14, hy = cy - 11;
   drawPixelEllipse(c, dir * 11, cy - 5, 6.2, 7.2, col(pal.outline));
   drawPixelEllipse(c, dir * 11, cy - 5, 5.0, 6.0, col(pal.bodyMid));
@@ -16472,6 +16502,8 @@ function drawPengFormLocal(c, en, dir, t, pal, col) {
   px(c, hx + dir * 2, hy - 3, '#120903', 4, 3);
   px(c, hx + dir * 3, hy - 2, col(pal.eye), 2, 2);
   px(c, hx + dir * 4, hy - 2, '#ffffff', 1, 1);
+
+  c.restore();
 
   drawPengWing(c, dir * 1, cy - 2, dir, flap, t, pal, col, false);
 }
@@ -19816,7 +19848,7 @@ function btCastSkill(i,pt){
     }
   }
 }
-const _btKpEnt={x:0,y:0,vx:0,vy:0,facing:1,form:'kun',swimAngle:0,flightAngle:0,bankTilt:0,kunSegs:null,pengSegs:null,afterimages:[],hitFlash:0,mouthOpenTimer:0,submergeTimer:0,charging:null,lastT:-1,_init:false,_prevForm:''};
+const _btKpEnt={playerHead:true,x:0,y:0,vx:0,vy:0,facing:1,form:'kun',swimAngle:0,flightAngle:0,bankTilt:0,kunSegs:null,pengSegs:null,afterimages:[],hitFlash:0,mouthOpenTimer:0,submergeTimer:0,charging:null,lastT:-1,_init:false,_prevForm:''};
 function btDrawForm(x,y,T){
   const isP=BT.form==='peng', fl=(W.dir==='left')?-1:1, tSec=T/60, KP_SC=1.28;
   const bmn=window.__BMN;
@@ -21104,12 +21136,18 @@ function drawPhoenixEntity(c, ent, rig, t, scale = 1.0) {
 
   // 6) Leading Articulated Phoenix Head (spine[0]) rotating smoothly in full 360°
   const hAng = Math.atan2(spine[0].y - spine[2].y, spine[0].x - spine[2].x);
-  const isVertHead = Math.abs(Math.sin(hAng)) > 0.68;
-  const headFlipY = Math.cos(hAng) < 0 ? -1 : 1;
+  const isVertHead = ent !== P && Math.abs(Math.sin(hAng)) > 0.68;
+  let headFlipY = Math.cos(hAng) < 0 ? -1 : 1;
+  let drawAng = hAng;
+  if (ent === P) {
+    headFlipY = Math.abs(Math.cos(hAng)) > 0.15 ? headFlipY : (ent.facing || 1);
+    const tl = Math.max(-1.15, Math.min(1.15, Math.atan2(Math.sin(hAng), Math.abs(Math.cos(hAng))))) - 0.18;
+    drawAng = headFlipY > 0 ? tl : Math.PI - tl;
+  }
 
   c.save();
   c.translate(Math.round(headPt.x), Math.round(headPt.y));
-  c.rotate(hAng);
+  c.rotate(drawAng);
   c.scale(scale, scale * (isVertHead ? 1 : headFlipY));
 
   for (let p = 0; p < 5; p++) {
@@ -21954,7 +21992,7 @@ const LT_RLM = [
 ];
 const LT_SX = [1, 1.2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
 const XP_K0 = 18, XP_KR = 3, XP_BOSS = 6, XP_DOWN = 0.35, XP_UP = 1.25, XP_UPMAX = 2;
-const PHS_ZONE_CAP = { 1: 4650, 2: 5300, 3: 9999 };
+const PHS_ZONE_CAP = { 1: 5000, 2: 5600, 3: 9999 };
 const PHS_LT_ZONE = {
   1: { r: 0.45, q: [20, 40], e: [55, 85] },
   2: { r: 0.48, q: [26, 52], e: [70, 110] },
