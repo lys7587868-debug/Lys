@@ -15733,12 +15733,12 @@ function updateKunDragonSegments(en, dt, t, scale) {
     en.swimAngle = (en.swimAngle || 0) + diff * Math.min(1, dt * 11);
     if (Math.abs(en.vx) > 6) en.facing = en.vx >= 0 ? 1 : -1;
   } else {
-    // Khi đứng yên: nhẹ nhàng xoay về hướng facing (giữ hướng lâu hơn để không giật ngang đột ngột)
+    // Khi đứng yên: nhẹ nhàng xoay về hướng facing
     const restAng = (en.facing || 1) >= 0 ? 0 : Math.PI;
     let diff = restAng - (en.swimAngle || 0);
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
-    en.swimAngle = (en.swimAngle || 0) + diff * Math.min(1, dt * 1.6);
+    en.swimAngle = (en.swimAngle || 0) + diff * Math.min(1, dt * 3.5);
   }
 
   const headAng = en.swimAngle || 0;
@@ -15812,14 +15812,12 @@ function updatePengFlightSegments(en, dt, t, scale) {
     let diff = restAng - (en.flightAngle || 0);
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
-    en.flightAngle = (en.flightAngle || 0) + diff * Math.min(1, dt * 1.8);
+    en.flightAngle = (en.flightAngle || 0) + diff * Math.min(1, dt * 4.5);
   }
 
-  // Độ nghiêng hướng bay 360° (lên / xuống / chéo) theo flightAngle
-  const fAngP = en.flightAngle || 0;
-  const rawTiltP = Math.atan2(Math.sin(fAngP), Math.abs(Math.cos(fAngP)));
-  const targetTilt = Math.max(-1.28, Math.min(1.28, rawTiltP));
-  en.bankTilt = (en.bankTilt || 0) + (targetTilt - (en.bankTilt || 0)) * Math.min(1, dt * 12);
+  // Độ nghiêng cánh/thân (pitch/bank) mượt theo vận tốc dọc
+  const targetTilt = Math.max(-0.34, Math.min(0.34, ((en.vy || 0) / 230) * (en.facing || 1)));
+  en.bankTilt = (en.bankTilt || 0) + (targetTilt - (en.bankTilt || 0)) * Math.min(1, dt * 10);
 
   const dir = en.facing || 1;
   const flapSpeed = spd > 30 ? 9.6 : 7.0;
@@ -19820,7 +19818,7 @@ function btCastSkill(i,pt){
 }
 const _btKpEnt={x:0,y:0,vx:0,vy:0,facing:1,form:'kun',swimAngle:0,flightAngle:0,bankTilt:0,kunSegs:null,pengSegs:null,afterimages:[],hitFlash:0,mouthOpenTimer:0,submergeTimer:0,charging:null,lastT:-1,_init:false,_prevForm:''};
 function btDrawForm(x,y,T){
-  const isP=BT.form==='peng', fl=(W.dir==='left')?-1:(W.dir==='right'?1:(_btKpEnt.facing||1)), tSec=T/60, KP_SC=1.28;
+  const isP=BT.form==='peng', fl=(W.dir==='left')?-1:1, tSec=T/60, KP_SC=1.28;
   const bmn=window.__BMN;
   if(bmn&&typeof bmn.drawKunpengEntity==='function'){
     const dt=_btKpEnt.lastT<0?1/60:Math.max(0.001,Math.min(0.05,tSec-_btKpEnt.lastT));
@@ -25921,25 +25919,15 @@ const PXD_MODEL = (() => {
     if (id === 'chanlong') {
       const S = 1.48, st = 5, hover = 12 + st * 1.5, sd = 4.6;
       const mvSpd = Math.hypot(opts.vx || 0, opts.vy || 0);
-      let lookAng;
-      if (mvSpd > 0.35) {
-        lookAng = Math.atan2(opts.vy || 0, opts.vx || 0);
-        worldEnt._lastMoveAng = lookAng;
-        worldEnt._idleKeepT = 22;
-      } else if ((worldEnt._idleKeepT || 0) > 0 && worldEnt._lastMoveAng !== undefined) {
-        worldEnt._idleKeepT--;
-        lookAng = worldEnt._lastMoveAng;
-      } else {
-        lookAng = opts.aim !== undefined ? opts.aim : 0;
-      }
+      const lookAng = mvSpd > 0.6 ? Math.atan2(opts.vy, opts.vx) : (opts.aim !== undefined ? opts.aim : 0);
       const da = Math.atan2(Math.sin(lookAng - worldEnt.angle), Math.cos(lookAng - worldEnt.angle));
-      worldEnt.angle += da * (mvSpd > 0.35 ? 0.38 : 0.14);
+      worldEnt.angle += da * 0.38;
       const dir = Math.abs(Math.cos(lookAng)) > 0.10 ? (Math.cos(lookAng) >= 0 ? 1 : -1) : (worldEnt.facing || 1);
       const tx = wx / S, ty = wy / S + hover;
       moveChain(worldEnt, tx, ty, dir, sd, tSec);
 
       const rawTilt = Math.atan2(Math.sin(worldEnt.angle), Math.abs(Math.cos(worldEnt.angle))) * dir;
-      const tgtTilt = Math.max(-1.42, Math.min(1.42, rawTilt)) + Math.sin(tSec * 5.2) * 0.045 * dir;
+      const tgtTilt = Math.max(-1.15, Math.min(1.15, rawTilt)) + Math.sin(tSec * 5.2) * 0.045 * dir;
       worldEnt.headTilt += (tgtTilt - worldEnt.headTilt) * 0.36;
       worldEnt.mouthOpenTimer = opts.mouthOpen || 0;
       worldEnt.dashTimer = opts.dashT || 0;
@@ -25977,16 +25965,7 @@ const PXD_MODEL = (() => {
     dctx.setTransform(1, 0, 0, 1, 0, 0);
     dctx.clearRect(0, 0, dcv.width, dcv.height);
     dctx.save();
-    const mvSpd2 = Math.hypot(opts.vx || 0, opts.vy || 0);
-    let tgtPitch = 0;
-    if (mvSpd2 > 0.35) {
-      const mAng = Math.atan2(opts.vy || 0, opts.vx || 0);
-      const rawP = Math.atan2(Math.sin(mAng), Math.abs(Math.cos(mAng)));
-      const maxP = (id === 'huyenvu' || id === 'loide') ? 1.18 : 1.25;
-      tgtPitch = Math.max(-maxP, Math.min(maxP, rawP)) * (dir >= 0 ? 1 : -1);
-    }
-    worldEnt._artPitch = (worldEnt._artPitch || 0) + (tgtPitch - (worldEnt._artPitch || 0)) * (mvSpd2 > 0.35 ? 0.24 : 0.12);
-    const leanRot = worldEnt._artPitch;
+    const leanRot = (id === 'huyenvu' || id === 'loide') ? 0 : Math.max(-0.24, Math.min(0.24, (opts.vx || 0) * 0.018 + (opts.vy || 0) * 0.012 * dir));
     dctx.translate(240, 160);
     if (leanRot) dctx.rotate(leanRot);
     dctx.translate(-rx, -ry);
